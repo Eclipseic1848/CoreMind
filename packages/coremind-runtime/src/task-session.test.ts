@@ -164,6 +164,7 @@ describe("公共任务阶段合同", () => {
   });
 
   it.each([
+    null,
     { phase: "unknown", checkpoint: 1 },
     { phase: "b", checkpoint: "bad" },
     { phase: "b", checkpoint: 1, done: "yes" },

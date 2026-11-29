@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
+import { coverageGaps } from "./coverage.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
 const { values } = parseArgs({
@@ -149,7 +150,7 @@ for (const suite of selected) {
           "utf8",
           "examples/knowledge-evals/zh-retrieval/answer_benchmark.py",
           "--provider",
-          "dashscope",
+          publicProvider.id === "deepseek" ? "deepseek" : "dashscope",
           "--model",
           publicProvider.model,
           "--model-dir",
@@ -201,7 +202,6 @@ for (const suite of selected) {
         ({ runWorkflowCases: run } = await import("./workflow-generalization.mjs"));
       const rows = await run({ seed });
       await json(`${suite}-cases.json`, rows);
-      if (!rows.length) throw new Error("生成器返回空套件");
       for (const row of rows) {
         if (
           ids.has(row.id) ||
@@ -211,6 +211,7 @@ for (const suite of selected) {
           typeof row.passed !== "boolean" ||
           !Number.isFinite(row.durationMs) ||
           row.durationMs < 0 ||
+          row.input === undefined ||
           !("expected" in row) ||
           !("actual" in row)
         )
@@ -228,10 +229,12 @@ for (const suite of selected) {
         if (row.passed) type.passed++;
         else type.failedIds.push(row.id);
       }
+      const gaps = coverageGaps(suite, rows);
       report.suites[suite] = {
         total: rows.length,
         success: rows.filter((row) => row.passed).length,
-        passed: rows.every((row) => row.passed),
+        coverageGaps: gaps,
+        passed: gaps.length === 0 && rows.every((row) => row.passed),
       };
     }
   } catch (error) {
@@ -241,11 +244,6 @@ for (const suite of selected) {
   summary.durationMs = Math.round(performance.now() - start);
   report.passed &&= summary.passed === true;
   console.log(suite, summary.passed ? "PASS" : "FAIL", `${summary.durationMs} ms`);
-  await json("report.json", report);
-}
-if (Object.values(report.types).some((type) => type.total < 30)) {
-  report.passed = false;
-  report.coverageError = "有类型的变体少于 30 条";
   await json("report.json", report);
 }
 if (!report.passed) process.exitCode = 1;

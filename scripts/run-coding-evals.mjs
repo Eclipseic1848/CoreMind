@@ -8,14 +8,19 @@ import {
   parseAndValidate,
   runEvaluationSuite,
 } from "coremind-ai";
-import { prepareRepository, removeTemporaryRepository } from "./coding-eval-project.mjs";
+import { resolveCodingProvider } from "../examples/modules/evaluate-agents/public-provider.mjs";
+import {
+  codingTestEnvironment,
+  prepareRepository,
+  removeTemporaryRepository,
+} from "./coding-eval-project.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const options = parseArguments(process.argv.slice(2));
-const provider = resolveProvider(process.env, options);
-// 模型凭据只交给 Provider。命令 grader 及被测程序均从这个 CLI 进程继承无该凭据的环境。
+const provider = resolveCodingProvider(process.env, options);
+// 命令判分器继承当前进程的环境；只向模型运行时传入本次渠道凭据。
 const providerKey = process.env[provider.apiKeyEnv];
-delete process.env[provider.apiKeyEnv];
+process.env = codingTestEnvironment();
 const profiles = options.profile === "all" ? ["typescript", "python"] : [options.profile];
 const report = {
   schemaVersion: 1,
@@ -115,26 +120,6 @@ async function evaluateOnce(projectDir, providerConfig) {
       }),
     suite: await loadEvaluationSuite(path.join(projectDir, "evals", "scenarios.yaml")),
   });
-}
-
-function resolveProvider(env, parsed) {
-  const detected = env.DASHSCOPE_API_KEY
-    ? {
-        id: "alibaba-model-studio",
-        model: "qwen-plus",
-        apiKeyEnv: "DASHSCOPE_API_KEY",
-      }
-    : undefined;
-  const id = parsed.provider ?? env.COREMIND_EVAL_PROVIDER ?? detected?.id;
-  const model = parsed.model ?? env.COREMIND_EVAL_MODEL ?? detected?.model;
-  const apiKeyEnv = parsed.apiKeyEnv ?? env.COREMIND_EVAL_API_KEY_ENV ?? detected?.apiKeyEnv;
-  const baseUrl = parsed.baseUrl ?? env.COREMIND_EVAL_BASE_URL;
-  if (!id || !model || !apiKeyEnv || !env[apiKeyEnv]) {
-    throw new Error(
-      "缺少真实评测 Provider。请设置对应 API key，并通过 --provider、--model、--api-key-env 指定。",
-    );
-  }
-  return { id, model, apiKeyEnv, ...(baseUrl ? { baseUrl } : {}) };
 }
 
 function parseArguments(args) {

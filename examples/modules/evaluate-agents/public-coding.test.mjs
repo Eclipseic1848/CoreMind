@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { codingTestEnvironment } from "../../../scripts/coding-eval-project.mjs";
 import { codingCases } from "./business-generalization.mjs";
 import {
   codingToolPolicy,
@@ -11,14 +12,61 @@ import {
   runOriginalCodingEvaluation,
   summarizePublicCodingHistory,
 } from "./public-coding.mjs";
-import { publicProvider } from "./public-provider.mjs";
+import { publicProvider, resolveCodingProvider, selectPublicProvider } from "./public-provider.mjs";
 
 const attempt = { attempt: 1, passed: true, outcome: { status: "succeeded" } };
 const receipt = {
   runsPerProfile: 1,
-  provider: { id: publicProvider.id, model: publicProvider.model, baseUrl: publicProvider.baseUrl },
+  provider: {
+    id: publicProvider.id,
+    model: publicProvider.model,
+    ...(publicProvider.baseUrl && { baseUrl: publicProvider.baseUrl }),
+  },
   profiles: { python: { attempts: [attempt] }, typescript: { attempts: [attempt] } },
 };
+
+test("评测默认使用官方模型目录及凭据，旧回执显式选择原渠道", () => {
+  assert.deepEqual(selectPublicProvider(), {
+    id: "deepseek",
+    model: "deepseek-flash",
+    apiKeyEnv: "DEEPSEEK_API_KEY",
+  });
+  assert.equal(selectPublicProvider("alibaba-model-studio").apiKeyEnv, "DASHSCOPE_API_KEY");
+  assert.throws(() => selectPublicProvider("unknown"));
+});
+
+test("独立编码入口按渠道选择模型与凭据，自定义地址需显式绑定凭据", () => {
+  const keys = { DEEPSEEK_API_KEY: "fixture", DASHSCOPE_API_KEY: "legacy" };
+  assert.deepEqual(codingTestEnvironment({ ...keys, LOCAL_KEY: "local", PATH: "test-path" }), {
+    PATH: "test-path",
+    PYTHONUTF8: "1",
+    PYTHONDONTWRITEBYTECODE: "1",
+  });
+  assert.deepEqual(resolveCodingProvider(keys, {}), selectPublicProvider());
+  assert.throws(
+    () => resolveCodingProvider({ DASHSCOPE_API_KEY: "legacy" }, {}),
+    /DEEPSEEK_API_KEY/,
+  );
+  const previous = selectPublicProvider("alibaba-model-studio");
+  assert.deepEqual(resolveCodingProvider(keys, { provider: previous.id }), previous);
+  assert.deepEqual(
+    resolveCodingProvider({ ...keys, COREMIND_GENERALIZATION_PROVIDER: previous.id }, {}),
+    previous,
+  );
+  assert.throws(() => resolveCodingProvider(keys, { apiKeyEnv: previous.apiKeyEnv }), /不匹配/);
+  const baseUrl = "http://127.0.0.1:8181/v1";
+  assert.throws(
+    () => resolveCodingProvider({ ...keys, COREMIND_EVAL_BASE_URL: baseUrl }, {}),
+    /显式/,
+  );
+  const custom = { provider: "local", model: "fixture", apiKeyEnv: "LOCAL_KEY", baseUrl };
+  assert.deepEqual(resolveCodingProvider({ LOCAL_KEY: "fixture" }, custom), {
+    id: custom.provider,
+    model: custom.model,
+    apiKeyEnv: custom.apiKeyEnv,
+    baseUrl,
+  });
+});
 
 test("两种语言的 32 个案例仅披露第一组输入，保留独立运行的留出参数", () => {
   for (const language of ["typescript", "python"]) {

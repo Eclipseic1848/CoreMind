@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual, promisify } from "node:util";
 import { CoreMindRuntime, loadConfigFile, parseAndValidate } from "coremind-ai";
 import {
+  codingTestEnvironment,
   prepareRepository,
   removeTemporaryRepository,
 } from "../../../scripts/coding-eval-project.mjs";
@@ -19,16 +20,6 @@ const json = (file, value) => writeFile(file, `${JSON.stringify(value, null, 2)}
 function checkProvider(provider) {
   if (!isDeepStrictEqual(provider, publicProvider) || !process.env[publicProvider.apiKeyEnv])
     throw new Error("编码公网评测需要配置固定的 DeepSeek Flash 快照及其凭据");
-}
-
-function testEnvironment() {
-  const keys =
-    /^(path|pathext|systemroot|windir|comspec|temp|tmp|programfiles(?:\(x86\))?|lang|lc_all)$/i;
-  return {
-    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => keys.test(name))),
-    PYTHONUTF8: "1",
-    PYTHONDONTWRITEBYTECODE: "1",
-  };
 }
 
 const profiles = {
@@ -158,7 +149,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
   const { language } = c.input;
   const profile = profiles[language];
   const cwd = prepareRepository(language);
-  const env = testEnvironment();
+  const env = codingTestEnvironment();
   let authorization;
   try {
     const file = path.join(cwd, profile.source);
@@ -244,7 +235,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
         ({ event }) => event.type === "tool_call" && event.tool === "edit",
       ),
       model: provider.model,
-      host: new URL(provider.baseUrl).hostname,
+      host: new URL(provider.baseUrl ?? "https://api.deepseek.com").hostname,
       turns: result.metrics.turns,
       tokens: result.metrics.tokens ?? 0,
       toolCalls: result.metrics.toolCalls,
@@ -356,7 +347,7 @@ export function summarizePublicCodingHistory(report, requested = "all", provider
     !isDeepStrictEqual(report.provider, {
       id: provider.id,
       model: provider.model,
-      baseUrl: provider.baseUrl,
+      ...(provider.baseUrl && { baseUrl: provider.baseUrl }),
     }) ||
     !isDeepStrictEqual(Object.keys(report.profiles ?? {}).sort(), [...expected].sort()) ||
     expected.some((name) => {
@@ -409,8 +400,7 @@ export async function runOriginalCodingEvaluation(outputDir, profile, launch = e
     provider.model,
     "--api-key-env",
     provider.apiKeyEnv,
-    "--base-url",
-    provider.baseUrl,
+    ...(provider.baseUrl ? ["--base-url", provider.baseUrl] : []),
     "--output",
     file,
   ];
@@ -418,7 +408,7 @@ export async function runOriginalCodingEvaluation(outputDir, profile, launch = e
     try {
       await launch(process.execPath, args, {
         cwd: root,
-        env: { ...testEnvironment(), [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
+        env: { ...codingTestEnvironment(), [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
       });
     } catch (error) {
       if (error.code !== 1) throw error;

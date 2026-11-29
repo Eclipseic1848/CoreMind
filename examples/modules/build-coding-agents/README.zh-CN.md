@@ -16,6 +16,6 @@ npm run test:coding-evals
 
 ## 真实模型验证
 
-真实模型会产生费用并发送样例代码，必须先获得数据外发授权并配置密钥。仓库维护者可运行 `npm run eval:coding-real -- --repetitions 5`；普通项目不需要把它作为日常单元测试。
+真实模型会产生费用并发送样例代码，必须先获得数据外发授权并配置密钥。仓库维护者可运行 `npm run eval:coding-real -- --runs 5`；普通项目不需要把它作为日常单元测试。
 
 完整步骤见 [中文指南](../../../docs/modules/build-coding-agents/GUIDE.zh-CN.md) 和 [示例说明](../../coding-evals/README.zh-CN.md)。

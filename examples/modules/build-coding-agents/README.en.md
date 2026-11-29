@@ -16,6 +16,6 @@ Expected result: all six cases pass. The two real-defect fixtures observe the in
 
 ## Live-model verification
 
-Live-model runs incur cost and send the fixture code externally, so obtain data-egress authorization and configure the key first. Maintainers may run `npm run eval:coding-real -- --repetitions 5`; ordinary projects do not need it in their daily unit-test suite.
+Live-model runs incur cost and send the fixture code externally, so obtain data-egress authorization and configure the key first. Maintainers may run `npm run eval:coding-real -- --runs 5`; ordinary projects do not need it in their daily unit-test suite.
 
 See the [English guide](../../../docs/modules/build-coding-agents/GUIDE.en.md) and [example overview](../../coding-evals/README.en.md) for the full procedure.

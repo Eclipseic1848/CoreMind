@@ -1,0 +1,148 @@
+name: 任务泛化实测
+
+on:
+  push:
+    branches: [codex/task-generalization-audit]
+    paths: [.github/workflows/task-generalization-eval.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    # 首次推送评测分支时运行一次，后续由维护者在可信分支手动启动。
+    if: >-
+      github.repository == 'Eclipseic1848/CoreMind' &&
+      ((github.event_name == 'push' && github.event.created) ||
+       (github.event_name == 'workflow_dispatch' &&
+        (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/task-generalization-audit')))
+    name: 确认官方模型可用
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 查询官方模型目录
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os
+          key = os.environ["DEEPSEEK_API_KEY"]
+          if not key:
+              raise SystemExit("缺少模型凭据")
+          connection = http.client.HTTPSConnection("api.deepseek.com", timeout=30)
+          try:
+              connection.request("GET", "/models", headers={"Authorization": "Bearer " + key})
+              response = connection.getresponse()
+              if response.status != 200:
+                  raise SystemExit(f"模型目录返回 HTTP {response.status}")
+              if not any(row["id"] == "deepseek-flash" for row in json.load(response)["data"]):
+                  raise SystemExit("官方模型目录未列出指定模型")
+              print("官方模型目录校验通过")
+          finally:
+              connection.close()
+          PY
+
+  evaluate:
+    needs: model
+    name: 实测（${{ matrix.mode }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: business
+            input: .scratch/public-run/only-public-business/public-business
+          - mode: coding
+            input: .scratch/public-run/only-public-coding/public-coding
+          - mode: knowledge
+            input: .scratch/public-run/only-public-knowledge
+          - mode: host-loop
+            input: .scratch/public-run/host-loop
+    env:
+      SEED: "20261128"
+      MODE: ${{ matrix.mode }}
+      INPUT_DIR: ${{ matrix.input }}
+      COREMIND_GENERALIZATION_PROVIDER: deepseek
+      COREMIND_RETRIEVAL_MODEL_DIR: .scratch/public-model
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22.x
+          cache: npm
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.12"
+      - name: 安装依赖并构建
+        run: |
+          npm install --global npm@11.5.1
+          npm ci
+          npm run build
+      - name: 准备编码工具运行环境
+        if: matrix.mode == 'coding'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap socat ripgrep
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: 下载并校验固定检索权重
+        if: matrix.mode == 'knowledge'
+        env:
+          PYTHONPATH: components/knowledge/src
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          python -m pip install --disable-pip-version-check -r examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from coremind_knowledge_mcp.retrieval import MODEL_REPO, MODEL_REVISION, MODEL_FILES, verify_model
+          directory = os.environ["COREMIND_RETRIEVAL_MODEL_DIR"]
+          for name in MODEL_FILES:
+              hf_hub_download(MODEL_REPO, name, revision=MODEL_REVISION, local_dir=directory)
+          verify_model(directory)
+          PY
+      - name: 选取宿主判定的 32 个变体
+        id: variants
+        if: matrix.mode == 'host-loop'
+        run: |
+          node --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
+          import assert from "node:assert/strict";
+          import { publicBusinessCases } from "./examples/modules/evaluate-agents/business-public.mjs";
+          const cases = await publicBusinessCases(Number(process.env.SEED));
+          const ids = cases.filter(row => row.type === "verified-repair-loop" && !row.scenario).map(row => row.id);
+          assert.equal(new Set(ids).size, 32);
+          console.log("only=" + ids.join(","));
+          JS
+      - name: 执行合成任务
+        id: run
+        continue-on-error: true
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          HOST_IDS: ${{ steps.variants.outputs.only }}
+        run: |
+          if [[ "$MODE" == host-loop ]]; then
+            node examples/modules/evaluate-agents/business-public.mjs --host-loop \
+              --only "$HOST_IDS" --output "$INPUT_DIR" --seed "$SEED" >"$RUNNER_TEMP/evaluation.log" 2>&1
+          else
+            node examples/modules/evaluate-agents/generalization.mjs --only "public-$MODE" \
+              --output .scratch/public-run --seed "$SEED" >"$RUNNER_TEMP/evaluation.log" 2>&1
+          fi
+      - name: 校验完成度并生成脱敏回执
+        id: report
+        if: always() && !cancelled() && steps.run.outcome != 'skipped'
+        run: |
+          node examples/modules/evaluate-agents/public-run-report.mjs \
+            --mode "$MODE" --input "$INPUT_DIR" --output public-summary.json
+      - name: 上传脱敏结果
+        if: always() && !cancelled() && hashFiles('public-summary.json') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: task-evaluation-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: public-summary.json
+          if-no-files-found: error

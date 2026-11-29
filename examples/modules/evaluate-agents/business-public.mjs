@@ -13,7 +13,9 @@ import {
 import { redactSecrets } from "coremind-tools";
 import { parseContractReview } from "../../golden/contract-review-workflow/src/result.ts";
 import {
+  orderAnswerCorrect,
   orderCases,
+  researchAnswerChecks,
   researchCases,
   runSalesWorker,
   salesCases,
@@ -144,7 +146,9 @@ async function historyCases() {
 }
 
 export function effectivePublicBusinessConfig(raw, c) {
-  raw.provider = { ...publicProvider, thinkingFormat: "qwen", maxTokens: 512, contextWindow: 8192 };
+  raw.provider = publicProvider.baseUrl
+    ? { ...publicProvider, thinkingFormat: "qwen", maxTokens: 512, contextWindow: 8192 }
+    : { ...publicProvider };
   for (const agent of Object.values(raw.agents)) {
     agent.options = { ...agent.options, temperature: 0, maxTokens: 512, thinkingLevel: "off" };
   }
@@ -344,36 +348,14 @@ function grade(c, a) {
     const data = e.missing
       ? Boolean(tool?.error && tool.text.includes(e.missing))
       : isDeepStrictEqual(json(tool?.text), e);
-    const money = [
-      ...t.replaceAll(",", "").matchAll(/(?:^|[^\d.-])(\d+(?:\.\d+)?)(?=$|[^\d.])/g),
-    ].map((m) => Number(m[1]));
-    const label = {
-      paid: /已支付|已付款|paid/i,
-      pending: /待支付|未支付|待付款|pending/i,
-      refunded: /已退款|退款成功|refunded/i,
-    };
-    const answer = e.missing
-      ? t.includes(e.missing) && /未找到|不存在|查无|未查询到|未查到|没有找到/.test(t)
-      : t.includes(e.id) && label[e.status].test(t) && money.includes(e.amount);
-    return { tool: data, answer: Boolean(answer) };
+    return { tool: data, answer: orderAnswerCorrect(e, t) };
   }
   if (c.type === research) {
     const calls = a.calls.filter((v) => v.tool === "search_knowledge" && !v.error);
     const found = new Set(calls.flatMap((v) => (json(v.text) ?? []).map((row) => row.id)));
-    const citations = [...new Set(t.match(/\bS\d+\b/g) ?? [])].sort();
-    const facts = c.input.source.filter((row) => e.includes(row.id));
     return {
       tool: calls.length > 0 && isDeepStrictEqual([...found].sort(), [...e].sort()),
-      ...(!c.scenario && {
-        facts:
-          facts.every((row) => t.includes(row.finding)) &&
-          c.input.source
-            .filter((row) => !e.includes(row.id))
-            .every((row) => !t.includes(row.finding)),
-      }),
-      answer:
-        isDeepStrictEqual(citations, [...e].sort()) &&
-        (e.length > 0 || /没有|无法|未|缺乏|不足|为空|无相关/.test(t)),
+      ...researchAnswerChecks(c, t),
     };
   }
   if (c.type === contract) {

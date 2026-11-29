@@ -29,6 +29,7 @@ function workflowCases(type, value, variant, add) {
     add(category, name, { workflow: steps, prompt, limits }, expected);
   const same = (category, name, step, expected) => run(category, name, [step], expected);
   const branchOutput = (label) => ({ outputs: { branch: label } });
+  const localizedName = ["摘要", "mémo", "Σημείωση", "cafe\u0301"][variant];
   const limit = (step, limits) =>
     run("constraint", "budget", [step], reject("step_limit"), value, limits);
 
@@ -42,6 +43,15 @@ function workflowCases(type, value, variant, add) {
       "handoff",
       [base, action(type, "{{result.text}}/{{result}}", "next", "next")],
       { outputs: { result: value, next: `${value}/${value}` } },
+    );
+    run(
+      "composition",
+      "localized-handoff",
+      [
+        action(type, "{{prompt}}", localizedName),
+        action(type, `{{${localizedName}.text}}/{{${localizedName}}}`, "next", "next"),
+      ],
+      { outputs: { [localizedName]: value, next: `${value}/${value}` } },
     );
     same("extra", "annotation", { ...base, annotation: { value } }, output(value));
     // 任意模型回显均不是单独一项状态值，包含操作符和换行的文本也一样。
@@ -109,6 +119,15 @@ function workflowCases(type, value, variant, add) {
     run("composition", "saved-output", [prior, conditional("{{record.text}} == {{prompt}}")], {
       outputs: { record: value, branch: "yes" },
     });
+    run(
+      "composition",
+      "localized-condition",
+      [
+        action("call", "{{prompt}}", localizedName),
+        conditional(`{{${localizedName}.text}} == {{prompt}}`),
+      ],
+      { outputs: { [localizedName]: value, branch: "yes" } },
+    );
     same("extra", "annotation", { ...conditional("true"), annotation: value }, branchOutput("yes"));
     same("adversarial", "equality-data", base, branchOutput("no"));
     limit(conditional("true"), { maxDepth: 0 });

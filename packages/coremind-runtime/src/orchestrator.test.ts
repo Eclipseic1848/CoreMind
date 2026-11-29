@@ -143,6 +143,31 @@ describe("Orchestrator", () => {
     expect(result.get("match")?.text).toBe("yes");
   });
 
+  it("条件与重试模板可以引用中文输出名", async () => {
+    const result = await run(
+      [
+        { id: "source", type: "prompt", agent: "a", input: "起草", saveAs: "订单摘要" },
+        {
+          id: "gate",
+          type: "if",
+          condition: "{{订单摘要.text}} == 已确认",
+          then: [
+            {
+              id: "review",
+              type: "call",
+              agent: "b",
+              input: "复核",
+              retry: { max: 0, if: "{{订单摘要}} != {{text}}" },
+              saveAs: "复核",
+            },
+          ],
+        },
+      ],
+      { a: [fauxAssistantMessage("已确认")], b: [fauxAssistantMessage("已确认")] },
+    );
+    expect(result.get("复核")?.text).toBe("已确认");
+  });
+
   it("复用 Driver 时只保存本次尝试输出，旧历史和失败稿不污染重试条件或下游", async () => {
     const agent = makeAgent("main", [
       fauxAssistantMessage("旧历史"),

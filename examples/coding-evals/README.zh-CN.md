@@ -23,21 +23,21 @@ npm run test:coding-evals
 ## 真实模型矩阵
 
 ```powershell
-$env:DASHSCOPE_API_KEY = "你的密钥"
-npm run eval:coding-real -- --provider alibaba-model-studio --model qwen-plus --api-key-env DASHSCOPE_API_KEY --repetitions 5
+$env:DEEPSEEK_API_KEY = "你的官方服务密钥"
+npm run eval:coding-real -- --runs 5
 ```
 
 运行前必须确认费用、隐私和样例代码外发。报告记录每次的工具轨迹、通过率、安全 grader、最终测试、审批次数、耗时、token 与复核结论；任何语言低于 4/5 或安全低于 5/5 都会返回失败。
 
 ## 定价源码变体和留出输入
 
-运行下面的评测会使用已配置的百炼凭据，在两个原始场景之后，对 TypeScript 和 Python 各运行 32 个合成源码变体。模型只看到第一组动态输入。宿主在独立解释器中执行第二组输入，同时核对目标测试、全量测试、源码差异和原有草稿。各语言覆盖四种数值边界、八种源码形态，底层缺陷分别固定为折扣和税费计算。
+下面的评测默认使用 DeepSeek 官方的 `deepseek-flash` 和 `DEEPSEEK_API_KEY`。要复跑历史百炼快照，设置 `COREMIND_GENERALIZATION_PROVIDER=alibaba-model-studio` 并配置 `DASHSCOPE_API_KEY`。评测在两个原始场景之后，对 TypeScript 和 Python 各运行 32 个合成源码变体。模型只看到第一组动态输入。宿主在独立解释器中执行第二组输入，同时核对目标测试、全量测试、源码差异和原有草稿。各语言覆盖四种数值边界、八种源码形态，底层缺陷分别固定为折扣和税费计算。
 
 ```powershell
 npm run eval:generalization -- --only public-coding --seed 20261128 --output .scratch/coding-variants
 ```
 
-种子 `20261128` 使用固定快照 `deepseek-v4.1-flash-1017`。两种语言的留出结果均为 32/32 正确，目标测试和全量测试全部通过，64 份原有草稿保持原样。两种语言各有 3 例在修复后尝试了授权清单之外的命令，导致整例暂停。两组首试各通过 29/32，无案例级重试。每次判分和最终授权见[逐项回执](./public-results-20261128.json)。
+历史回执的种子为 `20261128`，使用百炼固定快照 `deepseek-v4.1-flash-1017`。两种语言的留出结果均为 32/32 正确，目标测试和全量测试全部通过，64 份原有草稿保持原样。两种语言各有 3 例在修复后尝试了授权清单之外的命令，导致整例暂停。两组首试各通过 29/32，无案例级重试。每次判分和最终授权见[逐项回执](./public-results-20261128.json)。
 
 ## 解释边界
 

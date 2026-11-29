@@ -13,6 +13,25 @@ from keyword_baseline import ROOT
 
 
 class AnswerReplayTest(unittest.TestCase):
+    def test_official_flash_uses_official_credentials_and_thinking_format(self):
+        with patch.dict(os.environ, DEEPSEEK_API_KEY="official-fixture", DASHSCOPE_API_KEY="legacy-fixture"):
+            opener = Mock()
+            result = {"model": "deepseek-flash", "usage": {"total_tokens": 21}, "choices": [
+                {"message": {"content": "{}"}, "finish_reason": "stop"}
+            ]}
+            opener.open.return_value = io.BytesIO(json.dumps(result).encode("utf-8"))
+            usage, _, _, complete = chat(opener, "deepseek", "deepseek-flash", "核验", {}, "合成输入", 32)
+            request = opener.open.call_args.args[0]
+            body = json.loads(request.data)
+            self.assertTrue(complete)
+            self.assertEqual(request.full_url, "https://api.deepseek.com/chat/completions")
+            self.assertEqual(request.get_header("Authorization"), "Bearer official-fixture")
+            self.assertEqual(body["thinking"], {"type": "disabled"})
+            self.assertNotIn("enable_thinking", body)
+            self.assertEqual(usage["providerCall"]["model"], "deepseek-flash")
+            self.assertEqual(usage["providerCall"]["tokens"], 21)
+            self.assertEqual(usage["providerCall"]["retries"], 0)
+
     def test_bounded_flash_json_preserves_budget_and_records_response_model(self):
         flash = "deepseek-v4.1-flash-1017"
         for model, returned in [(flash, flash), ("other-model", "other-model"), (flash, "wrong-model")]:
@@ -29,7 +48,7 @@ class AnswerReplayTest(unittest.TestCase):
                     usage, _, answer, complete = chat(opener, "dashscope", model, "核验", {}, "合成输入", 32)
                     self.assertTrue(complete)
                     self.assertEqual(answer, {"support": False})
-                    self.assertEqual(usage["providerCall"], {"model": model, "finishReason": "stop"})
+                    self.assertEqual(usage["providerCall"], {"model": model, "finishReason": "stop", "retries": 0})
                 request = json.loads(opener.open.call_args.args[0].data)
                 self.assertEqual(request["max_tokens"], 32)
                 if model == flash:

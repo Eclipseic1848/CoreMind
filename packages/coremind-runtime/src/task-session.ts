@@ -588,6 +588,9 @@ export class TaskSession {
         assertActive(controller.signal);
         if (state.pendingRunId && !succeeded) throw failure("task_run_failed", "Run 未成功");
         if (
+          transition === null ||
+          typeof transition !== "object" ||
+          Array.isArray(transition) ||
           Object.keys(transition).some(
             (key) =>
               !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key),

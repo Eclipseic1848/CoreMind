@@ -26,7 +26,7 @@ PROVIDERS = {
     "deepseek": (
         "https://api.deepseek.com/chat/completions",
         "DEEPSEEK_API_KEY",
-        "deepseek-chat",
+        "deepseek-flash",
     ),
 }
 GEN_SYSTEM = (
@@ -111,6 +111,7 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
             raise ValueError(f"{key_env} 未配置")
         # 此快照的推理会耗尽短 JSON 校验的输出额度；其余模型保留各自的默认设置。
         bounded_flash = provider == "dashscope" and model == "deepseek-v4.1-flash-1017"
+        official_flash = provider == "deepseek" and model == "deepseek-flash"
         request = urllib.request.Request(
             url,
             data=json.dumps(
@@ -124,6 +125,7 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
                     "max_tokens": num_predict,
                     "response_format": {"type": "json_object"},
                     **({"enable_thinking": False} if bounded_flash else {}),
+                    **({"thinking": {"type": "disabled"}} if official_flash else {}),
                 },
                 ensure_ascii=False,
             ).encode("utf-8"),
@@ -147,9 +149,10 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
             raise ValueError("服务返回的模型与指定的 DeepSeek Flash 快照不一致")
         raw = choice["message"].get("content") or ""
         complete = choice.get("finish_reason") != "length"
-        usage = {
-            **(result.get("usage") or {}),
-            "providerCall": {"model": result.get("model"), "finishReason": choice.get("finish_reason")},
+        usage = dict(result.get("usage") or {})
+        usage["providerCall"] = {
+            "model": result.get("model"), "finishReason": choice.get("finish_reason"), "retries": attempt,
+            **({"tokens": usage["total_tokens"]} if "total_tokens" in usage else {}),
         }
     try:
         response = json.loads(raw)

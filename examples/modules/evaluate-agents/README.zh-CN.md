@@ -50,13 +50,13 @@ npm run eval:generalization -- --seed 20261126 --output .scratch/generalization-
 
 单项重跑的回执写入指定输出目录的 `only-<套件名>/`，可与全量报告同时保留。比较两次实测时使用独立输出目录。
 
-在环境中设置 `DASHSCOPE_API_KEY`，追加 `--public` 可通过阿里云百炼运行固定公网快照 `deepseek-v4.1-flash-1017`。仅跑知识生成可选 `--only public-knowledge`。40 道题使用仓库合成资料，按正确回答含引用、或无依据时主动拒答计分，结果保存在 `public-knowledge.json`。本地 BGE-M3 权重只负责检索。
+在环境中设置 `DEEPSEEK_API_KEY`，追加 `--public` 会从 DeepSeek 官方账户调用 `deepseek-flash`。运行前可核对[官方模型与计费](https://api-docs.deepseek.com/quick_start/pricing/)。如需复跑过去的百炼实验，显式设置 `COREMIND_GENERALIZATION_PROVIDER=alibaba-model-studio` 和对应渠道的凭据。仅跑知识生成可选 `--only public-knowledge`。40 道题使用仓库合成资料，按正确回答含引用、或无依据时主动拒答计分，结果保存在 `public-knowledge.json`。本地 BGE-M3 权重只负责检索。
 
 公网黄金业务与编码分别可用 `--only public-business`、`--only public-coding` 重跑。全部运行可使用 `npm run eval:generalization -- --public --seed 20261126 --output .scratch/generalization-eval`。这些选项会向所选公网服务发送合成测试，并使用该账户的调用额度。
 
 ### 对照 Loop 的文本验证与宿主验证
 
-使用固定公网快照时，下列命令将同一批 32 个合成任务分别交给文本验证器和宿主独立判据。两组保持相同的修复次数、迭代上限和模型预算。每轮的原任务、候选、脱敏后的验证原文、独立判断和终态保存在 `loop-comparison.json`，逐例回执另存于 `text/receipts` 和 `host/receipts`。
+下列命令使用所选公网渠道，将同一批 32 个合成任务分别交给文本验证器和宿主独立判据。两组保持相同的修复次数、迭代上限和模型预算。每轮的原任务、候选、脱敏后的验证原文、独立判断和终态保存在 `loop-comparison.json`，逐例回执另存于 `text/receipts` 和 `host/receipts`。
 
 ```powershell
 npm run build
@@ -122,7 +122,7 @@ try {
 }
 ```
 
-业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。在 `durable-generalization.mjs` 注册该定义，生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
+业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。在 `durable-generalization.mjs` 注册该定义，并在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
 
 YAML 的 `prompt`、`call`、`parallel`、`if`、`switch` 是配置语言内置节点。可先组合现有节点实现业务流程。要扩展节点语法，应同步更新递归配置 schema、步骤遍历、Orchestrator 执行分派和 `workflow-generalization.mjs`。条件运算符 `==`、`!=`、`contains` 写在模板中，插值结果作为操作数。新 Golden 业务样本及其业务断言放在 `business-generalization.mjs`。
 
