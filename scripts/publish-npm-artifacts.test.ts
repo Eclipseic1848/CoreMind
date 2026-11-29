@@ -104,6 +104,10 @@ function withRegistry(
   const bundle = mkdtempSync(path.join(tmpdir(), "coremind-npm-preflight-"));
   const log = path.join(bundle, "calls");
   const fake = path.join(bundle, "registry.mjs");
+  // Windows 子进程环境不区分变量名大小写，先移除 npm 父进程注入的同名入口。
+  const childEnv = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => name.toLowerCase() !== "npm_execpath"),
+  );
   try {
     writeFileSync(
       path.join(bundle, "release-manifest.json"),
@@ -148,7 +152,7 @@ if (process.env.COREMIND_TEST_REGISTRY_SCENARIO === "conflict" && subject.starts
           {
             encoding: "utf8",
             env: {
-              ...process.env,
+              ...childEnv,
               npm_execpath: fake,
               COREMIND_TEST_REGISTRY_LOG: log,
               COREMIND_TEST_REGISTRY_SCENARIO: scenario,
