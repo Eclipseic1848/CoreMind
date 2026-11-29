@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,7 @@ import {
   assertCertificationAuthentication,
   assertCertificationSucceeded,
   certificationChildBudget,
+  certificationEvidenceFilename,
   checkCertificationChildRun,
   classifyCertificationApprovalRejection,
   createCertificationEvidence,
@@ -265,8 +266,7 @@ try {
   const evidenceJson = `${JSON.stringify(evidence, null, 2)}\n`;
   await assertSecretsAbsent(certificationRoot, [originalKey, "invalid-coremind-certification-key"]);
   assertSecretsAbsentFromText(evidenceJson, [originalKey, "invalid-coremind-certification-key"]);
-  const date = testedAt.slice(0, 10);
-  const evidenceFile = `${providerId}-${version}-${date}.json`;
+  const evidenceFile = certificationEvidenceFilename(evidence);
   const output = path.join(root, "docs", "providers", "evidence", evidenceFile);
   await mkdir(path.dirname(output), { recursive: true });
   const ledgerPath = path.join(root, "docs", "providers", "certifications.json");
@@ -280,6 +280,13 @@ try {
   assertSecretsAbsentFromText(ledgerJson, [originalKey, "invalid-coremind-certification-key"]);
   await writeFile(output, evidenceJson, "utf8");
   await writeFile(ledgerPath, ledgerJson, "utf8");
+  if (process.env.GITHUB_OUTPUT) {
+    await appendFile(
+      process.env.GITHUB_OUTPUT,
+      `evidence_path=docs/providers/evidence/${evidenceFile}\n`,
+      "utf8",
+    );
+  }
   console.log(
     `Provider 真实认证通过：${providerId}/${model}，证据：${path.relative(root, output)}`,
   );

@@ -402,7 +402,7 @@ jobs:
           subject-path: release-artifacts/**/*
 
   registry-preflight:
-    name: Check all PyPI wheel identities
+    name: Check all public registry artifacts
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -422,10 +422,11 @@ jobs:
           name: coremind-release-bundle
           path: release-artifacts
 
-      - name: 核对全部 Python 发布物的摘要和公开版本
+      - name: 核对全部发布物的摘要和公开版本
         run: |
           (cd release-artifacts && sha256sum --check SHA256SUMS.txt)
           node scripts/verify-pypi-artifact.mjs release-artifacts
+          node scripts/publish-npm-artifacts.mjs --preflight release-artifacts
 
   npm:
     needs: [build, registry-preflight]

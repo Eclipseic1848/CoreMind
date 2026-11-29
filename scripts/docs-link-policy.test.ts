@@ -1,8 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  englishModuleSearchSections,
-  moduleDocumentationLink,
+  localizedDocumentationLink,
+  movedEnglishSearchSections,
 } from "../docs/.vitepress/module-routes.mjs";
 import { rewriteDocumentationLink } from "./docs-link-policy.mjs";
 
@@ -46,22 +46,22 @@ describe("文档站仓库链接策略", () => {
   it("把英文模块及交叉链接送到正确语言的路由", () => {
     const page = "en/modules/manage-memory/SOP.en.md";
     expect(
-      moduleDocumentationLink("../../modules/README.en.md", "en/guide/01-quickstart.md", root),
+      localizedDocumentationLink("../../modules/README.en.md", "en/guide/01-quickstart.md", root),
     ).toBe("/en/modules/README.en.md");
-    expect(moduleDocumentationLink("../manage-knowledge/SOP.en.md#acceptance", page, root)).toBe(
+    expect(localizedDocumentationLink("../manage-knowledge/SOP.en.md#acceptance", page, root)).toBe(
       "/en/modules/manage-knowledge/SOP.en.md#acceptance",
     );
-    expect(moduleDocumentationLink("./SOP.zh-CN.md", page, root)).toBe(
+    expect(localizedDocumentationLink("./SOP.zh-CN.md", page, root)).toBe(
       "/modules/manage-memory/SOP.zh-CN.md",
     );
-    expect(moduleDocumentationLink("../../../docs/release/RC-ACCEPTANCE.en.md", page, root)).toBe(
-      "/release/RC-ACCEPTANCE.en.md",
-    );
-    expect(moduleDocumentationLink("module.yaml", page, root)).toBe(
+    expect(
+      localizedDocumentationLink("../../../docs/release/RC-ACCEPTANCE.en.md", page, root),
+    ).toBe("/en/release/RC-ACCEPTANCE.en.md");
+    expect(localizedDocumentationLink("module.yaml", page, root)).toBe(
       "https://github.com/Eclipseic1848/CoreMind/blob/main/docs/modules/manage-memory/module.yaml",
     );
     expect(
-      moduleDocumentationLink(
+      localizedDocumentationLink(
         "../../../examples/modules/manage-memory/README.en.md#usage",
         page,
         root,
@@ -71,10 +71,25 @@ describe("文档站仓库链接策略", () => {
     );
   });
 
+  it.each([
+    "providers/README.en",
+    "release/RC-ACCEPTANCE.en",
+    "migrations/2.1-to-2.2.en",
+    "roadmap.en",
+  ])("为 %s 保留旧链接并绑定英文索引", (page) => {
+    expect(localizedDocumentationLink(`/${page}#anchor`, "en/index.md", root)).toBe(
+      `/en/${page}#anchor`,
+    );
+    const docs = path.join(root, "docs");
+    expect(movedEnglishSearchSections(docs, path.join(docs, `en/${page}.md`))).toEqual([
+      expect.objectContaining({ text: expect.any(String) }),
+    ]);
+  });
+
   it("为动态英文模块索引源正文，并保留中文页面默认索引", () => {
     const docs = path.join(root, "docs");
     expect(
-      englishModuleSearchSections(docs, path.join(docs, "en/modules/manage-memory/SOP.en.md")),
+      movedEnglishSearchSections(docs, path.join(docs, "en/modules/manage-memory/SOP.en.md")),
     ).toEqual([
       expect.objectContaining({
         titles: ["Long-term memory development SOP"],
@@ -82,7 +97,7 @@ describe("文档站仓库链接策略", () => {
       }),
     ]);
     expect(
-      englishModuleSearchSections(docs, path.join(docs, "modules/manage-memory/SOP.zh-CN.md")),
+      movedEnglishSearchSections(docs, path.join(docs, "modules/manage-memory/SOP.zh-CN.md")),
     ).toBeUndefined();
   });
 });

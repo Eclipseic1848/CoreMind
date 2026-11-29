@@ -54,6 +54,21 @@ describe("Provider 认证矩阵", () => {
     expect(matrix.providers[0]?.testedCommit).toBe("a".repeat(40));
     expect(matrix.providers[0]?.runtimeArtifactSha256).toBe("b".repeat(64));
     expect(matrix.summary.certified).toBe(1);
+    const olderExact = buildProviderMatrix({
+      ...input,
+      certifications: [
+        ...input.certifications,
+        {
+          ...input.certifications[0],
+          runtimeDigest: `sha256:${"d".repeat(64)}`,
+          evidence: "artifacts/providers/later.json",
+        },
+      ],
+    });
+    expect(olderExact.providers[0]).toMatchObject({
+      status: "certified",
+      evidence: "artifacts/providers/alpha.json",
+    });
     const changed = buildProviderMatrix({
       ...input,
       targetRuntimeDigest: `sha256:${"d".repeat(64)}`,

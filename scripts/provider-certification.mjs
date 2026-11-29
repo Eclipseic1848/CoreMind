@@ -675,7 +675,27 @@ export function createCertificationEvidence({
   };
 }
 
-/** 以 Provider 和版本为唯一键更新认证台账，避免同一候选出现互相矛盾的记录。 */
+export function certificationEvidenceFilename(evidence) {
+  const identity = JSON.stringify([
+    evidence.commit,
+    evidence.candidateArtifactSha256,
+    evidence.artifactManifestDigest,
+  ]);
+  const digest = createHash("sha256").update(identity, "utf8").digest("hex");
+  return `${evidence.provider}-${evidence.version}-${digest}.json`;
+}
+
+export function matchesCertificationCandidate(record, evidence) {
+  return (
+    record.id === evidence.provider &&
+    record.version === evidence.version &&
+    record.commit === evidence.commit &&
+    record.candidateArtifactSha256 === evidence.candidateArtifactSha256 &&
+    record.artifactManifestDigest === evidence.artifactManifestDigest
+  );
+}
+
+/** 同一候选的复验替换原记录，其他候选证据继续保留。 */
 export function upsertCertificationRecord(ledger, evidence, evidenceUrl) {
   if (ledger?.schemaVersion !== 2 || !Array.isArray(ledger.certifications)) {
     throw new Error("Provider 认证台账格式无效");
@@ -697,9 +717,7 @@ export function upsertCertificationRecord(ledger, evidence, evidenceUrl) {
     ...ledger,
     updatedAt: evidence.testedAt.slice(0, 10),
     certifications: [
-      ...ledger.certifications.filter(
-        (item) => !(item.id === record.id && item.version === record.version),
-      ),
+      ...ledger.certifications.filter((item) => !matchesCertificationCandidate(item, evidence)),
       record,
     ],
   };

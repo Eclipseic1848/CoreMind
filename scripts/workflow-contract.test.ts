@@ -322,7 +322,8 @@ describe("GitHub Actions 收口合同", () => {
       (step: { name?: string }) => step.name === "保存 Provider 认证证据",
     );
     expect(evidenceUpload.uses).toContain("actions/upload-artifact@");
-    expect(evidenceUpload.with.path).toContain("docs/providers/evidence/*.json");
+    expect(evidenceUpload.with.path).toContain("steps.certify.outputs.evidence_path");
+    expect(evidenceUpload.with.path).not.toContain("*.json");
     expect(evidenceUpload.with.path).toContain("docs/providers/certifications.json");
     expect(providerCommands).toContain("COREMIND_JOB_STARTED_EPOCH");
     expect(providerCommands).toContain("GITHUB_STEP_SUMMARY");
@@ -593,6 +594,9 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
     expect(preflight.permissions).toEqual({ contents: "read" });
     expect(preflight.steps.map((step: { run?: string }) => step.run ?? "").join("\n")).toContain(
       "node scripts/verify-pypi-artifact.mjs release-artifacts",
+    );
+    expect(JSON.stringify(preflight.steps)).toContain(
+      "node scripts/publish-npm-artifacts.mjs --preflight release-artifacts",
     );
     expect(workflow.jobs.npm.needs).toContain("registry-preflight");
     const pypi = workflow.jobs.pypi;

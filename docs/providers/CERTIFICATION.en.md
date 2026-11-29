@@ -67,3 +67,6 @@ Failed-run usage is `partial` or `unknown`, with missing values recorded as `nul
 ## Revocation
 
 Evidence must include provider, model, CoreMind version, candidate commit, Runtime and candidate-package digests, date, platform, every check, synthetic long-context size, parent/child result, cancellation convergence, zero-retry redacted usage, and a reviewable link. Downgrade certification when a current check is missing, an API changes incompatibly, a default model is retired, a live regression fails, a security issue is found, or no retest occurred across a major version. Repeat the complete procedure before restoring certification.
+
+
+Each candidate has its own evidence link, including candidates with the same provider and version. Re-certifying a candidate updates its record while keeping evidence for other candidates. The candidate workflow uploads the evidence for the current run and the ledger.
