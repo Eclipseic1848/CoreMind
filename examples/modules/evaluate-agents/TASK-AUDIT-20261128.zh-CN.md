@@ -73,7 +73,11 @@ GitHub 用仓库级 `DEEPSEEK_API_KEY` 向官方目录核对 `deepseek-flash`，
 
 **官方原始 YAML 合计 3/8（37.5%）**。订单未找到及研究建议两题通过独立业务判据、原规则失败。合同的风险裁决和 Loop 的最终候选未达业务要求。Python 编码一致性另有一项失败。离线 100% 的保持目标已达到，真实模型的 100% 目标尚未达到。历史百炼快照是另一渠道和采样，不能把成绩变化归因于本轮代码。
 
+原始 Loop 具体展示了逐题特化。用户输入只有「修复候选结果」，验证 Agent 的配置把成功绑定到固定字面量 `candidate-fixed`，修复 Agent 收到的是候选和通过 / 失败反馈。这个原例可以回归控制流，但无法用来估计未知业务任务的修复能力。另测的 32 个 Loop 变体向执行者提供排序要求，由宿主独立计算正确结果。[原始场景](../../golden/verified-repair-loop/evals/scenarios.yaml) · [原始验证与修复配置](../../golden/verified-repair-loop/coremind.yaml)
+
 四组共记录 **1,343,178 tokens**。这是执行回执的用量合计，实际扣款以 DeepSeek 官方账单为准。首跑保留原格式的 304 条脱敏结果。作业回收了含模型原文的临时目录，公开结果没有逐题耗时、详细终止原因和文本 Loop 的逐轮判定。随后更新[脱敏报告导出器](./public-run-report.mjs)，以已保存的历史原始回执和离线断言验证新格式的诊断字段，本轮首跑成绩保留原值。
+
+提交 `f646b9a` 的 Windows 和 Ubuntu 工程 CI 均成功。后续报告导出器变更在本地通过 17 项评测回归，文档通过 UTF-8 与链接审计。Worker、Python 清单和供应商矩阵记录相同的实际构建摘要。[双平台工程 CI](https://github.com/Eclipseic1848/CoreMind/actions/runs/46234314405)
 
 ## 6. 通用性与扩展
 
