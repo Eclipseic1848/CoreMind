@@ -35,7 +35,7 @@ The [npm workspaces](packages/) contain the TypeScript SDK (`coremind`), CLI/TUI
 2. Add a failing regression test or an executable acceptance test.
 3. Implement the smallest change that satisfies it.
 4. Update bilingual documentation, SOPs, Skills, examples, and changelogs when behavior changes.
-5. When a phase gate completes, review the README, Code of Conduct, contributing guide, MIT License, security policy, and GitHub About. Update only facts, processes, or contact details that changed, and record reviewed items that need no edit.
+5. When changing evaluations, preserve the original cases, scoring rules and receipts. Version new criteria separately and record the sample scope, pass rate, failed case IDs and evidence sources. [Evaluation and extension guide](examples/modules/evaluate-agents/README.en.md)
 6. Run the regression first, then the checks below that cover the change.
 7. Review the diff for debug output, temporary files, secrets, and workstation paths.
 8. Open a pull request and complete every relevant template field.

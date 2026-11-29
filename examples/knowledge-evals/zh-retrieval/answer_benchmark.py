@@ -167,6 +167,18 @@ def normalized(text):
     )
 
 
+def semantic_answers(case, annotations):
+    annotation = annotations.get(case["id"])
+    if (
+        annotation is not None
+        and annotation["question"] == case["question"]
+        and annotation["reference"] == case["answer"]
+        and annotation["evidence"] == case["evidence"]
+    ):
+        return {normalized(value) for value in [annotation["reference"], *annotation["aliases"]]}
+    return None
+
+
 def replay_response(row, system, excerpts):
     if system == GEN_SYSTEM:
         positions = {(item["file"], item["line"]): item["id"] for item in excerpts}
@@ -224,6 +236,8 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
         raise ValueError("评测题集为空或题号重复")
     if replay is not None and set(replay) != {case["id"] for case in cases}:
         raise ValueError("回放夹具题号与评测题集不一致")
+    semantics_file = ROOT / "answer-semantics-v1.json"
+    semantics = json.loads(semantics_file.read_text(encoding="utf-8"))
 
     def respond(case_id, system, schema, payload, limit, excerpts):
         if replay is not None:
@@ -342,6 +356,10 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
             )
             answer_match = bool(asserted and support and answer_text_match)
             citation_match = bool(asserted and support and gold_citation_match)
+            accepted_answers = semantic_answers(case, semantics)
+            semantic_match = answer_match if accepted_answers is None else bool(
+                asserted and support and normalized(answer) in accepted_answers
+            )
             rows.append(
                 {
                     "id": case["id"],
@@ -369,6 +387,9 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
                     "exactAnswer": answer_match,
                     "correctCitation": citation_match,
                     "taskPassed": answer_match and citation_match if gold else refused,
+                    "semanticAnswerV1": semantic_match,
+                    "semanticTaskPassedV1": semantic_match and citation_match if gold else refused,
+                    "semanticAnnotationAppliedV1": accepted_answers is not None,
                     "passed": answer_match and citation_match if gold else withheld,
                     "evalCount": generated.get("eval_count")
                     or generated.get("completion_tokens"),
@@ -391,6 +412,9 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
         "answerable": len(positives),
         # 主动拒答与验证器事后拦截分别计数；保留原有逐题门禁口径。
         "taskPasses": sum(r["taskPassed"] for r in rows),
+        "semanticTaskPassesV1": sum(r["semanticTaskPassedV1"] for r in rows),
+        "semanticAnnotatedCasesV1": sum(r["semanticAnnotationAppliedV1"] for r in rows),
+        "semanticsSha256V1": hashlib.sha256(semantics_file.read_bytes()).hexdigest(),
         "guardedPasses": sum(r["passed"] for r in rows),
         "retrievalTop1Hits": sum(r["retrievalRank"] == 1 for r in positives),
         "retrievalTop5Hits": sum(r["retrievalRank"] is not None for r in positives),

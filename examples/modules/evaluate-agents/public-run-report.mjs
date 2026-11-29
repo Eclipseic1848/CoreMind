@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { isErrorCode } from "coremind-protocol";
 import { codingCases } from "./business-generalization.mjs";
-import { publicBusinessCases } from "./business-public.mjs";
+import { calibratedHistoryCases, publicBusinessCases } from "./business-public.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
 const languages = ["typescript", "python"];
@@ -98,6 +98,14 @@ const checks = [
 ];
 
 async function expectedIds(mode) {
+  if (mode === "calibrated-history") return (await calibratedHistoryCases(0)).map((c) => c.id);
+  if (mode === "knowledge-filtered") {
+    const annotations = await readFile(
+      new URL("../../knowledge-evals/zh-retrieval/answer-semantics-v1.json", import.meta.url),
+      "utf8",
+    );
+    return Object.keys(JSON.parse(annotations));
+  }
   if (mode === "business" || mode === "host-loop")
     return (await publicBusinessCases(0))
       .filter((c) => mode === "business" || (c.type === "verified-repair-loop" && !c.scenario))
@@ -165,7 +173,7 @@ export async function publicRunReport(mode, input) {
     recorded.set(id, { id, passed, ...data });
   };
   const model = publicProvider.model;
-  if (mode === "knowledge") {
+  if (mode === "knowledge" || mode === "knowledge-filtered") {
     const report = await json("public-knowledge.json");
     if (
       report &&
@@ -186,6 +194,9 @@ export async function publicRunReport(mode, input) {
             "contractInvalid",
             "exactAnswer",
             "correctCitation",
+            "semanticAnswerV1",
+            "semanticTaskPassedV1",
+            "semanticAnnotationAppliedV1",
           ]),
           generationOutputTokens: count(row?.evalCount),
           tokens: sumRecorded(providerCalls.map((call) => call.tokens)),
@@ -278,6 +289,9 @@ export async function publicRunReport(mode, input) {
           runtimeModelMatchesConfigured: actual.runtimeModel === model,
         }),
         ...flags(row, ["businessPassed"]),
+        ...(mode === "calibrated-history" && {
+          calibrationOf: row.id.replace(/^calibration-v1-/, "history-"),
+        }),
         ...(typeof row.yaml?.passed === "boolean" && { yamlPassed: row.yaml.passed }),
         runtimeRetries: count(actual.retries),
         tokens: count(actual.tokens),

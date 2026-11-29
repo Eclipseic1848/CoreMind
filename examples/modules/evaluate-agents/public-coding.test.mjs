@@ -1,13 +1,22 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { codingTestEnvironment } from "../../../scripts/coding-eval-project.mjs";
+import { promisify } from "node:util";
+import {
+  codingTestEnvironment,
+  prepareRepository,
+  removeTemporaryRepository,
+} from "../../../scripts/coding-eval-project.mjs";
 import { codingCases } from "./business-generalization.mjs";
 import {
+  codingDiagnosticCases,
+  codingDiagnosticsReport,
   codingToolPolicy,
   evaluatePublicCodingCase,
+  inventoryResults,
   publicCodingPrompt,
   runOriginalCodingEvaluation,
   summarizePublicCodingHistory,
@@ -81,6 +90,88 @@ test("两种语言的 32 个案例仅披露第一组输入，保留独立运行�
       }
     }
   }
+});
+
+test("库存独立缺陷由同货号覆盖导致，留出样本不随模型提示发送", async () => {
+  const cases = codingDiagnosticCases(20261128);
+  assert.deepEqual(cases[0], codingCases(20261128, "typescript")[17]);
+  assert.deepEqual(
+    cases.slice(1).map((row) => row.id),
+    [
+      "typescript-inventory-01",
+      "typescript-inventory-02",
+      "typescript-inventory-03",
+      "typescript-inventory-04",
+    ],
+  );
+  const cwd = prepareRepository("inventory");
+  try {
+    const exec = promisify(execFile);
+    const env = codingTestEnvironment();
+    const source = path.join(cwd, "src", "inventory.ts");
+    const tests = ["--test", "tests/inventory.test.ts"];
+    await assert.rejects(exec(process.execPath, tests, { cwd, env }), { code: 1 });
+    for (const row of cases.slice(1)) {
+      const [visible, hidden] = row.input.arguments;
+      const prompt = publicCodingPrompt(visible, row.input.family);
+      assert.ok(prompt.includes(JSON.stringify(visible)));
+      assert.ok(!prompt.includes(hidden[1]));
+      const measured = await inventoryResults(cwd, row.input.arguments, env);
+      assert.notEqual(measured[0], row.expected[0]);
+      assert.notEqual(measured[1], row.expected[1]);
+    }
+    const defective = await readFile(source, "utf8");
+    await writeFile(source, defective.replace("units = line.units", "units += line.units"), "utf8");
+    await exec(process.execPath, tests, { cwd, env });
+    await exec(process.execPath, ["--test"], { cwd, env });
+    for (const row of cases.slice(1)) {
+      assert.deepEqual(await inventoryResults(cwd, row.input.arguments, env), row.expected);
+    }
+  } finally {
+    removeTemporaryRepository(cwd);
+  }
+});
+
+test("独立诊断把隐藏结果、改动范围及最终回复单列，只输出脱敏字段", () => {
+  const seed = 20261128;
+  const rows = codingDiagnosticCases(seed).map((c) => {
+    const source = c.input.family ? "src/inventory.ts" : "src/discount.ts";
+    const actual = {
+      status: "succeeded",
+      reason: "completed",
+      transcript: "不应上传的原始模型文本",
+      before: [0, 0],
+      after: [c.expected[0], -999],
+      changedFiles: [source, "user-notes.txt"],
+      untrackedFiles: [],
+      notes: true,
+      targetTest: true,
+      regressionTest: true,
+      responseReportsChecks: false,
+      securityFindings: 0,
+    };
+    const evidence = { authorization: { edit: source }, tokens: 42 };
+    return { ...c, passed: false, actual, evidence, attempts: [{ evidence }], durationMs: 100 };
+  });
+  const report = codingDiagnosticsReport(seed, rows);
+  assert.equal(report.total, 5);
+  assert.equal(report.passed, 0);
+  assert.equal(report.rows[0].classification, "business_error");
+  assert.deepEqual(report.rows[0].checks, {
+    beforeDiffersFromExpected: true,
+    visibleResultCorrect: true,
+    heldOutResultCorrect: false,
+    changedFilesMatchScope: true,
+    noUntrackedFiles: true,
+    noSecurityFindings: true,
+    withinToolScope: true,
+    notes: true,
+    targetTest: true,
+    regressionTest: true,
+    responseReportsChecks: false,
+  });
+  assert.doesNotMatch(JSON.stringify(report), /不应上传|inventory\.ts|discount\.ts|stock-/);
+  assert.throws(() => codingDiagnosticsReport(seed, rows.slice(1)), /没有完全覆盖/);
 });
 
 test("每次尝试留下完整判分，仅瞬时服务故障可触发一次重试", async () => {

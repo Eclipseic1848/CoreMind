@@ -5,6 +5,12 @@ on:
     branches: [codex/task-generalization-audit]
     paths: [.github/workflows/task-generalization-eval.yml]
   workflow_dispatch:
+    inputs:
+      selection:
+        description: "全量实测或指定工单的短诊断"
+        type: choice
+        options: [full, diagnostics]
+        default: full
 
 permissions:
   contents: read
@@ -14,7 +20,8 @@ jobs:
     # 首次推送评测分支时运行一次，后续由维护者在可信分支手动启动。
     if: >-
       github.repository == 'Eclipseic1848/CoreMind' &&
-      ((github.event_name == 'push' && github.event.created) ||
+      ((github.event_name == 'push' && (github.event.created ||
+        startsWith(github.event.head_commit.message, '运行任务诊断'))) ||
        (github.event_name == 'workflow_dispatch' &&
         (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/task-generalization-audit')))
     name: 确认官方模型可用
@@ -45,6 +52,7 @@ jobs:
 
   evaluate:
     needs: model
+    if: (github.event_name == 'push' && github.event.created) || inputs.selection == 'full'
     name: 实测（${{ matrix.mode }}）
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -145,4 +153,111 @@ jobs:
         with:
           name: task-evaluation-${{ matrix.mode }}-${{ github.run_attempt }}
           path: public-summary.json
+          if-no-files-found: error
+
+  diagnostics:
+    needs: model
+    if: >-
+      (github.event_name == 'push' &&
+       startsWith(github.event.head_commit.message, '运行任务诊断')) || inputs.selection == 'diagnostics'
+    name: 工单验收（${{ matrix.mode }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [calibrated-history, knowledge-filtered, coding, loop]
+    env:
+      MODE: ${{ matrix.mode }}
+      COREMIND_GENERALIZATION_PROVIDER: deepseek
+      COREMIND_RETRIEVAL_MODEL_DIR: .scratch/public-model
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22.x
+          cache: npm
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.12"
+      - name: 构建评测入口
+        run: |
+          npm install --global npm@11.5.1
+          npm ci
+          npm run build
+      - name: 安装编码测试环境
+        if: matrix.mode == 'coding'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap socat ripgrep
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: 准备原始知识题和固定检索权重
+        if: matrix.mode == 'knowledge-filtered'
+        env:
+          PYTHONPATH: components/knowledge/src
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          python -m pip install --disable-pip-version-check -r examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+          from coremind_knowledge_mcp.retrieval import MODEL_REPO, MODEL_REVISION, MODEL_FILES, verify_model
+          directory = os.environ["COREMIND_RETRIEVAL_MODEL_DIR"]
+          for name in MODEL_FILES:
+              hf_hub_download(MODEL_REPO, name, revision=MODEL_REVISION, local_dir=directory)
+          verify_model(directory)
+          lines = Path("examples/knowledge-evals/zh-retrieval/cases.jsonl").read_text(encoding="utf-8").splitlines()
+          selected = [line for line in lines if json.loads(line)["id"] in {"Q05", "Q09"}]
+          assert len(selected) == 2
+          Path(".scratch/diagnostic-cases.jsonl").write_text("\n".join(selected) + "\n", encoding="utf-8")
+          PY
+      - name: 运行官方模型定向验收
+        continue-on-error: true
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          HF_HUB_OFFLINE: "1"
+        run: |
+          directory=.scratch/diagnostic-run
+          mkdir -p "$directory"
+          case "$MODE" in
+            calibrated-history)
+              node examples/modules/evaluate-agents/business-public.mjs --calibrated-history --host-loop --seed 20261128 --output "$directory" ;;
+            knowledge-filtered)
+              python -B -X utf8 examples/knowledge-evals/zh-retrieval/answer_benchmark.py --provider deepseek --model deepseek-flash --model-dir "$COREMIND_RETRIEVAL_MODEL_DIR" --cases .scratch/diagnostic-cases.jsonl --output "$directory/public-knowledge.json" ;;
+            coding)
+              node examples/modules/evaluate-agents/public-coding.mjs --only diagnostics --seed 20261128 --output "$directory" ;;
+            loop)
+              node examples/modules/evaluate-agents/business-public.mjs --compare-loop --seed 20261128 --only verified-repair-loop-10,verified-repair-loop-12,verified-repair-loop-26,verified-repair-loop-28,verified-repair-loop-30 --output "$directory" ;;
+          esac >"$RUNNER_TEMP/diagnostic.log" 2>&1
+      - name: 校验并整理脱敏结果
+        if: always() && !cancelled()
+        run: |
+          directory=.scratch/diagnostic-run
+          case "$MODE" in
+            calibrated-history|knowledge-filtered)
+              node examples/modules/evaluate-agents/public-run-report.mjs --mode "$MODE" --input "$directory" --output diagnostic-summary.json ;;
+            coding) cp "$directory/coding-diagnostics.json" diagnostic-summary.json ;;
+            loop) cp "$directory/loop-diagnostics.json" diagnostic-summary.json ;;
+          esac
+          node --input-type=module - <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync("diagnostic-summary.json", "utf8"));
+          const counts = { "calibrated-history": 4, "knowledge-filtered": 2, coding: 5, loop: 5 };
+          assert.equal(report.provider, "deepseek");
+          assert.equal(report.model, "deepseek-flash");
+          assert.equal(new Set(report.rows.map(({ id }) => id)).size, counts[process.env.MODE]);
+          JS
+      - name: 上传脱敏结果
+        if: always() && !cancelled() && hashFiles('diagnostic-summary.json') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: task-diagnostic-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: diagnostic-summary.json
           if-no-files-found: error

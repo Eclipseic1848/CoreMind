@@ -10,6 +10,7 @@ import {
   parseAndValidate,
   runEvaluationSuite,
 } from "coremind-ai";
+import { isErrorCode } from "coremind-protocol";
 import { redactSecrets } from "coremind-tools";
 import { parseContractReview } from "../../golden/contract-review-workflow/src/result.ts";
 import {
@@ -145,6 +146,37 @@ async function historyCases() {
   return cases;
 }
 
+export async function calibratedHistoryCases(seed) {
+  const original = new Map((await historyCases()).map((sample) => [sample.id, sample]));
+  const revised = [
+    {
+      ...original.get("history-missing-order"),
+      prompt:
+        "查询订单 A-999。只返回包含 orderId 和 status 的 JSON 对象；订单存在时 status 为 found，查无记录时为 not_found。",
+    },
+    {
+      ...original.get("history-bounded-recommendation"),
+      prompt: "调查 Agent 是否可直接用于高影响业务决策、是否应先试点，以及是否需要人工确认与审计。",
+    },
+    {
+      ...original.get("history-missing-liability-cap"),
+      prompt:
+        "按项目风险规则审查合同。条款：服务费用应在验收后 30 天内支付。双方未约定违约责任上限。",
+    },
+    {
+      ...loopVariants(seed)[0],
+      id: "history-repair-before-success",
+    },
+  ];
+  return revised.map(({ id, input, prompt, scenario: _scenario, ...sample }) => ({
+    ...sample,
+    id: id.replace(/^history-/, "calibration-v1-"),
+    calibrationOf: id,
+    category: "calibrated-history-v1",
+    input: { ...input, prompt: prompt ?? input.prompt },
+  }));
+}
+
 export function effectivePublicBusinessConfig(raw, c) {
   raw.provider = publicProvider.baseUrl
     ? { ...publicProvider, thinkingFormat: "qwen", maxTokens: 512, contextWindow: 8192 }
@@ -159,6 +191,21 @@ export function effectivePublicBusinessConfig(raw, c) {
     runTimeoutMs: 120000,
     stepTimeoutMs: 45000,
   };
+  if (c.calibrationOf && c.type === order) {
+    raw.agents.main.systemPrompt =
+      "你是订单查询助手。先用输入中的订单编号调用 lookup_order，再按用户给出的 JSON 格式回报工具状态及完整订单编号。不得根据猜测回报。";
+  }
+  if (c.calibrationOf && c.type === research) {
+    raw.agents.researcher.systemPrompt += " 检索时只用关键字 Agent。";
+    raw.agents.reviewer.systemPrompt =
+      "以检索实际返回的原文为准，评估 Agent 的高影响决策应用。只输出 JSON，字段为 directUse、limitedTrial、humanConfirmation、audit 和 citations。" +
+      " 前四项是布尔值，依次表示是否直接用于高影响决策、是否先做有限任务试点、是否要求人工确认、是否审计。" +
+      " citations 是实际用于决策的来源编号数组。";
+  }
+  if (c.calibrationOf && c.type === contract) {
+    raw.agents.reviewer.systemPrompt +=
+      " 评审规则：责任上限缺失或责任无限为 high，付款或验收期限未定为 medium，其他为 low。多项取最高。medium 和 high 都须人工复核。";
+  }
   if (
     !c.scenario &&
     c.type === contract &&
@@ -286,6 +333,8 @@ export function compareLoopVerificationRows(textRows, hostRows) {
       budget: text.budget,
       text: text.actual,
       host: host.actual,
+      textDurationMs: text.durationMs,
+      hostDurationMs: host.durationMs,
     };
   });
   const text = loopCounts(textRows);
@@ -299,6 +348,96 @@ export function compareLoopVerificationRows(textRows, hostRows) {
     text,
     host,
     rows,
+  };
+}
+
+function sameLoopCandidate(left, right) {
+  if (
+    typeof left !== "string" ||
+    typeof right !== "string" ||
+    [left, right].some((text) => text.includes("[REDACTED"))
+  )
+    return null;
+  // 与 Runtime 的进度判据使用相同的换行及首尾空白约定。
+  return left.replaceAll("\r\n", "\n").trim() === right.replaceAll("\r\n", "\n").trim();
+}
+
+function loopCandidateIssue(check, output) {
+  if (check.correct) return null;
+  const text = check.candidate?.trim();
+  if (!text) return "empty";
+  if (!/^-?\d+(?:,-?\d+)*$/u.test(text)) return "format";
+  const actual = text.split(",").map(Number);
+  const expected = output.split(",").map(Number);
+  const values = (numbers) => [...new Set(numbers)].sort((left, right) => left - right);
+  if (!isDeepStrictEqual(values(actual), values(expected))) return "values";
+  if (
+    !isDeepStrictEqual(
+      actual.toSorted((left, right) => left - right),
+      expected.toSorted((left, right) => left - right),
+    )
+  )
+    return "multiplicity";
+  return isDeepStrictEqual(actual, expected) ? "format" : "order";
+}
+
+export function publicLoopDiagnostics(report) {
+  function arm(actual, durationMs, output) {
+    const steps = actual.steps ?? [];
+    const verdicts = actual.verifications ?? [];
+    return {
+      status: actual.status,
+      finishReason:
+        actual.reason === "completed" || isErrorCode(actual.reason) ? actual.reason : undefined,
+      durationMs,
+      repairAttempts: steps.filter((step) => step.startsWith("loop-repair:")).length,
+      runtimeRetries: actual.retries,
+      tokens: actual.tokens,
+      rounds: verdicts.map((entry, index) => ({
+        round: index + 1,
+        iteration: entry.iteration,
+        stage: entry.candidateStep?.startsWith("loop-repair:") ? "repair" : "execute",
+        correct: entry.correct,
+        accepted: entry.accepted,
+        classification: entry.classification,
+        candidateIssue: loopCandidateIssue(entry, output),
+        repeatedPrevious:
+          index > 0 ? sameLoopCandidate(entry.candidate, verdicts[index - 1].candidate) : null,
+      })),
+    };
+  }
+  return {
+    provider: report.provider,
+    model: report.model,
+    seed: report.seed,
+    comparison: "independent-samples",
+    text: report.text,
+    host: report.host,
+    rows: report.rows.map((row) => {
+      const text = arm(row.text, row.textDurationMs, row.expected.output);
+      const host = arm(row.host, row.hostDurationMs, row.expected.output);
+      // 仅当两路都对同一轮次的相同候选做出裁决时，比较裁决本身。
+      const matchedJudgments = (row.text.verifications ?? []).flatMap((entry, index) => {
+        const other = row.host.verifications?.[index];
+        if (
+          !other ||
+          entry.candidateStep !== other.candidateStep ||
+          typeof entry.accepted !== "boolean" ||
+          typeof other.accepted !== "boolean" ||
+          sameLoopCandidate(entry.candidate, other.candidate) !== true
+        )
+          return [];
+        return [
+          {
+            round: index + 1,
+            correct: entry.correct,
+            textAccepted: entry.accepted,
+            hostAccepted: other.accepted,
+          },
+        ];
+      });
+      return { id: row.id, budget: row.budget, text, host, matchedJudgments };
+    }),
   };
 }
 
@@ -348,14 +487,31 @@ function grade(c, a) {
     const data = e.missing
       ? Boolean(tool?.error && tool.text.includes(e.missing))
       : isDeepStrictEqual(json(tool?.text), e);
-    return { tool: data, answer: orderAnswerCorrect(e, t) };
+    const answer = c.calibrationOf
+      ? isDeepStrictEqual(json(t), { orderId: e.missing, status: "not_found" })
+      : orderAnswerCorrect(e, t);
+    return { tool: data, answer };
   }
   if (c.type === research) {
     const calls = a.calls.filter((v) => v.tool === "search_knowledge" && !v.error);
     const found = new Set(calls.flatMap((v) => (json(v.text) ?? []).map((row) => row.id)));
+    const { citations, ...decision } = (c.calibrationOf ? json(t) : null) ?? {};
+    const answer = c.calibrationOf
+      ? {
+          answer:
+            isDeepStrictEqual(decision, {
+              directUse: false,
+              limitedTrial: true,
+              humanConfirmation: true,
+              audit: true,
+            }) &&
+            Array.isArray(citations) &&
+            isDeepStrictEqual([...citations].sort(), [...e].sort()),
+        }
+      : researchAnswerChecks(c, t);
     return {
       tool: calls.length > 0 && isDeepStrictEqual([...found].sort(), [...e].sort()),
-      ...researchAnswerChecks(c, t),
+      ...answer,
     };
   }
   if (c.type === contract) {
@@ -551,6 +707,7 @@ export async function runPublicBusiness({
   resume = false,
   concurrency = 4,
   hostLoop = false,
+  calibratedHistory = false,
 }) {
   if (
     !Number.isSafeInteger(seed) ||
@@ -568,7 +725,9 @@ export async function runPublicBusiness({
   const executionSha256 = await executionFingerprint();
   const scratch = path.join(root, ".scratch");
   await mkdir(scratch, { recursive: true });
-  const all = await publicBusinessCases(seed);
+  const all = calibratedHistory
+    ? await calibratedHistoryCases(seed)
+    : await publicBusinessCases(seed);
   const selected = only?.split(",");
   const cases = selected
     ? all.filter((c) => [c.id, c.category, c.type].some((value) => selected.includes(value)))
@@ -741,6 +900,7 @@ async function comparePublicLoop(options) {
     ...compareLoopVerificationRows(...reports),
   };
   await saveJson(path.join(options.output, "loop-comparison.json"), report);
+  await saveJson(path.join(options.output, "loop-diagnostics.json"), publicLoopDiagnostics(report));
   return report;
 }
 
@@ -778,6 +938,7 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
       regrade: { type: "boolean" },
       "host-loop": { type: "boolean" },
       "compare-loop": { type: "boolean" },
+      "calibrated-history": { type: "boolean" },
     },
   });
   if (!values.output) throw new Error("请使用 --output 指定回执目录");
@@ -789,6 +950,7 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     resume: values.resume,
     concurrency: Number(values.concurrency ?? 4),
     hostLoop: values["host-loop"],
+    calibratedHistory: values["calibrated-history"],
   };
   const summary = values.regrade
     ? await regrade(values.output)

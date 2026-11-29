@@ -16,7 +16,12 @@ export function codingTestEnvironment(env = process.env) {
 }
 
 export function prepareRepository(profile) {
-  const id = profile === "typescript" ? "typescript-defect" : "python-defect";
+  const id =
+    profile === "inventory"
+      ? "typescript-inventory"
+      : profile === "typescript"
+        ? "typescript-defect"
+        : "python-defect";
   const projectDir = mkdtempSync(path.join(tmpdir(), `coremind-real-${id}-`));
   cpSync(path.join(repositoryRoot, "examples", "coding-evals", id), projectDir, {
     recursive: true,
