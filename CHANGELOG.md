@@ -4,12 +4,16 @@
 
 [English](CHANGELOG.en.md)
 
-## [2.3.0](https://github.com/Eclipseic1848/CoreMind/compare/v2.2.0...v2.3.0) (2026-11-29)
+## 2.3.0
 
+[2.2 到 2.3 迁移](docs/migrations/2.2-to-2.3.zh-CN.md) · [发布说明](docs/release/notes/v2.3.0.md) · [任务评测报告](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md)
 
-### Bug Fixes
-
-* 修复任务与评测边界并刷新社区说明 ([ade4dfc](https://github.com/Eclipseic1848/CoreMind/commit/ade4dfc46973bdf5af7c24645312a0cfeeaef6a5)), closes [#503](https://github.com/Eclipseic1848/CoreMind/issues/503) [#504](https://github.com/Eclipseic1848/CoreMind/issues/504) [#505](https://github.com/Eclipseic1848/CoreMind/issues/505) [#506](https://github.com/Eclipseic1848/CoreMind/issues/506) [#507](https://github.com/Eclipseic1848/CoreMind/issues/507) [#508](https://github.com/Eclipseic1848/CoreMind/issues/508) [#509](https://github.com/Eclipseic1848/CoreMind/issues/509) [#510](https://github.com/Eclipseic1848/CoreMind/issues/510) [#511](https://github.com/Eclipseic1848/CoreMind/issues/511)
+- 修复会话恢复中的工具历史、文件操作摘要和命令输出归档。拒绝不完整的压缩摘要，宿主审批异常时记录拒绝并阻止工具执行。
+- 工作流支持多语言输出名的跨步骤引用，加载时检查嵌套步骤引用的 Agent。非法持久任务阶段结果返回 `task_checkpoint_invalid` 并保留原检查点。
+- CLI 建项重试保留所选模型供应商，全屏聊天可通过 Ctrl+C 或输入结束退出。Python 同步及异步聊天采用项目默认 Agent，显式指定仍优先，取消异步启动时回收 Worker。
+- 知识、Hindsight 记忆和本体分别更新至 0.1.2。知识目录隔离调用方对象并清理索引旧批次，记忆按库交错返回候选，本体单条记录校验聚焦候选主体。
+- 更新订单与研究判分，拦截泛化评测整类漏跑和重复输入。公开评测默认使用 DeepSeek 官方渠道。原题保留原评分，新增独立的业务校准用例、知识短答语义判据和库存修复题。Loop 脱敏回执记录重复候选、预算耗尽和两路针对同一候选的裁决。
+- 统一核对全部 npm 包的完整性后再上传，并将候选验收与冻结提交、Runtime 摘要对应。
 
 ## 2.2.0
 

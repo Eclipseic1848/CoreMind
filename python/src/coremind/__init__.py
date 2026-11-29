@@ -34,4 +34,4 @@ __all__ = [
     "NotificationHistory",
 ]
 
-__version__ = "2.2.0"  # x-release-please-version
+__version__ = "2.3.0"  # x-release-please-version

@@ -1,6 +1,6 @@
 # Provider Support and Certification Matrix
 
-> Models come from the catalog pinned by this source tree. Certification records in the 2026-11-27 ledger must match target version `2.2.0` and the SHA-256 of the bundled runtime. This page is generated.
+> Models come from the catalog pinned by this source tree. Certification records in the 2026-11-27 ledger must match target version `2.3.0` and the SHA-256 of the bundled runtime. This page is generated.
 
 CoreMind has **43** built-in chat providers and **44** configurable entries including compatibility aliases. **0** entries have complete real-call evidence for the current build. **44** entries await certification.
 

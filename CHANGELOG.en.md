@@ -4,6 +4,17 @@ This file records user-facing changes. Historical release records remain unchang
 
 [简体中文](CHANGELOG.md)
 
+## 2.3.0
+
+[2.2 to 2.3 migration](docs/migrations/2.2-to-2.3.en.md) · [Release notes](docs/release/notes/v2.3.0.md) · [Task evaluation report](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md)
+
+- Fix tool history, file operation summaries and command output archiving during session recovery. Reject incomplete compaction summaries and record a denial when a host approval callback throws.
+- Allow workflow steps to reference multilingual output names and validate Agent references in nested steps during configuration loading. Invalid durable task phase results return `task_checkpoint_invalid` and preserve the previous checkpoint.
+- Preserve the selected model provider when retrying CLI scaffolding. Full-screen chat exits on Ctrl+C or end of input. Both Python chat clients use the project default unless an Agent is specified. Cancelling async startup reaps the Worker.
+- Move the standalone knowledge, Hindsight memory and ontology packages to 0.1.2. Knowledge isolates caller-owned data and clears obsolete index batches, memory interleaves results across banks, and ontology validates a single record against its candidate subject.
+- Update order and research graders and detect missing types or duplicate inputs in generalization evaluation. Public evaluations default to the official DeepSeek service. Original scores retain their criteria. Separate additions include calibrated business tasks, knowledge short-answer semantics and an inventory repair task. Redacted Loop receipts record repeated candidates, exhausted budgets and paired verdicts on identical candidates.
+- Verify the integrity of all npm artifacts before uploading and bind candidate qualification to the frozen commit and Runtime digest.
+
 ## 2.2.0
 
 [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [2.1 to 2.2 migration](docs/migrations/2.1-to-2.2.en.md) · [Strict qualification](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096) · [Public reinstall](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)

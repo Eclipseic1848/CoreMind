@@ -4,15 +4,15 @@ CoreMind helps newcomers and application engineers build reliable business agent
 
 This public roadmap describes product boundaries and intended directions. It deliberately excludes internal schedules, acceptance records, and maintainer working notes. Priorities may change as real users and community contributors provide feedback.
 
-## Public stable release `2.2.0`
+## CoreMind `2.3.0`
 
-[Engineering fixes and evaluation](./release/notes/v2.2.0.md)
+[Engineering fixes and evaluation](./release/notes/v2.3.0.md)
 
-Start with the Runtime in your own project. Add knowledge, Hindsight memory, Skills, tools and ontology when needed. Pin the CLI and SDKs to `2.2.0`. The three optional services are available separately at `0.1.1`. [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.2.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.2.0/) · [Upgrade from 2.1 or roll back](migrations/2.1-to-2.2.en.md) · [Strict qualification](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096) · [Public reinstall](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
+Start with the Runtime in your own project. Add knowledge, Hindsight memory, Skills, tools and ontology when needed. Pin the CLI and SDKs to `2.3.0`. The three optional services are available separately at `0.1.2`. [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.3.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.3.0/) · [Upgrade from 2.2 or roll back](migrations/2.2-to-2.3.en.md)
 
 - Three use paths: CLI/TUI, TypeScript and Python SDKs, and full source.
 - Single-agent and multi-agent execution, workflows, and budget-bounded loops.
-- Compatible Config v2, explicit Config v3, 43 configurable provider entries including compatibility aliases, and custom compatible endpoints.
+- Compatible Config v2, explicit Config v3, 44 configurable provider entries including compatibility aliases, and custom compatible endpoints.
 - `ask`, `assisted`, and `full` permission modes with path policy, approvals, audit, checkpoints, diffs, and recovery.
 - Explicit outcomes, budgets, traces, sessions, context protection, tests, evaluations, and release gates.
 - Nine project templates, five offline golden examples, two real-defect coding-agent repositories, and 25 capability modules.
@@ -22,7 +22,11 @@ Start with the Runtime in your own project. Add knowledge, Hindsight memory, Ski
 
 ### Enable capabilities as needed
 
-Install, deploy and update knowledge, Hindsight memory and ontology independently. Pin Skills to reviewed commits, and register or replace business tools individually. [Knowledge](https://pypi.org/project/coremind-knowledge-mcp/0.1.1/) · [Hindsight memory](https://pypi.org/project/coremind-memory-mcp/0.1.1/) · [Ontology](https://pypi.org/project/coremind-ontology-mcp/0.1.1/) · [Construction and acceptance](en/guide/06-capability-construction.md)
+Install, deploy and update knowledge, Hindsight memory and ontology independently. Pin Skills to reviewed commits, and register or replace business tools individually. [Knowledge](https://pypi.org/project/coremind-knowledge-mcp/0.1.2/) · [Hindsight memory](https://pypi.org/project/coremind-memory-mcp/0.1.2/) · [Ontology](https://pypi.org/project/coremind-ontology-mcp/0.1.2/) · [Construction and acceptance](en/guide/06-capability-construction.md)
+
+## 2.2.0
+
+[2.2.0 release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [Public reinstall](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
 
 ## Delivered in `2.1.0`
 

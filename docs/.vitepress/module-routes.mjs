@@ -7,6 +7,7 @@ export const englishEntryPages = [
   "providers/README.en.md",
   "release/RC-ACCEPTANCE.en.md",
   "migrations/2.1-to-2.2.en.md",
+  "migrations/2.2-to-2.3.en.md",
   "roadmap.en.md",
 ];
 const englishModulePattern = /^modules\/[^?#]+\.en\.md$/u;

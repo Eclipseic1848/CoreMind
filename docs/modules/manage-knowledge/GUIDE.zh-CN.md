@@ -7,7 +7,7 @@
 准备独立的 Python 3.12 环境和 BGE-M3 模型。将[知识单项示例](../../../components/knowledge/README.md)的合成清单、原文目录 `sources/` 和 `query.py` 放在空业务目录，或换成自己的清单与原文。设置完整的 `COREMIND_KNOWLEDGE_AUTHORIZATION`。在业务目录从 PyPI 安装并启动服务，`MODEL_DIR` 指向已校验模型。
 
 ```sh
-python -m pip install coremind-knowledge-mcp==0.1.1
+python -m pip install coremind-knowledge-mcp==0.1.2
 coremind-knowledge-mcp --version
 coremind-knowledge-mcp --manifest ./manifest.json --model-dir "$MODEL_DIR" --state ./state/catalog.json --scope records
 ```
