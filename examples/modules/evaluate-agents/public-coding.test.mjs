@@ -109,6 +109,15 @@ test("库存独立缺陷由同货号覆盖导致，留出样本不随模型提�
     const exec = promisify(execFile);
     const env = codingTestEnvironment();
     const source = path.join(cwd, "src", "inventory.ts");
+    const git = async (...args) =>
+      (await exec("git", args, { cwd, env, encoding: "utf8" })).stdout
+        .trim()
+        .split(/\r?\n/u)
+        .filter(Boolean);
+    const notes = path.join(cwd, "user-notes.txt");
+    const originalNotes = await readFile(notes, "utf8");
+    assert.deepEqual(await git("diff", "--name-only", "HEAD"), ["user-notes.txt"]);
+    assert.deepEqual(await git("ls-files", "--others", "--exclude-standard"), []);
     const tests = ["--test", "tests/inventory.test.ts"];
     await assert.rejects(exec(process.execPath, tests, { cwd, env }), { code: 1 });
     for (const row of cases.slice(1)) {
@@ -127,6 +136,12 @@ test("库存独立缺陷由同货号覆盖导致，留出样本不随模型提�
     for (const row of cases.slice(1)) {
       assert.deepEqual(await inventoryResults(cwd, row.input.arguments, env), row.expected);
     }
+    assert.deepEqual(await git("diff", "--name-only", "HEAD"), [
+      "src/inventory.ts",
+      "user-notes.txt",
+    ]);
+    assert.deepEqual(await git("ls-files", "--others", "--exclude-standard"), []);
+    assert.equal(await readFile(notes, "utf8"), originalNotes);
   } finally {
     removeTemporaryRepository(cwd);
   }
@@ -172,6 +187,10 @@ test("独立诊断把隐藏结果、改动范围及最终回复单列，只输�
   });
   assert.doesNotMatch(JSON.stringify(report), /不应上传|inventory\.ts|discount\.ts|stock-/);
   assert.throws(() => codingDiagnosticsReport(seed, rows.slice(1)), /没有完全覆盖/);
+  const inventory = codingDiagnosticCases(seed, "inventory");
+  assert.deepEqual(inventory, codingDiagnosticCases(seed).slice(1));
+  assert.equal(codingDiagnosticsReport(seed, rows.slice(1), "inventory").total, 4);
+  assert.throws(() => codingDiagnosticsReport(seed, rows, "inventory"), /没有完全覆盖/);
 });
 
 test("每次尝试留下完整判分，仅瞬时服务故障可触发一次重试", async () => {

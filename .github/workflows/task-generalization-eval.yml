@@ -166,12 +166,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [calibrated-history, knowledge-filtered, coding, loop]
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '运行任务诊断：库存复测') && '["coding"]' || '["calibrated-history","knowledge-filtered","coding","loop"]') }}
     env:
       MODE: ${{ matrix.mode }}
       COREMIND_GENERALIZATION_PROVIDER: deepseek
       COREMIND_RETRIEVAL_MODEL_DIR: .scratch/public-model
       PYTHONUTF8: "1"
+      CODING_SELECTION: ${{ startsWith(github.event.head_commit.message, '运行任务诊断：库存复测') && 'inventory' || 'diagnostics' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -231,7 +232,7 @@ jobs:
             knowledge-filtered)
               python -B -X utf8 examples/knowledge-evals/zh-retrieval/answer_benchmark.py --provider deepseek --model deepseek-flash --model-dir "$COREMIND_RETRIEVAL_MODEL_DIR" --cases .scratch/diagnostic-cases.jsonl --output "$directory/public-knowledge.json" ;;
             coding)
-              node examples/modules/evaluate-agents/public-coding.mjs --only diagnostics --seed 20261128 --output "$directory" ;;
+              node examples/modules/evaluate-agents/public-coding.mjs --only "$CODING_SELECTION" --seed 20261128 --output "$directory" ;;
             loop)
               node examples/modules/evaluate-agents/business-public.mjs --compare-loop --seed 20261128 --only verified-repair-loop-10,verified-repair-loop-12,verified-repair-loop-26,verified-repair-loop-28,verified-repair-loop-30 --output "$directory" ;;
           esac >"$RUNNER_TEMP/diagnostic.log" 2>&1
@@ -249,7 +250,10 @@ jobs:
           import assert from "node:assert/strict";
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync("diagnostic-summary.json", "utf8"));
-          const counts = { "calibrated-history": 4, "knowledge-filtered": 2, coding: 5, loop: 5 };
+          const counts = {
+            "calibrated-history": 4, "knowledge-filtered": 2,
+            coding: process.env.CODING_SELECTION === "inventory" ? 4 : 5, loop: 5,
+          };
           assert.equal(report.provider, "deepseek");
           assert.equal(report.model, "deepseek-flash");
           assert.equal(new Set(report.rows.map(({ id }) => id)).size, counts[process.env.MODE]);

@@ -154,8 +154,7 @@ export function publicCodingPrompt(visible, family) {
   return `${requirement}，并验证示例输入 ${JSON.stringify(visible)}。严格按系统指定的工具和命令顺序完成，最后概述目标测试、回归测试和修改的路径。`;
 }
 
-export function codingDiagnosticCases(seed) {
-  const pricing = codingCases(seed, "typescript")[17];
+export function codingDiagnosticCases(seed, only = "diagnostics") {
   const inventory = specimens("typescript-inventory", seed, (mode, _group, n) => {
     const sku = `stock-${n}`;
     const first = 2 + (n % 31);
@@ -189,7 +188,7 @@ export function codingDiagnosticCases(seed) {
       expected: [first + second, witness + 2],
     };
   }).slice(0, 4);
-  return [pricing, ...inventory];
+  return only === "inventory" ? inventory : [codingCases(seed, "typescript")[17], ...inventory];
 }
 
 export async function inventoryResults(cwd, inputs, env) {
@@ -422,8 +421,8 @@ async function measureCodingCases(cases, { seed, outputDir, provider, fresh = fa
   return rows;
 }
 
-export function codingDiagnosticsReport(seed, rows, provider = publicProvider) {
-  const ids = codingDiagnosticCases(seed).map((item) => item.id);
+export function codingDiagnosticsReport(seed, rows, only = "diagnostics") {
+  const ids = codingDiagnosticCases(seed, only).map((item) => item.id);
   if (
     !isDeepStrictEqual(
       rows.map((row) => row.id),
@@ -434,8 +433,8 @@ export function codingDiagnosticsReport(seed, rows, provider = publicProvider) {
   return {
     schemaVersion: 1,
     seed,
-    provider: provider.id,
-    model: provider.model,
+    provider: publicProvider.id,
+    model: publicProvider.model,
     passed: rows.filter((row) => row.passed).length,
     total: ids.length,
     rows: rows.map((row) => {
@@ -594,17 +593,22 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     options: { only: { type: "string" }, seed: { type: "string" }, output: { type: "string" } },
   });
   const seed = Number(values.seed ?? 20261128);
-  if (values.only !== "diagnostics" || !values.output || !Number.isSafeInteger(seed) || seed < 0)
-    throw new Error("需要 --only diagnostics、--output 及可选的非负整数 --seed");
+  if (
+    !["diagnostics", "inventory"].includes(values.only) ||
+    !values.output ||
+    !Number.isSafeInteger(seed) ||
+    seed < 0
+  )
+    throw new Error("需要 --only diagnostics 或 inventory、--output 及可选的非负整数 --seed");
   const outputDir = path.resolve(values.output);
-  const cases = codingDiagnosticCases(seed);
+  const cases = codingDiagnosticCases(seed, values.only);
   const rows = await measureCodingCases(cases, {
     seed,
     outputDir,
     provider: publicProvider,
     fresh: true,
   });
-  const receipt = codingDiagnosticsReport(seed, rows);
+  const receipt = codingDiagnosticsReport(seed, rows, values.only);
   await json(path.join(outputDir, "coding-diagnostics.json"), receipt);
   console.log(`编码诊断完成 ${receipt.total} 例，${receipt.passed} 例通过`);
 }
