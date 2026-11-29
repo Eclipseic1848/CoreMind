@@ -21,7 +21,7 @@ Maintainers aim to acknowledge the report, verify its impact and coordinate disc
 | Older alpha, beta, or RC versions | Not guaranteed; upgrade and retest first |
 | Unreleased branches or personal forks | Outside project support |
 
-The CoreMind 2.2.0 CLI, TypeScript SDK and Python SDK share the same version. The standalone knowledge, memory and ontology services each ship as 0.1.1. [2.2.0 release artifacts](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0)
+The CLI, TypeScript SDK and Python SDK share the CoreMind version. The standalone knowledge, memory and ontology services have independent versions. Include the installed package version in your report. [Latest release and artifact manifest](https://github.com/Eclipseic1848/CoreMind/releases/latest)
 
 ## Dependency security
 

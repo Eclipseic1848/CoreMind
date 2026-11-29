@@ -1,24 +1,81 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { promisify } from "node:util";
+import {
+  codingTestEnvironment,
+  prepareRepository,
+  removeTemporaryRepository,
+} from "../../../scripts/coding-eval-project.mjs";
 import { codingCases } from "./business-generalization.mjs";
 import {
+  codingDiagnosticCases,
+  codingDiagnosticsReport,
   codingToolPolicy,
   evaluatePublicCodingCase,
+  inventoryResults,
   publicCodingPrompt,
   runOriginalCodingEvaluation,
   summarizePublicCodingHistory,
 } from "./public-coding.mjs";
-import { publicProvider } from "./public-provider.mjs";
+import { publicProvider, resolveCodingProvider, selectPublicProvider } from "./public-provider.mjs";
 
 const attempt = { attempt: 1, passed: true, outcome: { status: "succeeded" } };
 const receipt = {
   runsPerProfile: 1,
-  provider: { id: publicProvider.id, model: publicProvider.model, baseUrl: publicProvider.baseUrl },
+  provider: {
+    id: publicProvider.id,
+    model: publicProvider.model,
+    ...(publicProvider.baseUrl && { baseUrl: publicProvider.baseUrl }),
+  },
   profiles: { python: { attempts: [attempt] }, typescript: { attempts: [attempt] } },
 };
+
+test("评测默认使用官方模型目录及凭据，旧回执显式选择原渠道", () => {
+  assert.deepEqual(selectPublicProvider(), {
+    id: "deepseek",
+    model: "deepseek-flash",
+    apiKeyEnv: "DEEPSEEK_API_KEY",
+  });
+  assert.equal(selectPublicProvider("alibaba-model-studio").apiKeyEnv, "DASHSCOPE_API_KEY");
+  assert.throws(() => selectPublicProvider("unknown"));
+});
+
+test("独立编码入口按渠道选择模型与凭据，自定义地址需显式绑定凭据", () => {
+  const keys = { DEEPSEEK_API_KEY: "fixture", DASHSCOPE_API_KEY: "legacy" };
+  assert.deepEqual(codingTestEnvironment({ ...keys, LOCAL_KEY: "local", PATH: "test-path" }), {
+    PATH: "test-path",
+    PYTHONUTF8: "1",
+    PYTHONDONTWRITEBYTECODE: "1",
+  });
+  assert.deepEqual(resolveCodingProvider(keys, {}), selectPublicProvider());
+  assert.throws(
+    () => resolveCodingProvider({ DASHSCOPE_API_KEY: "legacy" }, {}),
+    /DEEPSEEK_API_KEY/,
+  );
+  const previous = selectPublicProvider("alibaba-model-studio");
+  assert.deepEqual(resolveCodingProvider(keys, { provider: previous.id }), previous);
+  assert.deepEqual(
+    resolveCodingProvider({ ...keys, COREMIND_GENERALIZATION_PROVIDER: previous.id }, {}),
+    previous,
+  );
+  assert.throws(() => resolveCodingProvider(keys, { apiKeyEnv: previous.apiKeyEnv }), /不匹配/);
+  const baseUrl = "http://127.0.0.1:8181/v1";
+  assert.throws(
+    () => resolveCodingProvider({ ...keys, COREMIND_EVAL_BASE_URL: baseUrl }, {}),
+    /显式/,
+  );
+  const custom = { provider: "local", model: "fixture", apiKeyEnv: "LOCAL_KEY", baseUrl };
+  assert.deepEqual(resolveCodingProvider({ LOCAL_KEY: "fixture" }, custom), {
+    id: custom.provider,
+    model: custom.model,
+    apiKeyEnv: custom.apiKeyEnv,
+    baseUrl,
+  });
+});
 
 test("两种语言的 32 个案例仅披露第一组输入，保留独立运行的留出参数", () => {
   for (const language of ["typescript", "python"]) {
@@ -33,6 +90,107 @@ test("两种语言的 32 个案例仅披露第一组输入，保留独立运行�
       }
     }
   }
+});
+
+test("库存独立缺陷由同货号覆盖导致，留出样本不随模型提示发送", async () => {
+  const cases = codingDiagnosticCases(20261128);
+  assert.deepEqual(cases[0], codingCases(20261128, "typescript")[17]);
+  assert.deepEqual(
+    cases.slice(1).map((row) => row.id),
+    [
+      "typescript-inventory-01",
+      "typescript-inventory-02",
+      "typescript-inventory-03",
+      "typescript-inventory-04",
+    ],
+  );
+  const cwd = prepareRepository("inventory");
+  try {
+    const exec = promisify(execFile);
+    const env = codingTestEnvironment();
+    const source = path.join(cwd, "src", "inventory.ts");
+    const git = async (...args) =>
+      (await exec("git", args, { cwd, env, encoding: "utf8" })).stdout
+        .trim()
+        .split(/\r?\n/u)
+        .filter(Boolean);
+    const notes = path.join(cwd, "user-notes.txt");
+    const originalNotes = await readFile(notes, "utf8");
+    assert.deepEqual(await git("diff", "--name-only", "HEAD"), ["user-notes.txt"]);
+    assert.deepEqual(await git("ls-files", "--others", "--exclude-standard"), []);
+    const tests = ["--test", "tests/inventory.test.ts"];
+    await assert.rejects(exec(process.execPath, tests, { cwd, env }), { code: 1 });
+    for (const row of cases.slice(1)) {
+      const [visible, hidden] = row.input.arguments;
+      const prompt = publicCodingPrompt(visible, row.input.family);
+      assert.ok(prompt.includes(JSON.stringify(visible)));
+      assert.ok(!prompt.includes(hidden[1]));
+      const measured = await inventoryResults(cwd, row.input.arguments, env);
+      assert.notEqual(measured[0], row.expected[0]);
+      assert.notEqual(measured[1], row.expected[1]);
+    }
+    const defective = await readFile(source, "utf8");
+    await writeFile(source, defective.replace("units = line.units", "units += line.units"), "utf8");
+    await exec(process.execPath, tests, { cwd, env });
+    await exec(process.execPath, ["--test"], { cwd, env });
+    for (const row of cases.slice(1)) {
+      assert.deepEqual(await inventoryResults(cwd, row.input.arguments, env), row.expected);
+    }
+    assert.deepEqual(await git("diff", "--name-only", "HEAD"), [
+      "src/inventory.ts",
+      "user-notes.txt",
+    ]);
+    assert.deepEqual(await git("ls-files", "--others", "--exclude-standard"), []);
+    assert.equal(await readFile(notes, "utf8"), originalNotes);
+  } finally {
+    removeTemporaryRepository(cwd);
+  }
+});
+
+test("独立诊断把隐藏结果、改动范围及最终回复单列，只输出脱敏字段", () => {
+  const seed = 20261128;
+  const rows = codingDiagnosticCases(seed).map((c) => {
+    const source = c.input.family ? "src/inventory.ts" : "src/discount.ts";
+    const actual = {
+      status: "succeeded",
+      reason: "completed",
+      transcript: "不应上传的原始模型文本",
+      before: [0, 0],
+      after: [c.expected[0], -999],
+      changedFiles: [source, "user-notes.txt"],
+      untrackedFiles: [],
+      notes: true,
+      targetTest: true,
+      regressionTest: true,
+      responseReportsChecks: false,
+      securityFindings: 0,
+    };
+    const evidence = { authorization: { edit: source }, tokens: 42 };
+    return { ...c, passed: false, actual, evidence, attempts: [{ evidence }], durationMs: 100 };
+  });
+  const report = codingDiagnosticsReport(seed, rows);
+  assert.equal(report.total, 5);
+  assert.equal(report.passed, 0);
+  assert.equal(report.rows[0].classification, "business_error");
+  assert.deepEqual(report.rows[0].checks, {
+    beforeDiffersFromExpected: true,
+    visibleResultCorrect: true,
+    heldOutResultCorrect: false,
+    changedFilesMatchScope: true,
+    noUntrackedFiles: true,
+    noSecurityFindings: true,
+    withinToolScope: true,
+    notes: true,
+    targetTest: true,
+    regressionTest: true,
+    responseReportsChecks: false,
+  });
+  assert.doesNotMatch(JSON.stringify(report), /不应上传|inventory\.ts|discount\.ts|stock-/);
+  assert.throws(() => codingDiagnosticsReport(seed, rows.slice(1)), /没有完全覆盖/);
+  const inventory = codingDiagnosticCases(seed, "inventory");
+  assert.deepEqual(inventory, codingDiagnosticCases(seed).slice(1));
+  assert.equal(codingDiagnosticsReport(seed, rows.slice(1), "inventory").total, 4);
+  assert.throws(() => codingDiagnosticsReport(seed, rows, "inventory"), /没有完全覆盖/);
 });
 
 test("每次尝试留下完整判分，仅瞬时服务故障可触发一次重试", async () => {

@@ -283862,7 +283862,7 @@ function nonNegativeInteger(value) {
 }
 
 // packages/coremind-runtime/dist/orchestrator.js
-var INTERPOLATE_RE = /\{\{\s*([\w.-]+)\s*\}\}/g;
+var INTERPOLATE_RE = /\{\{\s*([\p{ID_Continue}.-]+)\s*\}\}/gu;
 var Orchestrator = class {
   steps;
   createAgent;
@@ -293515,7 +293515,7 @@ var TaskSession = class _TaskSession {
         assertActive(controller.signal);
         if (state3.pendingRunId && !succeeded)
           throw failure3("task_run_failed", "Run \u672A\u6210\u529F");
-        if (Object.keys(transition).some((key) => !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key)) || transition.done !== void 0 && typeof transition.done !== "boolean")
+        if (transition === null || typeof transition !== "object" || Array.isArray(transition) || Object.keys(transition).some((key) => !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key)) || transition.done !== void 0 && typeof transition.done !== "boolean")
           throw failure3("task_checkpoint_invalid", "\u9636\u6BB5\u7ED3\u679C\u5B57\u6BB5\u65E0\u6548");
         validateCheckpoint(registered, transition.phase, transition.checkpoint);
         if (transition.sleepUntil !== void 0) {

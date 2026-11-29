@@ -1,0 +1,583 @@
+{
+  "mode": "host-loop",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 32,
+  "observed": 32,
+  "passed": 27,
+  "failed": 5,
+  "passRate": 0.84375,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "verified-repair-loop-01",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 354,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-02",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 349,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-03",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 322,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-04",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 333,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-05",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 354,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-06",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 349,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-07",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 161,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-08",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 159,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-09",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 356,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-10",
+      "passed": false,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 355,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-11",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 340,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-12",
+      "passed": false,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 339,
+      "verifications": [
+        "correct-reject",
+        "correct-reject"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-13",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 356,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-14",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 355,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-15",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 165,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-16",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 163,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-17",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 354,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-18",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 345,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-19",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 322,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-20",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 333,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-21",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 354,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-22",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 349,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-23",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 161,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-24",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 159,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-25",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 356,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-26",
+      "passed": false,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 355,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-27",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 340,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-28",
+      "passed": false,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 339,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-29",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 356,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-30",
+      "passed": false,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 355,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-31",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 165,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "verified-repair-loop-32",
+      "passed": true,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 163,
+      "verifications": [
+        "correct-accept"
+      ]
+    }
+  ]
+}

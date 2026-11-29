@@ -21,7 +21,7 @@
 | 更早的 Alpha/Beta/RC 版本 | 不保证；通常要求升级后复测 |
 | 未发布分支或个人 Fork | 不在项目支持范围内 |
 
-CoreMind 2.2.0 的 CLI、TypeScript SDK 和 Python SDK 使用同一版本号。独立知识、记忆和本体服务各自发布为 0.1.1。[2.2.0 发布清单](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0)
+CLI、TypeScript SDK 和 Python SDK 使用同一 CoreMind 版本。独立知识、记忆和本体服务各自维护版本。提交报告时以所安装包的实际版本为准。[最新正式发布与制品清单](https://github.com/Eclipseic1848/CoreMind/releases/latest)
 
 ## 依赖安全
 

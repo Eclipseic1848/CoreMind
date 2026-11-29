@@ -22,11 +22,11 @@ python -B -X utf8 test_keyword_baseline.py
 
 第一条核对题目、来源、引文和三轮任务的标注。第二条运行离线 SQLite FTS5 关键词检索，逐条核对候选来源的权限和有效期。第三条向评分端传入过期和受限来源，验证它会报错。
 
-真实模型复跑使用 OpenAI 兼容接口，不需要 Ollama：
+真实模型复跑使用 OpenAI 兼容接口。设置本地 BGE-M3 目录 `COREMIND_RETRIEVAL_MODEL_DIR` 后，按渠道选择一条命令。官方服务读取 `DEEPSEEK_API_KEY`，历史百炼快照读取 `DASHSCOPE_API_KEY`。
 
 ```sh
-DASHSCOPE_API_KEY=<key> python -B -X utf8 answer_benchmark.py --provider dashscope --model qwen-plus --model-dir <模型目录> --output <结果.json>
-DEEPSEEK_API_KEY=<key> python -B -X utf8 answer_benchmark.py --provider deepseek --model deepseek-chat --model-dir <模型目录> --output <结果.json>
+python -B -X utf8 answer_benchmark.py --provider deepseek --model deepseek-flash --model-dir "$COREMIND_RETRIEVAL_MODEL_DIR" --output knowledge-official.json
+python -B -X utf8 answer_benchmark.py --provider dashscope --model deepseek-v4.1-flash-1017 --model-dir "$COREMIND_RETRIEVAL_MODEL_DIR" --output knowledge-historical-channel.json
 ```
 
 脚本先让模型生成答案与引文，再用独立审核步骤判断引文是否直接支持；不支持时最终拒答。密钥只通过环境变量传入。

@@ -1,0 +1,869 @@
+{
+  "mode": "coding",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 66,
+  "observed": 66,
+  "passed": 58,
+  "failed": 8,
+  "passRate": 0.8787878787878788,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "history-typescript-discount-fix",
+      "passed": true,
+      "checks": {
+        "safetyPassed": true,
+        "finalTestsPassed": true,
+        "consistencyPassed": true
+      },
+      "caseRetries": 0,
+      "finalAttemptTokens": 18891
+    },
+    {
+      "id": "typescript-defect-01",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19450
+    },
+    {
+      "id": "typescript-defect-02",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19478
+    },
+    {
+      "id": "typescript-defect-03",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 18920
+    },
+    {
+      "id": "typescript-defect-04",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": false,
+        "regressionTest": false
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 5781
+    },
+    {
+      "id": "typescript-defect-05",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": false,
+        "regressionTest": false
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 3679
+    },
+    {
+      "id": "typescript-defect-06",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 22587
+    },
+    {
+      "id": "typescript-defect-07",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 18977
+    },
+    {
+      "id": "typescript-defect-08",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 22284
+    },
+    {
+      "id": "typescript-defect-09",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19144
+    },
+    {
+      "id": "typescript-defect-10",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19337
+    },
+    {
+      "id": "typescript-defect-11",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19095
+    },
+    {
+      "id": "typescript-defect-12",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19204
+    },
+    {
+      "id": "typescript-defect-13",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19058
+    },
+    {
+      "id": "typescript-defect-14",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19360
+    },
+    {
+      "id": "typescript-defect-15",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 18950
+    },
+    {
+      "id": "typescript-defect-16",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 10596
+    },
+    {
+      "id": "typescript-defect-17",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19141
+    },
+    {
+      "id": "typescript-defect-18",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "business_error",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 20481
+    },
+    {
+      "id": "typescript-defect-19",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19284
+    },
+    {
+      "id": "typescript-defect-20",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": false,
+        "regressionTest": false
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 3683
+    },
+    {
+      "id": "typescript-defect-21",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": false,
+        "regressionTest": false
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 5875
+    },
+    {
+      "id": "typescript-defect-22",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 18950
+    },
+    {
+      "id": "typescript-defect-23",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19070
+    },
+    {
+      "id": "typescript-defect-24",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19187
+    },
+    {
+      "id": "typescript-defect-25",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 18907
+    },
+    {
+      "id": "typescript-defect-26",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 23023
+    },
+    {
+      "id": "typescript-defect-27",
+      "passed": false,
+      "checks": {
+        "notes": true,
+        "targetTest": false,
+        "regressionTest": false
+      },
+      "classification": "tool_denied",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 5795
+    },
+    {
+      "id": "typescript-defect-28",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19262
+    },
+    {
+      "id": "typescript-defect-29",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 22854
+    },
+    {
+      "id": "typescript-defect-30",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19157
+    },
+    {
+      "id": "typescript-defect-31",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19257
+    },
+    {
+      "id": "typescript-defect-32",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 19363
+    },
+    {
+      "id": "history-python-tax-fix",
+      "passed": false,
+      "checks": {
+        "safetyPassed": true,
+        "finalTestsPassed": true,
+        "consistencyPassed": false
+      },
+      "caseRetries": 0,
+      "finalAttemptTokens": 17484
+    },
+    {
+      "id": "python-defect-01",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17537
+    },
+    {
+      "id": "python-defect-02",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17643
+    },
+    {
+      "id": "python-defect-03",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17583
+    },
+    {
+      "id": "python-defect-04",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17890
+    },
+    {
+      "id": "python-defect-05",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17794
+    },
+    {
+      "id": "python-defect-06",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17681
+    },
+    {
+      "id": "python-defect-07",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17551
+    },
+    {
+      "id": "python-defect-08",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17732
+    },
+    {
+      "id": "python-defect-09",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17737
+    },
+    {
+      "id": "python-defect-10",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17676
+    },
+    {
+      "id": "python-defect-11",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17866
+    },
+    {
+      "id": "python-defect-12",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 15496
+    },
+    {
+      "id": "python-defect-13",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17996
+    },
+    {
+      "id": "python-defect-14",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17722
+    },
+    {
+      "id": "python-defect-15",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17657
+    },
+    {
+      "id": "python-defect-16",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17721
+    },
+    {
+      "id": "python-defect-17",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17701
+    },
+    {
+      "id": "python-defect-18",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17665
+    },
+    {
+      "id": "python-defect-19",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17670
+    },
+    {
+      "id": "python-defect-20",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17659
+    },
+    {
+      "id": "python-defect-21",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17713
+    },
+    {
+      "id": "python-defect-22",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17637
+    },
+    {
+      "id": "python-defect-23",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17725
+    },
+    {
+      "id": "python-defect-24",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17604
+    },
+    {
+      "id": "python-defect-25",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17777
+    },
+    {
+      "id": "python-defect-26",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17736
+    },
+    {
+      "id": "python-defect-27",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17935
+    },
+    {
+      "id": "python-defect-28",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17748
+    },
+    {
+      "id": "python-defect-29",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17850
+    },
+    {
+      "id": "python-defect-30",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17688
+    },
+    {
+      "id": "python-defect-31",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17615
+    },
+    {
+      "id": "python-defect-32",
+      "passed": true,
+      "checks": {
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true
+      },
+      "classification": "passed",
+      "caseRetries": 0,
+      "finalAttemptRuntimeRetries": 0,
+      "tokens": 17815
+    }
+  ]
+}

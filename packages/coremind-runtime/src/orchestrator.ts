@@ -45,7 +45,7 @@ export interface OrchestratorOptions {
   completedSteps?: ReadonlyMap<string, CompletedWorkflowStep>;
 }
 
-const INTERPOLATE_RE = /\{\{\s*([\w.-]+)\s*\}\}/g;
+const INTERPOLATE_RE = /\{\{\s*([\p{ID_Continue}.-]+)\s*\}\}/gu;
 
 /**
  * 简化编排引擎：顺序 / 并行 / if / switch / 多 agent 调用。

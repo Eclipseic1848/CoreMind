@@ -86,8 +86,8 @@ jobs:
       - name: Skill 草稿生成、审核与显式选择
         run: node --test examples/modules/package-agent-skills/draft-skill.test.mjs
 
-      - name: 编码评测判分与回执回归（离线）
-        run: node --test examples/modules/evaluate-agents/public-coding.test.mjs
+      - name: 评测覆盖、业务判分与回执回归（离线）
+        run: node --test examples/modules/evaluate-agents/*.test.mjs
 
       - name: 双语文档配对
         run: npm run check:docs

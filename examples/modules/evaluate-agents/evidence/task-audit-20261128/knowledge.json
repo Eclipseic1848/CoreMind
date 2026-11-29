@@ -1,0 +1,655 @@
+{
+  "mode": "knowledge",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 40,
+  "observed": 40,
+  "passed": 38,
+  "failed": 2,
+  "passRate": 0.95,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "Q01",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 14,
+      "tokens": 588,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q02",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 13,
+      "tokens": 595,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q03",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 14,
+      "tokens": 705,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q04",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 14,
+      "tokens": 591,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q05",
+      "passed": false,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 18,
+      "tokens": 666,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q06",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 14,
+      "tokens": 596,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q07",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 14,
+      "tokens": 599,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q08",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 613,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q09",
+      "passed": false,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 13,
+      "tokens": 607,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q10",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 694,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q11",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 18,
+      "tokens": 673,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q12",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 613,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q13",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 18,
+      "tokens": 609,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q14",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 638,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q15",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 675,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q16",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 747,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q17",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 17,
+      "tokens": 603,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q18",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 711,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q19",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 785,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q20",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 800,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q21",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 704,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q22",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 749,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q23",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 697,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q24",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 702,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q25",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 795,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q26",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 694,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q27",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 793,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q28",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 843,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q29",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 15,
+      "tokens": 648,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q30",
+      "passed": true,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": true,
+        "correctCitation": true
+      },
+      "generationOutputTokens": 16,
+      "tokens": 633,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N01",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 463,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N02",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 409,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N03",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 470,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N04",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 509,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N05",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 471,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N06",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 337,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N07",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 423,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N08",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 413,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N09",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 516,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "N10",
+      "passed": true,
+      "checks": {
+        "answerable": false,
+        "refused": true,
+        "withheld": true,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": false
+      },
+      "generationOutputTokens": 10,
+      "tokens": 505,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    }
+  ]
+}

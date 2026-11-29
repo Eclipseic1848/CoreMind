@@ -5,8 +5,23 @@ import path from "node:path";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 
+export function codingTestEnvironment(env = process.env) {
+  const keys =
+    /^(path|pathext|systemroot|windir|comspec|temp|tmp|programfiles(?:\(x86\))?|lang|lc_all)$/i;
+  return {
+    ...Object.fromEntries(Object.entries(env).filter(([name]) => keys.test(name))),
+    PYTHONUTF8: "1",
+    PYTHONDONTWRITEBYTECODE: "1",
+  };
+}
+
 export function prepareRepository(profile) {
-  const id = profile === "typescript" ? "typescript-defect" : "python-defect";
+  const id =
+    profile === "inventory"
+      ? "typescript-inventory"
+      : profile === "typescript"
+        ? "typescript-defect"
+        : "python-defect";
   const projectDir = mkdtempSync(path.join(tmpdir(), `coremind-real-${id}-`));
   cpSync(path.join(repositoryRoot, "examples", "coding-evals", id), projectDir, {
     recursive: true,

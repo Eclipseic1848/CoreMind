@@ -1,5 +1,7 @@
 # Testing, Evaluation, and Quality Gates Example
 
+The [current audit](./TASK-AUDIT-20261128.zh-CN.md) covers historical tasks, 636 offline variants and 304 official DeepSeek executions.
+
 This is the smallest module example. Ask the business owner to confirm fields and rules before copying it.
 
 ```text
@@ -48,13 +50,13 @@ Append `--only workflow` to select one suite. The default `all` runs all six sui
 
 Single-suite runs write under `only-<suite>/` inside the output directory. Use separate output directories for independent measurements.
 
-Set `DASHSCOPE_API_KEY` and append `--public` to use the fixed DeepSeek Flash snapshot `deepseek-v4.1-flash-1017` on Alibaba Cloud DashScope. Select `--only public-knowledge` for the 40 synthetic knowledge questions alone. The report saves correct answers with citations and correct model refusals separately from answers withheld by the verifier. BGE-M3 runs locally for retrieval.
+Set `DEEPSEEK_API_KEY` and append `--public` to use `deepseek-flash` through the official DeepSeek account. See the [official model and billing details](https://api-docs.deepseek.com/quick_start/pricing/). To reproduce an earlier DashScope experiment, explicitly set `COREMIND_GENERALIZATION_PROVIDER=alibaba-model-studio` and provide the credential for that channel. Select `--only public-knowledge` for the 40 synthetic knowledge questions alone. The report saves correct answers with citations and correct model refusals separately from answers withheld by the verifier. BGE-M3 runs locally for retrieval.
 
-Select `--only public-business` or `--only public-coding` for the live golden business and coding suites. To run all suites, use `npm run eval:generalization -- --public --seed 20261126 --output .scratch/generalization-eval`. Live suites send synthetic cases to DashScope and use the account's API quota.
+Select `--only public-business` or `--only public-coding` for the live golden business and coding suites. To run all suites, use `npm run eval:generalization -- --public --seed 20261126 --output .scratch/generalization-eval`. Live suites send synthetic cases to the selected provider and use that account's quota.
 
 ### Compare model and host verification in a Loop
 
-The command below runs the same 32 synthetic tasks with text verification and an independent host verifier on the fixed public model snapshot. Both runs use the same repair, iteration, and token limits. `loop-comparison.json` records the task, candidate, redacted verifier response, independent verdict, and outcome. Per-case receipts are under `text/receipts` and `host/receipts`.
+The command below runs the same 32 synthetic tasks with text verification and an independent host verifier on the selected public model. Both runs use the same repair, iteration, and token limits. `loop-comparison.json` records the task, candidate, redacted verifier response, independent verdict, and outcome. Per-case receipts are under `text/receipts` and `host/receipts`.
 
 ```powershell
 npm run build
@@ -120,7 +122,7 @@ try {
 }
 ```
 
-Register a business type using `TaskSession.open({ definitions })`. Supply a stable `type`, a positive integer `version`, an initial phase, a checkpoint schema and phase functions. Register the definition in `durable-generalization.mjs`, add at least 30 distinct inputs or action sequences for the type, and run `--only durable`. Check expected status, checkpoint and rejection codes independently. For this example cover internal spaces, surrounding whitespace, whitespace-only titles, missing input, an object value and replay of a completed task. For existing persisted tasks, supply a `migrate` function when upgrading versions and test reopening.
+Register a business type using `TaskSession.open({ definitions })`. Supply a stable `type`, a positive integer `version`, an initial phase, a checkpoint schema and phase functions. Register the definition in `durable-generalization.mjs` and its type in the durable list in `coverage.mjs`. Add at least 30 distinct inputs or action sequences for the type, and run `--only durable`. Check expected status, checkpoint and rejection codes independently. For this example cover internal spaces, surrounding whitespace, whitespace-only titles, missing input, an object value and replay of a completed task. For existing persisted tasks, supply a `migrate` function when upgrading versions and test reopening.
 
 The YAML configuration language has five built-in nodes, `prompt`, `call`, `parallel`, `if` and `switch`. Compose these for ordinary workflows. Adding syntax requires updating the recursive configuration schema, step traversal, Orchestrator dispatch and `workflow-generalization.mjs`. Write `==`, `!=` and `contains` in condition templates. Interpolated values are operands. Add Golden business scenario variants and business-specific assertions in `business-generalization.mjs`.
 

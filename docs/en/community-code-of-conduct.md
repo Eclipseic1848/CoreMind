@@ -20,4 +20,4 @@ Report product vulnerabilities through the repository’s private reporting form
 
 ## Enforcement
 
-Depending on severity, maintainers may issue a warning, edit content, temporarily restrict participation or permanently remove a participant.
+Maintainers may issue a warning, edit content, temporarily restrict participation or permanently remove a participant based on the impact, severity, recurrence and ongoing risk. To request a review, use the original private channel and provide the decision and any new evidence. Maintainers with a conflict of interest should recuse themselves. Share information about reporters and affected people only with those handling the report.

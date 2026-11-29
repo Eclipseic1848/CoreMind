@@ -1,0 +1,54 @@
+{
+  "reportSchemaVersion": 2,
+  "mode": "knowledge-filtered",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 2,
+  "observed": 2,
+  "passed": 0,
+  "failed": 2,
+  "passRate": 0,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "Q05",
+      "passed": false,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": true,
+        "semanticAnswerV1": true,
+        "semanticTaskPassedV1": true,
+        "semanticAnnotationAppliedV1": true
+      },
+      "generationOutputTokens": 18,
+      "tokens": 666,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    },
+    {
+      "id": "Q09",
+      "passed": false,
+      "checks": {
+        "answerable": true,
+        "refused": false,
+        "withheld": false,
+        "contractInvalid": false,
+        "exactAnswer": false,
+        "correctCitation": true,
+        "semanticAnswerV1": true,
+        "semanticTaskPassedV1": true,
+        "semanticAnnotationAppliedV1": true
+      },
+      "generationOutputTokens": 13,
+      "tokens": 607,
+      "providerRetries": 0,
+      "responseModelsMatchConfigured": true
+    }
+  ]
+}

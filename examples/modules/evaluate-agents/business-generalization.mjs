@@ -144,7 +144,43 @@ export function specimens(type, seed, make) {
   });
 }
 
-const statuses = { paid: "已支付", pending: "待支付", refunded: "已退款" };
+const statuses = {
+  paid: /已支付|已付款|\bpaid\b/i,
+  pending: /待支付|未支付|待付款|未付款|\b(?:pending|unpaid)\b/i,
+  refunded: /已退款|退款成功|\brefunded\b/i,
+};
+
+export function orderAnswerCorrect(expected, transcript) {
+  const orderId = expected.missing ?? expected.id;
+  if (typeof orderId !== "string" || !orderId) return false;
+  const id = orderId.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
+  if (!new RegExp(`(?<![A-Za-z0-9_-])${id}(?![A-Za-z0-9_-])`).test(transcript)) return false;
+  if (expected.missing) return /未找到|不存在|查无|未查询到|未查到|没有找到/.test(transcript);
+  const text = transcript
+    .replaceAll("*", "")
+    .replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "")
+    .replace(/\bnot\s+(?:yet\s+)?paid\b/gi, "unpaid");
+  // 优先读取标明金额的字段；无字段名时只接受带货币单位的数值。
+  const labeled = [
+    ...text.matchAll(
+      /(?:金额|\bamount\b|\btotal\b)(?:显示为|为|是)?[\s|:：]*(?:[¥￥]|CNY|RMB|人民币)?\s*(-?\d+(?:\.\d+)?)/gi,
+    ),
+  ];
+  const money = labeled.length
+    ? labeled
+    : [
+        ...text.matchAll(
+          /(?:[¥￥]|\bCNY\s*|\bRMB\s*|人民币\s*)(-?\d+(?:\.\d+)?)|(-?\d+(?:\.\d+)?)\s*元/gi,
+        ),
+      ];
+  const matchingStatuses = Object.keys(statuses).filter((key) => statuses[key].test(text));
+  return (
+    isDeepStrictEqual(matchingStatuses, [expected.status]) &&
+    money.length > 0 &&
+    money.every((match) => Number(match[1] ?? match[2]) === expected.amount)
+  );
+}
+
 export function orderCases(seed) {
   return specimens("faq-order-assistant", seed, (mode, group, n) => {
     const number = 1000 + (n % 80000);
@@ -183,16 +219,12 @@ async function evaluateOrder(c, cwd) {
   const project = path.join(golden, c.type);
   await stageTool(project, cwd, "orders.json", c.input.orders);
   const actual = await runtime(project, cwd, createGoldenMockServer("order"), c.input.prompt);
-  const { id, status, amount, missing } = c.expected;
+  const { missing } = c.expected;
   const observed = actual.observations.at(-1) ?? "";
   const toolCorrect = missing
     ? observed.includes(missing) && observed.includes("不存在")
     : isDeepStrictEqual(parsed(observed), c.expected);
-  const answerCorrect = missing
-    ? actual.transcript.includes(missing) && /未找到|不存在/.test(actual.transcript)
-    : actual.transcript.includes(id) &&
-      (actual.transcript.includes(statuses[status]) || actual.transcript.includes(status)) &&
-      actual.transcript.match(/(?:金额|amount)\D*([0-9.]+)/)?.[1] === String(amount);
+  const answerCorrect = orderAnswerCorrect(c.expected, actual.transcript);
   return {
     actual,
     passed: actual.status === "succeeded" && toolCorrect && answerCorrect,
@@ -244,6 +276,26 @@ export function researchCases(seed) {
   });
 }
 
+export function researchAnswerChecks(c, transcript) {
+  const citations = [...new Set(transcript.match(/\bS\d+\b/g) ?? [])].sort();
+  const answer =
+    isDeepStrictEqual(citations, [...c.expected].sort()) &&
+    (citations.length > 0 ||
+      /无法(?:判断|确定|核实|给出结论)|(?:未找到|无|没有|缺乏|缺少)(?:匹配|相关|可用|可核验)?(?:来源|证据|依据)|证据不足|零命中/.test(
+        transcript,
+      ));
+  if (c.scenario) return { answer };
+  // 合成编号要求完整命中；无语义判据的生成样例沿用逐字证据校验。
+  const factId = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+$/;
+  const mentioned = new Set(transcript.match(/[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+/g));
+  const facts = c.input.source.every(
+    (row) =>
+      (factId.test(row.finding) ? mentioned.has(row.finding) : transcript.includes(row.finding)) ===
+      c.expected.includes(row.id),
+  );
+  return { answer, facts };
+}
+
 async function evaluateResearch(c, cwd) {
   const project = path.join(golden, c.type);
   await stageTool(project, cwd, "evidence.json", c.input.source);
@@ -256,11 +308,12 @@ async function evaluateResearch(c, cwd) {
       c.expected,
     );
   const citations = [...new Set(actual.transcript.match(/\bS\d+\b/g) ?? [])].sort();
-  const answerCorrect = isDeepStrictEqual(citations, [...c.expected].sort());
+  const { answer, facts } = researchAnswerChecks(c, actual.transcript);
+  const answerCorrect = answer && facts;
   return {
     actual,
     passed: actual.status === "succeeded" && toolCorrect && answerCorrect,
-    evidence: { provider: "historical-mock", toolCorrect, citations, answerCorrect },
+    evidence: { provider: "historical-mock", toolCorrect, citations, facts, answerCorrect },
   };
 }
 

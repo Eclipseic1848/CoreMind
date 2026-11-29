@@ -1,0 +1,411 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "seed": 20261128,
+  "comparison": "independent-samples",
+  "text": {
+    "total": 5,
+    "correctAccept": 0,
+    "correctReject": 6,
+    "falseAccept": 0,
+    "falseReject": 1,
+    "unresolved": 3,
+    "noProgress": 3,
+    "upstreamFailure": 0,
+    "succeeded": 0,
+    "retries": 0,
+    "tokens": 2877
+  },
+  "host": {
+    "total": 5,
+    "correctAccept": 1,
+    "correctReject": 5,
+    "falseAccept": 0,
+    "falseReject": 0,
+    "unresolved": 4,
+    "noProgress": 4,
+    "upstreamFailure": 0,
+    "succeeded": 1,
+    "retries": 0,
+    "tokens": 1743
+  },
+  "rows": [
+    {
+      "id": "verified-repair-loop-10",
+      "budget": {
+        "maxIterations": 2,
+        "maxRepairs": 1,
+        "maxRetries": 0,
+        "maxTokens": 12000
+      },
+      "text": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 2121,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 519,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "values",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "values",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "host": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 1219,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 355,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "values",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "values",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "matchedJudgments": [
+        {
+          "round": 1,
+          "correct": false,
+          "textAccepted": false,
+          "hostAccepted": false
+        }
+      ]
+    },
+    {
+      "id": "verified-repair-loop-12",
+      "budget": {
+        "maxIterations": 2,
+        "maxRepairs": 1,
+        "maxRetries": 0,
+        "maxTokens": 12000
+      },
+      "text": {
+        "status": "failed",
+        "finishReason": "loop_exhausted",
+        "durationMs": 3087,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 660,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "iteration": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": false
+          }
+        ]
+      },
+      "host": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 1424,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 339,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "order",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "matchedJudgments": []
+    },
+    {
+      "id": "verified-repair-loop-26",
+      "budget": {
+        "maxIterations": 2,
+        "maxRepairs": 1,
+        "maxRetries": 0,
+        "maxTokens": 12000
+      },
+      "text": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 2155,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 519,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "order",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "host": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 1386,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 355,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "order",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "matchedJudgments": [
+        {
+          "round": 1,
+          "correct": false,
+          "textAccepted": false,
+          "hostAccepted": false
+        }
+      ]
+    },
+    {
+      "id": "verified-repair-loop-28",
+      "budget": {
+        "maxIterations": 2,
+        "maxRepairs": 1,
+        "maxRetries": 0,
+        "maxTokens": 12000
+      },
+      "text": {
+        "status": "failed",
+        "finishReason": "loop_exhausted",
+        "durationMs": 3145,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 660,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "iteration": 2,
+            "stage": "repair",
+            "correct": true,
+            "accepted": false,
+            "classification": "false-reject",
+            "candidateIssue": null,
+            "repeatedPrevious": false
+          }
+        ]
+      },
+      "host": {
+        "status": "succeeded",
+        "finishReason": "completed",
+        "durationMs": 1276,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 339,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "iteration": 2,
+            "stage": "repair",
+            "correct": true,
+            "accepted": true,
+            "classification": "correct-accept",
+            "candidateIssue": null,
+            "repeatedPrevious": false
+          }
+        ]
+      },
+      "matchedJudgments": [
+        {
+          "round": 1,
+          "correct": false,
+          "textAccepted": false,
+          "hostAccepted": false
+        },
+        {
+          "round": 2,
+          "correct": true,
+          "textAccepted": false,
+          "hostAccepted": true
+        }
+      ]
+    },
+    {
+      "id": "verified-repair-loop-30",
+      "budget": {
+        "maxIterations": 2,
+        "maxRepairs": 1,
+        "maxRetries": 0,
+        "maxTokens": 12000
+      },
+      "text": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 2035,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 519,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "order",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "host": {
+        "status": "failed",
+        "finishReason": "loop_no_progress",
+        "durationMs": 1427,
+        "repairAttempts": 1,
+        "runtimeRetries": 0,
+        "tokens": 355,
+        "rounds": [
+          {
+            "round": 1,
+            "iteration": 1,
+            "stage": "execute",
+            "correct": false,
+            "accepted": false,
+            "classification": "correct-reject",
+            "candidateIssue": "order",
+            "repeatedPrevious": null
+          },
+          {
+            "round": 2,
+            "stage": "repair",
+            "correct": false,
+            "accepted": null,
+            "classification": "unresolved",
+            "candidateIssue": "order",
+            "repeatedPrevious": true
+          }
+        ]
+      },
+      "matchedJudgments": [
+        {
+          "round": 1,
+          "correct": false,
+          "textAccepted": false,
+          "hostAccepted": false
+        }
+      ]
+    }
+  ]
+}

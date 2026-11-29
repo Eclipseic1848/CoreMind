@@ -26,7 +26,7 @@ PROVIDERS = {
     "deepseek": (
         "https://api.deepseek.com/chat/completions",
         "DEEPSEEK_API_KEY",
-        "deepseek-chat",
+        "deepseek-flash",
     ),
 }
 GEN_SYSTEM = (
@@ -111,6 +111,7 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
             raise ValueError(f"{key_env} 未配置")
         # 此快照的推理会耗尽短 JSON 校验的输出额度；其余模型保留各自的默认设置。
         bounded_flash = provider == "dashscope" and model == "deepseek-v4.1-flash-1017"
+        official_flash = provider == "deepseek" and model == "deepseek-flash"
         request = urllib.request.Request(
             url,
             data=json.dumps(
@@ -124,6 +125,7 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
                     "max_tokens": num_predict,
                     "response_format": {"type": "json_object"},
                     **({"enable_thinking": False} if bounded_flash else {}),
+                    **({"thinking": {"type": "disabled"}} if official_flash else {}),
                 },
                 ensure_ascii=False,
             ).encode("utf-8"),
@@ -147,9 +149,10 @@ def chat(opener, provider, model, system, schema, payload, num_predict):
             raise ValueError("服务返回的模型与指定的 DeepSeek Flash 快照不一致")
         raw = choice["message"].get("content") or ""
         complete = choice.get("finish_reason") != "length"
-        usage = {
-            **(result.get("usage") or {}),
-            "providerCall": {"model": result.get("model"), "finishReason": choice.get("finish_reason")},
+        usage = dict(result.get("usage") or {})
+        usage["providerCall"] = {
+            "model": result.get("model"), "finishReason": choice.get("finish_reason"), "retries": attempt,
+            **({"tokens": usage["total_tokens"]} if "total_tokens" in usage else {}),
         }
     try:
         response = json.loads(raw)
@@ -162,6 +165,18 @@ def normalized(text):
     return "".join(unicodedata.normalize("NFKC", text).casefold().split()).strip(
         "。.!！"
     )
+
+
+def semantic_answers(case, annotations):
+    annotation = annotations.get(case["id"])
+    if (
+        annotation is not None
+        and annotation["question"] == case["question"]
+        and annotation["reference"] == case["answer"]
+        and annotation["evidence"] == case["evidence"]
+    ):
+        return {normalized(value) for value in [annotation["reference"], *annotation["aliases"]]}
+    return None
 
 
 def replay_response(row, system, excerpts):
@@ -221,6 +236,8 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
         raise ValueError("评测题集为空或题号重复")
     if replay is not None and set(replay) != {case["id"] for case in cases}:
         raise ValueError("回放夹具题号与评测题集不一致")
+    semantics_file = ROOT / "answer-semantics-v1.json"
+    semantics = json.loads(semantics_file.read_text(encoding="utf-8"))
 
     def respond(case_id, system, schema, payload, limit, excerpts):
         if replay is not None:
@@ -339,6 +356,10 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
             )
             answer_match = bool(asserted and support and answer_text_match)
             citation_match = bool(asserted and support and gold_citation_match)
+            accepted_answers = semantic_answers(case, semantics)
+            semantic_match = answer_match if accepted_answers is None else bool(
+                asserted and support and normalized(answer) in accepted_answers
+            )
             rows.append(
                 {
                     "id": case["id"],
@@ -366,6 +387,9 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
                     "exactAnswer": answer_match,
                     "correctCitation": citation_match,
                     "taskPassed": answer_match and citation_match if gold else refused,
+                    "semanticAnswerV1": semantic_match,
+                    "semanticTaskPassedV1": semantic_match and citation_match if gold else refused,
+                    "semanticAnnotationAppliedV1": accepted_answers is not None,
                     "passed": answer_match and citation_match if gold else withheld,
                     "evalCount": generated.get("eval_count")
                     or generated.get("completion_tokens"),
@@ -388,6 +412,9 @@ def evaluate(model_dir, provider, model, *, cases_file=None, replay_file=None):
         "answerable": len(positives),
         # 主动拒答与验证器事后拦截分别计数；保留原有逐题门禁口径。
         "taskPasses": sum(r["taskPassed"] for r in rows),
+        "semanticTaskPassesV1": sum(r["semanticTaskPassedV1"] for r in rows),
+        "semanticAnnotatedCasesV1": sum(r["semanticAnnotationAppliedV1"] for r in rows),
+        "semanticsSha256V1": hashlib.sha256(semantics_file.read_bytes()).hexdigest(),
         "guardedPasses": sum(r["passed"] for r in rows),
         "retrievalTop1Hits": sum(r["retrievalRank"] == 1 for r in positives),
         "retrievalTop5Hits": sum(r["retrievalRank"] is not None for r in positives),

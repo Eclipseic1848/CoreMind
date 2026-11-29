@@ -12,7 +12,7 @@ const lookupSchema = {
   additionalProperties: false,
 };
 
-function options(workspace, _type) {
+function options(workspace) {
   const original = taskExample(workspace);
   const increment = ({ task }) => ({ phase: "b", checkpoint: task.checkpoint + 1 });
   const definitions = [
@@ -160,6 +160,7 @@ function cases(type, seed) {
     { category: "missing", action: "missing" },
     { category: "constraint", action: "unknown", checkpoint: valid(0) },
     { category: "constraint", action: "invalid-id", checkpoint: valid(0) },
+    { category: "wrong-type", action: "null-transition", checkpoint: valid(0) },
   );
   return rows;
 }
@@ -171,10 +172,14 @@ export async function runDurableCases({ seed }) {
     for (const [n, input] of cases(type, seed).entries()) {
       const start = performance.now();
       const workspace = await mkdtemp(path.join(base, "coremind-eval-durable-"));
-      const { sessionOptions, calls } = options(workspace, type);
+      const { sessionOptions, calls } = options(workspace);
       let session;
       let actual;
       const { action, checkpoint, keyword } = input;
+      if (action === "null-transition") {
+        const definition = sessionOptions.definitions.find((item) => item.type === type);
+        definition.phases[definition.initialPhase] = () => null;
+      }
       const id = action === "invalid-id" ? "" : "job";
       const errorCode = {
         invalid: "task_checkpoint_invalid",
@@ -182,9 +187,14 @@ export async function runDurableCases({ seed }) {
         "invalid-id": "task_checkpoint_invalid",
         unknown: "task_definition_unknown",
         duplicate: "task_already_exists",
+        "null-transition": "task_checkpoint_invalid",
       }[action];
       const expected = errorCode
-        ? { code: errorCode, ...(keyword && { located: true }) }
+        ? {
+            code: errorCode,
+            ...(keyword && { located: true }),
+            ...(action === "null-transition" && { status: "paused", checkpoint }),
+          }
         : action === "cancel"
           ? { status: "cancelled", checkpoint }
           : {
@@ -225,6 +235,11 @@ export async function runDurableCases({ seed }) {
           code: error.code ?? error.message,
           ...(keyword && { located: error.message.includes(keyword) }),
         };
+        if (action === "null-transition") {
+          const saved = session?.query(id);
+          actual.status = saved?.status;
+          actual.checkpoint = saved?.checkpoint;
+        }
       } finally {
         try {
           await session?.close();

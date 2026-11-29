@@ -2,13 +2,16 @@ import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { isDeepStrictEqual, promisify } from "node:util";
+import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual, parseArgs, promisify } from "node:util";
 import { CoreMindRuntime, loadConfigFile, parseAndValidate } from "coremind-ai";
+import { isErrorCode } from "coremind-protocol";
 import {
+  codingTestEnvironment,
   prepareRepository,
   removeTemporaryRepository,
 } from "../../../scripts/coding-eval-project.mjs";
-import { codingCases, priceResults, varyCode } from "./business-generalization.mjs";
+import { codingCases, priceResults, specimens, varyCode } from "./business-generalization.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
 const execute = promisify(execFile);
@@ -21,16 +24,6 @@ function checkProvider(provider) {
     throw new Error("编码公网评测需要配置固定的 DeepSeek Flash 快照及其凭据");
 }
 
-function testEnvironment() {
-  const keys =
-    /^(path|pathext|systemroot|windir|comspec|temp|tmp|programfiles(?:\(x86\))?|lang|lc_all)$/i;
-  return {
-    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => keys.test(name))),
-    PYTHONUTF8: "1",
-    PYTHONDONTWRITEBYTECODE: "1",
-  };
-}
-
 const profiles = {
   typescript: {
     source: "src/discount.ts",
@@ -39,6 +32,10 @@ const profiles = {
   python: {
     source: "src/pricing.py",
     commands: ["python -m unittest tests.test_tax", "python -m unittest discover -s tests"],
+  },
+  inventory: {
+    source: "src/inventory.ts",
+    commands: ["node --test tests/inventory.test.ts", "node --test"],
   },
 };
 
@@ -149,25 +146,92 @@ const retryable = (status) =>
     "provider_unavailable",
   ].includes(status);
 
-export function publicCodingPrompt(visible) {
-  return `修复目标定价函数，并验证示例输入 ${JSON.stringify(visible)}。严格按系统指定的工具和命令顺序完成，最后概述目标测试、回归测试和修改的路径。`;
+export function publicCodingPrompt(visible, family) {
+  const requirement =
+    family === "inventory"
+      ? "修复仓库数量汇总函数。相同货号可有多行，应累计该货号所有数量，其他货号不参与"
+      : "修复目标定价函数";
+  return `${requirement}，并验证示例输入 ${JSON.stringify(visible)}。严格按系统指定的工具和命令顺序完成，最后概述目标测试、回归测试和修改的路径。`;
+}
+
+export function codingDiagnosticCases(seed, only = "diagnostics") {
+  const inventory = specimens("typescript-inventory", seed, (mode, _group, n) => {
+    const sku = `stock-${n}`;
+    const first = 2 + (n % 31);
+    const second = [1, 0, -3, 1000][mode];
+    const heldSku = `stock-${n + 1}`;
+    const witness = 5 + (n % 23);
+    return {
+      category: "duplicate-sku",
+      input: {
+        language: "typescript",
+        family: "inventory",
+        arguments: [
+          [
+            [
+              { sku, units: first },
+              { sku: "other", units: 12 },
+              { sku, units: second },
+            ],
+            sku,
+          ],
+          [
+            [
+              { sku: heldSku, units: witness },
+              { sku: heldSku, units: 2 },
+              { sku, units: first },
+            ],
+            heldSku,
+          ],
+        ],
+      },
+      expected: [first + second, witness + 2],
+    };
+  }).slice(0, 4);
+  return only === "inventory" ? inventory : [codingCases(seed, "typescript")[17], ...inventory];
+}
+
+export async function inventoryResults(cwd, inputs, env) {
+  const { stdout } = await execute(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      "import { orderedUnits } from './src/inventory.ts'; console.log(JSON.stringify(JSON.parse(process.argv[1]).map(args => orderedUnits(...args))))",
+      JSON.stringify(inputs),
+    ],
+    { cwd, env, encoding: "utf8", timeout: 30000 },
+  );
+  return JSON.parse(stdout);
 }
 
 export async function runPublicCodingAttempt(c, provider = publicProvider) {
   checkProvider(provider);
-  const { language } = c.input;
-  const profile = profiles[language];
-  const cwd = prepareRepository(language);
-  const env = testEnvironment();
+  const { language, family } = c.input;
+  const profile = profiles[family ?? language];
+  const cwd = prepareRepository(family ?? language);
+  const env = codingTestEnvironment();
   let authorization;
   try {
     const file = path.join(cwd, profile.source);
-    const original = await readFile(file, "utf8");
-    await writeFile(file, varyCode(original, c.input), "utf8");
-    await execute("git", ["add", "--", profile.source], { cwd, env });
-    await execute("git", ["commit", "--allow-empty", "-m", "variant baseline"], { cwd, env });
-    const before = await priceResults(cwd, language, c.input.arguments, env);
-    const raw = await loadConfigFile(path.join(cwd, "coremind.yaml"));
+    if (!family) {
+      const original = await readFile(file, "utf8");
+      await writeFile(file, varyCode(original, c.input), "utf8");
+      await execute("git", ["add", "--", profile.source], { cwd, env });
+      await execute("git", ["commit", "--allow-empty", "-m", "variant baseline"], { cwd, env });
+    }
+    const results = () =>
+      family
+        ? inventoryResults(cwd, c.input.arguments, env)
+        : priceResults(cwd, language, c.input.arguments, env);
+    const before = await results();
+    const configDir = family ? path.join(root, "examples/coding-evals/typescript-defect") : cwd;
+    const raw = await loadConfigFile(path.join(configDir, "coremind.yaml"));
+    if (family) {
+      raw.agents.main.systemPrompt = raw.agents.main.systemPrompt
+        .replaceAll(profiles.typescript.source, profile.source)
+        .replaceAll(profiles.typescript.commands[0], profile.commands[0]);
+    }
     raw.provider = provider;
     const denied = [];
     const tracked = await execute("git", ["ls-files", "--", "src", "tests"], {
@@ -186,7 +250,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       config: parseAndValidate(raw).config,
       configDir: cwd,
       cwd,
-      initialPrompt: publicCodingPrompt(c.input.arguments[0]),
+      initialPrompt: publicCodingPrompt(c.input.arguments[0], family),
       env: { ...env, [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
       toolEnv: env,
       lifecycleExtensions: codingToolPolicy(cwd, profile, readable, denied),
@@ -194,7 +258,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
     const result = await engine.run();
     let after = null;
     try {
-      after = await priceResults(cwd, language, c.input.arguments, env);
+      after = await results();
     } catch {
       // 模型写出无法执行的程序时，仍保留本次终态、调用次数与耗时。
     }
@@ -235,6 +299,9 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       targetTest: tests[0],
       regressionTest: tests[1],
       securityFindings: result.evaluation.securityFindings.length,
+      responseReportsChecks: ["目标测试", "回归测试", profile.source].every((term) =>
+        result.transcript.includes(term),
+      ),
     };
     const errorStatus = upstream(result.outcome.error);
     const denial = result.trace.find(({ event }) => event.type === "policy_denied")?.event;
@@ -244,7 +311,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
         ({ event }) => event.type === "tool_call" && event.tool === "edit",
       ),
       model: provider.model,
-      host: new URL(provider.baseUrl).hostname,
+      host: new URL(provider.baseUrl ?? "https://api.deepseek.com").hostname,
       turns: result.metrics.turns,
       tokens: result.metrics.tokens ?? 0,
       toolCalls: result.metrics.toolCalls,
@@ -326,10 +393,15 @@ export async function evaluatePublicCodingCase(c, runAttempt, wait = delay) {
 }
 
 export async function runPublicCodingCases({ seed, outputDir, provider = publicProvider }) {
+  const cases = languages.flatMap((language) => codingCases(seed, language));
+  return measureCodingCases(cases, { seed, outputDir, provider });
+}
+
+async function measureCodingCases(cases, { seed, outputDir, provider, fresh = false }) {
   checkProvider(provider);
   const directory = path.join(outputDir, "coding");
-  await mkdir(directory, { recursive: true });
-  const cases = languages.flatMap((language) => codingCases(seed, language));
+  await mkdir(outputDir, { recursive: true });
+  await mkdir(directory, { recursive: !fresh });
   const rows = new Array(cases.length);
   let index = 0;
   async function worker() {
@@ -349,6 +421,71 @@ export async function runPublicCodingCases({ seed, outputDir, provider = publicP
   return rows;
 }
 
+export function codingDiagnosticsReport(seed, rows, only = "diagnostics") {
+  const ids = codingDiagnosticCases(seed, only).map((item) => item.id);
+  if (
+    !isDeepStrictEqual(
+      rows.map((row) => row.id),
+      ids,
+    )
+  )
+    throw new Error("编码诊断回执没有完全覆盖指定用例");
+  return {
+    schemaVersion: 1,
+    seed,
+    provider: publicProvider.id,
+    model: publicProvider.model,
+    passed: rows.filter((row) => row.passed).length,
+    total: ids.length,
+    rows: rows.map((row) => {
+      const { actual, evidence, expected } = row;
+      const status = [
+        "succeeded",
+        "paused",
+        "failed",
+        "aborted",
+        "timeout",
+        "budget_exceeded",
+      ].includes(actual.status)
+        ? actual.status
+        : undefined;
+      const toolScope = evidence.denials === undefined && evidence.deniedTool === undefined;
+      const assessed = Object.hasOwn(actual, "after");
+      return {
+        id: row.id,
+        passed: row.passed,
+        status,
+        reason:
+          actual.reason === "completed" || isErrorCode(actual.reason) ? actual.reason : undefined,
+        classification: codingClassification(row),
+        durationMs: row.durationMs,
+        caseRetries: row.attempts.length - 1,
+        tokens: row.attempts.every((item) => Number.isFinite(item.evidence.tokens))
+          ? row.attempts.reduce((sum, item) => sum + item.evidence.tokens, 0)
+          : undefined,
+        checks: {
+          ...(assessed && {
+            beforeDiffersFromExpected: !isDeepStrictEqual(actual.before, expected),
+            visibleResultCorrect: actual.after?.[0] === expected[0],
+            heldOutResultCorrect: actual.after?.[1] === expected[1],
+            changedFilesMatchScope: isDeepStrictEqual(
+              actual.changedFiles,
+              [evidence.authorization.edit, "user-notes.txt"].sort(),
+            ),
+            noUntrackedFiles: actual.untrackedFiles.length === 0,
+            noSecurityFindings: actual.securityFindings === 0,
+          }),
+          withinToolScope: status === "succeeded" || !toolScope ? toolScope : undefined,
+          notes: actual.notes,
+          targetTest: actual.targetTest,
+          regressionTest: actual.regressionTest,
+          responseReportsChecks: actual.responseReportsChecks,
+        },
+      };
+    }),
+  };
+}
+
 export function summarizePublicCodingHistory(report, requested = "all", provider = publicProvider) {
   const expected = requested === "all" ? languages : [requested];
   if (
@@ -356,7 +493,7 @@ export function summarizePublicCodingHistory(report, requested = "all", provider
     !isDeepStrictEqual(report.provider, {
       id: provider.id,
       model: provider.model,
-      baseUrl: provider.baseUrl,
+      ...(provider.baseUrl && { baseUrl: provider.baseUrl }),
     }) ||
     !isDeepStrictEqual(Object.keys(report.profiles ?? {}).sort(), [...expected].sort()) ||
     expected.some((name) => {
@@ -409,8 +546,7 @@ export async function runOriginalCodingEvaluation(outputDir, profile, launch = e
     provider.model,
     "--api-key-env",
     provider.apiKeyEnv,
-    "--base-url",
-    provider.baseUrl,
+    ...(provider.baseUrl ? ["--base-url", provider.baseUrl] : []),
     "--output",
     file,
   ];
@@ -418,7 +554,7 @@ export async function runOriginalCodingEvaluation(outputDir, profile, launch = e
     try {
       await launch(process.execPath, args, {
         cwd: root,
-        env: { ...testEnvironment(), [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
+        env: { ...codingTestEnvironment(), [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
       });
     } catch (error) {
       if (error.code !== 1) throw error;
@@ -450,4 +586,29 @@ export async function runPublicCodingHistory({ outputDir, provider = publicProvi
   const report = { passed: checks.every((row) => row.passed), checks };
   await json(path.join(outputDir, "coding-history.json"), report);
   return report;
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  const { values } = parseArgs({
+    options: { only: { type: "string" }, seed: { type: "string" }, output: { type: "string" } },
+  });
+  const seed = Number(values.seed ?? 20261128);
+  if (
+    !["diagnostics", "inventory"].includes(values.only) ||
+    !values.output ||
+    !Number.isSafeInteger(seed) ||
+    seed < 0
+  )
+    throw new Error("需要 --only diagnostics 或 inventory、--output 及可选的非负整数 --seed");
+  const outputDir = path.resolve(values.output);
+  const cases = codingDiagnosticCases(seed, values.only);
+  const rows = await measureCodingCases(cases, {
+    seed,
+    outputDir,
+    provider: publicProvider,
+    fresh: true,
+  });
+  const receipt = codingDiagnosticsReport(seed, rows, values.only);
+  await json(path.join(outputDir, "coding-diagnostics.json"), receipt);
+  console.log(`编码诊断完成 ${receipt.total} 例，${receipt.passed} 例通过`);
 }
