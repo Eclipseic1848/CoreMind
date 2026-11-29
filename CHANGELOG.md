@@ -4,6 +4,13 @@
 
 [English](CHANGELOG.en.md)
 
+## [2.3.0](https://github.com/Eclipseic1848/CoreMind/compare/v2.2.0...v2.3.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* 修复任务与评测边界并刷新社区说明 ([ade4dfc](https://github.com/Eclipseic1848/CoreMind/commit/ade4dfc46973bdf5af7c24645312a0cfeeaef6a5)), closes [#503](https://github.com/Eclipseic1848/CoreMind/issues/503) [#504](https://github.com/Eclipseic1848/CoreMind/issues/504) [#505](https://github.com/Eclipseic1848/CoreMind/issues/505) [#506](https://github.com/Eclipseic1848/CoreMind/issues/506) [#507](https://github.com/Eclipseic1848/CoreMind/issues/507) [#508](https://github.com/Eclipseic1848/CoreMind/issues/508) [#509](https://github.com/Eclipseic1848/CoreMind/issues/509) [#510](https://github.com/Eclipseic1848/CoreMind/issues/510) [#511](https://github.com/Eclipseic1848/CoreMind/issues/511)
+
 ## 2.2.0
 
 [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [2.1→2.2 迁移](docs/migrations/2.1-to-2.2.zh-CN.md) · [严格资格](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096) · [公开回装](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
