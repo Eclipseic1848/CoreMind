@@ -253,6 +253,7 @@ jobs:
           fi
 
       - name: 构建并执行真实 Provider 认证
+        id: certify
         run: |
           npm install --global npm@11.5.1
           npm ci
@@ -268,7 +269,7 @@ jobs:
         with:
           name: provider-certification-${{ github.sha }}
           path: |
-            docs/providers/evidence/*.json
+            ${{ steps.certify.outputs.evidence_path }}
             docs/providers/certifications.json
           if-no-files-found: error
           retention-days: 90

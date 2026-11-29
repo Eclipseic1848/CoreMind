@@ -52,10 +52,30 @@ export function decideExistingNpmArtifact(localIntegrity, registryIntegrity) {
   return "conflict";
 }
 
-async function publishArtifacts(rootDirectory) {
+async function verifyArtifacts(rootDirectory, publish) {
   const manifestPath = path.join(rootDirectory, "release-manifest.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  const plan = createNpmPublishPlan(manifest);
+
+  const plan = [];
+  for (const item of createNpmPublishPlan(manifest)) {
+    const tarball = path.resolve(rootDirectory, item.path);
+    if (!tarball.startsWith(`${path.resolve(rootDirectory)}${path.sep}`) || !existsSync(tarball)) {
+      throw new Error(`${item.name} 发布物不存在或越界：${item.path}`);
+    }
+    const specifier = `${item.name}@${manifest.version}`;
+    const localIntegrity = npmTarballIntegrity(await readFile(tarball));
+    const artifact = { ...item, tarball, specifier, localIntegrity };
+    registryDecision(artifact);
+    plan.push(artifact);
+  }
+  if (!publish) {
+    console.log(`npm 已检查 ${plan.length} 个制品的公开版本与完整性`);
+    return;
+  }
+  await publishArtifacts(rootDirectory, manifest, plan);
+}
+
+async function publishArtifacts(rootDirectory, manifest, plan) {
   const transactionPath = path.join(rootDirectory, "publish-state.json");
   const transaction = {
     schemaVersion: 1,
@@ -65,35 +85,38 @@ async function publishArtifacts(rootDirectory) {
     npm: {},
   };
   for (const item of plan) {
-    const tarball = path.resolve(rootDirectory, item.path);
-    if (!tarball.startsWith(`${path.resolve(rootDirectory)}${path.sep}`) || !existsSync(tarball)) {
-      throw new Error(`${item.name} 发布物不存在或越界：${item.path}`);
+    const { specifier, localIntegrity } = item;
+    if (registryDecision(item) === "skip-identical") {
+      transaction.npm[item.name] = { status: "verified-existing", integrity: localIntegrity };
+      await persistTransaction(transactionPath, transaction);
+      console.log(`npm 已存在且完整性一致，安全跳过：${specifier}`);
+      continue;
     }
-    const specifier = `${item.name}@${manifest.version}`;
-    const localIntegrity = npmTarballIntegrity(await readFile(tarball));
-    const existing = runNpm(["view", specifier, "dist.integrity", "--json"], true);
-    if (existing.status === 0) {
-      const registryIntegrity = parseRegistryIntegrity(existing.stdout);
-      const decision = decideExistingNpmArtifact(localIntegrity, registryIntegrity);
-      if (decision === "skip-identical") {
-        transaction.npm[item.name] = { status: "verified-existing", integrity: localIntegrity };
-        await persistTransaction(transactionPath, transaction);
-        console.log(`npm 已存在且完整性一致，安全跳过：${specifier}`);
-        continue;
-      }
-      throw new Error(
-        `npm 已存在 ${specifier}，但完整性与本地发布物不一致；拒绝覆盖（registry=${registryIntegrity || "missing"}，local=${localIntegrity}）`,
-      );
-    }
-    const diagnostic = `${existing.stdout}\n${existing.stderr}`;
-    if (!/E404|404 Not Found|is not in this registry/i.test(diagnostic)) {
-      throw new Error(`无法确认 ${specifier} 是否已发布：${diagnostic.trim()}`);
-    }
-    runNpm(["publish", tarball, "--access", "public", "--tag", item.distTag]);
+    runNpm(["publish", item.tarball, "--access", "public", "--tag", item.distTag]);
     transaction.npm[item.name] = { status: "published", integrity: localIntegrity };
     await persistTransaction(transactionPath, transaction);
     console.log(`npm 发布完成：${specifier}（${item.distTag}）`);
   }
+}
+
+function registryDecision({ specifier, localIntegrity }) {
+  const existing = runNpm(["view", specifier, "dist.integrity", "--json"], true);
+  if (existing.status === 0) {
+    const registryIntegrity = parseRegistryIntegrity(existing.stdout);
+    if (decideExistingNpmArtifact(localIntegrity, registryIntegrity) === "skip-identical") {
+      return "skip-identical";
+    }
+    throw new Error(
+      `npm 已存在 ${specifier}，但完整性与本地发布物不一致；拒绝覆盖（registry=${registryIntegrity || "missing"}，local=${localIntegrity}）`,
+    );
+  }
+  const diagnostic = `${existing.stdout}\n${existing.stderr}`;
+  if (existing.error || !/E404|404 Not Found|is not in this registry/i.test(diagnostic)) {
+    throw new Error(
+      `无法确认 ${specifier} 是否已发布：${existing.error?.message ?? diagnostic.trim()}`,
+    );
+  }
+  return "publish";
 }
 
 function parseRegistryIntegrity(stdout) {
@@ -125,14 +148,14 @@ function runNpm(args, allowFailure = false) {
 }
 
 if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
-  if (!process.argv.includes("--publish")) {
-    throw new Error("发布操作必须显式传入 --publish");
+  const publish = process.argv.includes("--publish");
+  const preflight = process.argv.includes("--preflight");
+  if (publish === preflight) {
+    throw new Error("必须指定 --preflight 或 --publish 中的一项");
   }
-  const directoryArgument = process.argv.find(
-    (argument, index) => index > 1 && argument !== "--publish",
-  );
+  const directoryArgument = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
   const rootDirectory = path.resolve(
     directoryArgument ?? path.join(repositoryRoot, "release-artifacts"),
   );
-  await publishArtifacts(rootDirectory);
+  await verifyArtifacts(rootDirectory, publish);
 }

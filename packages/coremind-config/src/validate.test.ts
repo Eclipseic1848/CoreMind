@@ -379,6 +379,39 @@ describe("validateConfig", () => {
     expect(config.workflow).toHaveLength(2);
   });
 
+  it("报告顶层和嵌套工作流中不存在的 Agent", () => {
+    expect(() =>
+      validateConfig({
+        ...validYaml,
+        workflow: [{ id: "check", type: "prompt", agent: "missing", input: "x" }],
+      }),
+    ).toThrow('workflow[0].agent（check）：引用了未定义的 Agent "missing"');
+
+    expect(() =>
+      validateConfig({
+        ...validYaml,
+        workflow: [
+          {
+            id: "select",
+            type: "switch",
+            on: "prompt",
+            cases: {
+              ready: [
+                {
+                  id: "parallel",
+                  type: "parallel",
+                  steps: [{ id: "review", type: "call", agent: "missing", input: "x" }],
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ).toThrow(
+      'workflow[0].cases["ready"][0].steps[0].agent（review）：引用了未定义的 Agent "missing"',
+    );
+  });
+
   it("switch 的多行匹配键在校验后仍保留", () => {
     const cases = { "\n": [], "第一行\r\n第二行": [] };
     const config = validateConfig({

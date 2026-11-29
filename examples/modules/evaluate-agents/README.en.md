@@ -52,7 +52,18 @@ Set `DASHSCOPE_API_KEY` and append `--public` to use the fixed DeepSeek Flash sn
 
 Select `--only public-business` or `--only public-coding` for the live golden business and coding suites. To run all suites, use `npm run eval:generalization -- --public --seed 20261126 --output .scratch/generalization-eval`. Live suites send synthetic cases to DashScope and use the account's API quota.
 
-Compare model and host verification for generated repair loops. Run `node examples/modules/evaluate-agents/business-public.mjs --only verified-repair-loop --host-loop --output .scratch/host-loop` to use Runtime host verification and record each candidate and decision. Omit `--host-loop` for text verification. The original golden case keeps its existing grader. Coding variants disclose one numerical sample in the prompt and retain another for host-only checks.
+### Compare model and host verification in a Loop
+
+The command below runs the same 32 synthetic tasks with text verification and an independent host verifier on the fixed public model snapshot. Both runs use the same repair, iteration, and token limits. `loop-comparison.json` records the task, candidate, redacted verifier response, independent verdict, and outcome. Per-case receipts are under `text/receipts` and `host/receipts`.
+
+```powershell
+npm run build
+node examples/modules/evaluate-agents/business-public.mjs --compare-loop --output .scratch/loop-comparison
+```
+
+In the November 28, 2026 run, 18/32 text-verified tasks and 25/32 host-verified tasks succeeded. The text verifier returned `FAIL` for seven correct candidates. The host verifier had zero false rejections. Neither run accepted an incorrect candidate. Seven tasks in each run ended without repair progress. See the [comparison receipts](evidence/loop-verification-2026-11-28.json).
+
+The historical golden case keeps its original verifier and grader. Coding variants disclose one numerical sample in the prompt and retain another for host-only checks.
 
 | `--only` | What runs |
 | --- | --- |
@@ -69,6 +80,7 @@ The `history`, `business`, `capabilities` and `retrieval` suites use Python. The
 | --- | --- |
 | `COREMIND_ONTOLOGY_PYTHON` | General interpreter with ontology, memory and Skill dependencies. See the installation command above. |
 | `COREMIND_RETRIEVAL_PYTHON` | Retrieval interpreter with Qdrant, ONNX and tokenizer packages from `examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt`. Defaults to the general interpreter. |
+| `COREMIND_MATERIALS_PYTHON` | Interpreter for the original three-session materials task, with the knowledge, memory and ontology components installed together. Defaults to the retrieval interpreter. |
 | `COREMIND_DOCLING_PYTHON` | Interpreter with Docling for parser tests. Defaults to the general interpreter. |
 | `COREMIND_RETRIEVAL_MODEL_DIR` | Local BGE-M3 directory containing `model_quantized.onnx` and `tokenizer.json`. Follow the [knowledge example](../manage-knowledge/README.en.md) to prepare it. |
 

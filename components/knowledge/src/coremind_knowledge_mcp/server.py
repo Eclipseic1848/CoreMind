@@ -112,9 +112,9 @@ def make_app(catalog, scope, as_of, token):
     async def resolve_citation(
         docId: Annotated[str, Field(min_length=1)],
         version: Annotated[int, Field(ge=1)],
-        file: Annotated[str, Field(min_length=1, max_length=200)],
+        file: Annotated[str, Field(min_length=1)],
         line: Annotated[int | None, Field(ge=1)] = None,
-        locator: Annotated[str | None, Field(max_length=200)] = None,
+        locator: str | None = None,
         chunkId: Annotated[int | None, Field(ge=1)] = None,
     ) -> str:
         """回查原文。使用检索返回的 chunkId 或 Markdown 行号。旧位置匹配多段时报告歧义。"""

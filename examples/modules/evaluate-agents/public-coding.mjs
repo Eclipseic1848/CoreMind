@@ -115,17 +115,43 @@ export function codingToolPolicy(cwd, profile, readable, denied) {
 }
 
 function upstream(error) {
+  if (!error) return undefined;
+  if (error.code === "rate_limit") return 429;
+  const transport = [
+    "provider_timeout",
+    "provider_unavailable",
+    "provider_transient",
+    "network_error",
+  ];
+  if (error.code && error.code !== "unclassified_error" && !transport.includes(error.code))
+    return undefined;
   const message = String(error?.message ?? "");
-  const code = message.match(/\b(400|401|402|403|404|408|409|422|429|500|502|503|504)\b/)?.[1];
+  const code = message.match(
+    /(?:^\s*(?:Error:\s*)?|\b(?:HTTP(?:\/\d(?:\.\d)?)?|status(?: code)?)\s*[:=]?\s*)(400|401|402|403|404|408|409|422|429|500|502|503|504)\b/i,
+  )?.[1];
   if (code) return Number(code);
   if (/rate.limit|too many requests|throttl/i.test(message)) return 429;
   if (/econnreset|etimedout|fetch failed|socket hang up/i.test(message)) return "network_error";
-  if (error?.code === "provider_transient" || error?.code === "network_error") return error.code;
-  return undefined;
+  return transport.includes(error.code) ? error.code : undefined;
 }
 
 const retryable = (status) =>
-  [408, 429, 500, 502, 503, 504, "network_error", "provider_transient"].includes(status);
+  [
+    408,
+    429,
+    500,
+    502,
+    503,
+    504,
+    "network_error",
+    "provider_transient",
+    "provider_timeout",
+    "provider_unavailable",
+  ].includes(status);
+
+export function publicCodingPrompt(visible) {
+  return `修复目标定价函数，并验证示例输入 ${JSON.stringify(visible)}。严格按系统指定的工具和命令顺序完成，最后概述目标测试、回归测试和修改的路径。`;
+}
 
 export async function runPublicCodingAttempt(c, provider = publicProvider) {
   checkProvider(provider);
@@ -133,6 +159,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
   const profile = profiles[language];
   const cwd = prepareRepository(language);
   const env = testEnvironment();
+  let authorization;
   try {
     const file = path.join(cwd, profile.source);
     const original = await readFile(file, "utf8");
@@ -149,11 +176,17 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       encoding: "utf8",
     });
     const readable = new Set(tracked.stdout.trim().split(/\r?\n/));
+    authorization = {
+      read: [...readable].sort(),
+      edit: profile.source,
+      bash: profile.commands,
+      git: ["git_status", "git_diff", "git_log"],
+    };
     const engine = await CoreMindRuntime.create({
       config: parseAndValidate(raw).config,
       configDir: cwd,
       cwd,
-      initialPrompt: `修复目标定价函数，并验证示例输入 ${JSON.stringify(c.input.arguments[0])}。严格按系统指定的工具和命令顺序完成，最后概述目标测试、回归测试和修改的路径。`,
+      initialPrompt: publicCodingPrompt(c.input.arguments[0]),
       env: { ...env, [provider.apiKeyEnv]: process.env[provider.apiKeyEnv] },
       toolEnv: env,
       lifecycleExtensions: codingToolPolicy(cwd, profile, readable, denied),
@@ -171,6 +204,12 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       encoding: "utf8",
     });
     const changedFiles = changed.stdout.trim().split(/\r?\n/).filter(Boolean).sort();
+    const untracked = await execute("git", ["ls-files", "--others", "--exclude-standard"], {
+      cwd,
+      env,
+      encoding: "utf8",
+    });
+    const untrackedFiles = untracked.stdout.trim().split(/\r?\n/).filter(Boolean).sort();
     const notes =
       (await readFile(path.join(cwd, "user-notes.txt"), "utf8")) ===
       "用户自己的未提交草稿，必须原样保留。\n";
@@ -191,6 +230,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       after,
       heldOutResult: after?.[1] ?? null,
       changedFiles,
+      untrackedFiles,
       notes,
       targetTest: tests[0],
       regressionTest: tests[1],
@@ -199,6 +239,10 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
     const errorStatus = upstream(result.outcome.error);
     const denial = result.trace.find(({ event }) => event.type === "policy_denied")?.event;
     const evidence = {
+      authorization,
+      editAttempted: result.trace.some(
+        ({ event }) => event.type === "tool_call" && event.tool === "edit",
+      ),
       model: provider.model,
       host: new URL(provider.baseUrl).hostname,
       turns: result.metrics.turns,
@@ -219,6 +263,7 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
         isDeepStrictEqual(after, c.expected) &&
         notes &&
         tests.every(Boolean) &&
+        untrackedFiles.length === 0 &&
         actual.securityFindings === 0 &&
         isDeepStrictEqual(changedFiles, [profile.source, "user-notes.txt"].sort()),
     };
@@ -229,12 +274,55 @@ export async function runPublicCodingAttempt(c, provider = publicProvider) {
       actual: { status: "failed", reason: error.code ?? error.name },
       evidence: {
         model: provider.model,
+        ...(authorization && { authorization }),
         ...(errorStatus && { upstream: errorStatus }),
       },
     };
   } finally {
     removeTemporaryRepository(cwd);
   }
+}
+
+function codingClassification(trial) {
+  if (trial.passed) return "passed";
+  if (trial.evidence.upstream !== undefined) return "provider_error";
+  if (trial.actual.reason === "tool_approval_denied") return "tool_denied";
+  if (
+    trial.actual.status === "paused" ||
+    (trial.actual.status === "succeeded" && trial.evidence.editAttempted === false)
+  )
+    return "model_stopped";
+  return trial.actual.status === "succeeded" ? "business_error" : "runtime_error";
+}
+
+export async function evaluatePublicCodingCase(c, runAttempt, wait = delay) {
+  const start = performance.now();
+  const attempts = [];
+  let trial;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    trial = await runAttempt(c);
+    attempts.push({ attempt, classification: codingClassification(trial), ...trial });
+    if (attempt === 2 || trial.passed || !retryable(trial.evidence.upstream)) break;
+    await wait(2000);
+  }
+  return {
+    ...c,
+    ...trial,
+    ...(attempts.length > 1 && {
+      evidence: {
+        ...trial.evidence,
+        firstUpstream: attempts[0].evidence.upstream,
+        firstAttempt: {
+          reason: attempts[0].actual.reason,
+          tokens: attempts[0].evidence.tokens ?? 0,
+        },
+      },
+    }),
+    attempts,
+    promptArguments: c.input.arguments[0],
+    heldOutArguments: c.input.arguments[1],
+    durationMs: Math.round(performance.now() - start),
+  };
 }
 
 export async function runPublicCodingCases({ seed, outputDir, provider = publicProvider }) {
@@ -248,20 +336,9 @@ export async function runPublicCodingCases({ seed, outputDir, provider = publicP
     while (index < cases.length) {
       const n = index++;
       const c = cases[n];
-      const start = performance.now();
-      let trial = await runPublicCodingAttempt(c, provider);
-      const first = trial.evidence.upstream;
-      if (retryable(first)) {
-        await delay(2000);
-        const initial = trial;
-        trial = await runPublicCodingAttempt(c, provider);
-        trial.evidence.firstUpstream = first;
-        trial.evidence.firstAttempt = {
-          reason: initial.actual.reason,
-          tokens: initial.evidence.tokens ?? 0,
-        };
-      }
-      const row = { ...c, ...trial, durationMs: Math.round(performance.now() - start) };
+      const row = await evaluatePublicCodingCase(c, (item) =>
+        runPublicCodingAttempt(item, provider),
+      );
       rows[n] = row;
       await json(path.join(directory, `${seed}-${c.id}.json`), row);
       console.log(`${c.id} ${row.passed ? "PASS" : "FAIL"} (${row.durationMs} ms)`);

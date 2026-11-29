@@ -339,6 +339,16 @@ export async function runReadlineChat(
         void operation.finally(() => controls.delete(operation));
         continue;
       }
+      const fullscreenCommand =
+        /^\/(?:(?:status|children|artifacts|context|observability|checkpoints)$|(?:diff|restore)(?=\s|$))/u.exec(
+          text,
+        );
+      if (fullscreenCommand) {
+        writer.write(
+          `${fullscreenCommand[0]} 仅在全屏聊天中可用。请在交互终端运行 coremind chat <配置文件> 并省略 --no-tui。\n`,
+        );
+        continue;
+      }
       if (text === "/help" || (answerApproval && text.startsWith("/"))) {
         if (text === "/help") printChatHelp((text) => writer.write(text));
         else writer.write(`未知命令：${text}\n`);

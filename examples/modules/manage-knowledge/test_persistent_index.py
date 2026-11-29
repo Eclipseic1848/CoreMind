@@ -185,6 +185,36 @@ class PersistentIndexTest(unittest.TestCase):
                 self.assertEqual(search(catalog, "紫藤"), [])
                 self.assertEqual(search(catalog, "紫藤", "records")[0]["access"], "records")
 
+    def test_failed_generations_are_collected_on_reopen_and_publish(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path, state = Path(folder) / "vectors", Path(folder) / "catalog.json"
+            with closing(TestIndex(path)) as index:
+                catalog = KnowledgeCatalog(index, state)
+                catalog.import_document(document("manual", "蓝鹭"))
+                for attempt in range(3):
+                    candidate = document(f"draft-{attempt}", "暂存")
+                    candidate["chunks"] *= 22
+                    with patch.object(catalog, "_save", side_effect=OSError), self.assertRaises(OSError):
+                        catalog.import_document(candidate)
+                self.assertEqual(search(catalog, "暂存"), [])
+
+            with closing(TestIndex(path)) as index:
+                catalog = KnowledgeCatalog(index, state)
+                self.assertEqual(search(catalog, "蓝鹭")[0]["docId"], "manual")
+                self.assertEqual(search(catalog, "暂存"), [])
+                self.assertEqual(index.db.count("knowledge").count, 2)
+                with patch.object(catalog, "_save", side_effect=OSError), self.assertRaises(OSError):
+                    catalog.import_document(document("draft", "暂存"))
+                catalog.import_document(document("confirmed", "归档"))
+                self.assertEqual(index.db.count("knowledge").count, 4)
+                self.assertEqual(search(catalog, "暂存"), [])
+                self.assertEqual(search(catalog, "归档")[0]["docId"], "confirmed")
+                with patch.object(index.db, "delete", side_effect=OSError), self.assertLogs(retrieval.__name__):
+                    self.assertEqual(catalog.import_document(document("receipt", "回执")), "imported")
+                self.assertEqual(search(catalog, "回执")[0]["docId"], "receipt")
+                catalog.withdraw("receipt", 1)
+                self.assertEqual(index.db.count("knowledge").count, 4)
+
     def test_last_point_persistence_error_rewrites_in_process_before_publish(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

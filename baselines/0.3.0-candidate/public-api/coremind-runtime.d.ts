@@ -3501,7 +3501,7 @@ declare interface ToolPolicyOptions {
     })[];
     platform?: NodeJS.Platform;
     onApprovalRequired?: (request: ToolApprovalRequest) => void;
-    onApprovalResolved?: (request: ToolApprovalRequest, decision: ApprovalDecision) => void;
+    onApprovalResolved?: (request: ToolApprovalRequest, decision: ApprovalDecision, reason?: string) => void;
     delegation?: {
         isAssistedPreapproved: (agent: string, target: string) => boolean;
     };

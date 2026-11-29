@@ -40,11 +40,17 @@ export function buildProviderMatrix({
   targetRuntimeDigest,
 }) {
   const certificationById = new Map(certifications.map((item) => [item.id, item]));
+  const matchingRuntimeById = new Map(
+    certifications
+      .filter((item) => isCurrentCertification(item, targetVersion, targetRuntimeDigest))
+      .map((item) => [item.id, item]),
+  );
   const rows = [...providers]
     .sort((left, right) => left.id.localeCompare(right.id))
     .map((provider) => {
-      const certification = certificationById.get(provider.id);
-      const certified = isCurrentCertification(certification, targetVersion, targetRuntimeDigest);
+      const current = matchingRuntimeById.get(provider.id);
+      const certification = current ?? certificationById.get(provider.id);
+      const certified = current !== undefined;
       const missingChecks = certification
         ? missingCertificationChecks(certification, targetVersion)
         : [];

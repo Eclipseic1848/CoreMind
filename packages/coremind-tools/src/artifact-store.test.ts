@@ -1,9 +1,11 @@
 import {
   closeSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   openSync,
   readFileSync,
+  rmdirSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -64,6 +66,23 @@ describe("ArtifactStore", () => {
     expect(() => new ArtifactStore({ cwd, rootDir: path.dirname(cwd) })).toThrow(
       "Artifact 根目录必须位于工作区内",
     );
+  });
+
+  it("归档改名失败后清理暂存文件，保留完整来源供重试", async () => {
+    const cwd = workspace();
+    const source = path.join(cwd, "report.log");
+    const root = path.join(cwd, ".coremind", "artifacts");
+    const destination = path.join(root, "fixed.log");
+    mkdirSync(destination, { recursive: true });
+    writeFileSync(source, "完整结果", "utf8");
+    const store = new ArtifactStore({ cwd, idFactory: () => "fixed" });
+    await expect(store.importFile(source, { deleteSource: true })).rejects.toThrow();
+    expect(existsSync(path.join(root, ".fixed.tmp"))).toBe(false);
+    expect(readFileSync(source, "utf8")).toBe("完整结果");
+    rmdirSync(destination);
+    expect((await store.importFile(source, { deleteSource: true })).record.status).toBe("stored");
+    expect(readFileSync(destination, "utf8")).toBe("完整结果");
+    expect(existsSync(source)).toBe(false);
   });
 
   it("检测疑似凭据后不保留源文件、Artifact 或模型可见秘密", async () => {

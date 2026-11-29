@@ -79,7 +79,7 @@ export class ArtifactStore {
     let containsSecret = false;
     let scanCarry = "";
     let sizeBytes = 0;
-    let consumed = false;
+    let canRemoveSource = false;
     const sourceHandle = await open(source, "r");
     const scanner = new Transform({
       transform(chunk: Buffer, _encoding, callback) {
@@ -102,8 +102,8 @@ export class ArtifactStore {
         scanner,
         createWriteStream(staging, { flags: "wx" }),
       );
-      consumed = true;
       if (containsSecret) {
+        canRemoveSource = true;
         await rm(staging, { force: true });
         return {
           record: {
@@ -121,6 +121,7 @@ export class ArtifactStore {
       }
 
       await rename(staging, destination);
+      canRemoveSource = true;
       const relativePath = toPortablePath(path.relative(this.cwd, destination));
       const record: ArtifactRecord = {
         artifactId,
@@ -137,7 +138,7 @@ export class ArtifactStore {
     } finally {
       await sourceHandle.close().catch(() => {});
       await rm(staging, { force: true }).catch(() => {});
-      if (options.deleteSource && consumed && source !== destination) {
+      if (options.deleteSource && canRemoveSource && source !== destination) {
         const currentStat = await lstat(source, { bigint: true }).catch(() => undefined);
         if (
           currentStat?.isFile() &&

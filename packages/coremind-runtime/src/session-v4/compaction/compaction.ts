@@ -46,9 +46,8 @@ import { buildSessionContext } from "../session/context.js";
 import type { CompactionEntry, Entry } from "../session/types.js";
 import { CompactionError, err, ok, type Result } from "../types.js";
 import {
+  collectFileOperations,
   computeFileLists,
-  createFileOps,
-  extractFileOpsFromMessage,
   type FileOperations,
   formatFileOperations,
   serializeConversation,
@@ -69,21 +68,25 @@ function extractFileOperations(
   entries: Entry[],
   prevCompactionIndex: number,
 ): FileOperations {
-  const fileOps = createFileOps();
+  const fileOps = collectFileOperations(messages);
   if (prevCompactionIndex >= 0) {
     const prevCompaction = entries[prevCompactionIndex]! as CompactionEntry;
-    if (prevCompaction.details) {
-      const details = prevCompaction.details as CompactionDetails;
+    const details = prevCompaction.details as Partial<CompactionDetails> | undefined;
+    if (Array.isArray(details?.readFiles) || Array.isArray(details?.modifiedFiles)) {
+      // 旧版清单可能把请求当成已执行，继承前按原始会话中的成功回执核对。
+      const prior = collectFileOperations(
+        entries
+          .slice(0, prevCompactionIndex)
+          .flatMap((entry) => (entry.type === "message" ? [entry.message] : [])),
+      );
       if (Array.isArray(details.readFiles)) {
-        for (const f of details.readFiles) fileOps.read.add(f);
+        for (const f of details.readFiles) if (prior.read.has(f)) fileOps.read.add(f);
       }
       if (Array.isArray(details.modifiedFiles)) {
-        for (const f of details.modifiedFiles) fileOps.edited.add(f);
+        for (const f of details.modifiedFiles)
+          if (prior.written.has(f) || prior.edited.has(f)) fileOps.edited.add(f);
       }
     }
-  }
-  for (const msg of messages) {
-    extractFileOpsFromMessage(msg, fileOps);
   }
   return fileOps;
 }
@@ -614,6 +617,13 @@ export function prepareCompaction(
   if (prevCompactionIndex >= 0) {
     const prevCompaction = pathEntries[prevCompactionIndex]! as CompactionEntry;
     previousSummary = prevCompaction.summary;
+    const details = prevCompaction.details as Partial<CompactionDetails> | undefined;
+    // 文件清单在本轮结束时按回执重新生成，避免模型照抄旧版追加的未确认文件。
+    if (Array.isArray(details?.readFiles) && Array.isArray(details.modifiedFiles)) {
+      const footer = formatFileOperations(details.readFiles, details.modifiedFiles);
+      if (footer && previousSummary.endsWith(footer))
+        previousSummary = previousSummary.slice(0, -footer.length);
+    }
     const virtualRetainedEntries: Entry[] = prevCompaction.retainedTail.map((message, index) => ({
       type: "message",
       id: `${prevCompaction.id}:retained:${index}`,
@@ -645,12 +655,11 @@ export function prepareCompaction(
     const msg = getMessageFromEntryForCompaction(compactableEntries[i]!);
     if (msg) retainedTail.push(msg);
   }
-  const fileOps = extractFileOperations(messagesToSummarize, pathEntries, prevCompactionIndex);
-  if (cutPoint.isSplitTurn) {
-    for (const msg of turnPrefixMessages) {
-      extractFileOpsFromMessage(msg, fileOps);
-    }
-  }
+  const fileOps = extractFileOperations(
+    [...messagesToSummarize, ...turnPrefixMessages],
+    pathEntries,
+    prevCompactionIndex,
+  );
   return ok({
     messagesToSummarize,
     turnPrefixMessages,

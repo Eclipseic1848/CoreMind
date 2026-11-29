@@ -1,9 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { type DefaultTheme, defineConfig } from "vitepress";
 import {
-  englishModuleSearchSections,
-  moduleDocumentationLink,
-  writeEnglishModuleRedirects,
+  englishEntryPages,
+  localizedDocumentationLink,
+  movedEnglishSearchSections,
+  writeMovedEnglishRedirects,
 } from "./module-routes.mjs";
 
 const repository = "https://github.com/Eclipseic1848/CoreMind";
@@ -16,8 +17,8 @@ export default defineConfig({
   base: "/CoreMind/",
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ["modules/**/*.en.md"],
-  buildEnd: ({ outDir, site }) => writeEnglishModuleRedirects(docsRoot, outDir, site.base),
+  srcExclude: ["modules/**/*.en.md", ...englishEntryPages],
+  buildEnd: ({ outDir, site }) => writeMovedEnglishRedirects(docsRoot, outDir, site.base),
   ignoreDeadLinks: [/^\.\.\//],
   markdown: {
     config(markdown) {
@@ -35,7 +36,7 @@ export default defineConfig({
           const href = token.attrs?.[hrefIndex]?.[1] ?? "";
           token.attrSet(
             "href",
-            moduleDocumentationLink(href, environment.relativePath ?? "", repositoryRoot),
+            localizedDocumentationLink(href, environment.relativePath ?? "", repositoryRoot),
           );
         }
         return originalLinkOpen
@@ -54,7 +55,7 @@ export default defineConfig({
     search: {
       provider: "local",
       options: {
-        miniSearch: { _splitIntoSections: (file) => englishModuleSearchSections(docsRoot, file) },
+        miniSearch: { _splitIntoSections: (file) => movedEnglishSearchSections(docsRoot, file) },
       },
     },
     footer: {
@@ -107,10 +108,10 @@ function enTheme(): DefaultTheme.Config {
       { text: "Quick Start", link: "/en/guide/01-quickstart" },
       { text: "Guides", link: "/en/guide/02-configuration" },
       { text: "Modules", link: "/en/modules/README.en" },
-      { text: "Providers", link: "/providers/README.en" },
-      { text: "Release acceptance", link: "/release/RC-ACCEPTANCE.en" },
-      { text: "Upgrade to 2.2", link: "/migrations/2.1-to-2.2.en" },
-      { text: "Roadmap", link: "/roadmap.en" },
+      { text: "Providers", link: "/en/providers/README.en" },
+      { text: "Release acceptance", link: "/en/release/RC-ACCEPTANCE.en" },
+      { text: "Upgrade to 2.2", link: "/en/migrations/2.1-to-2.2.en" },
+      { text: "Roadmap", link: "/en/roadmap.en" },
     ],
     sidebar: {
       "/en/guide/": [
@@ -123,7 +124,7 @@ function enTheme(): DefaultTheme.Config {
             { text: "Quality", link: "/en/guide/04-quality" },
             { text: "CLI", link: "/en/guide/05-cli-usage" },
             { text: "Build from the capability map", link: "/en/guide/06-capability-construction" },
-            { text: "Upgrade from 2.1 to 2.2", link: "/migrations/2.1-to-2.2.en" },
+            { text: "Upgrade from 2.1 to 2.2", link: "/en/migrations/2.1-to-2.2.en" },
             { text: "2.2.0 release notes", link: "/release/notes/v2.2.0" },
             { text: "1.4→2.0 upgrade", link: "/migrations/1.4-to-2.0.en" },
             { text: "2.0 release notes", link: "/release/notes/v2.0.0" },

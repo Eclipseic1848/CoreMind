@@ -7,6 +7,7 @@ import json
 import os
 from collections import defaultdict
 from datetime import date, datetime, timezone
+from itertools import zip_longest
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import RLock
@@ -236,13 +237,14 @@ class MemoryService:
         }
 
     def recall(self, banks, query):
-        results = []
+        ranked = []
         with self.lock:
             seen = set()
             for bank in banks:
                 active = self._active(bank)
                 if not active:
                     continue
+                bank_hits = []
                 for item in self.backend.recall(bank, query, allowed_document_ids=list(active)):
                     doc = item.get("documentId")
                     identity = (bank, doc, item.get("text"))
@@ -252,8 +254,13 @@ class MemoryService:
                         evidence = self.records[self._key(bank, doc)].get("evidence")
                         if evidence:
                             memory["evidence"] = [dict(ref) for ref in evidence]
-                        results.append(memory)
+                        bank_hits.append(memory)
                         seen.add(identity)
+                        if len(bank_hits) == 5:
+                            break
+                ranked.append(bank_hits)
+        # 后端只给出库内排名，各库依次贡献本轮最靠前的有效结果。
+        results = [hit for row in zip_longest(*ranked) for hit in row if hit is not None]
         return {"memories": results[:5]}
 
     def reflect(self, request):

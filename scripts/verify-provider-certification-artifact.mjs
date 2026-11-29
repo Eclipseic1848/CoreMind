@@ -1,7 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCertificationEvidence } from "./provider-certification.mjs";
+import {
+  createCertificationEvidence,
+  matchesCertificationCandidate,
+} from "./provider-certification.mjs";
 
 export async function verifyProviderCertificationArtifact(directory, expectedCommit) {
   if (!/^[0-9a-f]{40}$/u.test(expectedCommit)) throw new Error("候选提交必须是完整 SHA");
@@ -20,17 +23,14 @@ export async function verifyProviderCertificationArtifact(directory, expectedCom
       ) {
         throw new Error("Provider 认证证据的数据边界无效");
       }
-      const record = ledger.certifications?.find(
-        (item) => item.id === evidence.provider && item.version === evidence.version,
+      const record = ledger.certifications?.find((item) =>
+        matchesCertificationCandidate(item, evidence),
       );
       if (
         !record ||
         record.model !== evidence.model ||
-        record.commit !== evidence.commit ||
         record.runtimeArtifactSha256 !== evidence.runtimeArtifactSha256 ||
-        record.candidateArtifactSha256 !== evidence.candidateArtifactSha256 ||
-        record.runtimeDigest !== evidence.runtimeDigest ||
-        record.artifactManifestDigest !== evidence.artifactManifestDigest
+        record.runtimeDigest !== evidence.runtimeDigest
       ) {
         throw new Error("认证台账与证据不一致");
       }

@@ -12,6 +12,7 @@ import {
   assertCertificationAuthentication,
   assertCertificationSucceeded,
   certificationChildBudget,
+  certificationEvidenceFilename,
   checkCertificationChildRun,
   classifyCertificationApprovalRejection,
   createCertificationEvidence,
@@ -898,7 +899,7 @@ function deepSeekEvidenceFixture() {
 }
 
 describe("Provider 认证台账", () => {
-  it("按 Provider 与版本替换记录，并保存提交与 Runtime 摘要", () => {
+  it("保留同日同版本不同候选，重复认证只更新同一候选", () => {
     const evidence = createCertificationEvidence({
       provider: "alibaba-model-studio",
       model: "qwen-plus",
@@ -922,12 +923,30 @@ describe("Provider 认证台账", () => {
       "https://example.test/evidence.json",
     );
 
-    expect(ledger.updatedAt).toBe("2026-08-12");
-    expect(ledger.certifications).toHaveLength(1);
-    expect(ledger.certifications[0]).toMatchObject({
+    const second = {
+      ...evidence,
+      commit: "c".repeat(40),
+      candidateArtifactSha256: "a".repeat(64),
+    };
+    expect(certificationEvidenceFilename(evidence)).not.toBe(certificationEvidenceFilename(second));
+    expect(certificationEvidenceFilename(evidence)).toBe(
+      certificationEvidenceFilename({ ...evidence, testedAt: "2026-08-13T00:00:00.000Z" }),
+    );
+    const both = upsertCertificationRecord(ledger, second, "https://example.test/second.json");
+    const repeated = upsertCertificationRecord(
+      both,
+      evidence,
+      "https://example.test/evidence.json",
+    );
+    expect(repeated.updatedAt).toBe("2026-08-12");
+    expect(repeated.certifications.map((item) => item.evidence)).toEqual([
+      "old",
+      "https://example.test/second.json",
+      "https://example.test/evidence.json",
+    ]);
+    expect(repeated.certifications.at(-1)).toMatchObject({
       commit: "a".repeat(40),
       runtimeArtifactSha256: "b".repeat(64),
-      evidence: "https://example.test/evidence.json",
     });
   });
 });

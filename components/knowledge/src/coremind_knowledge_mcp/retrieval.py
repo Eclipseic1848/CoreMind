@@ -257,12 +257,23 @@ class KnowledgeIndex:
             self._unconfirmed_generations.remove(generation)
         if before_publish is not None:
             before_publish()
-        previous, self._generation = self._generation, generation
-        if previous is not None and previous != generation:
-            try:
-                self._delete_generation(previous)
-            except Exception:
-                logging.getLogger(__name__).warning("持久索引旧批次清理失败，新批次已提交")
+        self._generation = generation
+        # 目录已提交且仍持有写锁，此时才可回收上次中断及旧进程留下的点。
+        obsolete = models.Filter(must_not=self._generation_filter(generation).must)
+        offset = None
+        try:
+            while True:
+                points, offset = self.db.scroll(
+                    "knowledge", scroll_filter=obsolete, limit=128, offset=offset,
+                    with_payload=False, with_vectors=False,
+                )
+                if points:
+                    self.db.delete("knowledge", points_selector=[point.id for point in points], wait=True)
+                if offset is None:
+                    break
+            self._unconfirmed_generations.clear()
+        except Exception:
+            logging.getLogger(__name__).warning("持久索引旧批次清理失败，下次提交或重开时重试")
 
     def search(self, question, *, scope, as_of, limit=5, mode="hybrid"):
         if not isinstance(question, str) or not question.strip():

@@ -8,7 +8,7 @@ import type {
   McpAuthentication,
   RunResult,
 } from "coremind-ai";
-import { Box, render, Text, useInput, usePaste, useWindowSize } from "ink";
+import { Box, render, Text, useInput, usePaste, useStdin, useWindowSize } from "ink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type ApprovalQueue,
@@ -81,6 +81,7 @@ export function ChatTUI({ title, session, approvals, onExit, mcp }: ChatTUIProps
   const [lastRun, setLastRun] = useState<RunResult>();
   const [loopStatus, setLoopStatus] = useState<string>();
   const windowSize = useWindowSize();
+  const { stdin } = useStdin();
   const login = useRef<{ controller: AbortController; operation: Promise<void> } | undefined>(
     undefined,
   );
@@ -148,10 +149,41 @@ export function ChatTUI({ title, session, approvals, onExit, mcp }: ChatTUIProps
       }
     }
   };
-  useInput((text, key) => dispatchInput({ type: "key", text, key }));
+  const exitChat = useCallback(
+    async (cancelRun: boolean) => {
+      if (exiting.current) return;
+      exiting.current = true;
+      login.current?.controller.abort();
+      setAuthorization(undefined);
+      if (cancelRun && busyRef.current) session.abort();
+      while (approvals.current) approvals.resolve("deny");
+      await login.current?.operation;
+      await running.current?.catch(() => {});
+      onExit();
+    },
+    [approvals, onExit, session],
+  );
+  useEffect(() => {
+    const onEnd = () => void exitChat(false);
+    stdin.once("end", onEnd);
+    return () => {
+      stdin.off("end", onEnd);
+    };
+  }, [stdin, exitChat]);
+  useInput((text, key) => {
+    if (key.ctrl && text === "c") void exitChat(true);
+    else dispatchInput({ type: "key", text, key });
+  });
   usePaste((text) => dispatchInput({ type: "paste", text }));
 
-  useEffect(() => approvals.subscribe(setPendingApproval), [approvals]);
+  useEffect(
+    () =>
+      approvals.subscribe((pending) => {
+        if (pending && exiting.current) approvals.resolve("deny");
+        else setPendingApproval(pending);
+      }),
+    [approvals],
+  );
 
   // 订阅会话事件：流式文本增量 + 工具调用实时状态
   useEffect(() => {
@@ -173,18 +205,9 @@ export function ChatTUI({ title, session, approvals, onExit, mcp }: ChatTUIProps
 
   const handleSubmit = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed || exiting.current) return;
     if (trimmed === "/exit") {
-      exiting.current = true;
-      login.current?.controller.abort();
-      setAuthorization(undefined);
-      if (busyRef.current) session.abort();
-      while (approvals.current) approvals.resolve("deny");
-      await login.current?.operation;
-      // 运行错误由原提交处理；视图退出前仍须等待该次运行完成收尾。
-      await running.current?.catch(() => {});
-      onExit();
-      return;
+      return exitChat(true);
     }
     if (/^\/mcp(?:\s|$)/u.test(trimmed)) {
       if (trimmed === "/mcp cancel") {
@@ -517,34 +540,23 @@ function MessageRow({ row }: { row: TerminalRow }) {
 }
 
 /** 运行全屏 TUI（渲染并等待退出） */
-export function runChatTUI(
+export async function runChatTUI(
   session: ChatSession,
   title: string,
   approvals: ApprovalQueue,
   mcp?: McpChatAuthentication,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const app = render(
-      <ChatTUI
-        title={title}
-        session={session}
-        approvals={approvals}
-        mcp={mcp}
-        onExit={() => {
-          app.unmount();
-          resolve();
-        }}
-      />,
-    );
-    const onEnd = () => app.unmount();
-    process.stdin.once("end", onEnd);
-    void app
-      .waitUntilExit()
-      .then(() => resolve(), reject)
-      .finally(() => {
-        process.stdin.off("end", onEnd);
-      });
-  });
+  const app = render(
+    <ChatTUI
+      title={title}
+      session={session}
+      approvals={approvals}
+      mcp={mcp}
+      onExit={() => app.unmount()}
+    />,
+    { exitOnCtrlC: false },
+  );
+  await app.waitUntilExit();
 }
 
 export function formatRunStatus(run: RunResult): string {

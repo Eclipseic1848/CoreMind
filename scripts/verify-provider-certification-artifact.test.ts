@@ -58,6 +58,24 @@ describe("候选 Provider 认证 Artifact", () => {
     );
   });
 
+  it("从含多个同版本候选的台账中查找实际证据", async () => {
+    const commit = "a".repeat(40);
+    const directory = createArtifact(commit);
+    const file = path.join(directory, "certifications.json");
+    const ledger = JSON.parse(readFileSync(file, "utf8"));
+    ledger.certifications.unshift({
+      ...ledger.certifications[0],
+      commit: "c".repeat(40),
+      candidateArtifactSha256: "d".repeat(64),
+    });
+    writeFileSync(file, JSON.stringify(ledger), "utf8");
+
+    await expect(verifyProviderCertificationArtifact(directory, commit)).resolves.toMatchObject({
+      commit,
+      provider: "alibaba-model-studio",
+    });
+  });
+
   it("拒绝与证据不一致的认证台账", async () => {
     const directory = createArtifact("a".repeat(40), "b".repeat(64));
     const ledgerFile = path.join(directory, "certifications.json");

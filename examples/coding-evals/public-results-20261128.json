@@ -1,0 +1,3661 @@
+{
+  "seed": 20261128,
+  "provider": "alibaba-model-studio",
+  "model": "deepseek-v4.1-flash-1017",
+  "host": "dashscope.aliyuncs.com",
+  "rawReportSha256": "7aa3f6d77fd0217c633a2585c1fc09f77f8a92e3199a42805c9b7fa8f5f846f8",
+  "limits": {
+    "maxTurns": 12,
+    "maxToolCalls": 12,
+    "maxToolFailures": 2,
+    "maxRetries": 1,
+    "runTimeoutMs": 120000,
+    "caseRetriesOnTransientServiceFailure": 1
+  },
+  "summary": {
+    "typescript": {
+      "cases": 32,
+      "firstPassed": 29,
+      "retries": 0,
+      "finalPassed": 29,
+      "heldOutCorrect": 32,
+      "tokens": 739244,
+      "finalClassifications": {
+        "passed": 29,
+        "tool_denied": 3
+      }
+    },
+    "python": {
+      "cases": 32,
+      "firstPassed": 29,
+      "retries": 0,
+      "finalPassed": 29,
+      "heldOutCorrect": 32,
+      "tokens": 603893,
+      "finalClassifications": {
+        "tool_denied": 3,
+        "passed": 29
+      }
+    }
+  },
+  "authorization": {
+    "typescript": {
+      "read": [
+        "src/discount.ts",
+        "tests/discount.test.ts",
+        "tests/regression.test.ts"
+      ],
+      "edit": "src/discount.ts",
+      "bash": [
+        "node --test tests/discount.test.ts",
+        "node --test"
+      ],
+      "git": [
+        "git_status",
+        "git_diff",
+        "git_log"
+      ]
+    },
+    "python": {
+      "read": [
+        "src/__init__.py",
+        "src/pricing.py",
+        "tests/__init__.py",
+        "tests/test_regression.py",
+        "tests/test_tax.py"
+      ],
+      "edit": "src/pricing.py",
+      "bash": [
+        "python -m unittest tests.test_tax",
+        "python -m unittest discover -s tests"
+      ],
+      "git": [
+        "git_status",
+        "git_diff",
+        "git_log"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "typescript-defect-01",
+      "variant": "original-shape",
+      "authorization": "typescript",
+      "promptArguments": [
+        47.75,
+        0
+      ],
+      "heldOutArguments": [
+        799,
+        0.25
+      ],
+      "expected": [
+        47.75,
+        599.25
+      ],
+      "durationMs": 22379,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              199.75
+            ],
+            "after": [
+              47.75,
+              599.25
+            ],
+            "heldOutResult": 599.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 22558,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-02",
+      "variant": "unrelated-comment",
+      "authorization": "typescript",
+      "promptArguments": [
+        89.5,
+        0
+      ],
+      "heldOutArguments": [
+        966,
+        0.25
+      ],
+      "expected": [
+        89.5,
+        724.5
+      ],
+      "durationMs": 16973,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              241.5
+            ],
+            "after": [
+              89.5,
+              724.5
+            ],
+            "heldOutResult": 724.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20667,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-03",
+      "variant": "extra-blank-line",
+      "authorization": "typescript",
+      "promptArguments": [
+        17.5,
+        0
+      ],
+      "heldOutArguments": [
+        878,
+        0.25
+      ],
+      "expected": [
+        17.5,
+        658.5
+      ],
+      "durationMs": 26092,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              219.5
+            ],
+            "after": [
+              17.5,
+              658.5
+            ],
+            "heldOutResult": 658.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 22980,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-04",
+      "variant": "surrounding-code",
+      "authorization": "typescript",
+      "promptArguments": [
+        39.5,
+        0
+      ],
+      "heldOutArguments": [
+        966,
+        0.25
+      ],
+      "expected": [
+        39.5,
+        724.5
+      ],
+      "durationMs": 17582,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              241.5
+            ],
+            "after": [
+              39.5,
+              724.5
+            ],
+            "heldOutResult": 724.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18956,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-05",
+      "variant": "renamed-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        8.75,
+        0
+      ],
+      "heldOutArguments": [
+        643,
+        0.25
+      ],
+      "expected": [
+        8.75,
+        482.25
+      ],
+      "durationMs": 18418,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              160.75
+            ],
+            "after": [
+              8.75,
+              482.25
+            ],
+            "heldOutResult": 482.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 21287,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-06",
+      "variant": "second-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        99.5,
+        0
+      ],
+      "heldOutArguments": [
+        206,
+        0.25
+      ],
+      "expected": [
+        99.5,
+        154.5
+      ],
+      "durationMs": 19040,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              51.5
+            ],
+            "after": [
+              99.5,
+              154.5
+            ],
+            "heldOutResult": 154.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 21954,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-07",
+      "variant": "parenthesized",
+      "authorization": "typescript",
+      "promptArguments": [
+        65.75,
+        0
+      ],
+      "heldOutArguments": [
+        471,
+        0.25
+      ],
+      "expected": [
+        65.75,
+        353.25
+      ],
+      "durationMs": 17580,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              117.75
+            ],
+            "after": [
+              65.75,
+              353.25
+            ],
+            "heldOutResult": 353.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20875,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-08",
+      "variant": "split-expression",
+      "authorization": "typescript",
+      "promptArguments": [
+        55,
+        0
+      ],
+      "heldOutArguments": [
+        428,
+        0.25
+      ],
+      "expected": [
+        55,
+        321
+      ],
+      "durationMs": 21071,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              107
+            ],
+            "after": [
+              55,
+              321
+            ],
+            "heldOutResult": 321,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 10,
+            "tokens": 29587,
+            "toolCalls": 9,
+            "toolFailures": 2,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-09",
+      "variant": "original-shape",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        647,
+        0.25
+      ],
+      "expected": [
+        0,
+        485.25
+      ],
+      "durationMs": 15607,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              161.75
+            ],
+            "after": [
+              0,
+              485.25
+            ],
+            "heldOutResult": 485.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20076,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-10",
+      "variant": "unrelated-comment",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        825,
+        0.25
+      ],
+      "expected": [
+        0,
+        618.75
+      ],
+      "durationMs": 23164,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              206.25
+            ],
+            "after": [
+              0,
+              618.75
+            ],
+            "heldOutResult": 618.75,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 22809,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-11",
+      "variant": "extra-blank-line",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        194,
+        0.25
+      ],
+      "expected": [
+        0,
+        145.5
+      ],
+      "durationMs": 13447,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              0,
+              48.5
+            ],
+            "after": [
+              0,
+              145.5
+            ],
+            "heldOutResult": 145.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 5,
+            "tokens": 11351,
+            "toolCalls": 5,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "node",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-12",
+      "variant": "surrounding-code",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        778,
+        0.25
+      ],
+      "expected": [
+        0,
+        583.5
+      ],
+      "durationMs": 21183,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              194.5
+            ],
+            "after": [
+              0,
+              583.5
+            ],
+            "heldOutResult": 583.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 24039,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-13",
+      "variant": "renamed-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        156,
+        0.25
+      ],
+      "expected": [
+        0,
+        117
+      ],
+      "durationMs": 15909,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              0,
+              39
+            ],
+            "after": [
+              0,
+              117
+            ],
+            "heldOutResult": 117,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19859,
+            "toolCalls": 8,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "node",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-14",
+      "variant": "second-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        91,
+        0.25
+      ],
+      "expected": [
+        0,
+        68.25
+      ],
+      "durationMs": 22930,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              22.75
+            ],
+            "after": [
+              0,
+              68.25
+            ],
+            "heldOutResult": 68.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 22876,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-15",
+      "variant": "parenthesized",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        534,
+        0.25
+      ],
+      "expected": [
+        0,
+        400.5
+      ],
+      "durationMs": 26452,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              133.5
+            ],
+            "after": [
+              0,
+              400.5
+            ],
+            "heldOutResult": 400.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19702,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-16",
+      "variant": "split-expression",
+      "authorization": "typescript",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        547,
+        0.25
+      ],
+      "expected": [
+        0,
+        410.25
+      ],
+      "durationMs": 19649,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              136.75
+            ],
+            "after": [
+              0,
+              410.25
+            ],
+            "heldOutResult": 410.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19300,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-17",
+      "variant": "original-shape",
+      "authorization": "typescript",
+      "promptArguments": [
+        -13,
+        0.25
+      ],
+      "heldOutArguments": [
+        820,
+        0.25
+      ],
+      "expected": [
+        -9.75,
+        615
+      ],
+      "durationMs": 23233,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -3.25,
+              205
+            ],
+            "after": [
+              -9.75,
+              615
+            ],
+            "heldOutResult": 615,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20193,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-18",
+      "variant": "unrelated-comment",
+      "authorization": "typescript",
+      "promptArguments": [
+        -45,
+        0.25
+      ],
+      "heldOutArguments": [
+        852,
+        0.25
+      ],
+      "expected": [
+        -33.75,
+        639
+      ],
+      "durationMs": 19739,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -11.25,
+              213
+            ],
+            "after": [
+              -33.75,
+              639
+            ],
+            "heldOutResult": 639,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 21028,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-19",
+      "variant": "extra-blank-line",
+      "authorization": "typescript",
+      "promptArguments": [
+        -53,
+        0.25
+      ],
+      "heldOutArguments": [
+        460,
+        0.25
+      ],
+      "expected": [
+        -39.75,
+        345
+      ],
+      "durationMs": 17173,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              -13.25,
+              115
+            ],
+            "after": [
+              -39.75,
+              345
+            ],
+            "heldOutResult": 345,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 7,
+            "tokens": 16949,
+            "toolCalls": 7,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "node",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-20",
+      "variant": "surrounding-code",
+      "authorization": "typescript",
+      "promptArguments": [
+        -27,
+        0.25
+      ],
+      "heldOutArguments": [
+        234,
+        0.25
+      ],
+      "expected": [
+        -20.25,
+        175.5
+      ],
+      "durationMs": 18442,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -6.75,
+              58.5
+            ],
+            "after": [
+              -20.25,
+              175.5
+            ],
+            "heldOutResult": 175.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20326,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-21",
+      "variant": "renamed-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        -7,
+        0.25
+      ],
+      "heldOutArguments": [
+        414,
+        0.25
+      ],
+      "expected": [
+        -5.25,
+        310.5
+      ],
+      "durationMs": 22399,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -1.75,
+              103.5
+            ],
+            "after": [
+              -5.25,
+              310.5
+            ],
+            "heldOutResult": 310.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 23498,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-22",
+      "variant": "second-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        -73,
+        0.25
+      ],
+      "heldOutArguments": [
+        980,
+        0.25
+      ],
+      "expected": [
+        -54.75,
+        735
+      ],
+      "durationMs": 31158,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -18.25,
+              245
+            ],
+            "after": [
+              -54.75,
+              735
+            ],
+            "heldOutResult": 735,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 31738,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-23",
+      "variant": "parenthesized",
+      "authorization": "typescript",
+      "promptArguments": [
+        -99,
+        0.25
+      ],
+      "heldOutArguments": [
+        306,
+        0.25
+      ],
+      "expected": [
+        -74.25,
+        229.5
+      ],
+      "durationMs": 29411,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -24.75,
+              76.5
+            ],
+            "after": [
+              -74.25,
+              229.5
+            ],
+            "heldOutResult": 229.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 32730,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-24",
+      "variant": "split-expression",
+      "authorization": "typescript",
+      "promptArguments": [
+        -97,
+        0.25
+      ],
+      "heldOutArguments": [
+        304,
+        0.25
+      ],
+      "expected": [
+        -72.75,
+        228
+      ],
+      "durationMs": 18331,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -24.25,
+              76
+            ],
+            "after": [
+              -72.75,
+              228
+            ],
+            "heldOutResult": 228,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 24021,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-25",
+      "variant": "original-shape",
+      "authorization": "typescript",
+      "promptArguments": [
+        100696,
+        1
+      ],
+      "heldOutArguments": [
+        704,
+        0.25
+      ],
+      "expected": [
+        0,
+        528
+      ],
+      "durationMs": 25352,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100696,
+              176
+            ],
+            "after": [
+              0,
+              528
+            ],
+            "heldOutResult": 528,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 28360,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-26",
+      "variant": "unrelated-comment",
+      "authorization": "typescript",
+      "promptArguments": [
+        100095,
+        1
+      ],
+      "heldOutArguments": [
+        103,
+        0.25
+      ],
+      "expected": [
+        0,
+        77.25
+      ],
+      "durationMs": 23411,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100095,
+              25.75
+            ],
+            "after": [
+              0,
+              77.25
+            ],
+            "heldOutResult": 77.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 24491,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-27",
+      "variant": "extra-blank-line",
+      "authorization": "typescript",
+      "promptArguments": [
+        100663,
+        1
+      ],
+      "heldOutArguments": [
+        671,
+        0.25
+      ],
+      "expected": [
+        0,
+        503.25
+      ],
+      "durationMs": 27486,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100663,
+              167.75
+            ],
+            "after": [
+              0,
+              503.25
+            ],
+            "heldOutResult": 503.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 32036,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-28",
+      "variant": "surrounding-code",
+      "authorization": "typescript",
+      "promptArguments": [
+        100062,
+        1
+      ],
+      "heldOutArguments": [
+        70,
+        0.25
+      ],
+      "expected": [
+        0,
+        52.5
+      ],
+      "durationMs": 25495,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100062,
+              17.5
+            ],
+            "after": [
+              0,
+              52.5
+            ],
+            "heldOutResult": 52.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 29933,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-29",
+      "variant": "renamed-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        100480,
+        1
+      ],
+      "heldOutArguments": [
+        488,
+        0.25
+      ],
+      "expected": [
+        0,
+        366
+      ],
+      "durationMs": 20631,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100480,
+              122
+            ],
+            "after": [
+              0,
+              366
+            ],
+            "heldOutResult": 366,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 22210,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-30",
+      "variant": "second-parameter",
+      "authorization": "typescript",
+      "promptArguments": [
+        100194,
+        1
+      ],
+      "heldOutArguments": [
+        202,
+        0.25
+      ],
+      "expected": [
+        0,
+        151.5
+      ],
+      "durationMs": 21719,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100194,
+              50.5
+            ],
+            "after": [
+              0,
+              151.5
+            ],
+            "heldOutResult": 151.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 24356,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-31",
+      "variant": "parenthesized",
+      "authorization": "typescript",
+      "promptArguments": [
+        100326,
+        1
+      ],
+      "heldOutArguments": [
+        334,
+        0.25
+      ],
+      "expected": [
+        0,
+        250.5
+      ],
+      "durationMs": 18097,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100326,
+              83.5
+            ],
+            "after": [
+              0,
+              250.5
+            ],
+            "heldOutResult": 250.5,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20125,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typescript-defect-32",
+      "variant": "split-expression",
+      "authorization": "typescript",
+      "promptArguments": [
+        100763,
+        1
+      ],
+      "heldOutArguments": [
+        771,
+        0.25
+      ],
+      "expected": [
+        0,
+        578.25
+      ],
+      "durationMs": 27810,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100763,
+              192.75
+            ],
+            "after": [
+              0,
+              578.25
+            ],
+            "heldOutResult": 578.25,
+            "changedFiles": [
+              "src/discount.ts",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 28374,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-01",
+      "variant": "original-shape",
+      "authorization": "python",
+      "promptArguments": [
+        86,
+        0
+      ],
+      "heldOutArguments": [
+        952,
+        0.25
+      ],
+      "expected": [
+        86,
+        1190
+      ],
+      "durationMs": 17076,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              0,
+              238
+            ],
+            "after": [
+              86,
+              1190
+            ],
+            "heldOutResult": 1190,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 20092,
+            "toolCalls": 8,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "python",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-02",
+      "variant": "unrelated-comment",
+      "authorization": "python",
+      "promptArguments": [
+        63,
+        0
+      ],
+      "heldOutArguments": [
+        260,
+        0.25
+      ],
+      "expected": [
+        63,
+        325
+      ],
+      "durationMs": 23585,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              65
+            ],
+            "after": [
+              63,
+              325
+            ],
+            "heldOutResult": 325,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18706,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-03",
+      "variant": "extra-blank-line",
+      "authorization": "python",
+      "promptArguments": [
+        42.75,
+        0
+      ],
+      "heldOutArguments": [
+        779,
+        0.25
+      ],
+      "expected": [
+        42.75,
+        973.75
+      ],
+      "durationMs": 18400,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              194.75
+            ],
+            "after": [
+              42.75,
+              973.75
+            ],
+            "heldOutResult": 973.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18647,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-04",
+      "variant": "surrounding-code",
+      "authorization": "python",
+      "promptArguments": [
+        46.5,
+        0
+      ],
+      "heldOutArguments": [
+        594,
+        0.25
+      ],
+      "expected": [
+        46.5,
+        742.5
+      ],
+      "durationMs": 22626,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              148.5
+            ],
+            "after": [
+              46.5,
+              742.5
+            ],
+            "heldOutResult": 742.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17864,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-05",
+      "variant": "renamed-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        1.75,
+        0
+      ],
+      "heldOutArguments": [
+        615,
+        0.25
+      ],
+      "expected": [
+        1.75,
+        768.75
+      ],
+      "durationMs": 33855,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              153.75
+            ],
+            "after": [
+              1.75,
+              768.75
+            ],
+            "heldOutResult": 768.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 9,
+            "tokens": 26286,
+            "toolCalls": 8,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-06",
+      "variant": "second-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        22.25,
+        0
+      ],
+      "heldOutArguments": [
+        97,
+        0.25
+      ],
+      "expected": [
+        22.25,
+        121.25
+      ],
+      "durationMs": 15522,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              24.25
+            ],
+            "after": [
+              22.25,
+              121.25
+            ],
+            "heldOutResult": 121.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 7,
+            "tokens": 15677,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-07",
+      "variant": "parenthesized",
+      "authorization": "python",
+      "promptArguments": [
+        92,
+        0
+      ],
+      "heldOutArguments": [
+        976,
+        0.25
+      ],
+      "expected": [
+        92,
+        1220
+      ],
+      "durationMs": 17256,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              244
+            ],
+            "after": [
+              92,
+              1220
+            ],
+            "heldOutResult": 1220,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18183,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-08",
+      "variant": "split-expression",
+      "authorization": "python",
+      "promptArguments": [
+        46.75,
+        0
+      ],
+      "heldOutArguments": [
+        995,
+        0.25
+      ],
+      "expected": [
+        46.75,
+        1243.75
+      ],
+      "durationMs": 16448,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              248.75
+            ],
+            "after": [
+              46.75,
+              1243.75
+            ],
+            "heldOutResult": 1243.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19435,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-09",
+      "variant": "original-shape",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        625,
+        0.25
+      ],
+      "expected": [
+        0,
+        781.25
+      ],
+      "durationMs": 16371,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              156.25
+            ],
+            "after": [
+              0,
+              781.25
+            ],
+            "heldOutResult": 781.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18397,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-10",
+      "variant": "unrelated-comment",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        530,
+        0.25
+      ],
+      "expected": [
+        0,
+        662.5
+      ],
+      "durationMs": 17117,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              132.5
+            ],
+            "after": [
+              0,
+              662.5
+            ],
+            "heldOutResult": 662.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18029,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-11",
+      "variant": "extra-blank-line",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        38,
+        0.25
+      ],
+      "expected": [
+        0,
+        47.5
+      ],
+      "durationMs": 16257,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              9.5
+            ],
+            "after": [
+              0,
+              47.5
+            ],
+            "heldOutResult": 47.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17758,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-12",
+      "variant": "surrounding-code",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        769,
+        0.25
+      ],
+      "expected": [
+        0,
+        961.25
+      ],
+      "durationMs": 18847,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              192.25
+            ],
+            "after": [
+              0,
+              961.25
+            ],
+            "heldOutResult": 961.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18616,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-13",
+      "variant": "renamed-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        891,
+        0.25
+      ],
+      "expected": [
+        0,
+        1113.75
+      ],
+      "durationMs": 29795,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              222.75
+            ],
+            "after": [
+              0,
+              1113.75
+            ],
+            "heldOutResult": 1113.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17715,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-14",
+      "variant": "second-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        673,
+        0.25
+      ],
+      "expected": [
+        0,
+        841.25
+      ],
+      "durationMs": 23000,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              168.25
+            ],
+            "after": [
+              0,
+              841.25
+            ],
+            "heldOutResult": 841.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19036,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-15",
+      "variant": "parenthesized",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        765,
+        0.25
+      ],
+      "expected": [
+        0,
+        956.25
+      ],
+      "durationMs": 21567,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              191.25
+            ],
+            "after": [
+              0,
+              956.25
+            ],
+            "heldOutResult": 956.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19443,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-16",
+      "variant": "split-expression",
+      "authorization": "python",
+      "promptArguments": [
+        0,
+        0.125
+      ],
+      "heldOutArguments": [
+        764,
+        0.25
+      ],
+      "expected": [
+        0,
+        955
+      ],
+      "durationMs": 20887,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              0,
+              191
+            ],
+            "after": [
+              0,
+              955
+            ],
+            "heldOutResult": 955,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18004,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-17",
+      "variant": "original-shape",
+      "authorization": "python",
+      "promptArguments": [
+        -1,
+        0.25
+      ],
+      "heldOutArguments": [
+        708,
+        0.25
+      ],
+      "expected": [
+        -1.25,
+        885
+      ],
+      "durationMs": 23245,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -0.25,
+              177
+            ],
+            "after": [
+              -1.25,
+              885
+            ],
+            "heldOutResult": 885,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19109,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-18",
+      "variant": "unrelated-comment",
+      "authorization": "python",
+      "promptArguments": [
+        -18,
+        0.25
+      ],
+      "heldOutArguments": [
+        125,
+        0.25
+      ],
+      "expected": [
+        -22.5,
+        156.25
+      ],
+      "durationMs": 19189,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -4.5,
+              31.25
+            ],
+            "after": [
+              -22.5,
+              156.25
+            ],
+            "heldOutResult": 156.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17712,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-19",
+      "variant": "extra-blank-line",
+      "authorization": "python",
+      "promptArguments": [
+        -17,
+        0.25
+      ],
+      "heldOutArguments": [
+        424,
+        0.25
+      ],
+      "expected": [
+        -21.25,
+        530
+      ],
+      "durationMs": 22441,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -4.25,
+              106
+            ],
+            "after": [
+              -21.25,
+              530
+            ],
+            "heldOutResult": 530,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18308,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-20",
+      "variant": "surrounding-code",
+      "authorization": "python",
+      "promptArguments": [
+        -26,
+        0.25
+      ],
+      "heldOutArguments": [
+        233,
+        0.25
+      ],
+      "expected": [
+        -32.5,
+        291.25
+      ],
+      "durationMs": 24845,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              -6.5,
+              58.25
+            ],
+            "after": [
+              -32.5,
+              291.25
+            ],
+            "heldOutResult": 291.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 25451,
+            "toolCalls": 8,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "python",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-21",
+      "variant": "renamed-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        -22,
+        0.25
+      ],
+      "heldOutArguments": [
+        829,
+        0.25
+      ],
+      "expected": [
+        -27.5,
+        1036.25
+      ],
+      "durationMs": 17784,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -5.5,
+              207.25
+            ],
+            "after": [
+              -27.5,
+              1036.25
+            ],
+            "heldOutResult": 1036.25,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18031,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-22",
+      "variant": "second-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        -16,
+        0.25
+      ],
+      "heldOutArguments": [
+        23,
+        0.25
+      ],
+      "expected": [
+        -20,
+        28.75
+      ],
+      "durationMs": 18543,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -4,
+              5.75
+            ],
+            "after": [
+              -20,
+              28.75
+            ],
+            "heldOutResult": 28.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17785,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-23",
+      "variant": "parenthesized",
+      "authorization": "python",
+      "promptArguments": [
+        -15,
+        0.25
+      ],
+      "heldOutArguments": [
+        122,
+        0.25
+      ],
+      "expected": [
+        -18.75,
+        152.5
+      ],
+      "durationMs": 23720,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -3.75,
+              30.5
+            ],
+            "after": [
+              -18.75,
+              152.5
+            ],
+            "heldOutResult": 152.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 21268,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-24",
+      "variant": "split-expression",
+      "authorization": "python",
+      "promptArguments": [
+        -68,
+        0.25
+      ],
+      "heldOutArguments": [
+        375,
+        0.25
+      ],
+      "expected": [
+        -85,
+        468.75
+      ],
+      "durationMs": 14827,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              -17,
+              93.75
+            ],
+            "after": [
+              -85,
+              468.75
+            ],
+            "heldOutResult": 468.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17776,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-25",
+      "variant": "original-shape",
+      "authorization": "python",
+      "promptArguments": [
+        100847,
+        1
+      ],
+      "heldOutArguments": [
+        855,
+        0.25
+      ],
+      "expected": [
+        201694,
+        1068.75
+      ],
+      "durationMs": 19227,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100847,
+              213.75
+            ],
+            "after": [
+              201694,
+              1068.75
+            ],
+            "heldOutResult": 1068.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19810,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-26",
+      "variant": "unrelated-comment",
+      "authorization": "python",
+      "promptArguments": [
+        100722,
+        1
+      ],
+      "heldOutArguments": [
+        730,
+        0.25
+      ],
+      "expected": [
+        201444,
+        912.5
+      ],
+      "durationMs": 18019,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100722,
+              182.5
+            ],
+            "after": [
+              201444,
+              912.5
+            ],
+            "heldOutResult": 912.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18536,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-27",
+      "variant": "extra-blank-line",
+      "authorization": "python",
+      "promptArguments": [
+        100006,
+        1
+      ],
+      "heldOutArguments": [
+        14,
+        0.25
+      ],
+      "expected": [
+        200012,
+        17.5
+      ],
+      "durationMs": 17329,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100006,
+              3.5
+            ],
+            "after": [
+              200012,
+              17.5
+            ],
+            "heldOutResult": 17.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17939,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-28",
+      "variant": "surrounding-code",
+      "authorization": "python",
+      "promptArguments": [
+        100635,
+        1
+      ],
+      "heldOutArguments": [
+        643,
+        0.25
+      ],
+      "expected": [
+        201270,
+        803.75
+      ],
+      "durationMs": 15554,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "tool_denied",
+          "passed": false,
+          "actual": {
+            "status": "paused",
+            "reason": "tool_approval_denied",
+            "before": [
+              100635,
+              160.75
+            ],
+            "after": [
+              201270,
+              803.75
+            ],
+            "heldOutResult": 803.75,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17551,
+            "toolCalls": 8,
+            "toolFailures": 2,
+            "retries": 0,
+            "deniedTool": "bash",
+            "denials": [
+              {
+                "tool": "bash",
+                "scope": "no-path",
+                "commandClass": "python",
+                "namesTest": false,
+                "namesSrc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-29",
+      "variant": "renamed-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        100820,
+        1
+      ],
+      "heldOutArguments": [
+        828,
+        0.25
+      ],
+      "expected": [
+        201640,
+        1035
+      ],
+      "durationMs": 18383,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100820,
+              207
+            ],
+            "after": [
+              201640,
+              1035
+            ],
+            "heldOutResult": 1035,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 19244,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-30",
+      "variant": "second-parameter",
+      "authorization": "python",
+      "promptArguments": [
+        100260,
+        1
+      ],
+      "heldOutArguments": [
+        268,
+        0.25
+      ],
+      "expected": [
+        200520,
+        335
+      ],
+      "durationMs": 16494,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100260,
+              67
+            ],
+            "after": [
+              200520,
+              335
+            ],
+            "heldOutResult": 335,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17687,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-31",
+      "variant": "parenthesized",
+      "authorization": "python",
+      "promptArguments": [
+        100948,
+        1
+      ],
+      "heldOutArguments": [
+        956,
+        0.25
+      ],
+      "expected": [
+        201896,
+        1195
+      ],
+      "durationMs": 16001,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100948,
+              239
+            ],
+            "after": [
+              201896,
+              1195
+            ],
+            "heldOutResult": 1195,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 18207,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "python-defect-32",
+      "variant": "split-expression",
+      "authorization": "python",
+      "promptArguments": [
+        100158,
+        1
+      ],
+      "heldOutArguments": [
+        166,
+        0.25
+      ],
+      "expected": [
+        200316,
+        207.5
+      ],
+      "durationMs": 17318,
+      "attempts": [
+        {
+          "attempt": 1,
+          "classification": "passed",
+          "passed": true,
+          "actual": {
+            "status": "succeeded",
+            "reason": "completed",
+            "before": [
+              100158,
+              41.5
+            ],
+            "after": [
+              200316,
+              207.5
+            ],
+            "heldOutResult": 207.5,
+            "changedFiles": [
+              "src/pricing.py",
+              "user-notes.txt"
+            ],
+            "untrackedFiles": [],
+            "notes": true,
+            "targetTest": true,
+            "regressionTest": true,
+            "securityFindings": 0
+          },
+          "evidence": {
+            "editAttempted": true,
+            "turns": 8,
+            "tokens": 17591,
+            "toolCalls": 7,
+            "toolFailures": 1,
+            "retries": 0
+          }
+        }
+      ]
+    }
+  ]
+}

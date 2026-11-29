@@ -1,0 +1,228 @@
+{
+  "fixture": "organize-materials.json",
+  "fixtureSha256": "da6283c21d84c8cc1a7ab3d9f581d6150e0b969fd73d1576168616a0a614329a",
+  "entrypoint": "Python SDK / CoreMind Worker",
+  "componentTransport": "Worker 注册的 Python 工具调用进程内 KnowledgeCatalog 和 MemoryService；宿主直接调用 OntologyProject",
+  "model": "本地确定性聊天夹具",
+  "retrieval": "BGE-M3 / Qdrant Local",
+  "memory": "MemoryService / 本地确定性后端",
+  "approval": "模拟读者明确选择及文件摘要，真实 SHACL 校验与本地 SQLite 事务",
+  "workerSha256": "1b4e822d2e18c22a484fe8895861eafaf24c426c48bfe7a9a2d6d5d7dd7ee02d",
+  "results": [
+    {
+      "session": "desk-1",
+      "input": "对比两版流转索引，按编号找出新版全部新增物件，注明出处，把摘要写入 summary.md。",
+      "sources": [
+        "流转索引-v1.md",
+        "流转索引-v2.md"
+      ],
+      "currentCitations": 7,
+      "historicalCitations": 3,
+      "answerSha256": "f601be0f36bfae0f0efe075aef34f2284c5adca1d295ad09a0eeb34015b1d635",
+      "preferenceVersions": [],
+      "after": [
+        {
+          "input": "我确认，今后优先用表格呈现。",
+          "status": "active",
+          "documentId": "presentation",
+          "version": 1
+        }
+      ],
+      "artifact": {
+        "file": "summary.md",
+        "sha256": "f601be0f36bfae0f0efe075aef34f2284c5adca1d295ad09a0eeb34015b1d635",
+        "bytes": 836,
+        "addedItemIds": [
+          "ST-28",
+          "ST-32",
+          "ST-41",
+          "ST-53",
+          "ST-72",
+          "ST-85",
+          "ST-96"
+        ],
+        "writeReceipts": [
+          "started",
+          "committed"
+        ]
+      }
+    },
+    {
+      "session": "desk-2",
+      "input": "请用现行手册说明普通咨询怎么提交、补交附件的时限。",
+      "sources": [
+        "资料室手册-v2.md"
+      ],
+      "currentCitations": 2,
+      "historicalCitations": 0,
+      "answerSha256": "f5632e994ddb73fe8c00e53327b68b6622fee6a690515fcae2786b0fd8ecc466",
+      "preferenceVersions": [
+        1
+      ],
+      "after": [
+        {
+          "input": "以后改用要点列表呈现。",
+          "status": "active",
+          "documentId": "presentation",
+          "version": 2
+        },
+        {
+          "source": "资料室手册-v2.md",
+          "status": "withdrawn",
+          "docId": "资料室手册",
+          "version": 2
+        }
+      ],
+      "answer": "| 项目 | 说明与出处 |\n| --- | --- |\n| 普通咨询 | 普通咨询从资料室的“读者来信”栏提交。（现行：资料室手册-v2.md，版本 2，第 5 行） |\n| 补交附件 | 补交附件应在两个工作日内完成。（现行：资料室手册-v2.md，版本 2，第 7 行） |"
+    },
+    {
+      "session": "desk-3",
+      "input": "请整理当前 ST-17 的受理窗口，以及补交附件的时限，并列出依据。",
+      "sources": [
+        "流转索引-v2.md"
+      ],
+      "currentCitations": 1,
+      "historicalCitations": 0,
+      "answerSha256": "e0cad172fa424a8d467a258e878fc21f3801a7bb2df28e908217c14632a3cecb",
+      "preferenceVersions": [
+        2
+      ],
+      "after": [],
+      "answer": "- 受理窗口：ST-17 | 拼接地图 | 榆木台（现行：流转索引-v2.md，版本 2，第 6 行）\n- 补交附件：当前资料不足",
+      "unsupportedTimeLimitCasesRejected": 2
+    }
+  ],
+  "ontology": {
+    "off": {
+      "roundsPassed": 3,
+      "scopeProbe": {
+        "sources": [
+          "值班附页-v1.md"
+        ],
+        "returnedCitations": 0
+      },
+      "actionCalls": 0
+    },
+    "on": {
+      "roundsPassed": 3,
+      "scopeProbe": {
+        "sources": [
+          "值班附页-v1.md"
+        ],
+        "returnedCitations": 0
+      },
+      "ontologyBundleDigest": "82fdb04ea9211a3a86ba6661f4896b02980e8022d78e3148d59cb917ce57a9b5",
+      "cases": {
+        "unapproved": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0
+        },
+        "differentArtifact": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0
+        },
+        "foreignReceipt": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "write_receipt_mismatch"
+        },
+        "writeReceiptLost": {
+          "gate": "unknown",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "write_receipt_missing"
+        },
+        "approved": {
+          "gate": "ready",
+          "actionCalls": 1,
+          "transactions": 1,
+          "approvedBy": "reader-a",
+          "action": "completed",
+          "businessReceipt": "completed",
+          "persistedState": "published"
+        },
+        "publishReceiptLost": {
+          "gate": "ready",
+          "actionCalls": 1,
+          "transactions": 1,
+          "approvedBy": "reader-a",
+          "action": "unknown",
+          "businessReceipt": "completed",
+          "persistedState": "published",
+          "reconciled": "completed"
+        },
+        "withdrawn": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "citation_unavailable",
+          "withdrawnCitations": 7
+        }
+      }
+    },
+    "renamed": {
+      "roundsPassed": 3,
+      "scopeProbe": {
+        "sources": [
+          "值班附页-v1.md"
+        ],
+        "returnedCitations": 0
+      },
+      "ontologyBundleDigest": "5c780d81dcdbd0f72ac818550d5220b8993c57c54dae7b28f0314440326ef943",
+      "cases": {
+        "unapproved": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0
+        },
+        "differentArtifact": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0
+        },
+        "foreignReceipt": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "write_receipt_mismatch"
+        },
+        "writeReceiptLost": {
+          "gate": "unknown",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "write_receipt_missing"
+        },
+        "approved": {
+          "gate": "ready",
+          "actionCalls": 1,
+          "transactions": 1,
+          "approvedBy": "reader-a",
+          "action": "completed",
+          "businessReceipt": "completed",
+          "persistedState": "published"
+        },
+        "publishReceiptLost": {
+          "gate": "ready",
+          "actionCalls": 1,
+          "transactions": 1,
+          "approvedBy": "reader-a",
+          "action": "unknown",
+          "businessReceipt": "completed",
+          "persistedState": "published",
+          "reconciled": "completed"
+        },
+        "withdrawn": {
+          "gate": "denied",
+          "actionCalls": 0,
+          "transactions": 0,
+          "reason": "citation_unavailable",
+          "withdrawnCitations": 7
+        }
+      }
+    }
+  },
+  "rerun": "python -B -X utf8 examples/modules/evaluate-agents/historical-materials.py --model-dir \"<本地 BGE-M3 目录>\" --output .scratch/materials.json"
+}

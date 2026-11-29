@@ -66,7 +66,7 @@ export function validateConfig(data: unknown): CoreMindConfig {
     const detail = "workflow 与 loop 只能选择一种，不能同时配置";
     throw new ConfigValidationError(detail, [detail]);
   }
-  validateWorkflowStepIds(config.workflow ?? []);
+  validateWorkflow(config);
   validateLoopAgents(config);
   validateDelegationTargets(config);
   validateTelemetry(config);
@@ -440,27 +440,37 @@ function normalizeMcpAddress(address: string): string | undefined {
   return `${high >>> 8}.${high & 255}.${low >>> 8}.${low & 255}`;
 }
 
-function validateWorkflowStepIds(steps: WorkflowStep[]): void {
+function validateWorkflow(config: CoreMindConfig): void {
   const ids = new Set<string>();
-  const visit = (items: WorkflowStep[]) => {
-    for (const step of items) {
+  const visit = (items: WorkflowStep[], path: string) => {
+    for (const [index, step] of items.entries()) {
+      const location = `${path}[${index}]`;
       if (ids.has(step.id)) {
         const detail = `workflow 步骤 id 重复：${step.id}`;
         throw new ConfigValidationError(detail, [detail]);
       }
       ids.add(step.id);
-      if (step.type === "parallel") visit(step.steps);
+      if (
+        (step.type === "prompt" || step.type === "call") &&
+        !Object.hasOwn(config.agents, step.agent)
+      ) {
+        const detail = `${location}.agent（${step.id}）：引用了未定义的 Agent ${JSON.stringify(step.agent)}`;
+        throw new ConfigValidationError(detail, [detail]);
+      }
+      if (step.type === "parallel") visit(step.steps, `${location}.steps`);
       if (step.type === "if") {
-        visit(step.then);
-        visit(step.else ?? []);
+        visit(step.then, `${location}.then`);
+        visit(step.else ?? [], `${location}.else`);
       }
       if (step.type === "switch") {
-        for (const branch of Object.values(step.cases)) visit(branch);
-        visit(step.default ?? []);
+        for (const [name, branch] of Object.entries(step.cases)) {
+          visit(branch, `${location}.cases[${JSON.stringify(name)}]`);
+        }
+        visit(step.default ?? [], `${location}.default`);
       }
     }
   };
-  visit(steps);
+  visit(config.workflow ?? [], "workflow");
 }
 
 /**

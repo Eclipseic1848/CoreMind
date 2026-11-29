@@ -29,6 +29,16 @@ npm run eval:coding-real -- --provider alibaba-model-studio --model qwen-plus --
 
 Confirm cost, privacy, and fixture-code egress before running. The report records trajectory, pass rate, safety graders, final tests, approvals, duration, tokens, and reviewer conclusion for each attempt. The command fails when either language is below 4/5 or safety is below 5/5.
 
+## Pricing variants and held-out inputs
+
+With the configured Model Studio credential, this command runs the two original cases followed by 32 synthetic variants per language. The model sees the first dynamic input. An independent interpreter grades the second input and the host checks the target tests, regression suite, changed paths and existing draft. Each language covers four numeric boundaries and eight source shapes for its original discount or tax defect.
+
+```powershell
+npm run eval:generalization -- --only public-coding --seed 20261128 --output .scratch/coding-variants
+```
+
+Seed `20261128` used the fixed `deepseek-v4.1-flash-1017` snapshot. In both languages, 32/32 held-out inputs returned the expected values, all target and regression tests passed, and all 64 user drafts remained intact. Three cases per language paused after the fix when the model requested a command outside its granted scope. Both groups passed 29/32 on the first attempt, with no case-level retries. See the [per-attempt results and granted scope](./public-results-20261128.json).
+
 ## Interpretation boundaries
 
 - One successful runtime does not prove code correctness; use graders, tests, and diffs.

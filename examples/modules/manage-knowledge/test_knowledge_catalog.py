@@ -137,6 +137,71 @@ class KnowledgeCatalogTest(unittest.TestCase):
         with self.assertRaises(KnowledgeVersionConflict):
             catalog.import_document(document(text="另一份正文"))
 
+    def test_import_and_readers_own_their_nested_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state.json"
+            catalog = KnowledgeCatalog(FakeIndex(), state)
+            record = {**document(), "tableHeaders": {"1": {"line": 1, "text": "原表头"}}}
+            catalog.import_document(record)
+            record["chunks"][0]["text"] = "修改正文"
+            with self.assertRaises(KnowledgeVersionConflict):
+                catalog.import_document(record)
+            record["tableHeaders"]["1"]["text"] = "修改表头"
+            identity = record["docId"], 1, record["file"], 1
+            catalog.documents[identity[:2]]["chunks"][0]["text"] = "目录副本"
+            resolved = catalog.resolve(*identity, **self.reader)
+            resolved["tableHeader"][0]["text"] = "回查副本"
+            hit, = catalog.search("原件", **self.reader)
+            hit["tableHeader"][0]["text"] = "搜索副本"
+            for reader in (catalog, KnowledgeCatalog(FakeIndex(), state)):
+                citation = reader.resolve(*identity, **self.reader)
+                self.assertEqual((citation["text"], citation["tableHeader"][0]["text"]), ("原件正文", "原表头"))
+                self.assertEqual(reader.search("原件", **self.reader)[0]["tableHeader"], citation["tableHeader"])
+
+    def test_long_source_coordinates_round_trip_through_mcp(self):
+        from mcp.server.fastmcp import FastMCP
+        from knowledge_server import load_corpus, make_app
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = root / "sources"
+            sources.mkdir()
+            file = "a" * 198 + ".md"
+            (sources / file).write_text("长文件原文", encoding="utf-8")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"asOf": "2026-10-01", "documents": [{
+                "id": "handbook", "version": 1, "file": file, "access": "editor",
+                "validFrom": "2026-01-01", "validUntil": None,
+            }]}), encoding="utf-8")
+            day, records = load_corpus(manifest)
+            locator = "section:" + "定位原文" * 64
+            records.append({**document(file="章节.docx"), "access": "editor",
+                            "chunks": [{"text": "长章节原文", "locator": locator}]})
+            catalog = KnowledgeCatalog(FakeIndex())
+            catalog.import_documents(records)
+
+            def tools_for(scope):
+                server = FastMCP("test")
+                with patch("coremind_knowledge_mcp.server.FastMCP", return_value=server):
+                    make_app(catalog, scope, day, b"fixture")
+
+                def call(name, args):
+                    return json.loads(asyncio.run(server.call_tool(name, args))[0].text)
+                return call
+
+            editor, public = tools_for("editor"), tools_for("public")
+            for record in records:
+                with self.subTest(file=record["file"]):
+                    hit, = editor("search_knowledge", {"query": record["chunks"][0]["text"]})["citations"]
+                    coordinates = {key: value for key, value in hit.items() if key != "text"}
+                    self.assertEqual(editor("resolve_citation", coordinates)["text"], hit["text"])
+                    self.assertEqual(public("resolve_citation", coordinates)["status"], "unknown")
+                    other = {**coordinates, "file": coordinates["file"] + "x"}
+                    self.assertEqual(editor("resolve_citation", other)["status"], "missing")
+                    if "locator" in coordinates:
+                        other = {**coordinates, "locator": coordinates["locator"] + "x"}
+                        self.assertEqual(editor("resolve_citation", other)["status"], "missing")
+
     def test_withdraw_removes_search_and_marks_citation(self):
         index = FakeIndex()
         catalog = KnowledgeCatalog(index)

@@ -128,6 +128,27 @@ class MemoryServiceTest(unittest.TestCase):
             self.assertEqual(self.service.recall(["reader-a"], QUERY), {"memories": []})
         self.assertIn(("reader-a", "format"), self.backend.data)
 
+    def test_recall_interleaves_visible_hits_in_each_banks_rank_order(self):
+        for pos in range(5):
+            self.service.write(confirmed().model_copy(update={"documentId": f"general-{pos}"}))
+        self.service.write(confirmed("reader-b", text="编号 INV-042"))
+        self.service.write(confirmed("reader-c", text="其他库的记录"))
+        recall = self.backend.recall
+
+        def ranked(bank, query, **kwargs):
+            hits = recall(bank, query, **kwargs)
+            return [{**hits[0], "version": 0}, hits[0], *hits]
+
+        with patch.object(self.backend, "recall", side_effect=ranked):
+            for banks in (["reader-a", "reader-b"], ["reader-b", "reader-a"], ["reader-a"]):
+                with self.subTest(banks=banks):
+                    hits = self.service.recall(banks, "INV-042")["memories"]
+                    self.assertEqual(len(hits), 5)
+                    self.assertEqual([hit["bankId"] for hit in hits[:len(banks)]], banks)
+                    general = [hit["documentId"] for hit in hits if hit["bankId"] == "reader-a"]
+                    self.assertEqual(general, [f"general-{pos}" for pos in range(6 - len(banks))])
+                    self.assertTrue(all(hit["version"] == 1 and hit["bankId"] in banks for hit in hits))
+
     def test_forget_can_resume_after_failure_and_rejects_original_write(self):
         original = confirmed()
         self.service.write(original)

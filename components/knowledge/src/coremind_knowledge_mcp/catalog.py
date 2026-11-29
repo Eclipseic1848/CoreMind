@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+from copy import deepcopy
 from pathlib import Path
 
 
@@ -18,28 +19,32 @@ def fingerprint(record):
 
 def table_context(record, chunk):
     header = record.get("tableHeaders", {}).get(str(chunk.get("line")))
-    return {"tableHeader": [header]} if header is not None else {}
+    return {"tableHeader": [deepcopy(header)]} if header is not None else {}
 
 
 class KnowledgeCatalog:
     def __init__(self, index, state_path=None):
         self.index = index
         self.state_path = Path(state_path) if state_path is not None else None
-        self.documents = {}
+        self._documents = {}
         if self.state_path is not None and self.state_path.exists():
             state = json.loads(self.state_path.read_text(encoding="utf-8"))
             if state.get("schemaVersion") != 1:
                 raise ValueError("知识状态版本不受支持")
             for record in state["documents"]:
-                self.documents[(record["docId"], record["version"])] = record
-        self.index.replace(self._active_chunks(self.documents))
+                self._documents[(record["docId"], record["version"])] = record
+        self.index.replace(self._active_chunks(self._documents))
+
+    @property
+    def documents(self):
+        return deepcopy(self._documents)
 
     def import_document(self, record):
         result = self.import_documents([record])
         return "imported" if result["imported"] else "unchanged"
 
     def import_documents(self, records, *, withdrawals=()):
-        documents = dict(self.documents)
+        documents = dict(self._documents)
         imported = 0
         unchanged = 0
         for record in records:
@@ -49,7 +54,7 @@ class KnowledgeCatalog:
             if existing is not None:
                 if "tableHeaders" not in existing and "tableHeaders" in record:
                     # 旧状态未保存表格结构。先补派生字段，再对照同版本的原文、位置和范围。
-                    existing = {**existing, "tableHeaders": record["tableHeaders"]}
+                    existing = {**existing, "tableHeaders": deepcopy(record["tableHeaders"])}
                 if fingerprint(existing) == fingerprint(record):
                     documents[key] = existing
                     unchanged += 1
@@ -60,13 +65,13 @@ class KnowledgeCatalog:
             doc_id = record["docId"]
             if len(doc_id) > 200 or doc_id != doc_id.strip():
                 raise ValueError("新文档 ID 须为 1 至 200 个字符且无首尾空白")
-            documents[key] = record
+            documents[key] = deepcopy(record)
             imported += 1
         for key in withdrawals:
             if key not in documents:
                 raise ValueError("未知的文档版本")
             documents[key] = {**documents[key], "withdrawn": True}
-        if documents != self.documents:
+        if documents != self._documents:
             self._commit(documents)
         return {"imported": imported, "unchanged": unchanged}
 
@@ -75,12 +80,11 @@ class KnowledgeCatalog:
         return "withdrawn"
 
     def search(self, query, *, scope, as_of, limit=5, mode="sparse"):
-        return self.index.search(
-            query, scope=scope, as_of=as_of, limit=limit, mode=mode
-        )
+        matches = self.index.search(query, scope=scope, as_of=as_of, limit=limit, mode=mode)
+        return deepcopy(matches)
 
     def resolve(self, doc_id, version, file, line=None, locator=None, *, scope, as_of, chunk_id=None):
-        record = self.documents.get((doc_id, version))
+        record = self._documents.get((doc_id, version))
         if (
             record is None
             or record["access"] not in {"public", scope}
@@ -155,7 +159,7 @@ class KnowledgeCatalog:
             self.index.replace(chunks)
         else:
             self.index.replace(chunks, before_publish=lambda: self._save(documents))
-        self.documents = documents
+        self._documents = documents
 
     def _save(self, documents):
         self.state_path.parent.mkdir(parents=True, exist_ok=True)

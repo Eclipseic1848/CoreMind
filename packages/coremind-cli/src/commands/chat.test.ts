@@ -158,6 +158,27 @@ it.each(["/exit", "!exit"])("readline 空闲 %s 不发起新对话", async (comm
   }
 });
 
+it("单行模式提示全屏命令，保留本地帮助和普通聊天文本", async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  let printed = "";
+  output.on("data", (chunk) => {
+    printed += chunk.toString("utf8");
+  });
+  const chat = vi.fn();
+  const running = runReadlineChat(
+    { chat, abort: vi.fn() } as unknown as ChatSession,
+    new ApprovalQueue(false),
+    { input, output },
+  );
+  input.end("/status\n/diff abc\n/help\n/status-page 使用说明\n");
+  await running;
+  expect(chat).toHaveBeenCalledExactlyOnceWith("/status-page 使用说明");
+  expect(printed).toContain("/status 仅在全屏");
+  expect(printed).toContain("/diff 仅在全屏");
+  expect(printed).toContain("显示本帮助");
+});
+
 it.each(["/exit", "!exit"])(
   "readline 审批等待时 %s 拒绝待审批工具并取消当前轮",
   async (command) => {

@@ -68,7 +68,11 @@ export interface ToolPolicyOptions {
   )[];
   platform?: NodeJS.Platform;
   onApprovalRequired?: (request: ToolApprovalRequest) => void;
-  onApprovalResolved?: (request: ToolApprovalRequest, decision: ApprovalDecision) => void;
+  onApprovalResolved?: (
+    request: ToolApprovalRequest,
+    decision: ApprovalDecision,
+    reason?: string,
+  ) => void;
   delegation?: { isAssistedPreapproved: (agent: string, target: string) => boolean };
 }
 
@@ -313,19 +317,21 @@ export class ToolPolicy {
       capability,
     };
     this.options.onApprovalRequired?.(request);
+    if (!this.options.approve) {
+      this.options.onApprovalResolved?.(request, "deny");
+      signal?.throwIfAborted();
+      return {
+        allowed: false,
+        reason: `工具 ${tool} 需要用户批准，但当前调用方未提供审批处理器`,
+        approvalId: request.approvalId,
+      };
+    }
     let onAbort: (() => void) | undefined;
+    let decision: ApprovalDecision;
     try {
       signal?.throwIfAborted();
-      if (!this.options.approve) {
-        this.options.onApprovalResolved?.(request, "deny");
-        return {
-          allowed: false,
-          reason: `工具 ${tool} 需要用户批准，但当前调用方未提供审批处理器`,
-          approvalId: request.approvalId,
-        };
-      }
       // 仅取消框架等待；宿主回调的迟到结果不能重新批准已取消的 Call。
-      const decision = signal
+      decision = signal
         ? await new Promise<ApprovalDecision>((resolve, reject) => {
             onAbort = () => reject(signal.reason);
             if (signal.aborted) onAbort();
@@ -339,19 +345,23 @@ export class ToolPolicy {
           })
         : await this.options.approve(request);
       signal?.throwIfAborted();
-      this.options.onApprovalResolved?.(request, decision);
-      return {
-        allowed: decision === "allow",
-        reason: decision === "allow" ? "用户已批准" : "用户已拒绝",
-        approvalId: request.approvalId,
-        ...(decision === "allow" ? { approvedBy: "user" as const } : {}),
-      };
     } catch (error) {
-      if (signal?.aborted) this.options.onApprovalResolved?.(request, "deny");
+      this.options.onApprovalResolved?.(
+        request,
+        "deny",
+        signal?.aborted ? undefined : "宿主审批处理器异常，工具未执行",
+      );
       throw error;
     } finally {
       if (onAbort) signal?.removeEventListener("abort", onAbort);
     }
+    this.options.onApprovalResolved?.(request, decision);
+    return {
+      allowed: decision === "allow",
+      reason: decision === "allow" ? "用户已批准" : "用户已拒绝",
+      approvalId: request.approvalId,
+      ...(decision === "allow" ? { approvedBy: "user" as const } : {}),
+    };
   }
 
   private async findEscapedPath(candidates: string[]): Promise<string | undefined> {
