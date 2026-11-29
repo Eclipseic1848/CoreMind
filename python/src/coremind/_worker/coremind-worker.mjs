@@ -250391,11 +250391,12 @@ var SessionConfigSchema = Type.Object({
 });
 
 // packages/coremind-config/dist/schema/harness.js
+var timerRange = { minimum: 0, maximum: 2147483647 };
 var RuntimeLimitsSchema = Type.Object({
   maxTurns: Type.Optional(Type.Integer({ minimum: 1, default: 20 })),
   maxSteps: Type.Optional(Type.Integer({ minimum: 1, default: 100 })),
-  stepTimeoutMs: Type.Optional(Type.Integer({ minimum: 0, default: 3e5 })),
-  runTimeoutMs: Type.Optional(Type.Integer({ minimum: 0, default: 9e5 })),
+  stepTimeoutMs: Type.Optional(Type.Integer({ ...timerRange, default: 3e5 })),
+  runTimeoutMs: Type.Optional(Type.Integer({ ...timerRange, default: 9e5 })),
   maxToolCalls: Type.Optional(Type.Integer({ minimum: 0, default: 50 })),
   maxToolFailures: Type.Optional(Type.Integer({ minimum: 0, default: 3 })),
   maxRetries: Type.Optional(Type.Integer({ minimum: 0, default: 3 })),
@@ -253964,7 +253965,7 @@ function validateConfig(data) {
     const detail = "workflow \u4E0E loop \u53EA\u80FD\u9009\u62E9\u4E00\u79CD\uFF0C\u4E0D\u80FD\u540C\u65F6\u914D\u7F6E";
     throw new ConfigValidationError(detail, [detail]);
   }
-  validateWorkflowStepIds(config2.workflow ?? []);
+  validateWorkflow(config2);
   validateLoopAgents(config2);
   validateDelegationTargets(config2);
   validateTelemetry(config2);
@@ -254260,29 +254261,35 @@ function normalizeMcpAddress(address) {
   const low = Number.parseInt(mapped[2], 16);
   return `${high >>> 8}.${high & 255}.${low >>> 8}.${low & 255}`;
 }
-function validateWorkflowStepIds(steps) {
+function validateWorkflow(config2) {
   const ids = /* @__PURE__ */ new Set();
-  const visit = (items) => {
-    for (const step of items) {
+  const visit = (items, path50) => {
+    for (const [index3, step] of items.entries()) {
+      const location = `${path50}[${index3}]`;
       if (ids.has(step.id)) {
         const detail = `workflow \u6B65\u9AA4 id \u91CD\u590D\uFF1A${step.id}`;
         throw new ConfigValidationError(detail, [detail]);
       }
       ids.add(step.id);
+      if ((step.type === "prompt" || step.type === "call") && !Object.hasOwn(config2.agents, step.agent)) {
+        const detail = `${location}.agent\uFF08${step.id}\uFF09\uFF1A\u5F15\u7528\u4E86\u672A\u5B9A\u4E49\u7684 Agent ${JSON.stringify(step.agent)}`;
+        throw new ConfigValidationError(detail, [detail]);
+      }
       if (step.type === "parallel")
-        visit(step.steps);
+        visit(step.steps, `${location}.steps`);
       if (step.type === "if") {
-        visit(step.then);
-        visit(step.else ?? []);
+        visit(step.then, `${location}.then`);
+        visit(step.else ?? [], `${location}.else`);
       }
       if (step.type === "switch") {
-        for (const branch of Object.values(step.cases))
-          visit(branch);
-        visit(step.default ?? []);
+        for (const [name, branch] of Object.entries(step.cases)) {
+          visit(branch, `${location}.cases[${JSON.stringify(name)}]`);
+        }
+        visit(step.default ?? [], `${location}.default`);
       }
     }
   };
-  visit(steps);
+  visit(config2.workflow ?? [], "workflow");
 }
 function findUnknownKeys(data) {
   const warnings = [];
@@ -257537,36 +257544,33 @@ function createFileOps() {
     edited: /* @__PURE__ */ new Set()
   };
 }
-function extractFileOpsFromMessage(message3, fileOps) {
-  if (message3.role !== "assistant")
-    return;
-  if (!("content" in message3) || !Array.isArray(message3.content))
-    return;
-  for (const block of message3.content) {
-    if (typeof block !== "object" || block === null)
-      continue;
-    if (!("type" in block) || block.type !== "toolCall")
-      continue;
-    if (!("arguments" in block) || !("name" in block))
-      continue;
-    const args = block.arguments;
-    if (!args)
-      continue;
-    const path50 = typeof args.path === "string" ? args.path : void 0;
-    if (!path50)
-      continue;
-    switch (block.name) {
-      case "read":
-        fileOps.read.add(path50);
-        break;
-      case "write":
-        fileOps.written.add(path50);
-        break;
-      case "edit":
-        fileOps.edited.add(path50);
-        break;
+function collectFileOperations(messages) {
+  const fileOps = createFileOps();
+  const byTool = { read: fileOps.read, write: fileOps.written, edit: fileOps.edited };
+  const pending = /* @__PURE__ */ new Map();
+  for (const message3 of messages) {
+    if (message3.role === "assistant" && Array.isArray(message3.content)) {
+      pending.clear();
+      for (const block of message3.content) {
+        if (block?.type !== "toolCall" || !block.id)
+          continue;
+        const { name } = block;
+        const path50 = block.arguments?.path;
+        if ((name === "read" || name === "write" || name === "edit") && typeof path50 === "string" && path50) {
+          pending.set(block.id, { name, path: path50 });
+        }
+      }
+    } else if (message3.role === "toolResult") {
+      const call = pending.get(message3.toolCallId);
+      if (!call || call.name !== message3.toolName)
+        continue;
+      pending.delete(message3.toolCallId);
+      if (message3.isError !== false)
+        continue;
+      byTool[call.name].add(call.path);
     }
   }
+  return fileOps;
 }
 function computeFileLists(fileOps) {
   const modified = /* @__PURE__ */ new Set([...fileOps.edited, ...fileOps.written]);
@@ -257682,23 +257686,23 @@ function safeJsonStringify2(value) {
   }
 }
 function extractFileOperations(messages, entries2, prevCompactionIndex) {
-  const fileOps = createFileOps();
+  const fileOps = collectFileOperations(messages);
   if (prevCompactionIndex >= 0) {
     const prevCompaction = entries2[prevCompactionIndex];
-    if (prevCompaction.details) {
-      const details = prevCompaction.details;
+    const details = prevCompaction.details;
+    if (Array.isArray(details?.readFiles) || Array.isArray(details?.modifiedFiles)) {
+      const prior = collectFileOperations(entries2.slice(0, prevCompactionIndex).flatMap((entry) => entry.type === "message" ? [entry.message] : []));
       if (Array.isArray(details.readFiles)) {
         for (const f4 of details.readFiles)
-          fileOps.read.add(f4);
+          if (prior.read.has(f4))
+            fileOps.read.add(f4);
       }
       if (Array.isArray(details.modifiedFiles)) {
         for (const f4 of details.modifiedFiles)
-          fileOps.edited.add(f4);
+          if (prior.written.has(f4) || prior.edited.has(f4))
+            fileOps.edited.add(f4);
       }
     }
-  }
-  for (const msg of messages) {
-    extractFileOpsFromMessage(msg, fileOps);
   }
   return fileOps;
 }
@@ -258083,6 +258087,12 @@ function prepareCompaction(pathEntries, settings2) {
   if (prevCompactionIndex >= 0) {
     const prevCompaction = pathEntries[prevCompactionIndex];
     previousSummary = prevCompaction.summary;
+    const details = prevCompaction.details;
+    if (Array.isArray(details?.readFiles) && Array.isArray(details.modifiedFiles)) {
+      const footer = formatFileOperations(details.readFiles, details.modifiedFiles);
+      if (footer && previousSummary.endsWith(footer))
+        previousSummary = previousSummary.slice(0, -footer.length);
+    }
     const virtualRetainedEntries = prevCompaction.retainedTail.map((message3, index3) => ({
       type: "message",
       id: `${prevCompaction.id}:retained:${index3}`,
@@ -258117,12 +258127,7 @@ function prepareCompaction(pathEntries, settings2) {
     if (msg)
       retainedTail.push(msg);
   }
-  const fileOps = extractFileOperations(messagesToSummarize, pathEntries, prevCompactionIndex);
-  if (cutPoint.isSplitTurn) {
-    for (const msg of turnPrefixMessages) {
-      extractFileOpsFromMessage(msg, fileOps);
-    }
-  }
+  const fileOps = extractFileOperations([...messagesToSummarize, ...turnPrefixMessages], pathEntries, prevCompactionIndex);
   return ok({
     messagesToSummarize,
     turnPrefixMessages,
@@ -260668,7 +260673,7 @@ var ArtifactStore = class {
     let containsSecret = false;
     let scanCarry = "";
     let sizeBytes = 0;
-    let consumed = false;
+    let canRemoveSource = false;
     const sourceHandle = await open3(source, "r");
     const scanner = new Transform2({
       transform(chunk, _encoding, callback) {
@@ -260687,8 +260692,8 @@ var ArtifactStore = class {
         throw new Error("Artifact \u6765\u6E90\u5728\u8BFB\u53D6\u524D\u53D1\u751F\u53D8\u5316");
       }
       await pipeline(sourceHandle.createReadStream({ autoClose: false }), scanner, createWriteStream(staging, { flags: "wx" }));
-      consumed = true;
       if (containsSecret) {
+        canRemoveSource = true;
         await rm4(staging, { force: true });
         return {
           record: {
@@ -260704,6 +260709,7 @@ var ArtifactStore = class {
         };
       }
       await rename4(staging, destination);
+      canRemoveSource = true;
       const relativePath = toPortablePath(path4.relative(this.cwd, destination));
       const record2 = {
         artifactId,
@@ -260722,7 +260728,7 @@ var ArtifactStore = class {
       });
       await rm4(staging, { force: true }).catch(() => {
       });
-      if (options2.deleteSource && consumed && source !== destination) {
+      if (options2.deleteSource && canRemoveSource && source !== destination) {
         const currentStat = await lstat2(source, { bigint: true }).catch(() => void 0);
         if (currentStat?.isFile() && !currentStat.isSymbolicLink() && sameFileIdentity(sourceStat, currentStat)) {
           await rm4(source, { force: true }).catch(() => {
@@ -288779,18 +288785,20 @@ var ToolPolicy = class {
       capability
     };
     this.options.onApprovalRequired?.(request2);
+    if (!this.options.approve) {
+      this.options.onApprovalResolved?.(request2, "deny");
+      signal?.throwIfAborted();
+      return {
+        allowed: false,
+        reason: `\u5DE5\u5177 ${tool} \u9700\u8981\u7528\u6237\u6279\u51C6\uFF0C\u4F46\u5F53\u524D\u8C03\u7528\u65B9\u672A\u63D0\u4F9B\u5BA1\u6279\u5904\u7406\u5668`,
+        approvalId: request2.approvalId
+      };
+    }
     let onAbort;
+    let decision;
     try {
       signal?.throwIfAborted();
-      if (!this.options.approve) {
-        this.options.onApprovalResolved?.(request2, "deny");
-        return {
-          allowed: false,
-          reason: `\u5DE5\u5177 ${tool} \u9700\u8981\u7528\u6237\u6279\u51C6\uFF0C\u4F46\u5F53\u524D\u8C03\u7528\u65B9\u672A\u63D0\u4F9B\u5BA1\u6279\u5904\u7406\u5668`,
-          approvalId: request2.approvalId
-        };
-      }
-      const decision = signal ? await new Promise((resolve9, reject) => {
+      decision = signal ? await new Promise((resolve9, reject) => {
         onAbort = () => reject(signal.reason);
         if (signal.aborted)
           onAbort();
@@ -288802,21 +288810,20 @@ var ToolPolicy = class {
         }).then(resolve9, reject);
       }) : await this.options.approve(request2);
       signal?.throwIfAborted();
-      this.options.onApprovalResolved?.(request2, decision);
-      return {
-        allowed: decision === "allow",
-        reason: decision === "allow" ? "\u7528\u6237\u5DF2\u6279\u51C6" : "\u7528\u6237\u5DF2\u62D2\u7EDD",
-        approvalId: request2.approvalId,
-        ...decision === "allow" ? { approvedBy: "user" } : {}
-      };
     } catch (error3) {
-      if (signal?.aborted)
-        this.options.onApprovalResolved?.(request2, "deny");
+      this.options.onApprovalResolved?.(request2, "deny", signal?.aborted ? void 0 : "\u5BBF\u4E3B\u5BA1\u6279\u5904\u7406\u5668\u5F02\u5E38\uFF0C\u5DE5\u5177\u672A\u6267\u884C");
       throw error3;
     } finally {
       if (onAbort)
         signal?.removeEventListener("abort", onAbort);
     }
+    this.options.onApprovalResolved?.(request2, decision);
+    return {
+      allowed: decision === "allow",
+      reason: decision === "allow" ? "\u7528\u6237\u5DF2\u6279\u51C6" : "\u7528\u6237\u5DF2\u62D2\u7EDD",
+      approvalId: request2.approvalId,
+      ...decision === "allow" ? { approvedBy: "user" } : {}
+    };
   }
   async findEscapedPath(candidates) {
     if (candidates.length === 0)
@@ -289139,6 +289146,15 @@ var CoreMindRuntime = class _CoreMindRuntime {
   /** 同一父子树复用一个 Lease 服务；跨进程一致性仍由 canonical lock file 提供。 */
   static async createWithWorkspaceLease(options2, workspaceLeaseService, frozenSkills) {
     const { config: config2, configDir } = options2;
+    const maxTimerDelay = RuntimeLimitsSchema.properties.stepTimeoutMs.maximum;
+    for (const [field2, delay2] of [
+      ["runtime.runTimeoutMs", config2.runtime?.runTimeoutMs],
+      ["runtime.stepTimeoutMs", options2.stepTimeoutMs ?? config2.runtime?.stepTimeoutMs]
+    ]) {
+      if (delay2 !== void 0 && (!Number.isInteger(delay2) || delay2 < 0 || delay2 > maxTimerDelay)) {
+        throw new CoreMindError("invalid_config", `${field2} \u987B\u4E3A 0 \u5230 ${maxTimerDelay} \u4E4B\u95F4\u7684\u6574\u6570\u6BEB\u79D2`);
+      }
+    }
     if (config2.schemaVersion !== 3 && [config2.tools ?? [], ...Object.values(config2.agents).map((agent) => agent.tools ?? [])].some((tools) => tools.some((tool) => tool.exposure === "deferred"))) {
       throw new CoreMindError("invalid_config", "deferred \u5FC5\u987B\u663E\u5F0F\u914D\u7F6E schemaVersion: 3");
     }
@@ -290469,14 +290485,18 @@ var CoreMindRuntime = class _CoreMindRuntime {
         effect: request2.effect,
         capability: request2.capability
       }),
-      onApprovalResolved: (request2, decision) => emit2({
-        type: "approval_resolved",
-        approvalId: request2.approvalId,
-        runId: request2.runId,
-        decision,
-        argumentsFingerprint: request2.argumentsFingerprint,
-        delegationInputFingerprint: request2.delegationInputFingerprint
-      })
+      onApprovalResolved: (request2, decision, reason) => {
+        emit2({
+          type: "approval_resolved",
+          approvalId: request2.approvalId,
+          runId: request2.runId,
+          decision,
+          argumentsFingerprint: request2.argumentsFingerprint,
+          delegationInputFingerprint: request2.delegationInputFingerprint
+        });
+        if (reason)
+          emit2({ type: "policy_denied", agent: request2.agent, tool: request2.tool, reason });
+      }
     });
     const deniedAgents = /* @__PURE__ */ new Set();
     const activeRunContext = context;
@@ -294811,9 +294831,12 @@ var ProtocolHost = class {
         selectedProtocol,
         runtime: "node",
         warnings: initialized.warnings,
-        serverCapabilities: PROTOCOL_V2_SERVER_CAPABILITIES.filter(
-          (capability) => (capability !== "mcpAuthentication" || this.mcpAuthenticationNegotiated) && (capability !== "toolDiscovery" || request2.params.capabilities?.includes("toolDiscovery")) && (!["durableTasks", "sessionBranches"].includes(capability) || this.managementCapabilities.has(capability))
-        ),
+        serverCapabilities: [
+          ...PROTOCOL_V2_SERVER_CAPABILITIES.filter(
+            (capability) => (capability !== "mcpAuthentication" || this.mcpAuthenticationNegotiated) && (capability !== "toolDiscovery" || request2.params.capabilities?.includes("toolDiscovery")) && (!["durableTasks", "sessionBranches"].includes(capability) || this.managementCapabilities.has(capability))
+          ),
+          ...defaultChatAgentCapability(this.requireInitialized().config)
+        ],
         schemaFingerprint: PROTOCOL_V2_SCHEMA_FINGERPRINT,
         migration: {
           v1Supported: true,
@@ -294947,6 +294970,7 @@ var ProtocolHost = class {
         "projectCodeTrust",
         "localObservability",
         "telemetryProjection",
+        ...defaultChatAgentCapability(config2),
         ...params.capabilities?.includes("toolDiscovery") ? ["toolDiscovery"] : []
       ]
     };
@@ -295542,6 +295566,10 @@ var ProtocolHost = class {
     return this.initialized;
   }
 };
+function defaultChatAgentCapability(config2) {
+  const agent = config2.defaultAgent ?? Object.keys(config2.agents)[0];
+  return agent?.trim() && Object.hasOwn(config2.agents, agent) ? [`defaultChatAgent:${agent}`] : [];
+}
 function persistentSessionConfig(config2, configDir) {
   return {
     ...config2,
