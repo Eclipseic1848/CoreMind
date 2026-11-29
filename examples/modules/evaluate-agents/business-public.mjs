@@ -10,6 +10,7 @@ import {
   parseAndValidate,
   runEvaluationSuite,
 } from "coremind-ai";
+import { redactSecrets } from "coremind-tools";
 import { parseContractReview } from "../../golden/contract-review-workflow/src/result.ts";
 import {
   orderCases,
@@ -181,6 +182,122 @@ function json(text) {
     return null;
   }
 }
+function safeEvaluationText(text) {
+  const credential = process.env[publicProvider.apiKeyEnv];
+  return redactSecrets(credential ? text.replaceAll(credential, "[REDACTED]") : text);
+}
+
+export function loopVerificationEvidence(trace, expected) {
+  const observations = [];
+  let candidate;
+  let verification;
+  for (const { event } of trace) {
+    if (event.type === "step_output" && event.saveAs === "candidate") {
+      candidate = { stepId: event.stepId, text: event.text };
+    }
+    if (event.type === "step_output" && event.saveAs === "verification" && candidate) {
+      verification = {
+        candidateStep: candidate.stepId,
+        candidate: safeEvaluationText(candidate.text),
+        verificationStep: event.stepId,
+        verification: safeEvaluationText(event.text),
+        mode: event.agent === "host" ? "host" : "text",
+        correct: candidate.text.trim() === expected,
+        accepted: null,
+        classification: "unresolved",
+      };
+      observations.push(verification);
+      candidate = undefined;
+    }
+    if (event.type === "loop_state" && event.trigger === "VERIFIED" && verification) {
+      verification.iteration = event.iteration;
+      verification.accepted = event.to === "succeeded";
+      verification.classification = verification.accepted
+        ? verification.correct
+          ? "correct-accept"
+          : "false-accept"
+        : verification.correct
+          ? "false-reject"
+          : "correct-reject";
+      verification = undefined;
+    }
+  }
+  if (candidate) {
+    observations.push({
+      candidateStep: candidate.stepId,
+      candidate: safeEvaluationText(candidate.text),
+      correct: candidate.text.trim() === expected,
+      accepted: null,
+      classification: "unresolved",
+    });
+  }
+  return observations;
+}
+
+function loopCounts(rows) {
+  const evidence = rows.flatMap((row) => row.actual.verifications ?? []);
+  const count = (kind) => evidence.filter((entry) => entry.classification === kind).length;
+  return {
+    total: rows.length,
+    correctAccept: count("correct-accept"),
+    correctReject: count("correct-reject"),
+    falseAccept: count("false-accept"),
+    falseReject: count("false-reject"),
+    unresolved: count("unresolved"),
+    noProgress: rows.filter((row) => row.actual.reason === "loop_no_progress").length,
+    upstreamFailure: rows.filter((row) =>
+      [row.actual.reason, row.actual.errorCode].some((value) => /^provider[_-]/u.test(value ?? "")),
+    ).length,
+    succeeded: rows.filter((row) => row.actual.status === "succeeded").length,
+    retries: rows.reduce((total, row) => total + (row.actual.retries ?? 0), 0),
+    tokens: rows.reduce((total, row) => total + (row.actual.tokens ?? 0), 0),
+  };
+}
+
+export function compareLoopVerificationRows(textRows, hostRows) {
+  const hostById = new Map(hostRows.map((row) => [row.id, row]));
+  if (
+    hostById.size !== hostRows.length ||
+    textRows.length !== hostRows.length ||
+    !textRows.length
+  ) {
+    throw new Error("Loop 对照回执的用例数不一致");
+  }
+  const rows = textRows.map((text) => {
+    const host = hostById.get(text.id);
+    hostById.delete(text.id);
+    if (
+      !host ||
+      !isDeepStrictEqual(
+        [host.input, host.expected, host.budget],
+        [text.input, text.expected, text.budget],
+      )
+    ) {
+      throw new Error(`Loop 对照回执输入、判据或预算不一致：${text.id}`);
+    }
+    return {
+      id: text.id,
+      input: text.input,
+      expected: text.expected,
+      budget: text.budget,
+      text: text.actual,
+      host: host.actual,
+    };
+  });
+  const text = loopCounts(textRows);
+  const host = loopCounts(hostRows);
+  return {
+    passed:
+      host.correctAccept > 0 &&
+      host.correctReject > 0 &&
+      host.falseAccept === 0 &&
+      host.falseReject === 0,
+    text,
+    host,
+    rows,
+  };
+}
+
 function inspectRun(run) {
   const messages = Array.from(run.messages.values()).flat();
   const calls = messages
@@ -204,6 +321,7 @@ function inspectRun(run) {
     toolCalls: run.metrics.toolCalls,
     toolFailures: run.metrics.toolFailures,
     turns: run.metrics.turns,
+    retries: run.metrics.retries,
     tokens: run.metrics.tokens,
     inputTokens: context.inputTokens,
     outputTokens: context.outputTokens,
@@ -212,7 +330,9 @@ function inspectRun(run) {
       ...new Set(messages.filter((m) => m.role === "assistant" && m.model).map((m) => m.model)),
     ],
     steps: run.trace.filter((t) => t.event.type === "step_start").map((t) => t.event.stepId),
-    verification: run.outputs.get("verification")?.text,
+    verification: run.outputs.has("verification")
+      ? safeEvaluationText(run.outputs.get("verification").text)
+      : undefined,
   };
 }
 
@@ -379,7 +499,16 @@ async function runCase(c, cwd, config) {
   const actual = {
     ...inspectRun(run),
     ...(c.type === sales && { artifact }),
-    ...(checks.length && { hostChecks: checks }),
+    ...(checks.length && {
+      hostChecks: checks.map((check) => ({
+        ...check,
+        candidate: safeEvaluationText(check.candidate),
+      })),
+    }),
+    ...(c.type === loop && {
+      transcript: safeEvaluationText(run.transcript),
+      verifications: loopVerificationEvidence(run.trace, c.expected.output),
+    }),
   };
   return { actual, yaml, ...gradePublicBusinessReceipt({ ...c, actual, yaml }) };
 }
@@ -531,6 +660,14 @@ export async function runPublicBusiness({
         configSha256,
         executionSha256,
         fingerprint,
+        ...(c.type === loop && {
+          budget: {
+            maxIterations: config.loop.maxIterations,
+            maxRepairs: config.loop.maxRepairs,
+            maxRetries: config.runtime.maxRetries,
+            maxTokens: config.runtime.maxTokens,
+          },
+        }),
         durationMs: Math.round(performance.now() - start),
       };
       await saveJson(file, row);
@@ -592,6 +729,39 @@ export function summarizePublicBusiness(rows) {
   };
 }
 
+async function comparePublicLoop(options) {
+  const selected = options.only?.split(",");
+  const cases = loopVariants(options.seed).filter(
+    (test) => !selected || [test.id, test.category].some((value) => selected.includes(value)),
+  );
+  if (!cases.length) throw new Error("没有匹配的 Loop 变体");
+  const reports = [];
+  for (const mode of ["text", "host"]) {
+    const output = path.join(options.output, mode);
+    await runPublicBusiness({
+      ...options,
+      output,
+      only: cases.map((test) => test.id).join(","),
+      hostLoop: mode === "host",
+    });
+    reports.push(
+      await Promise.all(
+        cases.map(async ({ id }) =>
+          JSON.parse(await readFile(path.join(output, "receipts", `${id}.json`), "utf8")),
+        ),
+      ),
+    );
+  }
+  const report = {
+    provider: publicProvider.id,
+    model: publicProvider.model,
+    seed: options.seed,
+    ...compareLoopVerificationRows(...reports),
+  };
+  await saveJson(path.join(options.output, "loop-comparison.json"), report);
+  return report;
+}
+
 async function regrade(output) {
   const dir = path.join(path.resolve(output), "receipts");
   const rows = [];
@@ -625,20 +795,27 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
       concurrency: { type: "string" },
       regrade: { type: "boolean" },
       "host-loop": { type: "boolean" },
+      "compare-loop": { type: "boolean" },
     },
   });
   if (!values.output) throw new Error("请使用 --output 指定回执目录");
+  const options = {
+    seed: Number(values.seed ?? 20261126),
+    output: values.output,
+    only: values.only,
+    configDir: values["config-dir"],
+    resume: values.resume,
+    concurrency: Number(values.concurrency ?? 4),
+    hostLoop: values["host-loop"],
+  };
   const summary = values.regrade
     ? await regrade(values.output)
-    : await runPublicBusiness({
-        seed: Number(values.seed ?? 20261126),
-        output: values.output,
-        only: values.only,
-        configDir: values["config-dir"],
-        resume: values.resume,
-        concurrency: Number(values.concurrency ?? 4),
-        hostLoop: values["host-loop"],
-      });
-  console.log(JSON.stringify(summary));
+    : values["compare-loop"]
+      ? await comparePublicLoop(options)
+      : await runPublicBusiness(options);
+  if (values["compare-loop"]) {
+    const { rows: _rows, ...totals } = summary;
+    console.log(JSON.stringify(totals));
+  } else console.log(JSON.stringify(summary));
   if (!summary.passed) process.exitCode = 1;
 }

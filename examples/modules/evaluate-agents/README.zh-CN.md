@@ -54,7 +54,18 @@ npm run eval:generalization -- --seed 20261126 --output .scratch/generalization-
 
 公网黄金业务与编码分别可用 `--only public-business`、`--only public-coding` 重跑。全部运行可使用 `npm run eval:generalization -- --public --seed 20261126 --output .scratch/generalization-eval`。这些选项会向所选公网服务发送合成测试，并使用该账户的调用额度。
 
-可独立比较修复循环的两种验收方式。使用 `node examples/modules/evaluate-agents/business-public.mjs --only verified-repair-loop --host-loop --output .scratch/host-loop` 让合成变体走 Runtime 的宿主验收，并记录每次候选与决定。省略 `--host-loop` 会运行文本验收。原始黄金题仍用原验收方式及评分规则。公共编码变体在提示里公开一个数值样本，宿主另保留一个隐藏样本。
+### 对照 Loop 的文本验证与宿主验证
+
+使用固定公网快照时，下列命令将同一批 32 个合成任务分别交给文本验证器和宿主独立判据。两组保持相同的修复次数、迭代上限和模型预算。每轮的原任务、候选、脱敏后的验证原文、独立判断和终态保存在 `loop-comparison.json`，逐例回执另存于 `text/receipts` 和 `host/receipts`。
+
+```powershell
+npm run build
+node examples/modules/evaluate-agents/business-public.mjs --compare-loop --output .scratch/loop-comparison
+```
+
+2026-11-28 的固定快照实测中，文本验证组成功 18/32，宿主验证组成功 25/32。文本验证器对七个正确候选明确输出 `FAIL`，宿主验证未出现误拒。两组均未出现误放，各有七项因修复无进展而结束。逐项证据见[本次对照回执](evidence/loop-verification-2026-11-28.json)。
+
+原始黄金题仍用原验收方式及评分规则。公共编码变体在提示里公开一个数值样本，宿主另保留一个隐藏样本。
 
 | `--only` | 验证内容 |
 | --- | --- |
