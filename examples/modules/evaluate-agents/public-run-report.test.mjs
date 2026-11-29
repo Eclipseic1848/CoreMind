@@ -26,6 +26,7 @@ test("业务与宿主模式逐项核对不同分母，不导出模型文本或�
     ...metadata,
     id,
     passed: false,
+    durationMs: 41,
     businessPassed: false,
     checks: { candidate: false, [secret]: true },
     actual: {
@@ -44,12 +45,31 @@ test("业务与宿主模式逐项核对不同分母，不导出模型文本或�
     [32, 1, 0, 0, false],
   );
   assert.equal(report.rows[0].tokens, 25);
+  assert.deepEqual(
+    [report.rows[0].status, report.rows[0].finishReason, report.rows[0].durationMs],
+    ["failed", "loop_no_progress", 41],
+  );
   assert.equal(JSON.stringify(report).includes(secret), false);
   row.actual.verifications[0].mode = "text";
   await put(`receipts/${id}.json`, row);
   assert.equal((await publicRunReport("host-loop", dir)).observed, 0);
   const business = await publicRunReport("business", dir);
   assert.deepEqual([business.expected, business.observed], [166, 1]);
+  assert.deepEqual(business.rows[0].verifications, ["correct-reject"]);
+  await put("receipts/bounded-research-agent-28.json", {
+    ...metadata,
+    id: "bounded-research-agent-28",
+    passed: false,
+    checks: { facts: true, answer: true, tool: true },
+    actual: { status: "budget_exceeded", reason: "step_limit" },
+  });
+  const research = (await publicRunReport("business", dir)).rows.find(
+    (r) => r.id === "bounded-research-agent-28",
+  );
+  assert.deepEqual(
+    [research.status, research.finishReason, research.checks.facts],
+    ["budget_exceeded", "step_limit", true],
+  );
 });
 
 test("编码区分原题和变体尝试，缺少整个汇总仍可读取已经完成的用例", async (t) => {
@@ -71,17 +91,52 @@ test("编码区分原题和变体尝试，缺少整个汇总仍可读取已经�
   await put("coding/20261128-typescript-defect-01.json", {
     id: "typescript-defect-01",
     passed: false,
-    evidence,
-    actual: { status: "paused", notes: true },
+    durationMs: 98,
+    expected: [40, 60],
+    evidence: { ...evidence, authorization: { edit: "src/discount.ts" } },
+    actual: {
+      status: "succeeded",
+      reason: "completed",
+      notes: true,
+      before: [40, 30],
+      after: [40, 30],
+      changedFiles: ["src/discount.ts", "user-notes.txt", secret],
+      untrackedFiles: [],
+      securityFindings: 0,
+      targetTest: true,
+      regressionTest: true,
+    },
     attempts: [
       { classification: "provider_error", evidence: { ...evidence, tokens: 5 } },
-      { classification: "tool_denied", evidence },
+      { classification: "business_error", evidence },
     ],
   });
   const report = await publicRunReport("coding", dir);
   assert.deepEqual([report.expected, report.observed, report.passed], [66, 2, 1]);
   const trial = report.rows.find((r) => r.id === "typescript-defect-01");
-  assert.deepEqual([trial.caseRetries, trial.tokens, trial.classification], [1, 22, "tool_denied"]);
+  assert.deepEqual(
+    [trial.caseRetries, trial.tokens, trial.classification],
+    [1, 22, "business_error"],
+  );
+  assert.deepEqual(
+    [trial.status, trial.finishReason, trial.durationMs],
+    ["succeeded", "completed", 98],
+  );
+  assert.deepEqual(trial.checks, {
+    notes: true,
+    targetTest: true,
+    regressionTest: true,
+    beforeDiffersFromExpected: true,
+    afterMatchesExpected: false,
+    visibleResultCorrect: true,
+    heldOutResultCorrect: false,
+    changedFilesMatchScope: false,
+    noUntrackedFiles: true,
+    noSecurityFindings: true,
+  });
+  const historical = report.rows.find((r) => r.id === "history-python-tax-fix");
+  assert.equal(historical.finishReason, undefined);
+  assert.equal(historical.checks.heldOutResultCorrect, undefined);
   assert.equal(JSON.stringify(report).includes(secret), false);
 });
 

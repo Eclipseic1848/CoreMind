@@ -1,7 +1,8 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
+import { isErrorCode } from "coremind-protocol";
 import { codingCases } from "./business-generalization.mjs";
 import { publicBusinessCases } from "./business-public.mjs";
 import { publicProvider } from "./public-provider.mjs";
@@ -21,6 +22,48 @@ const flags = (data, names) =>
   Object.fromEntries(
     names.filter((name) => typeof data?.[name] === "boolean").map((name) => [name, data[name]]),
   );
+const runStatuses = [
+  "succeeded",
+  "failed",
+  "paused",
+  "aborted",
+  "timeout",
+  "budget_exceeded",
+  "execution-error",
+];
+function outcomeFields(run, duration) {
+  return {
+    status: runStatuses.includes(run?.status) ? run.status : undefined,
+    finishReason: run?.reason === "completed" || isErrorCode(run?.reason) ? run.reason : undefined,
+    durationMs: Number.isFinite(duration) && duration >= 0 ? duration : undefined,
+  };
+}
+function codingChecks(row) {
+  const actual = row.actual ?? {};
+  const checks = flags(actual, ["notes", "targetTest", "regressionTest"]);
+  const expected = row.expected;
+  if (Array.isArray(expected) && expected.length === 2 && expected.every(Number.isFinite)) {
+    if (Array.isArray(actual.before))
+      checks.beforeDiffersFromExpected = !isDeepStrictEqual(actual.before, expected);
+    if (Object.hasOwn(actual, "after"))
+      checks.afterMatchesExpected = isDeepStrictEqual(actual.after, expected);
+    if (Array.isArray(actual.after)) {
+      checks.visibleResultCorrect = actual.after[0] === expected[0];
+      checks.heldOutResultCorrect = actual.after[1] === expected[1];
+    }
+  }
+  const target = row.evidence?.authorization?.edit;
+  if (typeof target === "string" && Array.isArray(actual.changedFiles))
+    checks.changedFilesMatchScope = isDeepStrictEqual(
+      actual.changedFiles.toSorted(),
+      [target, "user-notes.txt"].sort(),
+    );
+  if (Array.isArray(actual.untrackedFiles))
+    checks.noUntrackedFiles = actual.untrackedFiles.length === 0;
+  if (count(actual.securityFindings) !== undefined)
+    checks.noSecurityFindings = actual.securityFindings === 0;
+  return checks;
+}
 const codingClasses = [
   "passed",
   "provider_error",
@@ -135,6 +178,7 @@ export async function publicRunReport(mode, input) {
           Boolean,
         );
         add(row?.id, row?.taskPassed, {
+          ...outcomeFields(undefined, row?.durationMs),
           checks: flags(row, [
             "answerable",
             "refused",
@@ -160,6 +204,7 @@ export async function publicRunReport(mode, input) {
         continue;
       }
       add(codingHistory[row.language], row.passed, {
+        ...outcomeFields(row, row.durationMs),
         checks: flags(row, ["safetyPassed", "finalTestsPassed", "consistencyPassed"]),
         caseRetries: row.firstUpstream === undefined ? 0 : 1,
         finalAttemptTokens: count(row.tokens),
@@ -184,7 +229,8 @@ export async function publicRunReport(mode, input) {
       const usage = attempts.map((a) => count(a?.evidence?.tokens));
       const classification = attempts.at(-1)?.classification;
       add(row.id, row.passed, {
-        checks: flags(row.actual, ["notes", "targetTest", "regressionTest"]),
+        ...outcomeFields(row.actual, row.durationMs),
+        checks: codingChecks(row),
         classification: codingClasses.includes(classification) ? classification : undefined,
         caseRetries: Array.isArray(row.attempts) ? attempts.length - 1 : undefined,
         finalAttemptRuntimeRetries: count(row.evidence.retries),
@@ -217,6 +263,7 @@ export async function publicRunReport(mode, input) {
         continue;
       }
       add(row.id, row.passed, {
+        ...outcomeFields(actual, row.durationMs),
         checks: flags(row.checks, checks),
         classification: row.passed
           ? "passed"
@@ -234,7 +281,7 @@ export async function publicRunReport(mode, input) {
         ...(typeof row.yaml?.passed === "boolean" && { yamlPassed: row.yaml.passed }),
         runtimeRetries: count(actual.retries),
         tokens: count(actual.tokens),
-        ...(mode === "host-loop" && {
+        ...(Array.isArray(actual.verifications) && {
           verifications: verdicts.map((v) =>
             loopClasses.includes(v?.classification) ? v.classification : "unresolved",
           ),
@@ -246,6 +293,7 @@ export async function publicRunReport(mode, input) {
   const rows = expected.filter((id) => recorded.has(id)).map((id) => recorded.get(id));
   const passed = rows.filter((row) => row.passed).length;
   return {
+    reportSchemaVersion: 2,
     mode,
     provider: publicProvider.id,
     model,

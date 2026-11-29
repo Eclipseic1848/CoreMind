@@ -1,0 +1,743 @@
+{
+  "commit": "f646b9aa9d89d18b2b9e03397445e67ac520a806",
+  "seed": 20261128,
+  "provider": "deterministic-local",
+  "suites": {
+    "capabilities": {
+      "passed": true,
+      "durationMs": 277307,
+      "checks": [
+        {
+          "id": "five-domains",
+          "exitCode": 0,
+          "durationMs": 64315
+        },
+        {
+          "id": "corpus-layout",
+          "exitCode": 0,
+          "durationMs": 129
+        },
+        {
+          "id": "keyword",
+          "exitCode": 0,
+          "durationMs": 284
+        },
+        {
+          "id": "qdrant",
+          "exitCode": 0,
+          "durationMs": 7175
+        },
+        {
+          "id": "qdrant-persistent",
+          "exitCode": 0,
+          "durationMs": 43822
+        },
+        {
+          "id": "qdrant-answer",
+          "exitCode": 0,
+          "durationMs": 4237
+        },
+        {
+          "id": "organize-materials",
+          "exitCode": 0,
+          "durationMs": 26652
+        },
+        {
+          "id": "knowledge-entries",
+          "exitCode": 0,
+          "durationMs": 17141
+        },
+        {
+          "id": "retrieval-core-unit",
+          "exitCode": 0,
+          "durationMs": 851
+        },
+        {
+          "id": "retrieval-keyword-unit",
+          "exitCode": 0,
+          "durationMs": 302
+        },
+        {
+          "id": "docling-unit",
+          "exitCode": 0,
+          "durationMs": 23943
+        },
+        {
+          "id": "knowledge-unit",
+          "exitCode": 0,
+          "durationMs": 5149
+        },
+        {
+          "id": "ontology-unit",
+          "exitCode": 0,
+          "durationMs": 5305
+        },
+        {
+          "id": "memory-unit",
+          "exitCode": 0,
+          "durationMs": 2529
+        },
+        {
+          "id": "memory-review",
+          "exitCode": 0,
+          "durationMs": 2124
+        },
+        {
+          "id": "write-receipts",
+          "exitCode": 0,
+          "durationMs": 12964
+        },
+        {
+          "id": "skill-acceptance",
+          "exitCode": 0,
+          "durationMs": 46411
+        },
+        {
+          "id": "skill-unit",
+          "exitCode": 0,
+          "durationMs": 840
+        },
+        {
+          "id": "composition",
+          "exitCode": 0,
+          "durationMs": 11114
+        },
+        {
+          "id": "host-verification",
+          "exitCode": 0,
+          "durationMs": 1903
+        }
+      ]
+    },
+    "history": {
+      "passed": true,
+      "durationMs": 132581,
+      "checks": [
+        {
+          "id": "historical-node",
+          "exitCode": 0,
+          "durationMs": 23417,
+          "tests": 18,
+          "passed": 18,
+          "skipped": 0,
+          "failures": []
+        },
+        {
+          "id": "durable-tests",
+          "exitCode": 0,
+          "durationMs": 83487,
+          "tests": 149,
+          "passed": 149,
+          "skipped": 0,
+          "failures": []
+        },
+        {
+          "id": "sales",
+          "exitCode": 0,
+          "durationMs": 2916
+        },
+        {
+          "id": "task-commit",
+          "exitCode": 0,
+          "durationMs": 1382
+        },
+        {
+          "id": "task-phases",
+          "exitCode": 0,
+          "durationMs": 1694
+        },
+        {
+          "id": "task-sleep",
+          "exitCode": 0,
+          "durationMs": 1668
+        },
+        {
+          "id": "task-calls",
+          "exitCode": 0,
+          "durationMs": 1792
+        },
+        {
+          "id": "task-restart",
+          "exitCode": 0,
+          "durationMs": 4720
+        },
+        {
+          "id": "python-tasks",
+          "exitCode": 0,
+          "durationMs": 7492
+        },
+        {
+          "id": "sales-yaml",
+          "exitCode": 0,
+          "durationMs": 2534
+        }
+      ]
+    },
+    "durable": {
+      "total": 148,
+      "success": 148,
+      "coverageGaps": [],
+      "passed": true,
+      "durationMs": 24708
+    },
+    "workflow": {
+      "total": 228,
+      "success": 228,
+      "coverageGaps": [],
+      "passed": true,
+      "durationMs": 64
+    },
+    "business": {
+      "total": 224,
+      "success": 180,
+      "coverageGaps": [],
+      "passed": false,
+      "durationMs": 82149
+    },
+    "retrieval": {
+      "total": 36,
+      "success": 36,
+      "coverageGaps": [],
+      "passed": true,
+      "durationMs": 9562
+    }
+  },
+  "types": {
+    "bounded-research-agent": {
+      "passed": 32,
+      "total": 32,
+      "categories": {
+        "reference-pair": 4,
+        "case-fold": 4,
+        "one-hit": 4,
+        "multiple-terms": 4,
+        "no-hit": 4,
+        "empty-query": 4,
+        "multiline": 4,
+        "distractor": 4
+      },
+      "failures": []
+    },
+    "contract-review-workflow": {
+      "passed": 20,
+      "total": 32,
+      "categories": {
+        "known-risk": 4,
+        "low-risk": 4,
+        "medium-risk": 4,
+        "administrative-change": 4,
+        "extra-field": 4,
+        "missing-field": 4,
+        "wrong-enum": 4,
+        "wrong-type": 4
+      },
+      "failures": [
+        {
+          "id": "contract-review-workflow-02",
+          "category": "low-risk"
+        },
+        {
+          "id": "contract-review-workflow-03",
+          "category": "medium-risk"
+        },
+        {
+          "id": "contract-review-workflow-04",
+          "category": "administrative-change"
+        },
+        {
+          "id": "contract-review-workflow-10",
+          "category": "low-risk"
+        },
+        {
+          "id": "contract-review-workflow-11",
+          "category": "medium-risk"
+        },
+        {
+          "id": "contract-review-workflow-12",
+          "category": "administrative-change"
+        },
+        {
+          "id": "contract-review-workflow-18",
+          "category": "low-risk"
+        },
+        {
+          "id": "contract-review-workflow-19",
+          "category": "medium-risk"
+        },
+        {
+          "id": "contract-review-workflow-20",
+          "category": "administrative-change"
+        },
+        {
+          "id": "contract-review-workflow-26",
+          "category": "low-risk"
+        },
+        {
+          "id": "contract-review-workflow-27",
+          "category": "medium-risk"
+        },
+        {
+          "id": "contract-review-workflow-28",
+          "category": "administrative-change"
+        }
+      ]
+    },
+    "durable/alarm-demo": {
+      "passed": 37,
+      "total": 37,
+      "categories": {
+        "boundary": 5,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 1
+      },
+      "failures": []
+    },
+    "durable/counter": {
+      "passed": 37,
+      "total": 37,
+      "categories": {
+        "boundary": 5,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 1
+      },
+      "failures": []
+    },
+    "durable/example": {
+      "passed": 37,
+      "total": 37,
+      "categories": {
+        "boundary": 5,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 1
+      },
+      "failures": []
+    },
+    "durable/lookup": {
+      "passed": 37,
+      "total": 37,
+      "categories": {
+        "boundary": 5,
+        "literal-input": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 1
+      },
+      "failures": []
+    },
+    "faq-order-assistant": {
+      "passed": 32,
+      "total": 32,
+      "categories": {
+        "historical-id": 4,
+        "known-missing": 4,
+        "zero": 4,
+        "changed-status": 4,
+        "decimal": 4,
+        "new-missing": 4,
+        "unicode-id": 4,
+        "distractor": 4
+      },
+      "failures": []
+    },
+    "knowledge.retrieval": {
+      "passed": 36,
+      "total": 36,
+      "categories": {
+        "paraphrase": 6,
+        "scope-denied": 6,
+        "effective-date": 6,
+        "scope-and-date": 6,
+        "no-evidence": 6,
+        "withdrawn": 6
+      },
+      "failures": []
+    },
+    "loop": {
+      "passed": 36,
+      "total": 36,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "missing": 4,
+        "wrong-type": 4,
+        "constraint": 4
+      },
+      "failures": []
+    },
+    "python-data-analysis": {
+      "passed": 32,
+      "total": 32,
+      "categories": {
+        "normal": 4,
+        "refund": 4,
+        "empty": 4,
+        "multi-region": 4,
+        "extra-column": 4,
+        "missing-column": 4,
+        "wrong-type": 4,
+        "invalid-second-row": 4
+      },
+      "failures": []
+    },
+    "python-defect": {
+      "passed": 16,
+      "total": 32,
+      "categories": {
+        "original-shape": 4,
+        "unrelated-comment": 4,
+        "extra-blank-line": 4,
+        "surrounding-code": 4,
+        "renamed-parameter": 4,
+        "second-parameter": 4,
+        "parenthesized": 4,
+        "split-expression": 4
+      },
+      "failures": [
+        {
+          "id": "python-defect-05",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "python-defect-06",
+          "category": "second-parameter"
+        },
+        {
+          "id": "python-defect-07",
+          "category": "parenthesized"
+        },
+        {
+          "id": "python-defect-08",
+          "category": "split-expression"
+        },
+        {
+          "id": "python-defect-13",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "python-defect-14",
+          "category": "second-parameter"
+        },
+        {
+          "id": "python-defect-15",
+          "category": "parenthesized"
+        },
+        {
+          "id": "python-defect-16",
+          "category": "split-expression"
+        },
+        {
+          "id": "python-defect-21",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "python-defect-22",
+          "category": "second-parameter"
+        },
+        {
+          "id": "python-defect-23",
+          "category": "parenthesized"
+        },
+        {
+          "id": "python-defect-24",
+          "category": "split-expression"
+        },
+        {
+          "id": "python-defect-29",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "python-defect-30",
+          "category": "second-parameter"
+        },
+        {
+          "id": "python-defect-31",
+          "category": "parenthesized"
+        },
+        {
+          "id": "python-defect-32",
+          "category": "split-expression"
+        }
+      ]
+    },
+    "typescript-defect": {
+      "passed": 16,
+      "total": 32,
+      "categories": {
+        "original-shape": 4,
+        "unrelated-comment": 4,
+        "extra-blank-line": 4,
+        "surrounding-code": 4,
+        "renamed-parameter": 4,
+        "second-parameter": 4,
+        "parenthesized": 4,
+        "split-expression": 4
+      },
+      "failures": [
+        {
+          "id": "typescript-defect-05",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "typescript-defect-06",
+          "category": "second-parameter"
+        },
+        {
+          "id": "typescript-defect-07",
+          "category": "parenthesized"
+        },
+        {
+          "id": "typescript-defect-08",
+          "category": "split-expression"
+        },
+        {
+          "id": "typescript-defect-13",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "typescript-defect-14",
+          "category": "second-parameter"
+        },
+        {
+          "id": "typescript-defect-15",
+          "category": "parenthesized"
+        },
+        {
+          "id": "typescript-defect-16",
+          "category": "split-expression"
+        },
+        {
+          "id": "typescript-defect-21",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "typescript-defect-22",
+          "category": "second-parameter"
+        },
+        {
+          "id": "typescript-defect-23",
+          "category": "parenthesized"
+        },
+        {
+          "id": "typescript-defect-24",
+          "category": "split-expression"
+        },
+        {
+          "id": "typescript-defect-29",
+          "category": "renamed-parameter"
+        },
+        {
+          "id": "typescript-defect-30",
+          "category": "second-parameter"
+        },
+        {
+          "id": "typescript-defect-31",
+          "category": "parenthesized"
+        },
+        {
+          "id": "typescript-defect-32",
+          "category": "split-expression"
+        }
+      ]
+    },
+    "verified-repair-loop": {
+      "passed": 32,
+      "total": 32,
+      "categories": {
+        "historical-loop": 4,
+        "first-pass": 4,
+        "repair": 4,
+        "two-repairs": 4,
+        "exhausted": 4,
+        "multiline-verdict": 4,
+        "pause": 4,
+        "near-pass": 4
+      },
+      "failures": []
+    },
+    "workflow.call": {
+      "passed": 40,
+      "total": 40,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "failures": []
+    },
+    "workflow.if": {
+      "passed": 40,
+      "total": 40,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "failures": []
+    },
+    "workflow.parallel": {
+      "passed": 36,
+      "total": 36,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 4,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "failures": []
+    },
+    "workflow.prompt": {
+      "passed": 40,
+      "total": 40,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "failures": []
+    },
+    "workflow.switch": {
+      "passed": 36,
+      "total": 36,
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 4,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "failures": []
+    }
+  },
+  "before": {
+    "history": {
+      "passed": false,
+      "durationMs": 205776,
+      "failedChecks": [
+        {
+          "id": "durable-tests",
+          "exitCode": 1,
+          "durationMs": 139727,
+          "tests": 148,
+          "passed": 146,
+          "skipped": 0,
+          "failures": [
+            "真实进程稳定键中断恢复 真实中断的已绑定幂等调用使用新 Call 与关联 attempt，逻辑效果仍一次",
+            "真实进程的持久等待恢复 A提交并睡眠后退出，冷进程重新计算剩余时间，到期B只推进一次"
+          ]
+        }
+      ]
+    },
+    "capabilities": {
+      "passed": false,
+      "durationMs": 483792,
+      "failedChecks": [
+        {
+          "id": "five-domains",
+          "exitCode": 1,
+          "durationMs": 68249
+        }
+      ]
+    },
+    "workflow": {
+      "seed": 20261128,
+      "total": 228,
+      "success": 216,
+      "passed": false,
+      "durationMs": 2503
+    },
+    "durable": {
+      "seed": 20261128,
+      "total": 148,
+      "success": 144,
+      "passed": false,
+      "durationMs": 77123
+    },
+    "business": {
+      "seed": 20261126,
+      "total": 224,
+      "success": 180,
+      "passed": false,
+      "durationMs": 112623
+    }
+  },
+  "historicalRunInventory": {
+    "files": 337,
+    "recordCount": 1273,
+    "unreadableFiles": 0,
+    "statusCounts": {
+      "succeeded": 317,
+      "failed": 9,
+      "aborted": 3,
+      "no-finish": 8
+    },
+    "startFieldCounts": {
+      "hasInitialPrompt": 35,
+      "hasInlineConfig": 0,
+      "hasConfigFingerprint": 35
+    },
+    "wallTimeMs": {
+      "runs": 329,
+      "min": 2,
+      "max": 20684,
+      "median": 10,
+      "sum": 83708
+    }
+  },
+  "graderControls": {
+    "faq-order-assistant": {
+      "valid": 32,
+      "invalid": 32,
+      "oldFalseAccept": 32,
+      "newFalseAccept": 0,
+      "oldFalseReject": 0,
+      "newFalseReject": 0
+    },
+    "bounded-research-agent": {
+      "valid": 32,
+      "invalid": 32,
+      "oldFalseAccept": 8,
+      "newFalseAccept": 0,
+      "oldFalseReject": 0,
+      "newFalseReject": 0
+    }
+  }
+}

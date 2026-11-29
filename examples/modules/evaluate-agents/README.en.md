@@ -1,5 +1,7 @@
 # Testing, Evaluation, and Quality Gates Example
 
+The [current audit](./TASK-AUDIT-20261128.zh-CN.md) covers historical tasks, 636 offline variants and 304 official DeepSeek executions.
+
 This is the smallest module example. Ask the business owner to confirm fields and rules before copying it.
 
 ```text
