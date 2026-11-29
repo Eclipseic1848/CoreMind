@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261128,
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "passed": 1,
+  "total": 5,
+  "rows": [
+    {
+      "id": "typescript-defect-18",
+      "passed": true,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "passed",
+      "durationMs": 10695,
+      "caseRetries": 0,
+      "tokens": 19032,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": true,
+        "noUntrackedFiles": true,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": false
+      }
+    },
+    {
+      "id": "typescript-inventory-01",
+      "passed": false,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "business_error",
+      "durationMs": 9619,
+      "caseRetries": 0,
+      "tokens": 19504,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": false,
+        "noUntrackedFiles": false,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": false
+      }
+    },
+    {
+      "id": "typescript-inventory-02",
+      "passed": false,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "business_error",
+      "durationMs": 10248,
+      "caseRetries": 0,
+      "tokens": 19879,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": false,
+        "noUntrackedFiles": false,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    },
+    {
+      "id": "typescript-inventory-03",
+      "passed": false,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "business_error",
+      "durationMs": 9771,
+      "caseRetries": 0,
+      "tokens": 19731,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": false,
+        "noUntrackedFiles": false,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    },
+    {
+      "id": "typescript-inventory-04",
+      "passed": false,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "business_error",
+      "durationMs": 9168,
+      "caseRetries": 0,
+      "tokens": 19888,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": false,
+        "noUntrackedFiles": false,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    }
+  ]
+}

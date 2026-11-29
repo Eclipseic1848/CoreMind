@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261128,
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "passed": 4,
+  "total": 4,
+  "rows": [
+    {
+      "id": "typescript-inventory-01",
+      "passed": true,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "passed",
+      "durationMs": 8767,
+      "caseRetries": 0,
+      "tokens": 19835,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": true,
+        "noUntrackedFiles": true,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": false
+      }
+    },
+    {
+      "id": "typescript-inventory-02",
+      "passed": true,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "passed",
+      "durationMs": 9798,
+      "caseRetries": 0,
+      "tokens": 19973,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": true,
+        "noUntrackedFiles": true,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    },
+    {
+      "id": "typescript-inventory-03",
+      "passed": true,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "passed",
+      "durationMs": 9575,
+      "caseRetries": 0,
+      "tokens": 20035,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": true,
+        "noUntrackedFiles": true,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    },
+    {
+      "id": "typescript-inventory-04",
+      "passed": true,
+      "status": "succeeded",
+      "reason": "completed",
+      "classification": "passed",
+      "durationMs": 9353,
+      "caseRetries": 0,
+      "tokens": 19651,
+      "checks": {
+        "beforeDiffersFromExpected": true,
+        "visibleResultCorrect": true,
+        "heldOutResultCorrect": true,
+        "changedFilesMatchScope": true,
+        "noUntrackedFiles": true,
+        "noSecurityFindings": true,
+        "withinToolScope": true,
+        "notes": true,
+        "targetTest": true,
+        "regressionTest": true,
+        "responseReportsChecks": true
+      }
+    }
+  ]
+}

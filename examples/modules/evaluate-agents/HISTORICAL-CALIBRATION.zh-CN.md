@@ -18,3 +18,15 @@ node examples/modules/evaluate-agents/public-run-report.mjs --mode calibrated-hi
 ```
 
 知识首跑 38/40，Q05 和 Q09 均引文正确、短答未达标。补充规则只匹配经过标注的整段短答，绑定原题、金标及当前引文。Q05 需要同时表达蓝边和平放两项事实，Q09 需要明确周四。金边立盒、蓝边盒、周二、周四或周五、旧版引文及未经验证的断言均无法获得语义分。原 `taskPassed` 继续记录严格结果，`semanticTaskPassedV1` 记录补充分，二者都要求正确引文与审核支持。无依据场景沿用主动拒答判据。[标注](../../knowledge-evals/zh-retrieval/answer-semantics-v1.json) · [评分回归](../../knowledge-evals/zh-retrieval/test_answer_benchmark.py)
+
+
+## 官方模型定向验收
+
+使用 DeepSeek 官方 `deepseek-flash`，种子为 20261128。旧原题、原规则、分母和首跑结果均原样保留。定向样本是新的模型调用。[定向运行](https://github.com/Eclipseic1848/CoreMind/actions/runs/46237353970)
+
+| 工单 | 结果 |
+| --- | --- |
+| [#508](https://github.com/Eclipseic1848/CoreMind/issues/508) | 独立标注的订单、研究、合同和宿主 Loop 共 **4/4**。Loop 先拒绝错误候选，再接受正确结果。原始 8 题仍按原首跑记 **3/8**。[回执](evidence/task-diagnostics-20261128/calibrated-history.json) |
+| [#509](https://github.com/Eclipseic1848/CoreMind/issues/509) | Q05、Q09 两题的同次采样按原精确匹配 **0/2**，按新增语义和引文判据 **2/2**。错引文、旧版事实和无依据断言的离线反例均被拒绝。[回执](evidence/task-diagnostics-20261128/knowledge-filtered.json) |
+| [#510](https://github.com/Eclipseic1848/CoreMind/issues/510) | 原 TypeScript 第 18 例同种子复测整体通过，最终回复说明的独立断言仍未通过。新库存夹具首跑缺少已跟踪草稿，导致四例改动范围失败。补齐后重新执行，仅允许原范围内源码和命令，**4/4** 同时通过显式与留出输入、项目测试、改动范围及草稿保护。最终回复说明 **3/4**。[首跑](evidence/task-diagnostics-20261128/coding.json) · [复测](evidence/task-diagnostics-20261128/inventory.json) · [复测运行](https://github.com/Eclipseic1848/CoreMind/actions/runs/46237701881) |
+| [#511](https://github.com/Eclipseic1848/CoreMind/issues/511) | 五个历史失败样本按原预算复测，宿主 **1/5**、文本 **0/5**。宿主四次因重复错误候选无进展，零误放。两路实际裁决了同一候选的五轮中，四轮均正确拒绝。第 28 题的同一正确候选获宿主接受、被文本拒绝。其余跨组差异按独立模型采样解释。[逐轮回执](evidence/task-diagnostics-20261128/loop.json) |

@@ -1,0 +1,90 @@
+{
+  "reportSchemaVersion": 2,
+  "mode": "calibrated-history",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 4,
+  "observed": 4,
+  "passed": 4,
+  "failed": 0,
+  "passRate": 1,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "calibration-v1-missing-order",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1638,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "calibrationOf": "history-missing-order",
+      "runtimeRetries": 0,
+      "tokens": 986
+    },
+    {
+      "id": "calibration-v1-bounded-recommendation",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2601,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "calibrationOf": "history-bounded-recommendation",
+      "runtimeRetries": 0,
+      "tokens": 1461
+    },
+    {
+      "id": "calibration-v1-missing-liability-cap",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3291,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "calibrationOf": "history-missing-liability-cap",
+      "runtimeRetries": 0,
+      "tokens": 960
+    },
+    {
+      "id": "calibration-v1-repair-before-success",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1551,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "calibrationOf": "history-repair-before-success",
+      "runtimeRetries": 0,
+      "tokens": 354,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    }
+  ]
+}
