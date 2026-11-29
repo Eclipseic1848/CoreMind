@@ -80,6 +80,7 @@ The `history`, `business`, `capabilities` and `retrieval` suites use Python. The
 | --- | --- |
 | `COREMIND_ONTOLOGY_PYTHON` | General interpreter with ontology, memory and Skill dependencies. See the installation command above. |
 | `COREMIND_RETRIEVAL_PYTHON` | Retrieval interpreter with Qdrant, ONNX and tokenizer packages from `examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt`. Defaults to the general interpreter. |
+| `COREMIND_MATERIALS_PYTHON` | Interpreter for the original three-session materials task, with the knowledge, memory and ontology components installed together. Defaults to the retrieval interpreter. |
 | `COREMIND_DOCLING_PYTHON` | Interpreter with Docling for parser tests. Defaults to the general interpreter. |
 | `COREMIND_RETRIEVAL_MODEL_DIR` | Local BGE-M3 directory containing `model_quantized.onnx` and `tokenizer.json`. Follow the [knowledge example](../manage-knowledge/README.en.md) to prepare it. |
 

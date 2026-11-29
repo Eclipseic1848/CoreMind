@@ -58,4 +58,15 @@ python -B -X utf8 -m unittest test_answer_benchmark
 
 同一夹具供 TypeScript、Python 和配置入口使用。本体关闭时直接整理资料，启用时再检查发布动作的前置条件和回执。使用替换后的对象和关系名称重复验证。模拟写入或发布成功后丢失回执时，核对已知状态并记录实际调用次数。
 
+在仓库根目录使用 Python 3.12 或更高版本运行以下命令，将模型目录替换为已校验的本地 BGE-M3 权重目录。
+
+```sh
+python -m pip install ./components/knowledge ./components/memory ./components/ontology
+python -B -X utf8 examples/modules/evaluate-agents/historical-materials.py --model-dir "<模型目录>" --output .scratch/materials.json
+```
+
+本次入口通过 Python SDK 和随包 Worker 启动独立会话，聊天模型使用本地确定性夹具。注册的 Python 工具在进程内调用知识目录与记忆服务，分别使用真实 Qdrant 检索和本地排序夹具。宿主在进程内核对模拟的读者批准、摘要和写入回执，通过本体动作处理器提交实际 SQLite 事务。全量版本对照逐行回查有权访问的指定资料，另外记录原始问题的检索前五条。
+
+输出 JSON 的 `roundsDirectory` 指向本次独立归档，内含原问题、可见引文、实际答复、摘要原文件、回执与失败原因。单轮失败时进程返回非零状态。通过历史能力套件运行时，可用 `COREMIND_MATERIALS_PYTHON` 指定同时安装三个组件的解释器。[三种本体配置的实测回执](./organize-materials-results.json)
+
 P0 用 `node check.mjs` 核对输入、标注和引用。P1 实跑导入与检索，P2 实跑记忆、撤回、Skill 和工具，P3 验证三轮组合以及本体开关和发布约束。

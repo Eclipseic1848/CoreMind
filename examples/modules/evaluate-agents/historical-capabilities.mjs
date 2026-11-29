@@ -165,7 +165,7 @@ export async function runHistoricalCapabilities(outputDir) {
     [
       "organize-materials",
       py(
-        qdrant,
+        process.env.COREMIND_MATERIALS_PYTHON || qdrant,
         `${modules}/evaluate-agents/historical-materials.py`,
         "--model-dir",
         model,
@@ -237,6 +237,8 @@ export async function runHistoricalCapabilities(outputDir) {
     environment: {
       COREMIND_ONTOLOGY_PYTHON: "五域共用 Python，含记忆、本体与知识示例依赖，默认 python",
       COREMIND_RETRIEVAL_PYTHON: "含 Qdrant 与 ONNX Runtime 的 Python，默认同五域",
+      COREMIND_MATERIALS_PYTHON:
+        "同一解释器安装知识、记忆和本体组件，用于三轮业务宿主；默认同检索环境",
       COREMIND_DOCLING_PYTHON: "含 documents 扩展与本地解析模型的 Python，默认同五域",
       COREMIND_RETRIEVAL_MODEL_DIR: "BGE-M3 固定版本的本地权重、tokenizer 所在目录",
       COREMIND_SKILL_PYTHON: "Skill 的 Python SDK 入口，默认同五域",

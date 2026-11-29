@@ -82,6 +82,7 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | --- | --- |
 | `COREMIND_ONTOLOGY_PYTHON` | 一般 Python 及本体、记忆、Skill 等示例依赖，见上方的安装命令。 |
 | `COREMIND_RETRIEVAL_PYTHON` | 带 Qdrant、ONNX 和 tokenizer 的检索环境，依赖见 `examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt`。默认用一般解释器。 |
+| `COREMIND_MATERIALS_PYTHON` | 原始三轮资料整理的解释器，同时安装知识、记忆和本体组件。默认使用检索解释器。 |
 | `COREMIND_DOCLING_PYTHON` | 带 Docling 的解析测试环境。默认用一般解释器。 |
 | `COREMIND_RETRIEVAL_MODEL_DIR` | 本地 BGE-M3 目录，须含 `model_quantized.onnx`、`tokenizer.json`。模型准备步骤见[知识示例](../manage-knowledge/README.zh-CN.md)。 |
 
