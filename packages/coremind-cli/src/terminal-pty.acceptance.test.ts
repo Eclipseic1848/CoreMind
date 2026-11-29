@@ -67,7 +67,10 @@ it("真实 PTY 在模型回复前按 Ctrl+C 会断开请求，会话不写入完
     async (terminal) => {
       terminal.send("第一轮\r");
       await terminal.waitRun("第一轮", "succeeded");
-      terminal.send("等待回复\r");
+      const draftAt = terminal.outputOffset();
+      terminal.send("等待回复");
+      await terminal.waitText("输入就绪，按 Enter 发送草稿", draftAt);
+      terminal.send("\r");
       await terminal.waitFor(() => terminal.requests.length === 2, "模型尚未收到第二轮请求");
     },
     { exitCommand: "\x03", sessionId: "interrupt" },
