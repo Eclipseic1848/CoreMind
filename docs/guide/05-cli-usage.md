@@ -280,6 +280,8 @@ coremind chat "D:\projects\my-agent\coremind.yaml"
 
 ### 非交互终端环境（管道/脚本）
 
+待发布版本中，在全屏聊天按 Ctrl+C 会中止当前回答，等运行收尾后退出。单行模式遇到 `/status`、`/children`、`/artifacts`、`/context`、`/observability`、`/checkpoints`、`/diff` 或 `/restore` 时会提示切换到全屏聊天。
+
 当标准输入不是终端（比如在脚本里、管道传入）时，全屏界面不可用，会自动回退到普通单行输入模式。需要审批的工具在非 TTY 环境默认拒绝；可信 CI 应显式配置 allow，或明确传入 `--permission full`，且 full 仍保留 deny、工作区保护、审计、checkpoint、Effect Receipt 和恢复检查。想强制用单行模式：`coremind chat coremind.yaml --no-tui`。
 
 Windows 宿主 Shell 不提供工作区或网络隔离。只有 `--permission full`、`workspaceOnly: false`、`network: allow` 三项同时满足时 Shell 请求才会执行；其他组合会被拒绝。发现 Git Bash 只提升命令兼容性，不改变安全边界；需要约束时请使用文件工具或隔离的 Linux 环境。

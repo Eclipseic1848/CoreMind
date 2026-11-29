@@ -13,6 +13,22 @@ import { describe, expect, it } from "vitest";
 import { type WorkerRuntimeFactory, WorkerServer } from "./server.js";
 
 describe("WorkerServer", () => {
+  it("v1 初始化公布配置中首个 Agent 用于省略 Agent 的聊天", async () => {
+    const server = new WorkerServer({ send: () => {} });
+    const response = await server.handle({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: PROTOCOL_VERSION,
+        config: { schemaVersion: 2, name: "reader-project", agents: { reader: {} } },
+      },
+    });
+    expect(response).toMatchObject({
+      result: { capabilities: expect.arrayContaining(["defaultChatAgent:reader"]) },
+    });
+  });
+
   it("初始化时通过统一安全门拒绝不安全配置且不创建执行依赖", async () => {
     let runtimeFactoryCalls = 0;
     let runStoreFactoryCalls = 0;

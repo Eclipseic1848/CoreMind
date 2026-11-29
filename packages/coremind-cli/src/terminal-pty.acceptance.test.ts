@@ -35,6 +35,7 @@ type Reply = (
   request: ModelRequest,
   ordinal: number,
 ) =>
+  | ((response: ServerResponse) => void)
   | { text: string }
   | {
       text?: string;
@@ -45,6 +46,42 @@ interface RunEvidence {
   raw: string;
   records: RunStateRecord[];
 }
+
+it("真实 PTY 在模型回复前按 Ctrl+C 会断开请求，会话不写入完整回复", async () => {
+  let cancelled = false;
+  const reply = "不应写入会话的迟到回复";
+  const priorReply = "会话中已有的回复";
+  const workspace = await withTerminal(
+    "interrupt",
+    (_request, ordinal) =>
+      ordinal === 1
+        ? { text: priorReply }
+        : (response) => {
+            const timer = setTimeout(() => sendResponse(response, { text: reply }), 2_000);
+            response.once("close", () => {
+              clearTimeout(timer);
+              cancelled = !response.writableEnded;
+            });
+          },
+    { session: { enabled: true, dir: "sessions" } },
+    async (terminal) => {
+      terminal.send("第一轮\r");
+      await terminal.waitRun("第一轮", "succeeded");
+      terminal.send("等待回复\r");
+      await terminal.waitFor(() => terminal.requests.length === 2, "模型尚未收到第二轮请求");
+    },
+    { exitCommand: "\x03", sessionId: "interrupt" },
+  );
+  expect(cancelled).toBe(true);
+  const runs = await readRuns(workspace);
+  expect(runs.map((run) => ProjectionEngine.project(run.records).outcome?.status).sort()).toEqual([
+    "aborted",
+    "succeeded",
+  ]);
+  const persisted = await readFile(path.join(workspace, "sessions", "interrupt.jsonl"), "utf8");
+  expect(persisted).toContain(priorReply);
+  expect(persisted).not.toContain(reply);
+}, 40_000);
 
 it("真实 PTY 在三种尺寸保留中文草稿，完整退格字符簇并一次提交合并末字 CR", async () => {
   await withTerminal(
@@ -580,6 +617,7 @@ async function withTerminal(
   reply: Reply,
   extra: Record<string, unknown>,
   action: (terminal: Terminal) => Promise<void>,
+  { exitCommand = "/exit\r", sessionId }: { exitCommand?: string; sessionId?: string } = {},
 ) {
   expect(existsSync(cli), "必须先构建真实 CLI，测试不得自行生成产物").toBe(true);
   const cliSha256 = createHash("sha256")
@@ -694,7 +732,14 @@ async function withTerminal(
     delete environment.COREMIND_WORKER_PATH;
     terminal = pty.spawn(
       process.execPath,
-      ["--import", pathToFileURL(observer).href, cli, "chat", config],
+      [
+        "--import",
+        pathToFileURL(observer).href,
+        cli,
+        "chat",
+        config,
+        ...(sessionId ? ["--session", sessionId] : []),
+      ],
       {
         cwd: workspace,
         cols: 80,
@@ -756,7 +801,7 @@ async function withTerminal(
           return run;
         },
       });
-      send("/exit\r");
+      send(exitCommand);
       await waitFor(() => exit !== undefined, "明确退出后 CLI 未自然结束");
       expect(exit).toMatchObject({ exitCode: 0 });
       expect(exit!.signal ?? 0).toBe(0);
@@ -839,6 +884,7 @@ async function withTerminal(
     );
     console.log(`真实 PTY 证据：${workspace}`);
   }
+  return workspace;
 }
 
 type Terminal = {
@@ -992,6 +1038,10 @@ function callbackListening(callback: URL): Promise<boolean> {
 }
 
 function sendResponse(response: ServerResponse, result: ReturnType<Reply>): void {
+  if (typeof result === "function") {
+    result(response);
+    return;
+  }
   const calling = "calls" in result;
   const delta = calling
     ? {

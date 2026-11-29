@@ -1334,7 +1334,12 @@ describe("ProtocolHost", () => {
           maxVersion: PROTOCOL_V2_VERSION,
         },
         capabilities: ["typedEvents", "controlInbox", "projectionQuery"],
-        config: { schemaVersion: 2, name: "demo", agents: { main: {} } },
+        config: {
+          schemaVersion: 2,
+          name: "demo",
+          agents: { main: {}, reader: {} },
+          defaultAgent: "reader",
+        },
         configDir: await mkdtemp(path.join(tmpdir(), "coremind-host-config-")),
       },
     });
@@ -1357,6 +1362,7 @@ describe("ProtocolHost", () => {
           "dynamicTools",
           "hostVerification",
           "projectCodeTrust",
+          "defaultChatAgent:reader",
         ],
         schemaFingerprint: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
         migration: {

@@ -1182,14 +1182,17 @@ export class ProtocolHost {
         selectedProtocol,
         runtime: "node",
         warnings: initialized.warnings,
-        serverCapabilities: PROTOCOL_V2_SERVER_CAPABILITIES.filter(
-          (capability) =>
-            (capability !== "mcpAuthentication" || this.mcpAuthenticationNegotiated) &&
-            (capability !== "toolDiscovery" ||
-              request.params.capabilities?.includes("toolDiscovery")) &&
-            (!["durableTasks", "sessionBranches"].includes(capability) ||
-              this.managementCapabilities.has(capability)),
-        ),
+        serverCapabilities: [
+          ...PROTOCOL_V2_SERVER_CAPABILITIES.filter(
+            (capability) =>
+              (capability !== "mcpAuthentication" || this.mcpAuthenticationNegotiated) &&
+              (capability !== "toolDiscovery" ||
+                request.params.capabilities?.includes("toolDiscovery")) &&
+              (!["durableTasks", "sessionBranches"].includes(capability) ||
+                this.managementCapabilities.has(capability)),
+          ),
+          ...defaultChatAgentCapability(this.requireInitialized().config),
+        ],
         schemaFingerprint: PROTOCOL_V2_SCHEMA_FINGERPRINT,
         migration: {
           v1Supported: true,
@@ -1335,6 +1338,7 @@ export class ProtocolHost {
         "projectCodeTrust",
         "localObservability",
         "telemetryProjection",
+        ...defaultChatAgentCapability(config),
         ...(params.capabilities?.includes("toolDiscovery") ? ["toolDiscovery"] : []),
       ],
     };
@@ -2035,6 +2039,11 @@ export class ProtocolHost {
     if (!this.initialized) throw new CoreMindError("not_initialized", "请先调用 initialize");
     return this.initialized;
   }
+}
+
+function defaultChatAgentCapability(config: CoreMindConfig): string[] {
+  const agent = config.defaultAgent ?? Object.keys(config.agents)[0];
+  return agent?.trim() && Object.hasOwn(config.agents, agent) ? [`defaultChatAgent:${agent}`] : [];
 }
 
 function persistentSessionConfig(config: CoreMindConfig, configDir: string): CoreMindConfig {

@@ -2,6 +2,10 @@
 
 Python SDK 通过本地 stdio JSON-RPC 调用与 TypeScript/CLI 相同的 Node Runtime，不维护第二套 Agent Loop。
 
+**待发布的聊天默认值。** 同步和异步客户端的 `chat("你好")` 使用项目的 `defaultAgent`，省略该配置时使用 `agents` 中的第一个 Agent。需要固定沿用 `main` 的项目请显式传 `agent="main"`。v1 和 v2 的 Worker 在初始化时通过 `defaultChatAgent:<名称>` 公布默认值；使用未公布该能力的兼容 Worker 时，SDK 沿用 `main`。
+
+**Unreleased chat default.** Both Python clients use the project's `defaultAgent` for `chat("Hello")`, falling back to the first entry in `agents`. Pass `agent="main"` to keep selecting `main` explicitly. The v1 and v2 Worker advertise the selected name as `defaultChatAgent:<name>` during initialization. Compatible Workers that omit this capability retain the previous `main` default.
+
 通过 PyPI 安装 [`coremind-ai==2.2.0`](https://pypi.org/project/coremind-ai/2.2.0/)。运行需要 Python ≥ 3.10，以及可从 `PATH` 找到的 Node.js ≥ 22.19.0。wheel 已包含对应 Node Worker。参阅[Python SDK 指南](https://github.com/Eclipseic1848/CoreMind/tree/main/docs/modules/embed-coremind-python)、[2.1→2.2 迁移指南](https://eclipseic1848.github.io/CoreMind/migrations/2.1-to-2.2.zh-CN.html)和[2.2.0 发布说明](https://github.com/Eclipseic1848/CoreMind/blob/main/docs/release/notes/v2.2.0.md)。
 
 ```bash

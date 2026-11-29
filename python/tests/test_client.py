@@ -761,6 +761,72 @@ class CoreMindClientTest(unittest.TestCase):
 
 
 class AsyncCoreMindClientTest(unittest.IsolatedAsyncioTestCase):
+    async def test_chat_default_agent_and_explicit_override_in_both_protocols(self) -> None:
+        for version in ("1.0", "2.0"):
+            client = shutdown_client(AsyncCoreMindClient, "", version)
+            sync = client.sync_client
+            with patch.object(sync, "start"), patch.object(sync, "_request_raw", return_value={}) as request, \
+                 patch("coremind.client._validate_run_result", return_value={}), \
+                 patch("coremind.client._validate_run_handle", return_value={}):
+                for capability, expected in (("", "main"), ("defaultChatAgent:", "main"),
+                                             ("defaultChatAgent:reader", "reader")):
+                    sync._capabilities = frozenset([capability])
+                    for kwargs, name in (({}, expected), ({"agent": "main"}, "main")):
+                        sync.chat("同步提问", **kwargs)
+                        self.assertEqual(request.call_args.args[1]["agent"], name)
+                        await client.chat("异步提问", **kwargs)
+                        self.assertEqual(request.call_args.args[1]["agent"], name)
+
+    async def test_context_cancellation_before_during_and_after_start(self) -> None:
+        for stage in ("before", "during", "during-close", "after"):
+            with self.subTest(stage=stage):
+                client = shutdown_client(AsyncCoreMindClient, "")
+                sync = client.sync_client
+                started = asyncio.Event()
+                entered = asyncio.Event()
+                release = threading.Event()
+                loop = asyncio.get_running_loop()
+                request = sync._request_raw
+
+                def gated_request(method, *args, **kwargs):
+                    if method == "initialize":
+                        loop.call_soon_threadsafe(started.set)
+                        if not release.wait(5):
+                            raise TimeoutError("测试未释放初始化")
+                    return request(method, *args, **kwargs)
+
+                async def use():
+                    async with client:
+                        entered.set()
+                        await asyncio.Future()
+
+                try:
+                    with patch.object(sync, "_request_raw", side_effect=gated_request):
+                        task = asyncio.create_task(use())
+                        if stage != "before":
+                            await asyncio.wait_for(started.wait(), 5)
+                        if stage == "after":
+                            release.set()
+                            await asyncio.wait_for(entered.wait(), 5)
+                        process = sync._process
+                        task.cancel()
+                        if stage == "during-close":
+                            await asyncio.sleep(0)
+                            closing = asyncio.create_task(client.close())
+                            task.cancel()
+                        release.set()
+                        with self.assertRaises(asyncio.CancelledError):
+                            await asyncio.wait_for(task, 5)
+                        if stage == "before":
+                            self.assertIsNone(sync.pid)
+                        else:
+                            assert_worker_released(self, process)
+                        if stage == "during-close":
+                            await closing
+                finally:
+                    release.set()
+                    await client.close()
+
     async def test_close_checks_v1_receipt_and_v2_exit(self) -> None:
         for protocol, mode, reason in (
             ("1.0", "", None),

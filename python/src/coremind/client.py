@@ -249,11 +249,16 @@ class CoreMindClient:
         )
 
     def chat(
-        self, message: str, *, agent: str = "main", run_id: str | None = None
+        self, message: str, *, agent: str | None = None, run_id: str | None = None
     ) -> dict[str, Any]:
-        """在常驻 worker 中发起一次聊天请求。"""
+        """使用指定 Agent 聊天；省略时采用 Worker 公布的项目默认 Agent。"""
 
         self.start()
+        if agent is None:
+            prefix = "defaultChatAgent:"
+            defaults = [item[len(prefix):] for item in self._capabilities
+                        if item.startswith(prefix) and item[len(prefix):].strip()]
+            agent = defaults[0] if len(defaults) == 1 else "main"
         params = {"agent": agent, "message": message}
         if run_id is not None or self._protocol_version == PROTOCOL_V2_VERSION:
             params["runId"] = run_id or uuid.uuid4().hex
@@ -1165,7 +1170,20 @@ class AsyncCoreMindClient:
         return self._client.drain_notifications()
 
     async def start(self) -> "AsyncCoreMindClient":
-        await asyncio.to_thread(self._client.start)
+        if self._client._started:
+            return self
+        try:
+            await asyncio.to_thread(self._client.start)
+        except asyncio.CancelledError as cancelled:
+            # 同步关闭与启动共用生命周期锁；回收子进程后再向调用方交付取消。
+            cleanup = asyncio.create_task(self.__aexit__(None, cancelled, None))
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    continue
+            cleanup.result()
+            raise
         return self
 
     async def run(
@@ -1174,7 +1192,7 @@ class AsyncCoreMindClient:
         return await asyncio.to_thread(self._client.run, input, run_id=run_id)
 
     async def chat(
-        self, message: str, *, agent: str = "main", run_id: str | None = None
+        self, message: str, *, agent: str | None = None, run_id: str | None = None
     ) -> dict[str, Any]:
         return await asyncio.to_thread(self._client.chat, message, agent=agent, run_id=run_id)
 

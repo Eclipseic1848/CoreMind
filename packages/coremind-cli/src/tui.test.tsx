@@ -75,8 +75,9 @@ describe("Windows TUI 交互验收", () => {
     }
   });
 
-  it("忙碌时单次合并退出会中止运行，等待真实收尾后只退出一次", async () => {
+  it.each(["/exit\r", "\x03", "EOF"])("忙碌时 %j 等待运行收尾后只退出一次", async (command) => {
     const session = createSession();
+    const approvals = new ApprovalQueue(true);
     let finish!: () => void;
     vi.mocked(session.chat).mockImplementation(
       () =>
@@ -86,21 +87,19 @@ describe("Windows TUI 交互验收", () => {
     );
     const onExit = vi.fn();
     const app = render(
-      <ChatTUI
-        title="忙碌退出"
-        session={session}
-        approvals={new ApprovalQueue(true)}
-        onExit={onExit}
-      />,
+      <ChatTUI title="忙碌退出" session={session} approvals={approvals} onExit={onExit} />,
     );
     try {
       app.stdin.write("开始运行\r");
       await settle();
       expect(session.chat).toHaveBeenCalledExactlyOnceWith("开始运行");
-      app.stdin.write("/exit\r");
+      if (command !== "EOF") app.stdin.write(command);
+      if (command !== "/exit\r") app.stdin.emit("end");
       await settle();
-      expect(session.abort).toHaveBeenCalledOnce();
+      expect(session.abort).toHaveBeenCalledTimes(command === "EOF" ? 0 : 1);
       expect(onExit).not.toHaveBeenCalled();
+      if (command === "EOF")
+        await expect(approvals.request(controlApproval())).resolves.toBe("deny");
       finish();
       await settle();
       expect(onExit).toHaveBeenCalledOnce();
@@ -108,6 +107,27 @@ describe("Windows TUI 交互验收", () => {
     } finally {
       finish?.();
       await settle();
+      app.unmount();
+    }
+  });
+
+  it("空闲时 Ctrl+C 立即退出", async () => {
+    const session = createSession();
+    const onExit = vi.fn();
+    const app = render(
+      <ChatTUI
+        title="空闲退出"
+        session={session}
+        approvals={new ApprovalQueue(false)}
+        onExit={onExit}
+      />,
+    );
+    try {
+      app.stdin.write("\x03");
+      await settle();
+      expect(onExit).toHaveBeenCalledOnce();
+      expect(session.chat).not.toHaveBeenCalled();
+    } finally {
       app.unmount();
     }
   });
