@@ -8,6 +8,7 @@ import { describe, expect, it, type TestContext, vi } from "vitest";
 import { type AgentDriver, type AgentDriverHarness, FakeAgentDriver } from "./agent-driver.js";
 import { validateEffectReceiptBindingsAgainstFacts } from "./effect-receipt-binding.js";
 import type { CoreMindEvent } from "./events.js";
+import { ProjectionEngine } from "./projection.js";
 import { FileRunStore } from "./run-state.js";
 import { CoreMindRuntime, type CoreMindRuntimeOptions } from "./runtime.js";
 
@@ -28,7 +29,7 @@ interface HttpProbe {
   create(
     options: Pick<
       CoreMindRuntimeOptions,
-      "config" | "initialPrompt" | "sessionId" | "approveTool" | "toolDefinitions"
+      "config" | "initialPrompt" | "sessionId" | "approveTool" | "toolDefinitions" | "signal"
     >,
   ): Promise<CoreMindRuntime>;
 }
@@ -197,6 +198,61 @@ describe("最终工具参数的完整性与权限", () => {
     );
   });
 });
+
+it.for(["allow", "deny", "error", "abort"] as const)(
+  "审批 %s 后只结算一次并清空待办",
+  async (mode, context) => {
+    const controller = new AbortController();
+    await withHttp(
+      context,
+      (_request, ordinal) =>
+        ordinal === 1 ? writeCall('{"path":"article.md","content":"已执行"}') : answer("完成"),
+      async (probe) => {
+        const file = path.join(probe.directory, "article.md");
+        writeFileSync(file, original, "utf8");
+        const runtime = await probe.create({
+          config: writeConfig(probe.port),
+          initialPrompt: "更新文档",
+          signal: controller.signal,
+          approveTool: async () => {
+            if (mode === "error") throw new Error("审批服务暂不可用");
+            if (mode === "abort") {
+              controller.abort();
+              return "allow";
+            }
+            return mode;
+          },
+        });
+        const result = await runtime.run();
+        expect(await runtime.waitForQuiescence()).toBe(true);
+        const records = await new FileRunStore(path.join(probe.directory, "runs")).read(
+          result.runId,
+        );
+        const projection = ProjectionEngine.project(records);
+        const events = projection.trace.map(({ event }) => event);
+        const required = events.filter((e) => e.type === "approval_required");
+        expect(required).toHaveLength(1);
+        expect(events.filter((e) => e.type === "approval_resolved")).toMatchObject([
+          {
+            approvalId: required[0]!.approvalId,
+            decision: mode === "allow" ? "allow" : "deny",
+          },
+        ]);
+        expect(projection.pendingControls).toHaveLength(0);
+        expect(readFileSync(file, "utf8")).toBe(mode === "allow" ? "已执行" : original);
+        if (mode === "error") {
+          expect(events).toContainEqual(
+            expect.objectContaining({
+              type: "policy_denied",
+              reason: expect.stringContaining("审批处理器"),
+            }),
+          );
+        }
+      },
+      2,
+    );
+  },
+);
 
 it.for([undefined, true])(
   "恢复工具历史后按网关要求发送空工具列表（%s）",
@@ -975,9 +1031,11 @@ async function withHttp(
           configDir: directory,
           cwd: directory,
           env: { COREMIND_TEST_API_KEY: "test-only" },
-          signal: controller.signal,
           runStore: new FileRunStore(path.join(directory, "runs")),
           ...options,
+          signal: options.signal
+            ? AbortSignal.any([controller.signal, options.signal])
+            : controller.signal,
           config: validateConfig(options.config),
         });
         runtimes.push(runtime);

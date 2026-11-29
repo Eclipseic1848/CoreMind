@@ -10,11 +10,16 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createModels } from "@earendil-works/pi-ai";
-import { fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai/providers/faux";
+import {
+  fauxAssistantMessage,
+  fauxProvider,
+  fauxToolCall,
+} from "@earendil-works/pi-ai/providers/faux";
 import { describe, expect, it } from "vitest";
+import { protectContext } from "./context.js";
 import { CoreMindSession, migrateLegacySession } from "./session.js";
 import { SessionFileSystem } from "./session-v4/file-system.js";
-import { JsonlSessionRepo } from "./session-v4/index.js";
+import { JsonlSessionRepo, prepareCompaction } from "./session-v4/index.js";
 
 function makeDir(): string {
   return mkdtempSync(path.join(tmpdir(), "coremind-session-"));
@@ -408,6 +413,62 @@ describe("CoreMindSession（二期会话树存储）", () => {
       reserveTokens: 100,
     });
     expect(compressed).toBe(false);
+  });
+
+  it.each(["成功", "拒绝", "失败", "待决"])("摘要只记录有成功回执的修改：%s", async (status) => {
+    const session = await CoreMindSession.open({ dir: makeDir(), sessionId: "file-facts", cwd });
+    const receipt = (id: string, toolName: string, text: string, isError: boolean) => ({
+      role: "toolResult",
+      toolCallId: id,
+      toolName,
+      content: [{ type: "text" as const, text }],
+      timestamp: 2,
+      isError,
+    });
+    const messages = [
+      { role: "user", content: "请写入 notes.txt 和 other.txt", timestamp: 0 },
+      fauxAssistantMessage([
+        fauxToolCall("write", { path: "notes.txt" }, { id: "first" }),
+        fauxToolCall("edit", { path: "other.txt" }, { id: "second" }),
+      ]),
+      receipt("second", "edit", "已编辑", false),
+      ...(status === "待决" ? [] : [receipt("first", "write", status, status !== "成功")]),
+      { role: "user", content: "继续".repeat(100), timestamp: 3 },
+    ];
+    await session.appendMessages(messages);
+    const models = createModels();
+    const faux = fauxProvider({ tokensPerSecond: 0 });
+    models.setProvider(faux.provider);
+    faux.setResponses([fauxAssistantMessage("摘要")]);
+    expect(
+      await session.maybeCompact(models, faux.getModel(), 80, {
+        reserveTokens: 40,
+        keepRecentTokens: 5,
+      }),
+    ).toBe(true);
+    const [entry] = (await session.branchEntries()).filter((entry) => entry.type === "compaction");
+    const expected = status === "成功" ? ["notes.txt", "other.txt"] : ["other.txt"];
+    expect(entry?.details).toMatchObject({ modifiedFiles: expected });
+    expect(entry?.summary).toContain(`<modified-files>\n${expected.join("\n")}\n</modified-files>`);
+    const local = protectContext(messages, {
+      contextWindow: 80,
+      reserveTokens: 40,
+      keepRecentTokens: 5,
+    });
+    expect(local.messages[0]?.content).toContain(`已修改文件：${expected.join("；")}\n`);
+    // 模拟升级前保存的清单：下一次压缩仍有原始请求和回执可核对。
+    await session.appendMessages([{ role: "user", content: "再谈一轮", timestamp: 4 }]);
+    const history = await session.branchEntries();
+    const prior = history.find((item) => item.type === "compaction")!;
+    prior.details = { readFiles: [], modifiedFiles: ["notes.txt", "other.txt"] };
+    prior.summary = "旧摘要\n\n<modified-files>\nnotes.txt\nother.txt\n</modified-files>";
+    const next = prepareCompaction(history, {
+      enabled: true,
+      reserveTokens: 40,
+      keepRecentTokens: 1,
+    });
+    expect(next.ok && next.value?.previousSummary).toBe("旧摘要");
+    expect(next.ok && [...next.value!.fileOps.edited].sort()).toEqual(expected);
   });
 
   it("currentSeq：空树为 0，追加消息与压缩条目后递增", async () => {

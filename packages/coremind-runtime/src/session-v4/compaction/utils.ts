@@ -36,29 +36,34 @@ export function createFileOps(): FileOperations {
     edited: new Set(),
   };
 }
-export function extractFileOpsFromMessage(message: AgentMessage, fileOps: FileOperations): void {
-  if (message.role !== "assistant") return;
-  if (!("content" in message) || !Array.isArray(message.content)) return;
-  for (const block of message.content) {
-    if (typeof block !== "object" || block === null) continue;
-    if (!("type" in block) || block.type !== "toolCall") continue;
-    if (!("arguments" in block) || !("name" in block)) continue;
-    const args = block.arguments as Record<string, unknown> | undefined;
-    if (!args) continue;
-    const path = typeof args.path === "string" ? args.path : undefined;
-    if (!path) continue;
-    switch (block.name) {
-      case "read":
-        fileOps.read.add(path);
-        break;
-      case "write":
-        fileOps.written.add(path);
-        break;
-      case "edit":
-        fileOps.edited.add(path);
-        break;
+export function collectFileOperations(messages: AgentMessage[]): FileOperations {
+  const fileOps = createFileOps();
+  const byTool = { read: fileOps.read, write: fileOps.written, edit: fileOps.edited };
+  const pending = new Map<string, { name: "read" | "write" | "edit"; path: string }>();
+  for (const message of messages) {
+    if (message.role === "assistant" && Array.isArray(message.content)) {
+      pending.clear();
+      for (const block of message.content) {
+        if (block?.type !== "toolCall" || !block.id) continue;
+        const { name } = block;
+        const path = block.arguments?.path;
+        if (
+          (name === "read" || name === "write" || name === "edit") &&
+          typeof path === "string" &&
+          path
+        ) {
+          pending.set(block.id, { name, path });
+        }
+      }
+    } else if (message.role === "toolResult") {
+      const call = pending.get(message.toolCallId);
+      if (!call || call.name !== message.toolName) continue;
+      pending.delete(message.toolCallId);
+      if (message.isError !== false) continue;
+      byTool[call.name].add(call.path);
     }
   }
+  return fileOps;
 }
 export function computeFileLists(fileOps: FileOperations): {
   readFiles: string[];

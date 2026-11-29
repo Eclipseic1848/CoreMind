@@ -55,6 +55,26 @@ import {
 } from "./workspace-lease.js";
 
 describe("CoreMindRuntime", () => {
+  it.each(["runTimeoutMs", "stepTimeoutMs", "override"] as const)(
+    "创建时拒绝超出定时器上限的 %s",
+    async (field) => {
+      const config: CoreMindConfig = {
+        name: "时间边界",
+        schemaVersion: 2,
+        agents: { main: {} },
+        runtime: field === "override" ? {} : { [field]: 2_147_483_648 },
+        provider: { id: "local", model: "offline", baseUrl: "http://127.0.0.1:1/v1" },
+      };
+      const options = field === "override" ? { stepTimeoutMs: 2_147_483_648 } : {};
+      await expect(
+        CoreMindRuntime.create({ config, configDir: process.cwd(), ...options }),
+      ).rejects.toMatchObject({
+        code: "invalid_config",
+        message: expect.stringContaining("2147483647"),
+      });
+    },
+  );
+
   it("同 Session 跨 Run 的工作流只输出当前步骤，历史仍进入模型上下文", async () => {
     const requests: Array<{ messages: Array<{ role: string; content: unknown }> }> = [];
     const server = createTextSequenceServer(["旧历史", "新草稿", "新复核"]);

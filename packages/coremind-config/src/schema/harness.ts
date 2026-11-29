@@ -1,11 +1,13 @@
 import { type Static, Type } from "@sinclair/typebox";
 
+const timerRange = { minimum: 0, maximum: 2_147_483_647 };
+
 /** 单次运行的多维预算，防止 Agent/Workflow 无边界执行。 */
 export const RuntimeLimitsSchema = Type.Object({
   maxTurns: Type.Optional(Type.Integer({ minimum: 1, default: 20 })),
   maxSteps: Type.Optional(Type.Integer({ minimum: 1, default: 100 })),
-  stepTimeoutMs: Type.Optional(Type.Integer({ minimum: 0, default: 300_000 })),
-  runTimeoutMs: Type.Optional(Type.Integer({ minimum: 0, default: 900_000 })),
+  stepTimeoutMs: Type.Optional(Type.Integer({ ...timerRange, default: 300_000 })),
+  runTimeoutMs: Type.Optional(Type.Integer({ ...timerRange, default: 900_000 })),
   maxToolCalls: Type.Optional(Type.Integer({ minimum: 0, default: 50 })),
   maxToolFailures: Type.Optional(Type.Integer({ minimum: 0, default: 3 })),
   maxRetries: Type.Optional(Type.Integer({ minimum: 0, default: 3 })),

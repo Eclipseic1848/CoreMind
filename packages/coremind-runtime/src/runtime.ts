@@ -2,11 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { Model } from "@earendil-works/pi-ai";
-import type {
-  AgentConfig,
-  CoreMindConfig,
-  ToolConfig,
-  ToolEffectDeclaration,
+import {
+  type AgentConfig,
+  type CoreMindConfig,
+  RuntimeLimitsSchema,
+  type ToolConfig,
+  type ToolEffectDeclaration,
 } from "coremind-config";
 import { SKILLS } from "coremind-templates";
 import { resolveSelectedSkills } from "coremind-templates/internal";
@@ -483,6 +484,18 @@ export class CoreMindRuntime {
     frozenSkills?: SkillSnapshot,
   ): Promise<CoreMindRuntime> {
     const { config, configDir } = options;
+    const maxTimerDelay = RuntimeLimitsSchema.properties.stepTimeoutMs.maximum!;
+    for (const [field, delay] of [
+      ["runtime.runTimeoutMs", config.runtime?.runTimeoutMs],
+      ["runtime.stepTimeoutMs", options.stepTimeoutMs ?? config.runtime?.stepTimeoutMs],
+    ] as const) {
+      if (delay !== undefined && (!Number.isInteger(delay) || delay < 0 || delay > maxTimerDelay)) {
+        throw new CoreMindError(
+          "invalid_config",
+          `${field} 须为 0 到 ${maxTimerDelay} 之间的整数毫秒`,
+        );
+      }
+    }
     if (
       config.schemaVersion !== 3 &&
       [config.tools ?? [], ...Object.values(config.agents).map((agent) => agent.tools ?? [])].some(
@@ -2406,7 +2419,7 @@ export class CoreMindRuntime {
           effect: request.effect,
           capability: request.capability,
         }),
-      onApprovalResolved: (request, decision) =>
+      onApprovalResolved: (request, decision, reason) => {
         emit({
           type: "approval_resolved",
           approvalId: request.approvalId,
@@ -2414,7 +2427,10 @@ export class CoreMindRuntime {
           decision,
           argumentsFingerprint: request.argumentsFingerprint,
           delegationInputFingerprint: request.delegationInputFingerprint,
-        }),
+        });
+        if (reason)
+          emit({ type: "policy_denied", agent: request.agent, tool: request.tool, reason });
+      },
     });
     const deniedAgents = new Set<string>();
     const activeRunContext = context;

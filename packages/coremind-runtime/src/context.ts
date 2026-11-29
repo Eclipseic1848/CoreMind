@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import type { CoreMindMessage } from "./public-message.js";
-import { sliceTextPrefix } from "./session-v4/compaction/utils.js";
+import {
+  collectFileOperations,
+  computeFileLists,
+  sliceTextPrefix,
+} from "./session-v4/compaction/utils.js";
 import { type AgentMessage, estimateTokens } from "./session-v4/index.js";
 
 export interface ContextProtectionOptions {
@@ -245,10 +249,7 @@ function buildLocalSummary(messages: AgentMessage[], maxChars: number): string {
     texts,
     /(?:权限|批准|审批|允许|拒绝|permission|approval|allow|deny)/i,
   );
-  const modifiedFiles = findAll(
-    texts,
-    /(?:修改|写入|保存|创建|删除|文件|\.ts\b|\.tsx\b|\.js\b|\.py\b|\.md\b|modified|wrote|file)/i,
-  );
+  const modifiedFiles = computeFileLists(collectFileOperations(messages)).modifiedFiles.join("；");
   const tests = findAll(texts, /(?:测试|门禁|通过|失败|检查|test|pass|fail|check)/i);
   const incompleteTasks = findAll(
     texts,
