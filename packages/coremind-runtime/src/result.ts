@@ -230,7 +230,14 @@ export function createEvaluationReport(
 export function assessReleaseReadiness(
   outcome: RunOutcome,
   evaluation: EvaluationReport,
-  minScenarioPassRate = 1,
+): ReleaseReadiness {
+  return assessConfiguredReleaseReadiness(outcome, evaluation);
+}
+
+export function assessConfiguredReleaseReadiness(
+  outcome: RunOutcome,
+  evaluation: EvaluationReport,
+  minScenarioPassRate?: number,
 ): ReleaseReadiness {
   const assessment = assessEvaluationReadiness(evaluation, minScenarioPassRate);
   if (outcome.status === "succeeded") return assessment;

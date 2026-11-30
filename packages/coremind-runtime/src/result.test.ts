@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { CoreMindEvent } from "./events.js";
-import { analyzeRunMetrics, assessReleaseReadiness, type EvaluationReport } from "./result.js";
+import {
+  analyzeRunMetrics,
+  assessConfiguredReleaseReadiness,
+  assessReleaseReadiness,
+  type EvaluationReport,
+} from "./result.js";
 
 describe("assessReleaseReadiness", () => {
   const outcome = { status: "succeeded", finishReason: "done" } as const;
@@ -20,10 +25,13 @@ describe("assessReleaseReadiness", () => {
       qualityScores: reported === undefined ? {} : { passRate: reported },
       securityFindings: findings ?? [],
     };
-    expect(assessReleaseReadiness(outcome, evaluation, threshold).ready).toBe(ready);
+    const assessment =
+      threshold === undefined
+        ? assessReleaseReadiness(outcome, evaluation)
+        : assessConfiguredReleaseReadiness(outcome, evaluation, threshold);
+    expect(assessment.ready).toBe(ready);
     expect(
-      assessReleaseReadiness({ status: "failed", finishReason: "failed" }, evaluation, threshold)
-        .ready,
+      assessReleaseReadiness({ status: "failed", finishReason: "failed" }, evaluation).ready,
     ).toBe(false);
   });
 });

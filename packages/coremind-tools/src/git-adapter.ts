@@ -45,6 +45,8 @@ export interface GitStatusEntry {
   originalPath?: string;
 }
 
+const DEFAULT_GIT_OUTPUT_BYTES = 2 * 1024 * 1024;
+
 /** 只暴露固定 Git 读命令，不接受任意子命令或任意参数。 */
 export class GitAdapter {
   private readonly runner: ProcessRunner;
@@ -53,7 +55,7 @@ export class GitAdapter {
 
   constructor(private readonly options: GitAdapterOptions) {
     this.runner = options.runner ?? new ProcessRunner();
-    this.maxOutputBytes = options.maxOutputBytes ?? 2 * 1024 * 1024;
+    this.maxOutputBytes = options.maxOutputBytes ?? DEFAULT_GIT_OUTPUT_BYTES;
   }
 
   async status(signal?: AbortSignal): Promise<string> {
@@ -90,12 +92,6 @@ export class GitAdapter {
     return entries;
   }
 
-  async head(signal?: AbortSignal): Promise<string | null> {
-    // 尚无提交的仓库没有 HEAD，--revs-only 对此返回空串。
-    const oid = (await this.execute(["rev-parse", "--revs-only", "HEAD"], signal)).trim();
-    return oid || null;
-  }
-
   async diff(options: GitDiffOptions = {}): Promise<string> {
     const args = ["diff", "--no-ext-diff", "--no-textconv", "--unified=3"];
     if (options.staged) args.push("--cached");
@@ -117,63 +113,12 @@ export class GitAdapter {
   private async execute(args: string[], signal?: AbortSignal): Promise<string> {
     try {
       if (!this.versionChecked) {
-        const version = await this.runner.run({
-          command: "git",
-          args: ["--version"],
-          env: gitEnvironment(),
-          signal,
-        });
-        const match = /^git version (\d+)\.(\d+)/.exec(version.stdout);
-        if (
-          version.exitCode !== 0 ||
-          !match ||
-          Number(match[1]) < 2 ||
-          (Number(match[1]) === 2 && Number(match[2]) < 36)
-        ) {
-          throw new GitAdapterError(
-            "git_command_failed",
-            "安全 Git 查询要求 Git >= 2.36，以禁用 fsmonitor 可执行配置",
-          );
-        }
+        await assertGitVersion(this.runner, signal);
         this.versionChecked = true;
       }
-      const result = await this.runner.run({
-        command: "git",
-        args: [
-          "--no-pager",
-          "--literal-pathspecs",
-          "--no-optional-locks",
-          "-c",
-          "color.ui=false",
-          "-c",
-          "core.fsmonitor=false",
-          "-c",
-          "submodule.recurse=false",
-          "-c",
-          "diff.renames=false",
-          "-c",
-          "status.renames=false",
-          ...args,
-        ],
-        cwd: this.options.cwd,
-        env: gitEnvironment(),
-        signal,
-        maxOutputBytes: this.maxOutputBytes,
-      });
-      if (result.exitCode !== 0) {
-        throw new GitAdapterError(
-          "git_command_failed",
-          result.stderr.trim() || `Git 命令失败，退出码 ${result.exitCode ?? "unknown"}`,
-        );
-      }
-      return result.stdout;
+      return await runGit(this.runner, this.options.cwd, args, signal, this.maxOutputBytes);
     } catch (error) {
-      if (error instanceof GitAdapterError || error instanceof ProcessRunnerError) throw error;
-      throw new GitAdapterError(
-        "git_command_failed",
-        error instanceof Error ? error.message : String(error),
-        { cause: error },
-      );
+      throw normalizeGitError(error);
     }
   }
 
@@ -194,6 +139,87 @@ export class GitAdapter {
     const relative = path.relative(canonicalRoot, canonicalTarget) || ".";
     return relative.split(path.sep).join("/");
   }
+}
+
+export async function readGitHead(cwd: string, signal?: AbortSignal): Promise<string | null> {
+  const runner = new ProcessRunner();
+  try {
+    await assertGitVersion(runner, signal);
+    // 尚无提交的仓库没有 HEAD，--revs-only 对此返回空串。
+    const oid = await runGit(runner, cwd, ["rev-parse", "--revs-only", "HEAD"], signal);
+    return oid.trim() || null;
+  } catch (error) {
+    throw normalizeGitError(error);
+  }
+}
+
+async function assertGitVersion(runner: ProcessRunner, signal?: AbortSignal): Promise<void> {
+  const version = await runner.run({
+    command: "git",
+    args: ["--version"],
+    env: gitEnvironment(),
+    signal,
+  });
+  const match = /^git version (\d+)\.(\d+)/.exec(version.stdout);
+  if (
+    version.exitCode !== 0 ||
+    !match ||
+    Number(match[1]) < 2 ||
+    (Number(match[1]) === 2 && Number(match[2]) < 36)
+  ) {
+    throw new GitAdapterError(
+      "git_command_failed",
+      "安全 Git 查询要求 Git >= 2.36，以禁用 fsmonitor 可执行配置",
+    );
+  }
+}
+
+async function runGit(
+  runner: ProcessRunner,
+  cwd: string,
+  args: string[],
+  signal?: AbortSignal,
+  maxOutputBytes = DEFAULT_GIT_OUTPUT_BYTES,
+): Promise<string> {
+  const result = await runner.run({
+    command: "git",
+    args: [
+      "--no-pager",
+      "--literal-pathspecs",
+      "--no-optional-locks",
+      "-c",
+      "color.ui=false",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "submodule.recurse=false",
+      "-c",
+      "diff.renames=false",
+      "-c",
+      "status.renames=false",
+      ...args,
+    ],
+    cwd,
+    env: gitEnvironment(),
+    signal,
+    maxOutputBytes,
+  });
+  if (result.exitCode !== 0) {
+    throw new GitAdapterError(
+      "git_command_failed",
+      result.stderr.trim() || `Git 命令失败，退出码 ${result.exitCode ?? "unknown"}`,
+    );
+  }
+  return result.stdout;
+}
+
+function normalizeGitError(error: unknown): GitAdapterError | ProcessRunnerError {
+  if (error instanceof GitAdapterError || error instanceof ProcessRunnerError) return error;
+  return new GitAdapterError(
+    "git_command_failed",
+    error instanceof Error ? error.message : String(error),
+    { cause: error },
+  );
 }
 
 const GitStatusParams = Type.Object({});

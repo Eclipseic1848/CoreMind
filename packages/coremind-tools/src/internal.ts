@@ -19,6 +19,7 @@ export {
   tightenExecutionEnvironmentRequirement,
 } from "./execution-environment.js";
 export { assertSingleLinkWriteTarget, resolveFileToolTarget } from "./file-target.js";
+export { readGitHead } from "./git-adapter.js";
 export {
   bindMcpAuthentication,
   createMcpAuthenticationEngine,

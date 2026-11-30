@@ -22,7 +22,7 @@ import {
   type DiffGrader,
   evaluateGraders,
 } from "./evaluation-graders.js";
-import { assessReleaseReadiness } from "./result.js";
+import { assessConfiguredReleaseReadiness, assessReleaseReadiness } from "./result.js";
 
 const config: CoreMindConfig = {
   schemaVersion: 2,
@@ -72,7 +72,7 @@ describe("runEvaluationSuite", () => {
     expect(result.releaseReadiness.ready).toBe(true);
   });
 
-  it("场景重复次数不同时，套件与公开发布判断使用同一尝试通过率", async () => {
+  it("场景重复次数不同时，按实际尝试通过率应用配置门槛和公开默认门槛", async () => {
     const result = await runEvaluationSuite({
       config: { ...config, quality: { profile: "development", minScenarioPassRate: 0.75 } },
       configDir: ".",
@@ -88,7 +88,9 @@ describe("runEvaluationSuite", () => {
     expect(result.passRate).toBe(0.75);
     expect(result.releaseReadiness.ready).toBe(true);
     const outcome = { status: "succeeded", finishReason: "done" } as const;
-    expect(assessReleaseReadiness(outcome, result.report, 0.75)).toEqual(result.releaseReadiness);
+    expect(assessConfiguredReleaseReadiness(outcome, result.report, 0.75)).toEqual(
+      result.releaseReadiness,
+    );
     expect(assessReleaseReadiness(outcome, result.report).ready).toBe(false);
   });
 

@@ -268649,6 +268649,7 @@ var GitAdapterError = class extends Error {
     this.name = "GitAdapterError";
   }
 };
+var DEFAULT_GIT_OUTPUT_BYTES = 2 * 1024 * 1024;
 var GitAdapter = class {
   options;
   runner;
@@ -268657,7 +268658,7 @@ var GitAdapter = class {
   constructor(options2) {
     this.options = options2;
     this.runner = options2.runner ?? new ProcessRunner();
-    this.maxOutputBytes = options2.maxOutputBytes ?? 2 * 1024 * 1024;
+    this.maxOutputBytes = options2.maxOutputBytes ?? DEFAULT_GIT_OUTPUT_BYTES;
   }
   async status(signal) {
     return this.execute(["status", "--short", "--untracked-files=all", "--", "."], signal);
@@ -268683,10 +268684,6 @@ var GitAdapter = class {
     }
     return entries2;
   }
-  async head(signal) {
-    const oid = (await this.execute(["rev-parse", "--revs-only", "HEAD"], signal)).trim();
-    return oid || null;
-  }
   async diff(options2 = {}) {
     const args = ["diff", "--no-ext-diff", "--no-textconv", "--unified=3"];
     if (options2.staged)
@@ -268707,49 +268704,12 @@ var GitAdapter = class {
   async execute(args, signal) {
     try {
       if (!this.versionChecked) {
-        const version2 = await this.runner.run({
-          command: "git",
-          args: ["--version"],
-          env: gitEnvironment(),
-          signal
-        });
-        const match3 = /^git version (\d+)\.(\d+)/.exec(version2.stdout);
-        if (version2.exitCode !== 0 || !match3 || Number(match3[1]) < 2 || Number(match3[1]) === 2 && Number(match3[2]) < 36) {
-          throw new GitAdapterError("git_command_failed", "\u5B89\u5168 Git \u67E5\u8BE2\u8981\u6C42 Git >= 2.36\uFF0C\u4EE5\u7981\u7528 fsmonitor \u53EF\u6267\u884C\u914D\u7F6E");
-        }
+        await assertGitVersion(this.runner, signal);
         this.versionChecked = true;
       }
-      const result = await this.runner.run({
-        command: "git",
-        args: [
-          "--no-pager",
-          "--literal-pathspecs",
-          "--no-optional-locks",
-          "-c",
-          "color.ui=false",
-          "-c",
-          "core.fsmonitor=false",
-          "-c",
-          "submodule.recurse=false",
-          "-c",
-          "diff.renames=false",
-          "-c",
-          "status.renames=false",
-          ...args
-        ],
-        cwd: this.options.cwd,
-        env: gitEnvironment(),
-        signal,
-        maxOutputBytes: this.maxOutputBytes
-      });
-      if (result.exitCode !== 0) {
-        throw new GitAdapterError("git_command_failed", result.stderr.trim() || `Git \u547D\u4EE4\u5931\u8D25\uFF0C\u9000\u51FA\u7801 ${result.exitCode ?? "unknown"}`);
-      }
-      return result.stdout;
+      return await runGit(this.runner, this.options.cwd, args, signal, this.maxOutputBytes);
     } catch (error3) {
-      if (error3 instanceof GitAdapterError || error3 instanceof ProcessRunnerError)
-        throw error3;
-      throw new GitAdapterError("git_command_failed", error3 instanceof Error ? error3.message : String(error3), { cause: error3 });
+      throw normalizeGitError(error3);
     }
   }
   async safePath(input) {
@@ -268770,6 +268730,52 @@ var GitAdapter = class {
     return relative3.split(path13.sep).join("/");
   }
 };
+async function assertGitVersion(runner, signal) {
+  const version2 = await runner.run({
+    command: "git",
+    args: ["--version"],
+    env: gitEnvironment(),
+    signal
+  });
+  const match3 = /^git version (\d+)\.(\d+)/.exec(version2.stdout);
+  if (version2.exitCode !== 0 || !match3 || Number(match3[1]) < 2 || Number(match3[1]) === 2 && Number(match3[2]) < 36) {
+    throw new GitAdapterError("git_command_failed", "\u5B89\u5168 Git \u67E5\u8BE2\u8981\u6C42 Git >= 2.36\uFF0C\u4EE5\u7981\u7528 fsmonitor \u53EF\u6267\u884C\u914D\u7F6E");
+  }
+}
+async function runGit(runner, cwd, args, signal, maxOutputBytes = DEFAULT_GIT_OUTPUT_BYTES) {
+  const result = await runner.run({
+    command: "git",
+    args: [
+      "--no-pager",
+      "--literal-pathspecs",
+      "--no-optional-locks",
+      "-c",
+      "color.ui=false",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "submodule.recurse=false",
+      "-c",
+      "diff.renames=false",
+      "-c",
+      "status.renames=false",
+      ...args
+    ],
+    cwd,
+    env: gitEnvironment(),
+    signal,
+    maxOutputBytes
+  });
+  if (result.exitCode !== 0) {
+    throw new GitAdapterError("git_command_failed", result.stderr.trim() || `Git \u547D\u4EE4\u5931\u8D25\uFF0C\u9000\u51FA\u7801 ${result.exitCode ?? "unknown"}`);
+  }
+  return result.stdout;
+}
+function normalizeGitError(error3) {
+  if (error3 instanceof GitAdapterError || error3 instanceof ProcessRunnerError)
+    return error3;
+  return new GitAdapterError("git_command_failed", error3 instanceof Error ? error3.message : String(error3), { cause: error3 });
+}
 var GitStatusParams = typebox_exports.Object({});
 var GitDiffParams = typebox_exports.Object({
   path: typebox_exports.Optional(typebox_exports.String({ minLength: 1, description: "\u5DE5\u4F5C\u533A\u5185\u7684\u53EF\u9009\u76F8\u5BF9\u8DEF\u5F84" })),
@@ -277971,7 +277977,7 @@ function createEvaluationReport(quality, metrics) {
     securityFindings: []
   };
 }
-function assessReleaseReadiness(outcome, evaluation, minScenarioPassRate = 1) {
+function assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate) {
   const assessment = assessEvaluationReadiness(evaluation, minScenarioPassRate);
   if (outcome.status === "succeeded")
     return assessment;
@@ -291949,7 +291955,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
     }
     let evaluation = createEvaluationReport(this.config.quality, metrics);
     const minScenarioPassRate = this.config.quality?.minScenarioPassRate;
-    let releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+    let releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     const irreversibleTools = [
       ...new Set(checkpointManager.records.filter((checkpoint) => !checkpoint.reversible).map((checkpoint) => checkpoint.tool))
     ];
@@ -292000,7 +292006,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
       terminalError2 = durabilityFailure(error3);
       outcome = new RunTerminalizer().terminalize(collected.slice(terminalEventCursor), terminalError2);
       evaluation = createEvaluationReport(this.config.quality, metrics);
-      releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+      releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     }
     const terminalKind = outcome.status === "paused" ? "pause" : "finish";
     const pausedDiscoveryOwners = [
@@ -292040,7 +292046,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
         });
         outcome = new RunTerminalizer().terminalize(collected.slice(terminalEventCursor), terminalError2);
         evaluation = createEvaluationReport(this.config.quality, metrics);
-        releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+        releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
       }
     }
     const persistedRecords = terminalPersisted ? await runStore.read(runId) : void 0;

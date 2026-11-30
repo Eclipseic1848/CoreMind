@@ -179,7 +179,7 @@ import { adaptCoreMindTool, type CoreMindToolDefinition } from "./public-tool.js
 import { createProviderRequestReplayFact } from "./replay-kit.js";
 import {
   analyzeRunMetrics,
-  assessReleaseReadiness,
+  assessConfiguredReleaseReadiness,
   createEvaluationReport,
   type EvaluationReport,
   type ReleaseReadiness,
@@ -4312,7 +4312,11 @@ export class CoreMindRuntime {
     }
     let evaluation = createEvaluationReport(this.config.quality, metrics);
     const minScenarioPassRate = this.config.quality?.minScenarioPassRate;
-    let releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+    let releaseReadiness = assessConfiguredReleaseReadiness(
+      outcome,
+      evaluation,
+      minScenarioPassRate,
+    );
     const irreversibleTools = [
       ...new Set(
         checkpointManager.records
@@ -4373,7 +4377,7 @@ export class CoreMindRuntime {
         terminalError,
       );
       evaluation = createEvaluationReport(this.config.quality, metrics);
-      releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+      releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     }
     const terminalKind = outcome.status === "paused" ? "pause" : "finish";
     const pausedDiscoveryOwners = [
@@ -4429,7 +4433,11 @@ export class CoreMindRuntime {
           terminalError,
         );
         evaluation = createEvaluationReport(this.config.quality, metrics);
-        releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
+        releaseReadiness = assessConfiguredReleaseReadiness(
+          outcome,
+          evaluation,
+          minScenarioPassRate,
+        );
       }
     }
     const persistedRecords = terminalPersisted ? await runStore.read(runId) : undefined;

@@ -3,6 +3,7 @@ import { createReadStream } from "node:fs";
 import { lstat, readFile, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import { createUnifiedDiff, GitAdapter, ProcessRunner } from "coremind-tools";
+import { readGitHead } from "coremind-tools/internal";
 import { CoreMindError } from "./errors.js";
 import type { RunStatus } from "./result.js";
 import type { RunResult } from "./runtime.js";
@@ -134,7 +135,7 @@ export async function captureEvaluationBaseline(
   if (graders.some((grader) => grader.type === "diff")) {
     try {
       const adapter = new GitAdapter({ cwd });
-      baseline.head = await adapter.head();
+      baseline.head = await readGitHead(cwd);
       const entries = await adapter.statusEntries();
       const compareDirtyText = graders.some(
         (grader) =>
@@ -374,7 +375,7 @@ async function evaluateDiff(
     return { passed: false, reason: `无法建立 Git 基线：${baseline.gitError}` };
   const adapter = new GitAdapter({ cwd });
   const afterEntries = await adapter.statusEntries();
-  const finalHead = await adapter.head();
+  const finalHead = await readGitHead(cwd);
   if (baseline.head !== undefined && finalHead !== baseline.head) {
     return {
       passed: false,
