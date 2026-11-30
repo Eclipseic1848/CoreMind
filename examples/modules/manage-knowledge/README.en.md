@@ -8,7 +8,7 @@ Use the [minimal deployment and recovery example](deployment/README.en.md) to st
 
 ## Query directly from an empty TypeScript project
 
-Follow the [component instructions](../../../components/knowledge/README.md) to start the published knowledge 0.1.2 service with the synthetic Markdown manifest and the `records` scope. Copy [direct-project](direct-project/package.json) to an empty directory outside the checkout. Use Node.js 22.19 or later and run `npm install --save-exact coremind-ai@2.2.0` in that directory.
+Follow the [component instructions](../../../components/knowledge/README.md) to start the published knowledge 0.1.2 service with the synthetic Markdown manifest and the `records` scope. Copy [direct-project](direct-project/package.json) to an empty directory outside the checkout. Use Node.js 22.19 or later and run `npm install` in that directory to install the SDK version pinned in its manifest.
 
 Set `COREMIND_KNOWLEDGE_AUTHORIZATION` to the full reader token. The example uses loopback, with `KNOWLEDGE_MCP_URL` defaulting to `http://127.0.0.1:8767/mcp`. Adjust the port to match the service. Direct queries use the standard MCP client. For the Agent, also configure the application's OpenAI-compatible model with `COREMIND_MODEL_BASE_URL`, `COREMIND_MODEL_NAME` and `COREMIND_MODEL_API_KEY`.
 

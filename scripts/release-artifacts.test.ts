@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,6 +12,7 @@ import {
   validateCertifiedRuntimePackage,
   validateWaivedRuntimePackage,
 } from "./release-artifacts.mjs";
+import { verifyPublicArtifacts } from "./verify-public-artifacts.mjs";
 import { pythonArtifactRecords } from "./verify-pypi-artifact.mjs";
 
 describe("同提交发布物", () => {
@@ -82,6 +83,32 @@ describe("同提交发布物", () => {
         sha256: createHash("sha256").update("artifact").digest("hex"),
       },
     ]);
+  });
+
+  it("公开源码包必须存在，且大小与摘要均符合正式清单", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "coremind-public-source-"));
+    const relativePath = "source/coremind-2.3.0-source.zip";
+    const file = path.join(root, relativePath);
+    try {
+      mkdirSync(path.dirname(file));
+      writeFileSync(file, "artifact", "utf8");
+      const [record] = await createArtifactRecords(root, [file]);
+      const artifact = { ...record, kind: "source" };
+      const manifest = { version: "2.3.0", artifacts: [artifact] };
+      await verifyPublicArtifacts(manifest, root);
+      await expect(verifyPublicArtifacts({ ...manifest, artifacts: [] }, root)).rejects.toThrow(
+        "独立源码包",
+      );
+      await expect(
+        verifyPublicArtifacts({ ...manifest, artifacts: [{ ...artifact, size: 0 }] }, root),
+      ).rejects.toThrow("校验失败");
+      writeFileSync(file, "ARTIFACT", "utf8");
+      await expect(verifyPublicArtifacts(manifest, root)).rejects.toThrow("校验失败");
+      rmSync(file);
+      await expect(verifyPublicArtifacts(manifest, root)).rejects.toThrow("ENOENT");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("网络豁免只接受获批的 coremind-runtime 包摘要", () => {

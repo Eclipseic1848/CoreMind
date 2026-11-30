@@ -4,6 +4,16 @@ export interface ParsedArgs {
   positionals: string[];
 }
 
+const SWITCHES = new Set([
+  "json",
+  "json-events",
+  "no-tui",
+  "print",
+  "quiet",
+  "runtime-only",
+  "version",
+]);
+
 export function parseArgs(argv: string[]): ParsedArgs {
   const flags = new Map<string, string | boolean>();
   const positionals: string[] = [];
@@ -16,9 +26,8 @@ export function parseArgs(argv: string[]): ParsedArgs {
         flags.set(arg.slice(2, eq), arg.slice(eq + 1));
       } else {
         const name = arg.slice(2);
-        // 布尔 flag：后一个参数不是 flag 时视为其值
         const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith("-")) {
+        if (!SWITCHES.has(name) && next !== undefined && !next.startsWith("-")) {
           flags.set(name, next);
           i += 1;
         } else {

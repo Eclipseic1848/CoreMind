@@ -90,9 +90,13 @@ class OntologyProject:
             if not values and not any(self.graph.data.triples((URIRef(resource), None, None))):
                 continue
             if len(values) == 1 and isinstance(values[0], Literal) and str(values[0]) in states:
-                self.graph.set_state(resource, predicate, latest)
-            else:
-                self._state_conflicts.add(resource)
+                try:
+                    self.graph.set_state(resource, predicate, latest)
+                except ValueError:
+                    pass
+                else:
+                    continue
+            self._state_conflicts.add(resource)
 
     def _declared(self, iri: str, kinds: tuple[URIRef, ...]) -> bool:
         model = self.graph.model

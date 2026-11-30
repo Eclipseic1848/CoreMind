@@ -68,6 +68,8 @@ export class Orchestrator {
 
   /** outputs：saveAs → 输出（并行步骤共享） */
   readonly outputs = new Map<string, StepOutput>();
+  /** 最后完成的步骤正文，独立于命名变量。 */
+  transcript = "";
   /** 插值变量源（outputs 自动注册 + initialPrompt → prompt） */
   readonly variables = new Map<string, string>();
 
@@ -96,7 +98,7 @@ export class Orchestrator {
 
   /** 执行整个 workflow，返回 outputs */
   async run(): Promise<Map<string, StepOutput>> {
-    await this.runSteps(this.steps, 0);
+    this.transcript = (await this.runSteps(this.steps, 0))?.text ?? "";
     return this.outputs;
   }
 
@@ -104,10 +106,12 @@ export class Orchestrator {
     steps: WorkflowStep[],
     depth: number,
     signal = this.signal,
-  ): Promise<void> {
+  ): Promise<StepOutput | undefined> {
+    let last: StepOutput | undefined;
     for (const step of steps) {
-      await this.runStep(step, depth, signal);
+      last = await this.runStep(step, depth, signal);
     }
+    return last;
   }
 
   private async runStep(
@@ -121,7 +125,7 @@ export class Orchestrator {
     const completed = this.completedSteps.get(step.id);
     if (completed) {
       this.events({ type: "step_resumed", stepId: step.id });
-      return completed.output;
+      return this.restoredOutput(step, completed);
     }
     this.checkGuard(step, depth);
     this.stepCount += 1;
@@ -137,6 +141,21 @@ export class Orchestrator {
       case "switch":
         return this.runSwitchStep(step, depth, signal);
     }
+  }
+
+  private restoredOutput(step: WorkflowStep, completed: CompletedWorkflowStep): StepOutput {
+    // 旧记录里条件步骤保存空正文；从实际完成的分支读取，避免重新判断或执行。
+    if (!completed.output.text && (step.type === "if" || step.type === "switch")) {
+      const children =
+        step.type === "if"
+          ? [...step.then, ...(step.else ?? [])]
+          : [...Object.values(step.cases).flat(), ...(step.default ?? [])];
+      for (const child of children.reverse()) {
+        const entry = this.completedSteps.get(child.id);
+        if (entry) return this.restoredOutput(child, entry);
+      }
+    }
+    return completed.output;
   }
 
   /**
@@ -327,10 +346,7 @@ export class Orchestrator {
     const branch = evaluateConditionTemplate(step.condition, (operand) => this.interpolate(operand))
       ? step.then
       : step.else;
-    if (branch) await this.runSteps(branch, depth + 1, signal);
-    this.events({ type: "step_output", stepId: step.id, agent: "", text: "" });
-    this.events({ type: "step_end", stepId: step.id, ok: true });
-    return emptyOutput(step.id);
+    return this.runBranch(step.id, branch, depth, signal);
   }
 
   private async runSwitchStep(
@@ -343,10 +359,20 @@ export class Orchestrator {
     // 命中判定：变量值包含 case 键（对长文本更实用）
     const hit = Object.keys(step.cases).find((key) => value.includes(key));
     const branch = hit === undefined ? step.default : step.cases[hit];
-    if (branch) await this.runSteps(branch, depth + 1, signal);
-    this.events({ type: "step_output", stepId: step.id, agent: "", text: "" });
-    this.events({ type: "step_end", stepId: step.id, ok: true });
-    return emptyOutput(step.id);
+    return this.runBranch(step.id, branch, depth, signal);
+  }
+
+  private async runBranch(
+    stepId: string,
+    branch: WorkflowStep[] | undefined,
+    depth: number,
+    signal?: AbortSignal,
+  ): Promise<StepOutput> {
+    const output = branch && (await this.runSteps(branch, depth + 1, signal));
+    const text = output?.text ?? "";
+    this.events({ type: "step_output", stepId, agent: "", text });
+    this.events({ type: "step_end", stepId, ok: true });
+    return { text, metadata: { agent: "", stepId } };
   }
 
   private saveOutput(key: string, output: StepOutput): void {
@@ -373,10 +399,6 @@ export class Orchestrator {
       throw new CoreMindError("step_limit", `工作流步骤数超过上限（${this.maxSteps} 步），已中止`);
     }
   }
-}
-
-function emptyOutput(stepId: string): StepOutput {
-  return { text: "", metadata: { agent: "", stepId } };
 }
 
 function extractSuccessfulText(agent: AgentDriver, messageCursor: number): string {

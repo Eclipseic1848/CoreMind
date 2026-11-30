@@ -331,6 +331,97 @@ describe("Orchestrator", () => {
     expect(recorded).toContain("step_resumed");
   });
 
+  it.each([
+    { id: "skip", type: "if", condition: "false", then: [] },
+    { id: "skip", type: "switch", on: "prompt", cases: { other: [] } },
+  ] satisfies WorkflowStep[])("末步 $type 未命中时正文与步骤事件同为空", async (step) => {
+    const outputs: string[] = [];
+    const orchestrator = new Orchestrator(
+      [{ id: "draft", type: "prompt", agent: "a", input: "起草", saveAs: "draft" }, step],
+      {
+        createAgent: (name) => makeAgent(name, [fauxAssistantMessage("草稿")]),
+        events: (event) => {
+          if (event.type === "step_output") outputs.push(event.text);
+        },
+      },
+    );
+    expect((await orchestrator.run()).get("draft")?.text).toBe("草稿");
+    expect(outputs).toEqual(["草稿", ""]);
+    expect(orchestrator.transcript).toBe(outputs.at(-1));
+  });
+
+  it("恢复旧条件步骤的最终正文，不重发已完成步骤", async () => {
+    const completed = (stepId: string, text: string) => ({
+      output: { text, metadata: { agent: "", stepId } },
+    });
+    const orchestrator = new Orchestrator(
+      [
+        {
+          id: "if",
+          type: "if",
+          condition: "false",
+          then: [],
+          else: [
+            {
+              id: "switch",
+              type: "switch",
+              on: "prompt",
+              cases: { chosen: [{ id: "final", type: "call", agent: "a", input: "" }] },
+            },
+          ],
+        },
+      ],
+      {
+        completedSteps: new Map([
+          ["if", completed("if", "")],
+          ["switch", completed("switch", "")],
+          ["final", completed("final", "已完成")],
+        ]),
+        createAgent: () => {
+          throw new Error("恢复不应执行 Agent");
+        },
+        events: track,
+      },
+    );
+    expect((await orchestrator.run()).size).toBe(0);
+    expect(orchestrator.transcript).toBe("已完成");
+  });
+
+  it("末步并行按声明顺序输出，即使后声明的步骤先完成", async () => {
+    let releaseFirst!: () => void;
+    const secondDone = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    const completed: string[] = [];
+    const orchestrator = new Orchestrator(
+      [
+        {
+          id: "both",
+          type: "parallel",
+          steps: [
+            { id: "first", type: "prompt", agent: "a", input: "A" },
+            { id: "second", type: "call", agent: "b", input: "B" },
+          ],
+        },
+      ],
+      {
+        createAgent: async (name) => {
+          if (name === "a") await secondDone;
+          return makeAgent(name, [fauxAssistantMessage(name)]);
+        },
+        events: (event) => {
+          if (event.type === "step_output") {
+            completed.push(event.stepId);
+            if (event.stepId === "second") releaseFirst();
+          }
+        },
+      },
+    );
+    expect((await orchestrator.run()).size).toBe(0);
+    expect(completed).toEqual(["second", "first", "both"]);
+    expect(orchestrator.transcript).toBe("a\nb");
+  });
+
   it("if 分支：condition 命中 then", async () => {
     const outputs = await run(
       [

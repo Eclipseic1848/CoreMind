@@ -268649,6 +268649,7 @@ var GitAdapterError = class extends Error {
     this.name = "GitAdapterError";
   }
 };
+var DEFAULT_GIT_OUTPUT_BYTES = 2 * 1024 * 1024;
 var GitAdapter = class {
   options;
   runner;
@@ -268657,14 +268658,31 @@ var GitAdapter = class {
   constructor(options2) {
     this.options = options2;
     this.runner = options2.runner ?? new ProcessRunner();
-    this.maxOutputBytes = options2.maxOutputBytes ?? 2 * 1024 * 1024;
+    this.maxOutputBytes = options2.maxOutputBytes ?? DEFAULT_GIT_OUTPUT_BYTES;
   }
   async status(signal) {
     return this.execute(["status", "--short", "--untracked-files=all", "--", "."], signal);
   }
   async statusEntries(signal) {
     const output = await this.execute(["status", "--short", "--untracked-files=all", "-z", "--", "."], signal);
-    return parsePorcelainStatus(output);
+    const entries2 = parsePorcelainStatus(output);
+    if (entries2.length === 0)
+      return entries2;
+    const prefix = (await this.execute(["rev-parse", "--show-prefix"], signal)).replace(/\r?\n$/u, "");
+    if (prefix) {
+      const relative3 = (file) => {
+        if (!file.startsWith(prefix)) {
+          throw new GitAdapterError("git_path_outside_workspace", `Git \u72B6\u6001\u8DEF\u5F84\u8D85\u51FA\u5DE5\u4F5C\u533A\uFF1A${file}`);
+        }
+        return file.slice(prefix.length);
+      };
+      for (const entry of entries2) {
+        entry.path = relative3(entry.path);
+        if (entry.originalPath !== void 0)
+          entry.originalPath = relative3(entry.originalPath);
+      }
+    }
+    return entries2;
   }
   async diff(options2 = {}) {
     const args = ["diff", "--no-ext-diff", "--no-textconv", "--unified=3"];
@@ -268686,49 +268704,12 @@ var GitAdapter = class {
   async execute(args, signal) {
     try {
       if (!this.versionChecked) {
-        const version2 = await this.runner.run({
-          command: "git",
-          args: ["--version"],
-          env: gitEnvironment(),
-          signal
-        });
-        const match3 = /^git version (\d+)\.(\d+)/.exec(version2.stdout);
-        if (version2.exitCode !== 0 || !match3 || Number(match3[1]) < 2 || Number(match3[1]) === 2 && Number(match3[2]) < 36) {
-          throw new GitAdapterError("git_command_failed", "\u5B89\u5168 Git \u67E5\u8BE2\u8981\u6C42 Git >= 2.36\uFF0C\u4EE5\u7981\u7528 fsmonitor \u53EF\u6267\u884C\u914D\u7F6E");
-        }
+        await assertGitVersion(this.runner, signal);
         this.versionChecked = true;
       }
-      const result = await this.runner.run({
-        command: "git",
-        args: [
-          "--no-pager",
-          "--literal-pathspecs",
-          "--no-optional-locks",
-          "-c",
-          "color.ui=false",
-          "-c",
-          "core.fsmonitor=false",
-          "-c",
-          "submodule.recurse=false",
-          "-c",
-          "diff.renames=false",
-          "-c",
-          "status.renames=false",
-          ...args
-        ],
-        cwd: this.options.cwd,
-        env: gitEnvironment(),
-        signal,
-        maxOutputBytes: this.maxOutputBytes
-      });
-      if (result.exitCode !== 0) {
-        throw new GitAdapterError("git_command_failed", result.stderr.trim() || `Git \u547D\u4EE4\u5931\u8D25\uFF0C\u9000\u51FA\u7801 ${result.exitCode ?? "unknown"}`);
-      }
-      return result.stdout;
+      return await runGit(this.runner, this.options.cwd, args, signal, this.maxOutputBytes);
     } catch (error3) {
-      if (error3 instanceof GitAdapterError || error3 instanceof ProcessRunnerError)
-        throw error3;
-      throw new GitAdapterError("git_command_failed", error3 instanceof Error ? error3.message : String(error3), { cause: error3 });
+      throw normalizeGitError(error3);
     }
   }
   async safePath(input) {
@@ -268749,6 +268730,52 @@ var GitAdapter = class {
     return relative3.split(path13.sep).join("/");
   }
 };
+async function assertGitVersion(runner, signal) {
+  const version2 = await runner.run({
+    command: "git",
+    args: ["--version"],
+    env: gitEnvironment(),
+    signal
+  });
+  const match3 = /^git version (\d+)\.(\d+)/.exec(version2.stdout);
+  if (version2.exitCode !== 0 || !match3 || Number(match3[1]) < 2 || Number(match3[1]) === 2 && Number(match3[2]) < 36) {
+    throw new GitAdapterError("git_command_failed", "\u5B89\u5168 Git \u67E5\u8BE2\u8981\u6C42 Git >= 2.36\uFF0C\u4EE5\u7981\u7528 fsmonitor \u53EF\u6267\u884C\u914D\u7F6E");
+  }
+}
+async function runGit(runner, cwd, args, signal, maxOutputBytes = DEFAULT_GIT_OUTPUT_BYTES) {
+  const result = await runner.run({
+    command: "git",
+    args: [
+      "--no-pager",
+      "--literal-pathspecs",
+      "--no-optional-locks",
+      "-c",
+      "color.ui=false",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "submodule.recurse=false",
+      "-c",
+      "diff.renames=false",
+      "-c",
+      "status.renames=false",
+      ...args
+    ],
+    cwd,
+    env: gitEnvironment(),
+    signal,
+    maxOutputBytes
+  });
+  if (result.exitCode !== 0) {
+    throw new GitAdapterError("git_command_failed", result.stderr.trim() || `Git \u547D\u4EE4\u5931\u8D25\uFF0C\u9000\u51FA\u7801 ${result.exitCode ?? "unknown"}`);
+  }
+  return result.stdout;
+}
+function normalizeGitError(error3) {
+  if (error3 instanceof GitAdapterError || error3 instanceof ProcessRunnerError)
+    return error3;
+  return new GitAdapterError("git_command_failed", error3 instanceof Error ? error3.message : String(error3), { cause: error3 });
+}
 var GitStatusParams = typebox_exports.Object({});
 var GitDiffParams = typebox_exports.Object({
   path: typebox_exports.Optional(typebox_exports.String({ minLength: 1, description: "\u5DE5\u4F5C\u533A\u5185\u7684\u53EF\u9009\u76F8\u5BF9\u8DEF\u5F84" })),
@@ -277811,6 +277838,177 @@ function isRecord11(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// packages/coremind-runtime/dist/result.js
+function analyzeRunMetrics(events, messages, durationMs, outputChars, rejectedAfterAbort = 0) {
+  let turns = 0;
+  let stepsTotal = 0;
+  let stepsSucceeded = 0;
+  let stepsFailed = 0;
+  let toolCalls = 0;
+  let toolFailures = 0;
+  let retries = 0;
+  let traceTokens;
+  let traceCostUsd;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  let promptCacheStatus = "unknown";
+  let compactions = 0;
+  let lastSummaryFingerprint;
+  const stablePrefixFingerprints = /* @__PURE__ */ new Set();
+  let lastBudget;
+  let artifactsStored = 0;
+  let artifactsBlocked = 0;
+  let artifactBytes = 0;
+  for (const event of events) {
+    switch (event.type) {
+      case "turn_end":
+        turns += 1;
+        if (event.tokens !== void 0) {
+          traceTokens = (traceTokens ?? 0) + event.tokens;
+        }
+        if (event.costUsd !== void 0) {
+          traceCostUsd = (traceCostUsd ?? 0) + event.costUsd;
+        }
+        inputTokens += event.inputTokens ?? 0;
+        outputTokens += event.outputTokens ?? 0;
+        cacheReadTokens += event.cacheReadTokens ?? 0;
+        cacheWriteTokens += event.cacheWriteTokens ?? 0;
+        if (event.promptCacheStatus)
+          promptCacheStatus = event.promptCacheStatus;
+        break;
+      case "context_compacted":
+        compactions += 1;
+        lastSummaryFingerprint = event.summaryFingerprint;
+        break;
+      case "context_budget_resolved":
+        lastBudget = {
+          providerId: event.providerId,
+          modelId: event.modelId,
+          capabilityFingerprint: event.capabilityFingerprint,
+          source: event.source,
+          confidence: event.confidence,
+          effectiveContextWindow: event.effectiveContextWindow,
+          reservedOutputTokens: event.reservedOutputTokens,
+          availableInputTokens: event.availableInputTokens,
+          messageTokens: event.messageTokens,
+          estimator: event.estimator
+        };
+        break;
+      case "context_prefix":
+        stablePrefixFingerprints.add(event.fingerprint);
+        break;
+      case "artifact_created":
+        artifactBytes += event.sizeBytes;
+        if (event.status === "stored")
+          artifactsStored += 1;
+        else
+          artifactsBlocked += 1;
+        break;
+      case "step_end":
+        stepsTotal += 1;
+        if (event.ok)
+          stepsSucceeded += 1;
+        else
+          stepsFailed += 1;
+        break;
+      case "tool_call":
+        toolCalls += 1;
+        break;
+      case "tool_result":
+        if (event.isError)
+          toolFailures += 1;
+        break;
+      case "retry":
+        retries += 1;
+        break;
+    }
+  }
+  let tokens = traceTokens;
+  let costUsd = traceCostUsd;
+  if (traceTokens === void 0 || traceCostUsd === void 0) {
+    for (const message3 of messages) {
+      const { usage } = message3;
+      if (message3.role !== "assistant" || !usage)
+        continue;
+      if (traceTokens === void 0) {
+        const { contextTokens } = normalizeDependencyUsage(usage);
+        const observed = Number.isFinite(contextTokens) ? contextTokens : usage.totalTokens;
+        if (Number.isFinite(observed))
+          tokens = (tokens ?? 0) + observed;
+      }
+      if (traceCostUsd === void 0 && Number.isFinite(usage.cost?.total)) {
+        costUsd = (costUsd ?? 0) + usage.cost.total;
+      }
+    }
+  }
+  return {
+    durationMs,
+    turns,
+    steps: { total: stepsTotal, succeeded: stepsSucceeded, failed: stepsFailed },
+    toolCalls,
+    toolFailures,
+    retries,
+    ...tokens !== void 0 ? { tokens } : {},
+    ...costUsd !== void 0 ? { costUsd } : {},
+    outputChars,
+    context: {
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+      promptCacheStatus,
+      compactions,
+      ...lastSummaryFingerprint ? { lastSummaryFingerprint } : {},
+      stablePrefixFingerprints: [...stablePrefixFingerprints].sort(),
+      ...lastBudget ? { lastBudget } : {}
+    },
+    artifacts: { stored: artifactsStored, blocked: artifactsBlocked, totalBytes: artifactBytes },
+    ...rejectedAfterAbort > 0 ? { rejectedAfterAbort } : {}
+  };
+}
+function createEvaluationReport(quality, metrics) {
+  const toolReliability = metrics.toolCalls === 0 ? 1 : (metrics.toolCalls - metrics.toolFailures) / metrics.toolCalls;
+  return {
+    profile: quality?.profile ?? "standard",
+    scenarioResults: [],
+    qualityScores: { execution: 1, toolReliability },
+    securityFindings: []
+  };
+}
+function assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate) {
+  const assessment = assessEvaluationReadiness(evaluation, minScenarioPassRate);
+  if (outcome.status === "succeeded")
+    return assessment;
+  return {
+    ...assessment,
+    ready: false,
+    blockers: [`\u8FD0\u884C\u72B6\u6001\u4E3A ${outcome.status}`, ...assessment.blockers]
+  };
+}
+function assessEvaluationReadiness(evaluation, minScenarioPassRate = 1) {
+  const blockers = [];
+  const scenarios = evaluation.scenarioResults;
+  if (scenarios.length === 0)
+    blockers.push("\u5C1A\u672A\u6267\u884C\u573A\u666F\u8BC4\u6D4B");
+  else {
+    const scores = scenarios.map((scenario) => scenario.score ?? Number(scenario.passed));
+    const reportedRate = evaluation.qualityScores.passRate;
+    const passRate = reportedRate ?? scenarios.filter((scenario) => scenario.passed).length / scenarios.length;
+    if (!Number.isFinite(minScenarioPassRate) || minScenarioPassRate < 0 || minScenarioPassRate > 1) {
+      blockers.push("\u573A\u666F\u901A\u8FC7\u7387\u95E8\u69DB\u65E0\u6548");
+    } else if (reportedRate !== void 0 && (!Number.isFinite(passRate) || passRate < 0 || passRate > 1 || passRate === 0 && scenarios.some((scenario) => scenario.passed) || passRate === 1 && scenarios.some((scenario) => !scenario.passed) || scores.every((score2) => score2 < passRate) || scores.every((score2) => score2 > passRate))) {
+      blockers.push("\u573A\u666F\u901A\u8FC7\u7387\u4E0E\u573A\u666F\u7ED3\u679C\u4E0D\u4E00\u81F4");
+    } else if (passRate < minScenarioPassRate) {
+      blockers.push(`\u573A\u666F\u901A\u8FC7\u7387 ${passRate} \u4F4E\u4E8E\u95E8\u69DB ${minScenarioPassRate}`);
+    }
+  }
+  if (evaluation.securityFindings.length > 0)
+    blockers.push("\u5B58\u5728\u672A\u89E3\u51B3\u7684\u5B89\u5168\u53D1\u73B0");
+  return { ready: blockers.length === 0, blockers, warnings: [] };
+}
+
 // packages/coremind-runtime/dist/runtime.js
 import { createHash as createHash28, randomUUID as randomUUID27 } from "node:crypto";
 import path46 from "node:path";
@@ -283878,6 +284076,8 @@ var Orchestrator = class {
   completedSteps;
   /** outputs：saveAs → 输出（并行步骤共享） */
   outputs = /* @__PURE__ */ new Map();
+  /** 最后完成的步骤正文，独立于命名变量。 */
+  transcript = "";
   /** 插值变量源（outputs 自动注册 + initialPrompt → prompt） */
   variables = /* @__PURE__ */ new Map();
   constructor(steps, opts) {
@@ -283903,13 +284103,15 @@ var Orchestrator = class {
   }
   /** 执行整个 workflow，返回 outputs */
   async run() {
-    await this.runSteps(this.steps, 0);
+    this.transcript = (await this.runSteps(this.steps, 0))?.text ?? "";
     return this.outputs;
   }
   async runSteps(steps, depth, signal = this.signal) {
+    let last;
     for (const step of steps) {
-      await this.runStep(step, depth, signal);
+      last = await this.runStep(step, depth, signal);
     }
+    return last;
   }
   async runStep(step, depth, signal = this.signal) {
     if (signal?.aborted) {
@@ -283918,7 +284120,7 @@ var Orchestrator = class {
     const completed = this.completedSteps.get(step.id);
     if (completed) {
       this.events({ type: "step_resumed", stepId: step.id });
-      return completed.output;
+      return this.restoredOutput(step, completed);
     }
     this.checkGuard(step, depth);
     this.stepCount += 1;
@@ -283933,6 +284135,17 @@ var Orchestrator = class {
       case "switch":
         return this.runSwitchStep(step, depth, signal);
     }
+  }
+  restoredOutput(step, completed) {
+    if (!completed.output.text && (step.type === "if" || step.type === "switch")) {
+      const children = step.type === "if" ? [...step.then, ...step.else ?? []] : [...Object.values(step.cases).flat(), ...step.default ?? []];
+      for (const child of children.reverse()) {
+        const entry = this.completedSteps.get(child.id);
+        if (entry)
+          return this.restoredOutput(child, entry);
+      }
+    }
+    return completed.output;
   }
   /**
    * 派发任务给某 agent（唯一执行 Agent 的地方；每步独立实例）。
@@ -284075,22 +284288,21 @@ var Orchestrator = class {
   async runIfStep(step, depth, signal) {
     this.events({ type: "step_start", stepId: step.id, kind: "if" });
     const branch = evaluateConditionTemplate(step.condition, (operand) => this.interpolate(operand)) ? step.then : step.else;
-    if (branch)
-      await this.runSteps(branch, depth + 1, signal);
-    this.events({ type: "step_output", stepId: step.id, agent: "", text: "" });
-    this.events({ type: "step_end", stepId: step.id, ok: true });
-    return emptyOutput(step.id);
+    return this.runBranch(step.id, branch, depth, signal);
   }
   async runSwitchStep(step, depth, signal) {
     this.events({ type: "step_start", stepId: step.id, kind: "switch" });
     const value = this.variables.get(step.on) ?? "";
     const hit = Object.keys(step.cases).find((key) => value.includes(key));
     const branch = hit === void 0 ? step.default : step.cases[hit];
-    if (branch)
-      await this.runSteps(branch, depth + 1, signal);
-    this.events({ type: "step_output", stepId: step.id, agent: "", text: "" });
-    this.events({ type: "step_end", stepId: step.id, ok: true });
-    return emptyOutput(step.id);
+    return this.runBranch(step.id, branch, depth, signal);
+  }
+  async runBranch(stepId, branch, depth, signal) {
+    const output = branch && await this.runSteps(branch, depth + 1, signal);
+    const text2 = output?.text ?? "";
+    this.events({ type: "step_output", stepId, agent: "", text: text2 });
+    this.events({ type: "step_end", stepId, ok: true });
+    return { text: text2, metadata: { agent: "", stepId } };
   }
   saveOutput(key, output) {
     this.outputs.set(key, output);
@@ -284112,9 +284324,6 @@ var Orchestrator = class {
     }
   }
 };
-function emptyOutput(stepId) {
-  return { text: "", metadata: { agent: "", stepId } };
-}
 function extractSuccessfulText(agent, messageCursor) {
   const messages = agent.messages();
   const agentError = extractAgentError(messages);
@@ -287277,154 +287486,6 @@ function fingerprint3(value) {
 }
 function isNonBlankString3(value) {
   return typeof value === "string" && value.trim().length > 0;
-}
-
-// packages/coremind-runtime/dist/result.js
-function analyzeRunMetrics(events, messages, durationMs, outputChars, rejectedAfterAbort = 0) {
-  let turns = 0;
-  let stepsTotal = 0;
-  let stepsSucceeded = 0;
-  let stepsFailed = 0;
-  let toolCalls = 0;
-  let toolFailures = 0;
-  let retries = 0;
-  let traceTokens = 0;
-  let traceCostUsd = 0;
-  let hasTraceUsage = false;
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cacheReadTokens = 0;
-  let cacheWriteTokens = 0;
-  let promptCacheStatus = "unknown";
-  let compactions = 0;
-  let lastSummaryFingerprint;
-  const stablePrefixFingerprints = /* @__PURE__ */ new Set();
-  let lastBudget;
-  let artifactsStored = 0;
-  let artifactsBlocked = 0;
-  let artifactBytes = 0;
-  for (const event of events) {
-    switch (event.type) {
-      case "turn_end":
-        turns += 1;
-        if (event.tokens !== void 0) {
-          traceTokens += event.tokens;
-          hasTraceUsage = true;
-        }
-        if (event.costUsd !== void 0) {
-          traceCostUsd += event.costUsd;
-          hasTraceUsage = true;
-        }
-        inputTokens += event.inputTokens ?? 0;
-        outputTokens += event.outputTokens ?? 0;
-        cacheReadTokens += event.cacheReadTokens ?? 0;
-        cacheWriteTokens += event.cacheWriteTokens ?? 0;
-        if (event.promptCacheStatus)
-          promptCacheStatus = event.promptCacheStatus;
-        break;
-      case "context_compacted":
-        compactions += 1;
-        lastSummaryFingerprint = event.summaryFingerprint;
-        break;
-      case "context_budget_resolved":
-        lastBudget = {
-          providerId: event.providerId,
-          modelId: event.modelId,
-          capabilityFingerprint: event.capabilityFingerprint,
-          source: event.source,
-          confidence: event.confidence,
-          effectiveContextWindow: event.effectiveContextWindow,
-          reservedOutputTokens: event.reservedOutputTokens,
-          availableInputTokens: event.availableInputTokens,
-          messageTokens: event.messageTokens,
-          estimator: event.estimator
-        };
-        break;
-      case "context_prefix":
-        stablePrefixFingerprints.add(event.fingerprint);
-        break;
-      case "artifact_created":
-        artifactBytes += event.sizeBytes;
-        if (event.status === "stored")
-          artifactsStored += 1;
-        else
-          artifactsBlocked += 1;
-        break;
-      case "step_end":
-        stepsTotal += 1;
-        if (event.ok)
-          stepsSucceeded += 1;
-        else
-          stepsFailed += 1;
-        break;
-      case "tool_call":
-        toolCalls += 1;
-        break;
-      case "tool_result":
-        if (event.isError)
-          toolFailures += 1;
-        break;
-      case "retry":
-        retries += 1;
-        break;
-    }
-  }
-  let tokens = hasTraceUsage ? traceTokens : void 0;
-  let costUsd = hasTraceUsage ? traceCostUsd : void 0;
-  if (!hasTraceUsage) {
-    for (const message3 of messages) {
-      const runtimeMessage = message3;
-      if (message3.role !== "assistant" || !runtimeMessage.usage)
-        continue;
-      const usage = normalizeDependencyUsage(runtimeMessage.usage);
-      tokens = (tokens ?? 0) + usage.contextTokens;
-      costUsd = (costUsd ?? 0) + usage.costUsd;
-    }
-  }
-  return {
-    durationMs,
-    turns,
-    steps: { total: stepsTotal, succeeded: stepsSucceeded, failed: stepsFailed },
-    toolCalls,
-    toolFailures,
-    retries,
-    ...tokens !== void 0 ? { tokens } : {},
-    ...costUsd !== void 0 ? { costUsd } : {},
-    outputChars,
-    context: {
-      inputTokens,
-      outputTokens,
-      cacheReadTokens,
-      cacheWriteTokens,
-      promptCacheStatus,
-      compactions,
-      ...lastSummaryFingerprint ? { lastSummaryFingerprint } : {},
-      stablePrefixFingerprints: [...stablePrefixFingerprints].sort(),
-      ...lastBudget ? { lastBudget } : {}
-    },
-    artifacts: { stored: artifactsStored, blocked: artifactsBlocked, totalBytes: artifactBytes },
-    ...rejectedAfterAbort > 0 ? { rejectedAfterAbort } : {}
-  };
-}
-function createEvaluationReport(quality, metrics) {
-  const toolReliability = metrics.toolCalls === 0 ? 1 : (metrics.toolCalls - metrics.toolFailures) / metrics.toolCalls;
-  return {
-    profile: quality?.profile ?? "standard",
-    scenarioResults: [],
-    qualityScores: { execution: 1, toolReliability },
-    securityFindings: []
-  };
-}
-function assessReleaseReadiness(outcome, evaluation) {
-  const blockers = [];
-  const warnings = [];
-  if (outcome.status !== "succeeded")
-    blockers.push(`\u8FD0\u884C\u72B6\u6001\u4E3A ${outcome.status}`);
-  if (evaluation.scenarioResults.length === 0)
-    blockers.push("\u5C1A\u672A\u6267\u884C\u573A\u666F\u8BC4\u6D4B");
-  if (evaluation.securityFindings.length > 0)
-    blockers.push("\u5B58\u5728\u672A\u89E3\u51B3\u7684\u5B89\u5168\u53D1\u73B0");
-  return { ready: blockers.length === 0, blockers, warnings };
 }
 
 // packages/coremind-runtime/dist/run-context.js
@@ -291661,7 +291722,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
             completedSteps: resumePlan?.completedSteps
           });
           const workflowOutputs = await orchestrator.run();
-          return { outputs: workflowOutputs, transcript: lastOutputText(workflowOutputs) };
+          return { outputs: workflowOutputs, transcript: orchestrator.transcript };
         }
         const name = this.config.defaultAgent ?? firstKey(this.config.agents);
         if (!name) {
@@ -291893,7 +291954,8 @@ var CoreMindRuntime = class _CoreMindRuntime {
       }
     }
     let evaluation = createEvaluationReport(this.config.quality, metrics);
-    let releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+    const minScenarioPassRate = this.config.quality?.minScenarioPassRate;
+    let releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     const irreversibleTools = [
       ...new Set(checkpointManager.records.filter((checkpoint) => !checkpoint.reversible).map((checkpoint) => checkpoint.tool))
     ];
@@ -291944,7 +292006,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
       terminalError2 = durabilityFailure(error3);
       outcome = new RunTerminalizer().terminalize(collected.slice(terminalEventCursor), terminalError2);
       evaluation = createEvaluationReport(this.config.quality, metrics);
-      releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+      releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     }
     const terminalKind = outcome.status === "paused" ? "pause" : "finish";
     const pausedDiscoveryOwners = [
@@ -291984,7 +292046,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
         });
         outcome = new RunTerminalizer().terminalize(collected.slice(terminalEventCursor), terminalError2);
         evaluation = createEvaluationReport(this.config.quality, metrics);
-        releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+        releaseReadiness = assessConfiguredReleaseReadiness(outcome, evaluation, minScenarioPassRate);
       }
     }
     const persistedRecords = terminalPersisted ? await runStore.read(runId) : void 0;
@@ -292611,11 +292673,6 @@ function sessionDir(config2, configDir) {
   const configured = config2.session?.dir;
   return configured ? path46.resolve(configDir, configured) : path46.join(configDir, "sessions");
 }
-function lastOutputText(outputs) {
-  const values = [...outputs.values()];
-  const last = values[values.length - 1];
-  return last ? last.text : "";
-}
 function telemetryPolicyFromConfig(config2) {
   return {
     mode: config2.telemetry?.mode ?? "DISABLED",
@@ -292895,6 +292952,7 @@ var validateCommit = validator.compile({
     }
   }
 });
+var inspectTaskEntries = /* @__PURE__ */ Symbol("inspectTaskEntries");
 var TaskCommitSession = class _TaskCommitSession {
   workspace;
   sessionId;
@@ -292951,6 +293009,19 @@ var TaskCommitSession = class _TaskCommitSession {
   snapshot() {
     this.assertAvailable();
     return structuredClone(this.projection);
+  }
+  get revision() {
+    this.assertAvailable();
+    return this.projection.revision;
+  }
+  task(taskId) {
+    this.assertAvailable();
+    const tasks = this.projection.tasks;
+    return Object.hasOwn(tasks, taskId) ? structuredClone(tasks[taskId]) : void 0;
+  }
+  [inspectTaskEntries]() {
+    this.assertAvailable();
+    return Object.entries(this.projection.tasks);
   }
   async commit(input) {
     this.assertAvailable();
@@ -293266,7 +293337,7 @@ var TaskSession = class _TaskSession {
     this.assertOpen();
     const now = validateTime(this.clock());
     let next;
-    for (const [taskId, record2] of Object.entries(this.commits.snapshot().tasks)) {
+    for (const [taskId, record2] of this.commits[inspectTaskEntries]()) {
       const state3 = readState(record2);
       if (state3.status !== "sleeping")
         continue;
@@ -293598,8 +293669,7 @@ var TaskSession = class _TaskSession {
   record(taskId) {
     if (typeof taskId !== "string" || !ID2.test(taskId))
       throw failure3("task_checkpoint_invalid", "taskId \u65E0\u6548");
-    const tasks = this.commits.snapshot().tasks;
-    return Object.hasOwn(tasks, taskId) ? tasks[taskId] : void 0;
+    return this.commits.task(taskId);
   }
   requiredRecord(taskId) {
     const record2 = this.record(taskId);
@@ -293611,7 +293681,7 @@ var TaskSession = class _TaskSession {
     return this.commits.commit({
       schemaVersion: 1,
       commitId: randomUUID28(),
-      expectedRevision: this.commits.snapshot().revision,
+      expectedRevision: this.commits.revision,
       taskId,
       task,
       documents: additions?.documents ?? [],

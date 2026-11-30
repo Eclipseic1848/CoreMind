@@ -3,6 +3,8 @@ import { createReadStream } from "node:fs";
 import { lstat, readFile, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import { createUnifiedDiff, GitAdapter, ProcessRunner } from "coremind-tools";
+import { readGitHead } from "coremind-tools/internal";
+import { CoreMindError } from "./errors.js";
 import type { RunStatus } from "./result.js";
 import type { RunResult } from "./runtime.js";
 
@@ -100,6 +102,7 @@ export interface EvaluationGraderResult {
 
 export interface EvaluationBaseline {
   gitError?: string;
+  head?: string | null;
   dirtyFiles: Map<string, { status: string; fingerprint: string; text?: string | null }>;
   watchedFiles: Map<string, string>;
 }
@@ -131,7 +134,9 @@ export async function captureEvaluationBaseline(
   const baseline: EvaluationBaseline = { dirtyFiles: new Map(), watchedFiles: new Map() };
   if (graders.some((grader) => grader.type === "diff")) {
     try {
-      const entries = await new GitAdapter({ cwd }).statusEntries();
+      const adapter = new GitAdapter({ cwd });
+      baseline.head = await readGitHead(cwd);
+      const entries = await adapter.statusEntries();
       const compareDirtyText = graders.some(
         (grader) =>
           grader.type === "diff" &&
@@ -162,17 +167,23 @@ export async function captureEvaluationBaseline(
   return baseline;
 }
 
+export function checkEvaluationCancellation(signal?: AbortSignal): void {
+  if (signal?.aborted) throw new CoreMindError("aborted", "评测已取消");
+}
+
 export async function evaluateGraders(
   graders: EvaluationGrader[],
   result: RunResult,
   cwd: string,
   baseline: EvaluationBaseline,
+  signal?: AbortSignal,
 ): Promise<EvaluationGraderResult[]> {
   const results: EvaluationGraderResult[] = [];
   for (const [index, grader] of graders.entries()) {
+    checkEvaluationCancellation(signal);
     const id = grader.id ?? `${grader.type}-${index + 1}`;
     try {
-      const verdict = await evaluateGrader(grader, result, cwd, baseline);
+      const verdict = await evaluateGrader(grader, result, cwd, baseline, signal);
       results.push({ id, type: grader.type, ...verdict });
     } catch (error) {
       results.push({
@@ -183,6 +194,7 @@ export async function evaluateGraders(
       });
     }
   }
+  checkEvaluationCancellation(signal);
   return results;
 }
 
@@ -191,6 +203,7 @@ async function evaluateGrader(
   result: RunResult,
   cwd: string,
   baseline: EvaluationBaseline,
+  signal?: AbortSignal,
 ): Promise<Omit<EvaluationGraderResult, "id" | "type">> {
   switch (grader.type) {
     case "outcome":
@@ -213,7 +226,7 @@ async function evaluateGrader(
     case "trajectory":
       return evaluateTrajectory(grader, result);
     case "command":
-      return evaluateCommand(grader, cwd);
+      return evaluateCommand(grader, cwd, signal);
     case "file":
       return evaluateFile(grader, cwd, baseline);
     case "diff":
@@ -282,6 +295,7 @@ function evaluateTrajectory(
 async function evaluateCommand(
   grader: CommandGrader,
   cwd: string,
+  signal?: AbortSignal,
 ): Promise<Omit<EvaluationGraderResult, "id" | "type">> {
   const commandCwd =
     grader.cwd === undefined ? path.resolve(cwd) : await safeWorkspacePath(cwd, grader.cwd);
@@ -289,6 +303,7 @@ async function evaluateCommand(
     command: grader.command,
     args: grader.args,
     cwd: commandCwd,
+    signal,
     timeoutMs: grader.timeoutMs ?? 30_000,
     maxOutputBytes: 2 * 1024 * 1024,
   });
@@ -360,6 +375,14 @@ async function evaluateDiff(
     return { passed: false, reason: `无法建立 Git 基线：${baseline.gitError}` };
   const adapter = new GitAdapter({ cwd });
   const afterEntries = await adapter.statusEntries();
+  const finalHead = await readGitHead(cwd);
+  if (baseline.head !== undefined && finalHead !== baseline.head) {
+    return {
+      passed: false,
+      reason: "评测期间 Git HEAD 已变更，diff 判分仅支持同一提交上的工作区变更",
+      evidence: { baselineHead: baseline.head, finalHead },
+    };
+  }
   const after = new Map(
     afterEntries.map((entry) => [normalizeGitPath(entry.path), `${entry.index}${entry.worktree}`]),
   );

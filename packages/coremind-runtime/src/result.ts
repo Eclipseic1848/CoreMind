@@ -94,9 +94,8 @@ export function analyzeRunMetrics(
   let toolCalls = 0;
   let toolFailures = 0;
   let retries = 0;
-  let traceTokens = 0;
-  let traceCostUsd = 0;
-  let hasTraceUsage = false;
+  let traceTokens: number | undefined;
+  let traceCostUsd: number | undefined;
   let inputTokens = 0;
   let outputTokens = 0;
   let cacheReadTokens = 0;
@@ -115,12 +114,10 @@ export function analyzeRunMetrics(
       case "turn_end":
         turns += 1;
         if (event.tokens !== undefined) {
-          traceTokens += event.tokens;
-          hasTraceUsage = true;
+          traceTokens = (traceTokens ?? 0) + event.tokens;
         }
         if (event.costUsd !== undefined) {
-          traceCostUsd += event.costUsd;
-          hasTraceUsage = true;
+          traceCostUsd = (traceCostUsd ?? 0) + event.costUsd;
         }
         inputTokens += event.inputTokens ?? 0;
         outputTokens += event.outputTokens ?? 0;
@@ -171,17 +168,22 @@ export function analyzeRunMetrics(
     }
   }
 
-  let tokens: number | undefined = hasTraceUsage ? traceTokens : undefined;
-  let costUsd: number | undefined = hasTraceUsage ? traceCostUsd : undefined;
-  if (!hasTraceUsage) {
+  let tokens = traceTokens;
+  let costUsd = traceCostUsd;
+  if (traceTokens === undefined || traceCostUsd === undefined) {
     for (const message of messages) {
-      const runtimeMessage = message as typeof message & { usage?: unknown };
-      if (message.role !== "assistant" || !runtimeMessage.usage) continue;
-      const usage = normalizeDependencyUsage(
-        runtimeMessage.usage as Parameters<typeof normalizeDependencyUsage>[0],
-      );
-      tokens = (tokens ?? 0) + usage.contextTokens;
-      costUsd = (costUsd ?? 0) + usage.costUsd;
+      const { usage } = message as typeof message & {
+        usage?: Parameters<typeof normalizeDependencyUsage>[0];
+      };
+      if (message.role !== "assistant" || !usage) continue;
+      if (traceTokens === undefined) {
+        const { contextTokens } = normalizeDependencyUsage(usage);
+        const observed = Number.isFinite(contextTokens) ? contextTokens : usage.totalTokens;
+        if (Number.isFinite(observed)) tokens = (tokens ?? 0) + observed;
+      }
+      if (traceCostUsd === undefined && Number.isFinite(usage.cost?.total)) {
+        costUsd = (costUsd ?? 0) + usage.cost.total;
+      }
     }
   }
 
@@ -229,12 +231,59 @@ export function assessReleaseReadiness(
   outcome: RunOutcome,
   evaluation: EvaluationReport,
 ): ReleaseReadiness {
+  return assessConfiguredReleaseReadiness(outcome, evaluation);
+}
+
+export function assessConfiguredReleaseReadiness(
+  outcome: RunOutcome,
+  evaluation: EvaluationReport,
+  minScenarioPassRate?: number,
+): ReleaseReadiness {
+  const assessment = assessEvaluationReadiness(evaluation, minScenarioPassRate);
+  if (outcome.status === "succeeded") return assessment;
+  return {
+    ...assessment,
+    ready: false,
+    blockers: [`运行状态为 ${outcome.status}`, ...assessment.blockers],
+  };
+}
+
+export function assessEvaluationReadiness(
+  evaluation: EvaluationReport,
+  minScenarioPassRate = 1,
+): ReleaseReadiness {
   const blockers: string[] = [];
-  const warnings: string[] = [];
-  if (outcome.status !== "succeeded") blockers.push(`运行状态为 ${outcome.status}`);
-  if (evaluation.scenarioResults.length === 0) blockers.push("尚未执行场景评测");
+  const scenarios = evaluation.scenarioResults;
+  if (scenarios.length === 0) blockers.push("尚未执行场景评测");
+  else {
+    // 套件按实际尝试次数加权；仅包含场景判定的旧报告按每个场景一次计。
+    const scores = scenarios.map((scenario) => scenario.score ?? Number(scenario.passed));
+    const reportedRate = evaluation.qualityScores.passRate;
+    const passRate =
+      reportedRate ?? scenarios.filter((scenario) => scenario.passed).length / scenarios.length;
+    if (
+      !Number.isFinite(minScenarioPassRate) ||
+      minScenarioPassRate < 0 ||
+      minScenarioPassRate > 1
+    ) {
+      blockers.push("场景通过率门槛无效");
+    } else if (
+      reportedRate !== undefined &&
+      (!Number.isFinite(passRate) ||
+        passRate < 0 ||
+        passRate > 1 ||
+        (passRate === 0 && scenarios.some((scenario) => scenario.passed)) ||
+        (passRate === 1 && scenarios.some((scenario) => !scenario.passed)) ||
+        scores.every((score) => score < passRate) ||
+        scores.every((score) => score > passRate))
+    ) {
+      blockers.push("场景通过率与场景结果不一致");
+    } else if (passRate < minScenarioPassRate) {
+      blockers.push(`场景通过率 ${passRate} 低于门槛 ${minScenarioPassRate}`);
+    }
+  }
   if (evaluation.securityFindings.length > 0) blockers.push("存在未解决的安全发现");
-  return { ready: blockers.length === 0, blockers, warnings };
+  return { ready: blockers.length === 0, blockers, warnings: [] };
 }
 
 export function formatMetrics(metrics: RunMetrics): string {

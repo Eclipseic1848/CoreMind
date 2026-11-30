@@ -96,6 +96,39 @@ function chatSession() {
   } as unknown as ChatSession;
 }
 
+it.each([false, true])("终端 Ctrl+C 仅中止一次活动聊天（登录配置 %s）", async (withLogin) => {
+  const input = Object.assign(new PassThrough(), { isTTY: true });
+  const output = Object.assign(new PassThrough(), { isTTY: true });
+  output.resume();
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const session = { chat: vi.fn(() => pending), abort: vi.fn(finish) } as unknown as ChatSession;
+  const listeners = process.listenerCount("SIGINT");
+  const running = runReadlineChat(
+    session,
+    new ApprovalQueue(false),
+    { input, output },
+    withLogin ? authentication().binding : undefined,
+  );
+  try {
+    input.write("开始\r");
+    await vi.waitFor(() => expect(session.chat).toHaveBeenCalledOnce());
+    input.write("\x03");
+    expect(session.abort).toHaveBeenCalledOnce();
+    process.emit("SIGINT");
+    await running;
+    expect(session.abort).toHaveBeenCalledOnce();
+    expect(process.listenerCount("SIGINT")).toBe(listeners);
+  } finally {
+    finish();
+    input.end();
+    await running;
+    output.destroy();
+  }
+});
+
 it.each(["cancel", "eof", "sigint", "/exit", "!exit"] as const)(
   "readline 登录等待时可 %s，命令与授权 URL 不进入模型",
   async (stop) => {

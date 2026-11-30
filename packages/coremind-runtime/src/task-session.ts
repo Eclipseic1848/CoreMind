@@ -25,6 +25,7 @@ import {
   taskCallGroupsSchema,
 } from "./task-calls.js";
 import {
+  inspectTaskEntries,
   type TaskCheckpoint,
   TaskCommitSession,
   type TaskConversationEntry,
@@ -285,7 +286,7 @@ export class TaskSession {
     this.assertOpen();
     const now = validateTime(this.clock());
     let next: TaskWakeDeadline | undefined;
-    for (const [taskId, record] of Object.entries(this.commits.snapshot().tasks)) {
+    for (const [taskId, record] of this.commits[inspectTaskEntries]()) {
       const state = readState(record);
       if (state.status !== "sleeping") continue;
       const sleep = state.sleep!;
@@ -700,8 +701,7 @@ export class TaskSession {
   private record(taskId: string): TaskCheckpoint | undefined {
     if (typeof taskId !== "string" || !ID.test(taskId))
       throw failure("task_checkpoint_invalid", "taskId 无效");
-    const tasks = this.commits.snapshot().tasks;
-    return Object.hasOwn(tasks, taskId) ? tasks[taskId] : undefined;
+    return this.commits.task(taskId);
   }
 
   private requiredRecord(taskId: string): TaskCheckpoint {
@@ -718,7 +718,7 @@ export class TaskSession {
     return this.commits.commit({
       schemaVersion: 1,
       commitId: randomUUID(),
-      expectedRevision: this.commits.snapshot().revision,
+      expectedRevision: this.commits.revision,
       taskId,
       task,
       documents: additions?.documents ?? [],

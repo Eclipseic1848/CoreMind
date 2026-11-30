@@ -196,31 +196,56 @@ export function createActualFaultInjector(scenario, workspaceRoot, tracker) {
 }
 
 export async function runEntryProjectionParityProbe(repositoryRoot, tracker) {
-  const npmCli = process.env.npm_execpath;
-  const command = npmCli ? process.execPath : process.platform === "win32" ? "npm.cmd" : "npm";
-  const args = npmCli
-    ? [npmCli, "test", "--", "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx"]
-    : ["test", "--", "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx"];
+  const source = "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx";
   const result = await trackProcess(
     tracker,
     new ProcessRunner().run({
-      command,
-      args,
+      command: process.execPath,
+      args: [
+        path.join(repositoryRoot, "node_modules/vitest/vitest.mjs"),
+        "run",
+        "--project=coremind-cli",
+        source,
+        "--testNamePattern=B-10 (success|tool_error)：",
+        "--reporter=json",
+      ],
       cwd: repositoryRoot,
-      env: { ...process.env, COREMIND_FAULT_MATRIX_ENTRY_PROBE: "1" },
       timeoutMs: ENTRY_PROJECTION_PROBE_TIMEOUT_MS,
       maxOutputBytes: 2 * 1024 * 1024,
     }),
   );
   if (result.exitCode !== 0) {
-    throw new Error(`四入口 Projection probe 失败：${result.stderr.slice(-500)}`);
+    throw new Error(
+      `四入口 Projection probe 失败：${(result.stderr || result.stdout).slice(-1200)}`,
+    );
   }
+  const fixtures = verifiedProjectionFixtures(JSON.parse(result.stdout));
   return {
     status: "passed",
     entries: ["cli", "tui", "typescript", "python"],
-    fixtures: ["success", "tool_error"],
-    source: "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx",
+    fixtures,
+    testsPassed: fixtures.length,
+    durationMs: result.durationMs,
+    source,
   };
+}
+
+export function verifiedProjectionFixtures(report) {
+  const executed = report.testResults.flatMap((suite) =>
+    suite.assertionResults.filter((entry) => entry.status === "passed"),
+  );
+  const fixtures = executed
+    .map((entry) => /^B-10 (success|tool_error)：/u.exec(entry.title)?.[1])
+    .sort();
+  if (
+    !report.success ||
+    fixtures.length !== 2 ||
+    fixtures[0] !== "success" ||
+    fixtures[1] !== "tool_error"
+  ) {
+    throw new Error("四入口 Projection probe 必须分别通过 success 和 tool_error");
+  }
+  return fixtures;
 }
 
 export async function runOwnedCrashProbe(scenario, workspaceRoot, tracker) {

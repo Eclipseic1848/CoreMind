@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import hashlib
 import inspect
 import json
@@ -633,7 +634,7 @@ class CoreMindClient:
                 spec = {
                     "name": tool_name,
                     "description": description or inspect.getdoc(function) or tool_name,
-                    "parameters": dict(parameters) if parameters else _schema_from_callable(function),
+                    "parameters": _schema_from_callable(function, parameters),
                     "effect": _normalize_tool_effect(effect),
                 }
                 self._tools[tool_name] = (function, spec)
@@ -2394,10 +2395,33 @@ def _validate_v2_initialize_result(value: Mapping[str, Any]) -> None:
         )
 
 
-def _schema_from_callable(function: Callable[..., Any]) -> dict[str, Any]:
+def _schema_from_callable(function: Callable[..., Any], parameters: Mapping[str, Any] | None) -> dict[str, Any]:
     # Python 3.14 的原生延迟注解不能因返回类型未定义而阻断参数推导。
     options = {"annotation_format": inspect.Format.FORWARDREF} if hasattr(inspect, "Format") else {}
-    signature = inspect.signature(function, **options)
+    target = inspect.unwrap(function)
+    supplied = 0
+    if parameters and isinstance(target, functools.partial):
+        if hasattr(functools, "Placeholder") and any(arg is functools.Placeholder for arg in target.args):
+            raise CoreMindError("Python 工具不支持仅限位置参数占位符")
+        supplied = len(target.args)
+        target = inspect.unwrap(target.func)
+    if parameters and not inspect.isroutine(target) and not inspect.isclass(target):
+        target = target.__call__
+    if parameters and (inspect.isfunction(target) or inspect.ismethod(target)):
+        # 显式 Schema 只需确认能按名称调用，读取代码对象不会执行延迟注解。
+        code = target.__code__
+        bound = supplied + int(inspect.ismethod(function) or inspect.ismethod(target))
+        positional = code.co_varnames[bound:code.co_posonlyargcount]
+    else:
+        try:
+            signature = inspect.signature(function, **options)
+        except (TypeError, ValueError) as error:
+            raise CoreMindError("无法检查 Python 工具签名；请包装为可按名称传参的函数") from error
+        positional = [name for name, param in signature.parameters.items() if param.kind == param.POSITIONAL_ONLY]
+    if positional:
+        raise CoreMindError(f"Python 工具不支持仅限位置参数 {positional[0]}；参数须可按名称传入")
+    if parameters:
+        return dict(parameters)
 
     def parameter_annotations():
         pass

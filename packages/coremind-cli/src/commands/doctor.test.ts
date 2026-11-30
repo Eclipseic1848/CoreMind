@@ -7,6 +7,25 @@ import { describe, expect, it, vi } from "vitest";
 import { checkApiKeyEnvironment, cmdDoctor, resolveConfiguredApiKeyEnv } from "./doctor.js";
 
 describe("doctor Provider 凭据检查", () => {
+  it.each([
+    ["22.18.9", 1],
+    ["22.19.0", 0],
+    ["23.0.0", 0],
+  ] as const)("环境自检按最低 Node 版本检查 %s", async (version, expectedCode) => {
+    const descriptor = Object.getOwnPropertyDescriptor(process.versions, "node")!;
+    const output = vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    try {
+      Object.defineProperty(process.versions, "node", { ...descriptor, value: version });
+      expect(await cmdDoctor({ flags: new Map(), positionals: [] }, [])).toBe(expectedCode);
+      expect(output.mock.calls.flat().join("\n")).toContain(`v${version}（要求 >=22.19.0）`);
+    } finally {
+      Object.defineProperty(process.versions, "node", descriptor);
+      vi.unstubAllEnvs();
+      output.mockRestore();
+    }
+  });
+
   it("优先使用配置声明的 apiKeyEnv", () => {
     expect(
       resolveConfiguredApiKeyEnv({

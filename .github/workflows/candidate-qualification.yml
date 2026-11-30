@@ -89,10 +89,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: 固定 npm 版本
+        run: npm install --global npm@11.5.1
+
       - name: 安装依赖
-        run: |
-          npm install --global npm@11.5.1
-          npm ci
+        run: npm ci
 
       - name: 安装 Linux sandbox 依赖
         if: runner.os == 'Linux'
