@@ -4,7 +4,7 @@
 
 **把智能体工程经验变成新手也能执行、团队也能复用的标准。**
 
-[![阶段](https://img.shields.io/badge/status-line%202.2.0-f59e0b)](docs/roadmap.zh-CN.md)
+[![阶段](https://img.shields.io/badge/status-line%202.3.0-f59e0b)](docs/roadmap.zh-CN.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.19-339933?logo=nodedotjs&logoColor=white)](package.json)
 [![平台](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2563eb)](SECURITY.md)
 [![文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%7C%20English-7c3aed)](docs/index.md)
@@ -20,23 +20,23 @@ CoreMind 是面向业务项目的智能体框架。你可以先用一个模型�
 
 ## 快速开始
 
-在 Windows 或 Linux 上安装 Node.js 22.19 或更高版本。下面用公开 CLI 创建一个只有 `coremind.yaml` 的项目：
+在 Windows 或 Linux 上安装 Node.js 22.19 或更高版本。以下命令使用固定版本的 CLI 创建一个只有 `coremind.yaml` 的项目。制品可用性见[发布页](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0)。
 
 ```sh
-npx --yes coremind-cli@2.2.0 create my-agent --runtime-only --provider deepseek --model deepseek-flash
+npx --yes coremind-cli@2.3.0 create my-agent --runtime-only --provider deepseek --model deepseek-flash
 cd my-agent
 ```
 
 在当前终端设置环境变量 `DEEPSEEK_API_KEY`，然后运行下面的命令。它会向 DeepSeek Flash 发送一条提示。想先离线试用，可运行使用本地模拟服务的[五个示例](examples/golden/README.zh-CN.md)。
 
 ```sh
-npx --yes coremind-cli@2.2.0 run coremind.yaml --prompt "请只回答 OK"
+npx --yes coremind-cli@2.3.0 run coremind.yaml --prompt "请只回答 OK"
 ```
 
 | 在已有应用中使用 | 安装与示例 |
 | --- | --- |
-| TypeScript | `npm install --save-exact coremind-ai@2.2.0`，从 [TypeScript 最小示例](examples/modules/configure-coremind/runtime-only.mts)调用 Runtime。 |
-| Python 3.10 及以上 | `python -m pip install coremind-ai==2.2.0`，用 [Python 最小示例](examples/modules/configure-coremind/runtime_only.py)运行同步或异步调用。安装包自带 Worker，运行时仍需 Node.js。 |
+| TypeScript | `npm install --save-exact coremind-ai@2.3.0`，从 [TypeScript 最小示例](examples/modules/configure-coremind/runtime-only.mts)调用 Runtime。 |
+| Python 3.10 及以上 | `python -m pip install coremind-ai==2.3.0`，用 [Python 最小示例](examples/modules/configure-coremind/runtime_only.py)运行同步或异步调用。安装包自带 Worker，运行时仍需 Node.js。 |
 
 ## 选择需要的能力
 
@@ -48,15 +48,15 @@ npx --yes coremind-cli@2.2.0 run coremind.yaml --prompt "请只回答 OK"
 | 根据业务对象、关系与约束执行动作 | [本体服务](examples/modules/manage-ontology/README.zh-CN.md)支持对象映射、约束校验、动作回执及对账。 |
 | 编排多步任务、排查运行结果 | [工作流](docs/modules/design-workflows/GUIDE.zh-CN.md)组合顺序、并行、条件或验证修复步骤。[持久任务](docs/guides/durable-tasks.zh-CN.md)保存进度，[Trace](docs/modules/inspect-agent-traces/GUIDE.zh-CN.md)记录执行过程。 |
 
-知识、记忆和本体由独立的 MCP 服务提供，可分别安装、部署和升级。2.2.0 配套的三个 PyPI 包均为 0.1.1。[按需加载指南](docs/guide/06-capability-construction.md) · [独立部署与恢复](examples/optional-components/README.zh-CN.md)
+知识、记忆和本体由独立的 MCP 服务提供，可分别安装、部署和升级。2.3.0 配套的三个 PyPI 包均为 0.1.2。[按需加载指南](docs/guide/06-capability-construction.md) · [独立部署与恢复](examples/optional-components/README.zh-CN.md)
 
-## 当前稳定版 2.2.0
+## CoreMind 2.3.0
 
-本版修复工作流多行条件与空字符串分支，改进持久任务错误提示、Python Worker 关闭与审批处理，以及知识、记忆、本体服务的长任务处理。[发布说明与制品](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [2.1 升级与回退](docs/migrations/2.1-to-2.2.zh-CN.md) · [变更历史](CHANGELOG.md)
+工作流可跨步骤引用多语言输出名。持久任务对无效阶段结果返回稳定错误码。CLI 统一终端退出行为，Python 聊天默认使用项目配置的 Agent，并允许调用方显式指定。
 
-- **公开安装**　CLI、TypeScript 与 Python SDK 为 2.2.0。发布流程已从 GitHub、npm 和 PyPI 下载并验证制品。[npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.2.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.2.0/) · [公开回装记录](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
-- **模型验证**　`deepseek-flash` 在本版通过 12 项真实 API 检查。其他模型的接入和认证状态可在供应商矩阵中按版本查询。[认证结果](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096) · [供应商矩阵](docs/providers/README.zh-CN.md)
-- **业务评测**　查看固定样例、独立判定方法，以及公开模型在哪些任务上仍然失败。[泛化评测报告](examples/modules/evaluate-agents/GENERALIZATION.zh-CN.md) · [已知限制](docs/release/KNOWN-LIMITATIONS.zh-CN.md)
+- **安装制品**　公开状态和 SHA-256 以发布页为准。[GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.3.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.3.0/)
+- **升级**　迁移指南说明 Python 默认 Agent、工作流校验和独立服务的升级与回退。[升级与回退](docs/migrations/2.2-to-2.3.zh-CN.md) · [变更历史](CHANGELOG.md)
+- **评测证据**　评测分别记录确定性回归和官方模型实测。认证按具体 Runtime 版本与模型查阅。[评测结果与限制](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md) · [供应商矩阵](docs/providers/README.zh-CN.md)
 
 ## 文档与社区
 

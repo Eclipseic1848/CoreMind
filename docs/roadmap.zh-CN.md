@@ -4,15 +4,15 @@ CoreMind 面向没有智能体开发经验的新手和普通工程师，通过�
 
 本路线图用于说明公开版本的能力边界和建设方向，不包含内部排期、验收记录或维护者工作笔记。具体优先级会根据真实用户反馈和社区贡献调整。
 
-## 公开稳定版 `2.2.0`
+## CoreMind `2.3.0`
 
-[本版工程修复与评测](./release/notes/v2.2.0.md)
+[本版工程修复与评测](./release/notes/v2.3.0.md)
 
-在自己的项目中先运行最小 Runtime，再按需接入知识、Hindsight 记忆、Skill、工具和本体。CLI 与 SDK 可固定安装 `2.2.0`。三个可选服务可分别安装 `0.1.1`。[GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.2.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.2.0/) · [从 2.1 升级与回退](migrations/2.1-to-2.2.zh-CN.md) · [严格资格](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096) · [公开回装](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
+在自己的项目中先运行最小 Runtime，再按需接入知识、Hindsight 记忆、Skill、工具和本体。CLI 与 SDK 可固定安装 `2.3.0`。三个可选服务可分别安装 `0.1.2`。[GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.3.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.3.0/) · [从 2.2 升级与回退](migrations/2.2-to-2.3.zh-CN.md)
 
 - CLI/TUI、TypeScript SDK、Python SDK 和完整源码三种使用路径。
 - 单智能体、多智能体、Workflow 和有预算约束的 Loop。
-- Config v2 兼容与显式 Config v3、43 个可配置 Provider 入口（含兼容别名）及自定义兼容端点。
+- Config v2 兼容与显式 Config v3、44 个可配置 Provider 入口（含兼容别名）及自定义兼容端点。
 - `ask`、`assisted`、`full` 三档权限，以及路径策略、审批、审计、checkpoint、diff 和恢复。
 - 明确的运行结果、预算、Trace、Session、Context 保护、测试、评测和发布门禁。
 - 9 个项目模板、5 个离线黄金示例、2 个编码智能体真实缺陷仓库和 25 个能力模块。
@@ -22,7 +22,11 @@ CoreMind 面向没有智能体开发经验的新手和普通工程师，通过�
 
 ### 按需接入五项能力
 
-知识、Hindsight 记忆和本体各自安装、部署和更新。Skill 可按审核过的提交固定版本，业务工具可单独注册和更换。[知识](https://pypi.org/project/coremind-knowledge-mcp/0.1.1/) · [Hindsight 记忆](https://pypi.org/project/coremind-memory-mcp/0.1.1/) · [本体](https://pypi.org/project/coremind-ontology-mcp/0.1.1/) · [建设与验收](guide/06-capability-construction.md)
+知识、Hindsight 记忆和本体各自安装、部署和更新。Skill 可按审核过的提交固定版本，业务工具可单独注册和更换。[知识](https://pypi.org/project/coremind-knowledge-mcp/0.1.2/) · [Hindsight 记忆](https://pypi.org/project/coremind-memory-mcp/0.1.2/) · [本体](https://pypi.org/project/coremind-ontology-mcp/0.1.2/) · [建设与验收](guide/06-capability-construction.md)
+
+## 2.2.0
+
+[2.2.0 正式发布](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [公开回装记录](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764)
 
 ## `2.1.0` 已交付
 

@@ -7,7 +7,7 @@ The host selects the scope of material a reader may access and starts the knowle
 Use a dedicated Python 3.12 environment and a BGE-M3 model directory. Place the [knowledge-only example](../../../components/knowledge/README.md) manifest, its adjacent `sources/` and `query.py` in the empty business directory or provide your own documents. Set the full `COREMIND_KNOWLEDGE_AUTHORIZATION` value. Install from PyPI and start the service in the project directory with `MODEL_DIR` pointing to the verified model.
 
 ```sh
-python -m pip install coremind-knowledge-mcp==0.1.1
+python -m pip install coremind-knowledge-mcp==0.1.2
 coremind-knowledge-mcp --version
 coremind-knowledge-mcp --manifest ./manifest.json --model-dir "$MODEL_DIR" --state ./state/catalog.json --scope records
 ```

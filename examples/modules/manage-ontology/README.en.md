@@ -1,6 +1,6 @@
 # Optional ontology example
 
-An empty business project can install just `coremind-ontology-mcp` 0.1.1 and make an MCP query. The historical 0.1.0 acceptance and the source-based four-entry example run independently. The document assistant is a separate composition example. [Integration guide](../../../docs/modules/manage-ontology/GUIDE.en.md)
+An empty business project can install just `coremind-ontology-mcp` 0.1.2 and make an MCP query. The historical 0.1.0 acceptance and the source-based four-entry example run independently. The document assistant is a separate composition example. [Integration guide](../../../docs/modules/manage-ontology/GUIDE.en.md)
 
 The document assistant uses [`document-review`](models/document-review/actions.json) to describe records, validate reviewer relationships, and check whether a record may be published. The same adapter loads [`equipment-maintenance`](models/equipment-maintenance/actions.json) to describe equipment, station relationships, and service restoration.
 
