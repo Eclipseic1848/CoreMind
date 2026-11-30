@@ -4,6 +4,13 @@
 
 [English](CHANGELOG.en.md)
 
+## [2.4.0](https://github.com/Eclipseic1848/CoreMind/compare/v2.2.0...v2.4.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* 修复任务与评测边界并刷新社区说明 ([ade4dfc](https://github.com/Eclipseic1848/CoreMind/commit/ade4dfc46973bdf5af7c24645312a0cfeeaef6a5)), closes [#503](https://github.com/Eclipseic1848/CoreMind/issues/503) [#504](https://github.com/Eclipseic1848/CoreMind/issues/504) [#505](https://github.com/Eclipseic1848/CoreMind/issues/505) [#506](https://github.com/Eclipseic1848/CoreMind/issues/506) [#507](https://github.com/Eclipseic1848/CoreMind/issues/507) [#508](https://github.com/Eclipseic1848/CoreMind/issues/508) [#509](https://github.com/Eclipseic1848/CoreMind/issues/509) [#510](https://github.com/Eclipseic1848/CoreMind/issues/510) [#511](https://github.com/Eclipseic1848/CoreMind/issues/511)
+
 ## 2.3.0
 
 [2.2 到 2.3 迁移](docs/migrations/2.2-to-2.3.zh-CN.md) · [发布说明](docs/release/notes/v2.3.0.md) · [任务评测报告](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md)
