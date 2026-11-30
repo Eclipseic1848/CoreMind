@@ -1,8 +1,10 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { FileRunStore, ProjectionEngine } from "coremind-runtime";
 import { startLocalPython } from "../manage-ontology/ontology-fixture.mjs";
 
 const execute = promisify(execFile);
@@ -16,8 +18,7 @@ function increment(counts, key) {
 }
 
 // 本地日志只读。统计首尾与耗时，不将用户文本、工具输出或外部凭据写入报告。
-async function inventoryLogs() {
-  const directory = path.join(root, ".coremind/runs");
+export async function inventoryLogs(directory = path.join(root, ".coremind/runs")) {
   let names;
   try {
     names = (await readdir(directory)).filter((name) => name.endsWith(".jsonl")).sort();
@@ -32,35 +33,70 @@ async function inventoryLogs() {
   const startFieldCounts = { hasInitialPrompt: 0, hasInlineConfig: 0, hasConfigFingerprint: 0 };
   const durations = [];
   let unreadableFiles = 0;
-  for (const name of names) {
-    let rows;
-    try {
-      const contents = await readFile(path.join(directory, name), "utf8");
-      rows = contents
-        .split(/\r?\n/u)
-        .filter((line) => line.trim())
-        .map(JSON.parse);
-    } catch {
-      unreadableFiles++;
-      continue;
+  let syntaxErrorFiles = 0;
+  let invalidFiles = 0;
+  let terminalFiles = 0;
+  // 存储读取会创建写入锁。只在临时副本中校验，原目录与损坏尾行都保留。
+  const snapshot = await mkdtemp(path.join(tmpdir(), "coremind-log-inventory-"));
+  const store = new FileRunStore(snapshot, { repairTornTail: false });
+  try {
+    for (const name of names) {
+      let contents;
+      try {
+        contents = await readFile(path.join(directory, name), "utf8");
+      } catch {
+        unreadableFiles++;
+        continue;
+      }
+      try {
+        for (const line of contents.split("\n")) {
+          if (line.trim()) JSON.parse(line);
+        }
+      } catch {
+        unreadableFiles++;
+        syntaxErrorFiles++;
+        continue;
+      }
+      let rows;
+      let projection;
+      try {
+        const runId = path.basename(name, ".jsonl");
+        const file = store.pathFor(runId);
+        await writeFile(file, contents, "utf8");
+        try {
+          rows = await store.read(runId);
+          projection = ProjectionEngine.project(rows);
+        } finally {
+          await rm(file, { force: true });
+        }
+      } catch (error) {
+        if (!["run_state_corrupt", "unknown_run", "invalid_run_id"].includes(error.code))
+          throw error;
+        invalidFiles++;
+        continue;
+      }
+      for (const { kind } of rows) increment(facts, kind);
+      const start = rows.find((row) => row.kind === "start");
+      const outcome = projection.status === "finished" ? projection.outcome : undefined;
+      const status = outcome?.status ?? "no-finish";
+      const payload = start?.payload ?? {};
+      const config = typeof payload.configName === "string" ? payload.configName : "no-start";
+      increment(statusCounts, status);
+      increment(configNames, config);
+      configStatus[config] ??= Object.create(null);
+      increment(configStatus[config], status);
+      startFieldCounts.hasInitialPrompt += Number(Object.hasOwn(payload, "initialPrompt"));
+      startFieldCounts.hasInlineConfig += Number(Object.hasOwn(payload, "config"));
+      startFieldCounts.hasConfigFingerprint += Number(Object.hasOwn(payload, "configFingerprint"));
+      if (outcome) {
+        terminalFiles++;
+        const finish = rows.findLast((row) => row.kind === "finish");
+        const elapsed = Date.parse(finish.timestamp) - Date.parse(start?.timestamp);
+        if (Number.isFinite(elapsed)) durations.push(elapsed);
+      }
     }
-    for (const { kind } of rows) increment(facts, kind);
-    const start = rows.find((row) => row.kind === "start");
-    const finish = rows.findLast((row) => row.kind === "finish");
-    const status = finish?.payload?.outcome?.status ?? "no-finish";
-    const config = start?.payload?.configName ?? "no-start";
-    increment(statusCounts, status);
-    increment(configNames, config);
-    configStatus[config] ??= Object.create(null);
-    increment(configStatus[config], status);
-    const payload = start?.payload ?? {};
-    startFieldCounts.hasInitialPrompt += Number(Object.hasOwn(payload, "initialPrompt"));
-    startFieldCounts.hasInlineConfig += Number(Object.hasOwn(payload, "config"));
-    startFieldCounts.hasConfigFingerprint += Number(Object.hasOwn(payload, "configFingerprint"));
-    if (start && finish) {
-      const elapsed = Date.parse(finish.timestamp) - Date.parse(start.timestamp);
-      if (Number.isFinite(elapsed)) durations.push(elapsed);
-    }
+  } finally {
+    await rmdir(snapshot);
   }
   durations.sort((a, b) => a - b);
   const count = durations.length;
@@ -68,6 +104,11 @@ async function inventoryLogs() {
     available: true,
     files: names.length,
     unreadableFiles,
+    syntaxReadableFiles: names.length - unreadableFiles,
+    syntaxErrorFiles,
+    validFiles: names.length - unreadableFiles - invalidFiles,
+    invalidFiles,
+    terminalFiles,
     facts,
     recordCount: Object.values(facts).reduce((sum, n) => sum + n, 0),
     statusCounts,

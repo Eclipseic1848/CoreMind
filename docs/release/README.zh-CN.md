@@ -4,7 +4,7 @@
 
 > 2.2.0 的 CLI 和两种 SDK 同步升级，知识、Hindsight 记忆和本体各有独立的 0.1.1 安装件。新业务项目依次验证仅 Runtime、单项加载、组合和移除，以资料助手复验组合。[正式发布](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [13 件公开制品验收](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764) · [严格资格](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096)
 
-[English](README.en.md) · [RC 验收指南](RC-ACCEPTANCE.zh-CN.md) · [已知限制](KNOWN-LIMITATIONS.zh-CN.md) · [2.1→2.2 迁移](../migrations/2.1-to-2.2.zh-CN.md) · [2.2 发布说明](notes/v2.2.0.md) · [2.1 发布说明](notes/v2.1.0.md)
+[English](README.en.md) · [RC 验收指南](RC-ACCEPTANCE.zh-CN.md) · [已知限制](KNOWN-LIMITATIONS.zh-CN.md) · [2.2→2.4 迁移](../migrations/2.2-to-2.4.zh-CN.md) · [2.4 发布说明](notes/v2.4.0.md) · [2.2 发布记录](notes/v2.2.0.md)
 
 ## 历史发布决定
 

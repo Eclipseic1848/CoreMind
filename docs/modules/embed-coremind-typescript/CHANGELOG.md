@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 - 2026-11-30
+
+- Synchronized the module contract, version metadata, and bilingual guidance with the current stable release.
+
 ## 2.3.0 - 2026-11-29
 
 - Synchronized the module contract, version metadata, and bilingual guidance with the current stable release.

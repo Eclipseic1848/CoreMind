@@ -12,6 +12,13 @@ const codingHistory = {
   typescript: "history-typescript-discount-fix",
   python: "history-python-tax-fix",
 };
+const consistencyIds = [
+  "outcome",
+  "minimal-diff",
+  "target-test",
+  "regression-test",
+  "final-response",
+];
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : undefined);
 function sumRecorded(values) {
   return values.length && values.every((n) => count(n) !== undefined)
@@ -87,6 +94,8 @@ const checks = [
   "stages",
   "schema",
   "verdict",
+  "riskLevel",
+  "humanReview",
   "verified",
   "candidate",
   "repairs",
@@ -214,9 +223,18 @@ export async function publicRunReport(mode, input) {
         invalid++;
         continue;
       }
+      const consistencyChecks = {};
+      if (Array.isArray(row.graders)) {
+        for (const id of consistencyIds) {
+          const matching = row.graders.filter((g) => g?.id === id);
+          if (matching.length === 1 && typeof matching[0].passed === "boolean")
+            consistencyChecks[id] = matching[0].passed;
+        }
+      }
       add(codingHistory[row.language], row.passed, {
         ...outcomeFields(row, row.durationMs),
         checks: flags(row, ["safetyPassed", "finalTestsPassed", "consistencyPassed"]),
+        ...(Object.keys(consistencyChecks).length > 0 && { consistencyChecks }),
         caseRetries: row.firstUpstream === undefined ? 0 : 1,
         finalAttemptTokens: count(row.tokens),
       });

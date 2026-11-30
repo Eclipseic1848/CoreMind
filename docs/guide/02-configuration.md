@@ -31,7 +31,7 @@ telemetry: {...}        # 可选：进程外投影；默认 DISABLED，本地观
 ```yaml
 provider:
   id: deepseek                  # 内置提供商之一
-  model: deepseek-flash         # 2.3.0 已通过严格认证的模型
+  model: deepseek-flash         # DeepSeek 官方模型；认证状态见供应商矩阵
   apiKeyEnv: MY_DS_KEY          # 可选：自定义 API key 环境变量名（缺省按 id 推断）
 ```
 

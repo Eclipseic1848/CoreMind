@@ -6,11 +6,11 @@
 
 需要 Node.js ≥ 22.19.0。
 
-本指南使用 `coremind-cli@2.3.0`。已有项目可参考从当前版本开始的升级指南。[2.2→2.3](../migrations/2.2-to-2.3.zh-CN.md) · [2.1→2.2](../migrations/2.1-to-2.2.zh-CN.md) · [2.0→2.1](../migrations/2.0-to-2.1.zh-CN.md) · [1.4→2.0](../migrations/1.4-to-2.0.zh-CN.md) · [1.0.1→1.2](../migrations/1.0-to-1.2.zh-CN.md)
+本指南使用 `coremind-cli@2.4.0`。已有项目可参考从当前版本开始的升级指南。[2.2→2.4](../migrations/2.2-to-2.4.zh-CN.md) · [2.1→2.2](../migrations/2.1-to-2.2.zh-CN.md) · [2.0→2.1](../migrations/2.0-to-2.1.zh-CN.md) · [1.4→2.0](../migrations/1.4-to-2.0.zh-CN.md) · [1.0.1→1.2](../migrations/1.0-to-1.2.zh-CN.md)
 
 ```bash
-npm install -g coremind-cli@2.3.0
-coremind --version              # 应显示 coremind v2.3.0
+npm install -g coremind-cli@2.4.0
+coremind --version              # 应显示 coremind v2.4.0
 coremind --help                 # 查看帮助
 ```
 
