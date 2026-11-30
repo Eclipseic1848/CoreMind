@@ -196,6 +196,17 @@ describe("公共任务阶段合同", () => {
     expect(calls).toBe(2);
   });
 
+  it.each([false, true])("执行自有阶段处理器（enumerable=%s）", async (enumerable) => {
+    const def = definition();
+    const phases = Object.defineProperty({ ...def.phases }, "a", {
+      value: def.phases.a,
+      enumerable,
+    });
+    const session = await open({ ...def, phases });
+    await session.start({ taskId: "phase", type: def.type, checkpoint: 2 });
+    expect(await session.resume("phase")).toMatchObject({ phase: "b", checkpoint: 3 });
+  });
+
   it.each([
     null,
     { phase: "unknown", checkpoint: 1 },
@@ -331,6 +342,9 @@ describe("公共任务阶段合同", () => {
     null,
     { ...definition(), type: undefined },
     { ...definition(), version: 0 },
+    { ...definition(), initialPhase: "length", phases: [] },
+    { ...definition(), initialPhase: "name", phases: () => null },
+    { ...definition(), phases: Object.defineProperty({}, "a", { value: 0 }) },
     { ...definition(), checkpointSchema: { $async: true, type: "integer" } },
     { ...definition(), checkpointSchema: { $ref: "https://example.invalid/schema" } },
   ])("非法任务定义在写入前拒绝", async (def) => {

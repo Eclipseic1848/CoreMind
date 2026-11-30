@@ -4,11 +4,11 @@ CoreMind helps newcomers and application engineers build reliable business agent
 
 This public roadmap describes product boundaries and intended directions. It deliberately excludes internal schedules, acceptance records, and maintainer working notes. Priorities may change as real users and community contributors provide feedback.
 
-## CoreMind `2.3.0`
+## CoreMind `2.4.0`
 
-[Engineering fixes and evaluation](./release/notes/v2.3.0.md)
+[Engineering fixes and evaluation](./release/notes/v2.4.0.md)
 
-Start with the Runtime in your own project. Add knowledge, Hindsight memory, Skills, tools and ontology when needed. Pin the CLI and SDKs to `2.3.0`. The three optional services are available separately at `0.1.2`. [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.3.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.3.0/) · [Upgrade from 2.2 or roll back](migrations/2.2-to-2.3.en.md)
+Start with the Runtime in your own project. Add knowledge, Hindsight memory, Skills, tools and ontology when needed. Pin the CLI and SDKs to `2.4.0`. The three optional services are available separately at `0.1.2`. [GitHub Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.4.0) · [npm CLI](https://www.npmjs.com/package/coremind-cli/v/2.4.0) · [PyPI SDK](https://pypi.org/project/coremind-ai/2.4.0/) · [Upgrade from 2.2 or roll back](migrations/2.2-to-2.4.en.md)
 
 - Three use paths: CLI/TUI, TypeScript and Python SDKs, and full source.
 - Single-agent and multi-agent execution, workflows, and budget-bounded loops.

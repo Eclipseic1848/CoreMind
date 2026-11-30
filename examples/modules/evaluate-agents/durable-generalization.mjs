@@ -162,6 +162,27 @@ function cases(type, seed) {
     { category: "constraint", action: "invalid-id", checkpoint: valid(0) },
     { category: "wrong-type", action: "null-transition", checkpoint: valid(0) },
   );
+  for (const [phaseTable, initialPhase] of [
+    ["array", "length"],
+    ["function", "name"],
+  ]) {
+    rows.push(
+      {
+        category: "wrong-type",
+        action: "invalid-registration",
+        phaseTable,
+        initialPhase,
+        checkpoint: valid(0),
+      },
+      {
+        category: "boundary",
+        action: "complete",
+        phaseTable: "mapping",
+        initialPhase,
+        checkpoint: valid(0),
+      },
+    );
+  }
   return rows;
 }
 
@@ -176,6 +197,14 @@ export async function runDurableCases({ seed }) {
       let session;
       let actual;
       const { action, checkpoint, keyword } = input;
+      if (input.phaseTable) {
+        const definition = sessionOptions.definitions.find((item) => item.type === type);
+        const handler = definition.phases[definition.initialPhase];
+        definition.initialPhase = input.initialPhase;
+        if (input.phaseTable === "mapping") definition.phases[input.initialPhase] = handler;
+        if (input.phaseTable === "array") definition.phases = [];
+        if (input.phaseTable === "function") definition.phases = handler;
+      }
       if (action === "null-transition") {
         const definition = sessionOptions.definitions.find((item) => item.type === type);
         definition.phases[definition.initialPhase] = () => null;
@@ -188,11 +217,13 @@ export async function runDurableCases({ seed }) {
         unknown: "task_definition_unknown",
         duplicate: "task_already_exists",
         "null-transition": "task_checkpoint_invalid",
+        "invalid-registration": "task_definition_invalid",
       }[action];
       const expected = errorCode
         ? {
             code: errorCode,
             ...(keyword && { located: true }),
+            ...(action === "invalid-registration" && { stage: "open" }),
             ...(action === "null-transition" && { status: "paused", checkpoint }),
           }
         : action === "cancel"
@@ -234,6 +265,7 @@ export async function runDurableCases({ seed }) {
         actual = {
           code: error.code ?? error.message,
           ...(keyword && { located: error.message.includes(keyword) }),
+          ...(action === "invalid-registration" && { stage: session ? "execution" : "open" }),
         };
         if (action === "null-transition") {
           const saved = session?.query(id);

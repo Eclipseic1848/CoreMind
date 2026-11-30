@@ -4,6 +4,16 @@
 
 [English](CHANGELOG.en.md)
 
+## 2.4.0
+
+[2.2 到 2.4 迁移](docs/migrations/2.2-to-2.4.zh-CN.md) · [发布说明](docs/release/notes/v2.4.0.md) · [历史评测与基线](examples/modules/evaluate-agents/TASK-AUDIT-20261130.zh-CN.md)
+
+本版合并尚未独立发行的 2.3.0 主线改动。CLI、TypeScript SDK 和 Python SDK 同步为 2.4.0。可选知识、记忆和本体服务分别为 0.1.2。
+
+- **执行体验与恢复。** 工作流返回最后一步正文并支持多语言变量和嵌套引用校验。非法任务阶段表在打开会话时返回 `task_definition_invalid`。Python 同步与异步聊天遵循项目默认 Agent，仍可显式指定；会话压缩保留已确认的工具历史与文件变化。
+- **评测证据。** 核对订单完整金额、规范缺单结果、研究证据归属和必测场景。编码回执保留白名单内的一致性子项；历史运行统计区分读得出的日志和结构有效的终态。
+- **业务验收。** 排序任务由宿主核对可计算的候选结果。合同变体的审核阶段直接收到分级政策，并独立报告风险和人工复核。评测报告分别保留固定夹具和独立验收的结果。
+
 ## 2.3.0
 
 [2.2 到 2.3 迁移](docs/migrations/2.2-to-2.3.zh-CN.md) · [发布说明](docs/release/notes/v2.3.0.md) · [任务评测报告](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md)

@@ -10,12 +10,12 @@ When creating a project, choose TypeScript, JavaScript, or Python. TypeScript is
 
 For an existing project or an empty directory, use the [Runtime-only configuration](06-capability-construction.md) and enable one capability when needed. The CLI example below uses the translator template.
 
-This guide uses `coremind-cli@2.3.0`. For an existing project, start with the guide for your installed version. [2.2 to 2.3](../../migrations/2.2-to-2.3.en.md) · [2.1 to 2.2](../../migrations/2.1-to-2.2.en.md) · [2.0 to 2.1](../../migrations/2.0-to-2.1.en.md) · [1.4 to 2.0](/migrations/1.4-to-2.0.en) · [1.0.1 to 1.2](/migrations/1.0-to-1.2.en)
+This guide uses `coremind-cli@2.4.0`. For an existing project, start with the guide for your installed version. [2.2 to 2.3](../../migrations/2.2-to-2.4.en.md) · [2.1 to 2.2](../../migrations/2.1-to-2.2.en.md) · [2.0 to 2.1](../../migrations/2.0-to-2.1.en.md) · [1.4 to 2.0](/migrations/1.4-to-2.0.en) · [1.0.1 to 1.2](/migrations/1.0-to-1.2.en)
 
 ```bash
-npm install --save-exact coremind-ai@2.3.0 coremind-cli@2.3.0
-npx coremind-cli@2.3.0 providers
-npx coremind-cli@2.3.0 create my-agent --template translator --language typescript --provider deepseek --model deepseek-flash
+npm install --save-exact coremind-ai@2.4.0 coremind-cli@2.4.0
+npx coremind-cli@2.4.0 providers
+npx coremind-cli@2.4.0 create my-agent --template translator --language typescript --provider deepseek --model deepseek-flash
 cd my-agent
 ```
 
@@ -36,8 +36,8 @@ The provider matrix tracks certification evidence by model, release commit and R
 ## 4. Validate before running
 
 ```bash
-npx coremind-cli@2.3.0 doctor coremind.yaml
-npx coremind-cli@2.3.0 check coremind.yaml
+npx coremind-cli@2.4.0 doctor coremind.yaml
+npx coremind-cli@2.4.0 check coremind.yaml
 ```
 
 `doctor` reports the environment and `check` validates the project configuration. You can run both checks before sending a model request.
@@ -45,7 +45,7 @@ npx coremind-cli@2.3.0 check coremind.yaml
 ## 5. Run interactively
 
 ```bash
-npx coremind-cli@2.3.0 chat coremind.yaml
+npx coremind-cli@2.4.0 chat coremind.yaml
 ```
 
 Start with the ask permission mode. Review every requested operation until you understand the tool and data boundaries.

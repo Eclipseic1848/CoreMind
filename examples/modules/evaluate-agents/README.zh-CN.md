@@ -1,6 +1,6 @@
 # 测试、评测与质量门禁示例
 
-最新的历史任务、636 个离线变体和 304 次官方模型执行见[本轮评测报告](./TASK-AUDIT-20261128.zh-CN.md)。先前的百炼对照及不同数据集见[历史泛化报告](./GENERALIZATION.zh-CN.md)。
+最新历史回放、泛化用例及官方 DeepSeek 执行见[11 月 30 日评测报告](./TASK-AUDIT-20261130.zh-CN.md)。可对照[11 月 28 日评测](./TASK-AUDIT-20261128.zh-CN.md)和[历史渠道实验](./GENERALIZATION.zh-CN.md)。
 
 该示例展示模块的最小用法；复制前先由业务负责人确认字段与规则。
 
@@ -46,7 +46,7 @@ npm ci
 npm run eval:generalization -- --seed 20261126 --output .scratch/generalization-eval
 ```
 
-追加 `--only workflow` 可单独运行一项。默认 `all` 运行以下六项。
+追加 `--only workflow` 可单独运行一项。默认 `all` 运行以下七项。
 
 单项重跑的回执写入指定输出目录的 `only-<套件名>/`，可与全量报告同时保留。比较两次实测时使用独立输出目录。
 
@@ -74,6 +74,7 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | `durable` | 通过公开 `TaskSession` 对已注册类型生成检查点、重开、取消和重放变体。 |
 | `workflow` | 用回显 Agent 运行真实配置校验、五种 Workflow 节点及 Loop，核对分支、重试和验收。 |
 | `business` | 运行五个 Golden 业务示例的输入变体。模型响应来自本地夹具，销售分析执行 Python 工具。 |
+| `business-acceptance` | 单独核对合同留出题和库存编码缺陷，保存 `business-acceptance-cases.json`。代码验收核对隐藏输入、测试、修改范围和草稿。 |
 | `retrieval` | 用新合成的资料和查询运行 `KnowledgeCatalog` 检索，需要本地检索模型。 |
 
 `history`、`business`、`capabilities` 和 `retrieval` 涉及 Python。一般解释器默认从 PATH 使用 `python`。全量运行前准备以下环境，解释器变量填可执行文件路径。
@@ -86,7 +87,7 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | `COREMIND_DOCLING_PYTHON` | 带 Docling 的解析测试环境。默认用一般解释器。 |
 | `COREMIND_RETRIEVAL_MODEL_DIR` | 本地 BGE-M3 目录，须含 `model_quantized.onnx`、`tokenizer.json`。模型准备步骤见[知识示例](../manage-knowledge/README.zh-CN.md)。 |
 
-总结果在 `report.json`，包括每个套件耗时、每种任务通过数、类别分布和失败 ID。各生成套件将逐例的输入、预期、实测值与耗时保存到 `<suite>-cases.json`。历史基线另写测试日志，可选能力的命令回执在 `capability-history/`。全部选定检查和覆盖门槛通过时退出码为 0，失败时为非零。缺少依赖或模型的检查会记录失败。
+总结果在 `report.json`，包括每个套件耗时、每种任务通过数、类别分布和失败 ID。各生成套件将逐例的输入、预期、实测值与耗时保存到 `<suite>-cases.json`。覆盖门槛同时检查每种类型的不同输入数和必测场景，缺失的类别记录在 `coverageGaps[].missingCategories`。历史组另跑评测器回归，详见 `evaluation-harness.log`。可选能力的命令回执在 `capability-history/`。全部选定检查和覆盖门槛通过时退出码为 0，失败时为非零。缺少依赖或模型的检查会记录失败。
 
 ### 新增持久任务类型
 
@@ -123,6 +124,8 @@ try {
 ```
 
 业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。在 `durable-generalization.mjs` 注册该定义，并在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
+
+阶段表 `phases` 应使用普通对象，以阶段名为键、处理函数为值。`initialPhase` 必须指向其中一个处理函数。JavaScript 宿主误传数组或函数时，`TaskSession.open` 会返回 `task_definition_invalid`。
 
 YAML 的 `prompt`、`call`、`parallel`、`if`、`switch` 是配置语言内置节点。可先组合现有节点实现业务流程。要扩展节点语法，应同步更新递归配置 schema、步骤遍历、Orchestrator 执行分派和 `workflow-generalization.mjs`。条件运算符 `==`、`!=`、`contains` 写在模板中，插值结果作为操作数。新 Golden 业务样本及其业务断言放在 `business-generalization.mjs`。
 

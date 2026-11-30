@@ -14,7 +14,15 @@ const { values } = parseArgs({
   },
 });
 const seed = Number(values.seed);
-const suites = ["capabilities", "history", "durable", "workflow", "business", "retrieval"];
+const suites = [
+  "capabilities",
+  "history",
+  "durable",
+  "workflow",
+  "business",
+  "business-acceptance",
+  "retrieval",
+];
 const publicSuites = ["public-knowledge", "public-business", "public-coding"];
 if (values.public || publicSuites.includes(values.only)) suites.push(...publicSuites);
 if (
@@ -124,6 +132,15 @@ async function runHistory() {
   const sales = await runHistoricalSales();
   await json("golden-python-scenario.json", sales);
   checks.push({ id: "sales-yaml", exitCode: sales.passed ? 0 : 1, durationMs: sales.durationMs });
+  const graderTests = (await readdir(import.meta.dirname))
+    .filter((name) => name.endsWith(".test.mjs"))
+    .sort()
+    .map((name) => path.join(import.meta.dirname, name));
+  await check("evaluation-harness", process.execPath, [
+    "--test",
+    "--test-concurrency=1",
+    ...graderTests,
+  ]);
   return { passed: checks.every((row) => row.exitCode === 0), checks };
 }
 
@@ -172,7 +189,11 @@ for (const suite of selected) {
       };
     } else if (suite === "public-business") {
       const { runPublicBusiness } = await import("./business-public.mjs");
-      report.suites[suite] = await runPublicBusiness({ seed, output: path.join(output, suite) });
+      report.suites[suite] = await runPublicBusiness({
+        seed,
+        output: path.join(output, suite),
+        textLoop: true,
+      });
     } else if (suite === "public-coding") {
       const { runPublicCodingHistory, runPublicCodingCases } = await import("./public-coding.mjs");
       const options = { seed, outputDir: path.join(output, suite), provider: publicProvider };
@@ -187,6 +208,11 @@ for (const suite of selected) {
         model: publicProvider.model,
         passed: history.passed && rows.length > 0 && success === rows.length,
       };
+    } else if (suite === "business-acceptance") {
+      const { runBusinessAcceptance } = await import("./business-acceptance.mjs");
+      const { rows, ...acceptance } = await runBusinessAcceptance();
+      await json("business-acceptance-cases.json", rows);
+      report.suites[suite] = acceptance;
     } else if (suite === "capabilities") {
       const { runHistoricalCapabilities } = await import("./historical-capabilities.mjs");
       report.suites[suite] = await runHistoricalCapabilities(output);
@@ -236,6 +262,10 @@ for (const suite of selected) {
         coverageGaps: gaps,
         passed: gaps.length === 0 && rows.every((row) => row.passed),
       };
+      if (suite === "business") {
+        const { summarizeFixtureChecks } = await import("./business-generalization.mjs");
+        report.suites[suite].fixtureChecks = summarizeFixtureChecks(rows);
+      }
     }
   } catch (error) {
     report.suites[suite] = { passed: false, error: error.message };

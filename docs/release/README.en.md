@@ -4,7 +4,7 @@ The release includes eight npm packages, the Python SDK, independently versioned
 
 > The 2.2.0 CLI and SDKs share the release version. Knowledge, Hindsight memory, and ontology are independently installed at 0.1.1. Verify the Runtime baseline, each capability, composition, and removal in a fresh project. Use the document assistant to check composition. [Release](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.2.0) · [Thirteen public artifacts](https://github.com/Eclipseic1848/CoreMind/actions/runs/45952019764) · [Strict qualification](https://github.com/Eclipseic1848/CoreMind/actions/runs/45939479096)
 
-[简体中文](README.zh-CN.md) · [RC acceptance](RC-ACCEPTANCE.en.md) · [Known limitations](KNOWN-LIMITATIONS.en.md) · [1.4→2.0 migration](../migrations/1.4-to-2.0.en.md) · [2.0 release notes](notes/v2.0.0.md) · [2.1 to 2.2 migration](../migrations/2.1-to-2.2.en.md) · [2.2 release notes](notes/v2.2.0.md) · [2.0 to 2.1 migration](../migrations/2.0-to-2.1.en.md) · [2.1 release notes](notes/v2.1.0.md)
+[简体中文](README.zh-CN.md) · [RC acceptance](RC-ACCEPTANCE.en.md) · [Known limitations](KNOWN-LIMITATIONS.en.md) · [2.2 to 2.4 migration](../migrations/2.2-to-2.4.en.md) · [2.4 release notes](notes/v2.4.0.md) · [2.2 release record](notes/v2.2.0.md)
 
 ## Historical release decisions
 

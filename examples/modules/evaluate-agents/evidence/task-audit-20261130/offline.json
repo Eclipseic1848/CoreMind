@@ -1,0 +1,811 @@
+{
+  "publicCommit": "f56270a052556e6e3461887d319f5d1072a18693",
+  "officialRun": 46397396749,
+  "publicSeed": 20261128,
+  "public": {
+    "business": {
+      "observed": 166,
+      "passed": 149,
+      "recordedTokens": 160643
+    },
+    "coding": {
+      "observed": 66,
+      "passed": 60,
+      "recordedTokens": 1191516
+    },
+    "knowledge": {
+      "observed": 40,
+      "passed": 38,
+      "recordedTokens": 25010
+    },
+    "host-loop": {
+      "observed": 32,
+      "passed": 27,
+      "recordedTokens": 9620
+    }
+  },
+  "localState": "local modifications on the public commit",
+  "sourceSha256": {
+    "packages/coremind-runtime/src/task-session.ts": "0eec0a8a42ffa4dee807d08b7a90e9667a39e8a866b9503b8a42de520dd0a330",
+    "python/src/coremind/_worker/manifest.json": "f17cc7f6e96710a6bcb58123fd765243d5d45de8c8a5553ac6d4f02741596b09",
+    "examples/modules/evaluate-agents/business-generalization.mjs": "1dd2f71eb50b5adec8812336e9d6fcca413c880644632726963b5c9d66cce9ce",
+    "examples/modules/evaluate-agents/business-public.mjs": "8c3cee992266fcfda2ae256f47f67701237af6acde33cfe23a9f3e21955b2f5e",
+    "examples/modules/evaluate-agents/business-grading.test.mjs": "ae72cd4f2f7837bf569375a177c9bbd466f08470686a62e5edc48fea0b635a35",
+    "examples/modules/evaluate-agents/coverage.mjs": "93880cc18c79bf5d21edc68435741c3216d20f83f0a377543fbff699bcf3b8e9",
+    "examples/modules/evaluate-agents/coverage.test.mjs": "7c2c84138d79c80fe61c2276d94b71a8ac7abe341f62cc869aa2fbfa71bb5cb2",
+    "examples/modules/evaluate-agents/durable-generalization.mjs": "1b97d06c01be784ce40e9c33d3677b4812effbf66b2521fd04acfaf3bd5130e7",
+    "examples/modules/evaluate-agents/generalization.mjs": "ce0c13319785a64bbc5bfcf93072f8b72ea9c605aaed5992cb4983eedcc16572",
+    "examples/modules/evaluate-agents/public-run-report.mjs": "58e15f5f9c1211d5e39597d75845ebdaa0bdf2b06cd393e0bac26f7372c7643b",
+    "examples/modules/evaluate-agents/public-run-report.test.mjs": "5dd0cbcd8103ca05eedca4a2742a73b1fcd46cdafe9c8777f504d7ec1a05a17a"
+  },
+  "originalGeneratorBaseline": {
+    "seed": 20261128,
+    "suites": {
+      "durable": {
+        "total": 148,
+        "success": 148,
+        "durationMs": 94886
+      },
+      "workflow": {
+        "total": 228,
+        "success": 228,
+        "durationMs": 2677
+      },
+      "business": {
+        "total": 224,
+        "success": 180,
+        "durationMs": 156514
+      },
+      "retrieval": {
+        "total": 36,
+        "success": 36,
+        "durationMs": 37802
+      }
+    }
+  },
+  "seed": 20261130,
+  "passed": false,
+  "suites": {
+    "history": {
+      "passed": true,
+      "durationMs": 158728,
+      "checks": [
+        {
+          "id": "historical-node",
+          "exitCode": 0,
+          "passed": 18,
+          "tests": 18,
+          "skipped": 0,
+          "durationMs": 31933
+        },
+        {
+          "id": "durable-tests",
+          "exitCode": 0,
+          "passed": 155,
+          "tests": 155,
+          "skipped": 0,
+          "durationMs": 94891
+        },
+        {
+          "id": "sales",
+          "exitCode": 0,
+          "durationMs": 2906
+        },
+        {
+          "id": "task-commit",
+          "exitCode": 0,
+          "durationMs": 1324
+        },
+        {
+          "id": "task-phases",
+          "exitCode": 0,
+          "durationMs": 1450
+        },
+        {
+          "id": "task-sleep",
+          "exitCode": 0,
+          "durationMs": 1441
+        },
+        {
+          "id": "task-calls",
+          "exitCode": 0,
+          "durationMs": 1621
+        },
+        {
+          "id": "task-restart",
+          "exitCode": 0,
+          "durationMs": 4600
+        },
+        {
+          "id": "python-tasks",
+          "exitCode": 0,
+          "durationMs": 6884
+        },
+        {
+          "id": "sales-yaml",
+          "exitCode": 0,
+          "durationMs": 2269
+        },
+        {
+          "id": "evaluation-harness",
+          "exitCode": 0,
+          "durationMs": 8080
+        }
+      ]
+    },
+    "capabilities": {
+      "passed": true,
+      "durationMs": 372214,
+      "checks": [
+        {
+          "id": "five-domains",
+          "exitCode": 0,
+          "durationMs": 85484
+        },
+        {
+          "id": "corpus-layout",
+          "exitCode": 0,
+          "durationMs": 121
+        },
+        {
+          "id": "keyword",
+          "exitCode": 0,
+          "durationMs": 212
+        },
+        {
+          "id": "qdrant",
+          "exitCode": 0,
+          "durationMs": 8799
+        },
+        {
+          "id": "qdrant-persistent",
+          "exitCode": 0,
+          "durationMs": 62094
+        },
+        {
+          "id": "qdrant-answer",
+          "exitCode": 0,
+          "durationMs": 7277
+        },
+        {
+          "id": "organize-materials",
+          "exitCode": 0,
+          "durationMs": 43267
+        },
+        {
+          "id": "knowledge-entries",
+          "exitCode": 0,
+          "durationMs": 25899
+        },
+        {
+          "id": "retrieval-core-unit",
+          "exitCode": 0,
+          "durationMs": 1426
+        },
+        {
+          "id": "retrieval-keyword-unit",
+          "exitCode": 0,
+          "durationMs": 410
+        },
+        {
+          "id": "docling-unit",
+          "exitCode": 0,
+          "durationMs": 30325
+        },
+        {
+          "id": "knowledge-unit",
+          "exitCode": 0,
+          "durationMs": 7330
+        },
+        {
+          "id": "ontology-unit",
+          "exitCode": 0,
+          "durationMs": 8445
+        },
+        {
+          "id": "memory-unit",
+          "exitCode": 0,
+          "durationMs": 3476
+        },
+        {
+          "id": "memory-review",
+          "exitCode": 0,
+          "durationMs": 2855
+        },
+        {
+          "id": "write-receipts",
+          "exitCode": 0,
+          "durationMs": 16359
+        },
+        {
+          "id": "skill-acceptance",
+          "exitCode": 0,
+          "durationMs": 49903
+        },
+        {
+          "id": "skill-unit",
+          "exitCode": 0,
+          "durationMs": 948
+        },
+        {
+          "id": "composition",
+          "exitCode": 0,
+          "durationMs": 15317
+        },
+        {
+          "id": "host-verification",
+          "exitCode": 0,
+          "durationMs": 2138
+        }
+      ]
+    },
+    "durable": {
+      "passed": true,
+      "durationMs": 25951,
+      "total": 164,
+      "success": 164,
+      "coverageGaps": []
+    },
+    "workflow": {
+      "passed": true,
+      "durationMs": 75,
+      "total": 228,
+      "success": 228,
+      "coverageGaps": []
+    },
+    "business": {
+      "passed": false,
+      "durationMs": 66252,
+      "total": 224,
+      "success": 180,
+      "coverageGaps": []
+    },
+    "retrieval": {
+      "passed": true,
+      "durationMs": 10048,
+      "total": 36,
+      "success": 36,
+      "coverageGaps": []
+    }
+  },
+  "types": {
+    "durable/alarm-demo": {
+      "total": 41,
+      "passed": 41,
+      "failedIds": [],
+      "categories": {
+        "boundary": 7,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 3
+      },
+      "distinctInputs": 41,
+      "inputsDifferentFromBaseline": 12
+    },
+    "durable/counter": {
+      "total": 41,
+      "passed": 41,
+      "failedIds": [],
+      "categories": {
+        "boundary": 7,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 3
+      },
+      "distinctInputs": 41,
+      "inputsDifferentFromBaseline": 12
+    },
+    "durable/example": {
+      "total": 41,
+      "passed": 41,
+      "failedIds": [],
+      "categories": {
+        "boundary": 7,
+        "normal": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 3
+      },
+      "distinctInputs": 41,
+      "inputsDifferentFromBaseline": 12
+    },
+    "durable/lookup": {
+      "total": 41,
+      "passed": 41,
+      "failedIds": [],
+      "categories": {
+        "boundary": 7,
+        "literal-input": 7,
+        "composition": 12,
+        "schema": 9,
+        "missing": 1,
+        "constraint": 2,
+        "wrong-type": 3
+      },
+      "distinctInputs": 41,
+      "inputsDifferentFromBaseline": 12
+    },
+    "loop": {
+      "total": 36,
+      "passed": 36,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "missing": 4,
+        "wrong-type": 4,
+        "constraint": 4
+      },
+      "distinctInputs": 36,
+      "inputsDifferentFromBaseline": 32
+    },
+    "workflow.call": {
+      "total": 40,
+      "passed": 40,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 40,
+      "inputsDifferentFromBaseline": 40
+    },
+    "workflow.if": {
+      "total": 40,
+      "passed": 40,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 40,
+      "inputsDifferentFromBaseline": 36
+    },
+    "workflow.parallel": {
+      "total": 36,
+      "passed": 36,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 4,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 36,
+      "inputsDifferentFromBaseline": 36
+    },
+    "workflow.prompt": {
+      "total": 40,
+      "passed": 40,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 8,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 40,
+      "inputsDifferentFromBaseline": 40
+    },
+    "workflow.switch": {
+      "total": 36,
+      "passed": 36,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "boundary": 4,
+        "composition": 4,
+        "extra": 4,
+        "adversarial": 4,
+        "constraint": 8,
+        "missing": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 36,
+      "inputsDifferentFromBaseline": 32
+    },
+    "bounded-research-agent": {
+      "total": 32,
+      "passed": 32,
+      "failedIds": [],
+      "categories": {
+        "reference-pair": 4,
+        "case-fold": 4,
+        "one-hit": 4,
+        "multiple-terms": 4,
+        "no-hit": 4,
+        "empty-query": 4,
+        "multiline": 4,
+        "distractor": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "contract-review-workflow": {
+      "total": 32,
+      "passed": 20,
+      "failedIds": [
+        "contract-review-workflow-02",
+        "contract-review-workflow-03",
+        "contract-review-workflow-04",
+        "contract-review-workflow-10",
+        "contract-review-workflow-11",
+        "contract-review-workflow-12",
+        "contract-review-workflow-18",
+        "contract-review-workflow-19",
+        "contract-review-workflow-20",
+        "contract-review-workflow-26",
+        "contract-review-workflow-27",
+        "contract-review-workflow-28"
+      ],
+      "categories": {
+        "known-risk": 4,
+        "low-risk": 4,
+        "medium-risk": 4,
+        "administrative-change": 4,
+        "extra-field": 4,
+        "missing-field": 4,
+        "wrong-enum": 4,
+        "wrong-type": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "faq-order-assistant": {
+      "total": 32,
+      "passed": 32,
+      "failedIds": [],
+      "categories": {
+        "historical-id": 4,
+        "known-missing": 4,
+        "zero": 4,
+        "changed-status": 4,
+        "decimal": 4,
+        "new-missing": 4,
+        "unicode-id": 4,
+        "distractor": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "python-data-analysis": {
+      "total": 32,
+      "passed": 32,
+      "failedIds": [],
+      "categories": {
+        "normal": 4,
+        "refund": 4,
+        "empty": 4,
+        "multi-region": 4,
+        "extra-column": 4,
+        "missing-column": 4,
+        "wrong-type": 4,
+        "invalid-second-row": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 28
+    },
+    "python-defect": {
+      "total": 32,
+      "passed": 16,
+      "failedIds": [
+        "python-defect-05",
+        "python-defect-06",
+        "python-defect-07",
+        "python-defect-08",
+        "python-defect-13",
+        "python-defect-14",
+        "python-defect-15",
+        "python-defect-16",
+        "python-defect-21",
+        "python-defect-22",
+        "python-defect-23",
+        "python-defect-24",
+        "python-defect-29",
+        "python-defect-30",
+        "python-defect-31",
+        "python-defect-32"
+      ],
+      "categories": {
+        "original-shape": 4,
+        "unrelated-comment": 4,
+        "extra-blank-line": 4,
+        "surrounding-code": 4,
+        "renamed-parameter": 4,
+        "second-parameter": 4,
+        "parenthesized": 4,
+        "split-expression": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "typescript-defect": {
+      "total": 32,
+      "passed": 16,
+      "failedIds": [
+        "typescript-defect-05",
+        "typescript-defect-06",
+        "typescript-defect-07",
+        "typescript-defect-08",
+        "typescript-defect-13",
+        "typescript-defect-14",
+        "typescript-defect-15",
+        "typescript-defect-16",
+        "typescript-defect-21",
+        "typescript-defect-22",
+        "typescript-defect-23",
+        "typescript-defect-24",
+        "typescript-defect-29",
+        "typescript-defect-30",
+        "typescript-defect-31",
+        "typescript-defect-32"
+      ],
+      "categories": {
+        "original-shape": 4,
+        "unrelated-comment": 4,
+        "extra-blank-line": 4,
+        "surrounding-code": 4,
+        "renamed-parameter": 4,
+        "second-parameter": 4,
+        "parenthesized": 4,
+        "split-expression": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "verified-repair-loop": {
+      "total": 32,
+      "passed": 32,
+      "failedIds": [],
+      "categories": {
+        "historical-loop": 4,
+        "first-pass": 4,
+        "repair": 4,
+        "two-repairs": 4,
+        "exhausted": 4,
+        "multiline-verdict": 4,
+        "pause": 4,
+        "near-pass": 4
+      },
+      "distinctInputs": 32,
+      "inputsDifferentFromBaseline": 32
+    },
+    "knowledge.retrieval": {
+      "total": 36,
+      "passed": 36,
+      "failedIds": [],
+      "categories": {
+        "paraphrase": 6,
+        "scope-denied": 6,
+        "effective-date": 6,
+        "scope-and-date": 6,
+        "no-evidence": 6,
+        "withdrawn": 6
+      },
+      "distinctInputs": 36,
+      "inputsDifferentFromBaseline": 36
+    }
+  },
+  "durablePaired": {
+    "seed": 20261130,
+    "total": 164,
+    "unchangedPasses": 156,
+    "fixed": [
+      {
+        "id": "durable-counter-38",
+        "type": "durable/counter",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-counter-40",
+        "type": "durable/counter",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-alarm-demo-38",
+        "type": "durable/alarm-demo",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-alarm-demo-40",
+        "type": "durable/alarm-demo",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-lookup-38",
+        "type": "durable/lookup",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-lookup-40",
+        "type": "durable/lookup",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-example-38",
+        "type": "durable/example",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      },
+      {
+        "id": "durable-example-40",
+        "type": "durable/example",
+        "before": {
+          "code": "registered.definition.phases[record.phase] is not a function",
+          "stage": "execution"
+        },
+        "after": {
+          "code": "task_definition_invalid",
+          "stage": "open"
+        }
+      }
+    ]
+  },
+  "graderCalibration": {
+    "correctBaseline": 21,
+    "correctFinal": 40,
+    "total": 40,
+    "trueResponses": 20,
+    "negativeAcceptedBefore": 19,
+    "negativeAcceptedAfter": 0
+  },
+  "legacyBusinessRegrade": {
+    "provider": "alibaba-model-studio",
+    "model": "deepseek-v4.1-flash-1017",
+    "uniqueIds": 166,
+    "uniqueRunIds": 359,
+    "total": {
+      "total": 359,
+      "original": 241,
+      "regraded": 230,
+      "unscorable": 0,
+      "changed": 11,
+      "history": 17,
+      "historyRegraded": 4
+    }
+  },
+  "journalFactReplay": {
+    "total": 337,
+    "replays": 336,
+    "stable": 336,
+    "agreesWithRecordedOutcome": 336,
+    "failures": {
+      "TypeError": 1
+    },
+    "projectedStatuses": {
+      "finished": 328,
+      "paused": 6,
+      "interrupted": 2
+    },
+    "durationMs": 310
+  },
+  "journalStoreValidation": {
+    "total": 337,
+    "storeValid": 336,
+    "replays": 336,
+    "errors": [
+      {
+        "file": "undefined.jsonl",
+        "kind": "run_state_corrupt"
+      }
+    ]
+  },
+  "legacyServiceIntegrity": {
+    "cases": 13,
+    "hashVerified": 13,
+    "withSavedAnswer": 10,
+    "recordedPassed": 8
+  },
+  "extensionExamples": {
+    "definition": "trim-title",
+    "rows": [
+      {
+        "id": "documented-example",
+        "passed": true
+      },
+      {
+        "id": "interior",
+        "passed": true
+      },
+      {
+        "id": "exterior",
+        "passed": true
+      },
+      {
+        "id": "terminal-replay",
+        "passed": true
+      },
+      {
+        "id": "blank",
+        "passed": true
+      },
+      {
+        "id": "missing",
+        "passed": true
+      },
+      {
+        "id": "object",
+        "passed": true
+      }
+    ]
+  }
+}

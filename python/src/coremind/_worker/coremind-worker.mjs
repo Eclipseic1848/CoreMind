@@ -293706,7 +293706,7 @@ function register2(definitions) {
     throw failure3("task_definition_invalid", "definitions \u5FC5\u987B\u4E3A\u6570\u7EC4");
   for (const input of definitions) {
     const definition = copyRegistration(input);
-    if (!definition || typeof definition.type !== "string" || !ID2.test(definition.type) || !Number.isSafeInteger(definition.version) || definition.version < 1 || result.has(definition.type) || !definition.phases || typeof definition.initialPhase !== "string" || !ID2.test(definition.initialPhase) || !Object.hasOwn(definition.phases, definition.initialPhase) || Object.entries(definition.phases).some(([name, handler]) => !ID2.test(name) || typeof handler !== "function") || definition.migrate !== void 0 && typeof definition.migrate !== "function")
+    if (!definition || typeof definition.type !== "string" || !ID2.test(definition.type) || !Number.isSafeInteger(definition.version) || definition.version < 1 || result.has(definition.type) || definition.phases === null || typeof definition.phases !== "object" || Array.isArray(definition.phases) || typeof definition.initialPhase !== "string" || !ID2.test(definition.initialPhase) || !Object.hasOwn(definition.phases, definition.initialPhase) || Object.entries(definition.phases).some(([name, handler]) => !ID2.test(name) || typeof handler !== "function") || definition.migrate !== void 0 && typeof definition.migrate !== "function")
       throw failure3("task_definition_invalid", "\u4EFB\u52A1\u7C7B\u578B\u3001\u7248\u672C\u3001\u9636\u6BB5\u6216\u5904\u7406\u5668\u65E0\u6548");
     try {
       const schema = copyJson2(definition.checkpointSchema);

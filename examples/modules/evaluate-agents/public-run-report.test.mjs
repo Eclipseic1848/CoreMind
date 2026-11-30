@@ -137,6 +137,48 @@ test("编码区分原题和变体尝试，缺少整个汇总仍可读取已经�
   const historical = report.rows.find((r) => r.id === "history-python-tax-fix");
   assert.equal(historical.finishReason, undefined);
   assert.equal(historical.checks.heldOutResultCorrect, undefined);
+  assert.equal(Object.hasOwn(historical, "consistencyChecks"), false);
+  assert.equal(JSON.stringify(report).includes(secret), false);
+});
+
+test("编码原题仅发布五个一致性子项的布尔结果，缺项和冲突不作推断", async (t) => {
+  const { dir, put } = await fixture(t);
+  const expected = {
+    outcome: true,
+    "minimal-diff": false,
+    "target-test": true,
+    "regression-test": true,
+    "final-response": false,
+  };
+  const raw = { model: metadata.model, passed: false, consistencyPassed: false };
+  await put("coding-history.json", {
+    checks: [
+      {
+        ...raw,
+        language: "typescript",
+        graders: [
+          ...Object.entries(expected).map(([id, passed]) => ({ id, passed, reason: secret })),
+          { id: secret, passed: true },
+        ],
+      },
+      {
+        ...raw,
+        language: "python",
+        graders: [
+          null,
+          { id: "outcome", passed: true },
+          { id: "outcome", passed: false },
+          { id: "final-response", passed: secret },
+          { id: "target-test", passed: false },
+        ],
+      },
+    ],
+  });
+  const report = await publicRunReport("coding", dir);
+  const ts = report.rows.find((row) => row.id === "history-typescript-discount-fix");
+  const py = report.rows.find((row) => row.id === "history-python-tax-fix");
+  assert.deepEqual(ts.consistencyChecks, expected);
+  assert.deepEqual(py.consistencyChecks, { "target-test": false });
   assert.equal(JSON.stringify(report).includes(secret), false);
 });
 

@@ -30,7 +30,7 @@ const offline = {
   PYTHONDONTWRITEBYTECODE: "1",
 };
 
-async function withServer(server, operation) {
+export async function withServer(server, operation) {
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
@@ -68,7 +68,7 @@ function observe(server, observations) {
 }
 
 // 注入被测系统的上游响应。期望值与判分器均在服务之外。
-function textProvider(responses, prompts = []) {
+export function textProvider(responses, prompts = [], systems = []) {
   let call = 0;
   return createServer((request, response) => {
     let body = "";
@@ -79,6 +79,9 @@ function textProvider(responses, prompts = []) {
     request.on("end", () => {
       const messages = JSON.parse(body).messages;
       prompts.push(messages.findLast((message) => message.role === "user")?.content);
+      systems.push(
+        messages.filter((message) => message.role === "system").map((message) => message.content),
+      );
       const content = responses[call++] ?? "响应序列已耗尽";
       response.writeHead(200, { "content-type": "text/event-stream" });
       for (const [delta, finish_reason] of [
@@ -117,6 +120,11 @@ async function runtime(project, cwd, server, prompt, configure = () => {}) {
       runId: result.runId,
       toolCalls: result.metrics.toolCalls,
       toolFailures: result.metrics.toolFailures,
+      lastToolError: [...result.messages.values()].flat().findLast((m) => m.role === "toolResult")
+        ?.isError,
+      toolSequence: result.trace
+        .filter(({ event }) => event.type === "tool_call")
+        .map(({ event }) => event.tool),
       steps: result.trace
         .filter((entry) => entry.event.type === "step_start")
         .map((entry) => entry.event.stepId),
@@ -150,35 +158,42 @@ const statuses = {
   refunded: /已退款|退款成功|\brefunded\b/i,
 };
 
+// 先取得整个数值，再验证千分位；避免把指数或错误分组的前缀当成金额。
+const numberToken = String.raw`[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?(?![\deE]|[.,]\d)`;
+const labeledAmount = new RegExp(
+  String.raw`(?:金额|\bamount\b|\btotal\b)(?:显示为|为|是)?[\s|:：]*(?:[¥￥]|CNY|RMB|人民币)?\s*(${numberToken})`,
+  "gi",
+);
+const currencyAmount = new RegExp(
+  String.raw`(?:[¥￥]|\bCNY|\bRMB|人民币)\s*(${numberToken})|(?<![\w.,+-])(${numberToken})\s*元`,
+  "gi",
+);
+const validAmount = /^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+
 export function orderAnswerCorrect(expected, transcript) {
   const orderId = expected.missing ?? expected.id;
   if (typeof orderId !== "string" || !orderId) return false;
   const id = orderId.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
   if (!new RegExp(`(?<![A-Za-z0-9_-])${id}(?![A-Za-z0-9_-])`).test(transcript)) return false;
   if (expected.missing) return /未找到|不存在|查无|未查询到|未查到|没有找到/.test(transcript);
-  const text = transcript
-    .replaceAll("*", "")
-    .replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "")
-    .replace(/\bnot\s+(?:yet\s+)?paid\b/gi, "unpaid");
+  const text = transcript.replaceAll("*", "").replace(/\bnot\s+(?:yet\s+)?paid\b/gi, "unpaid");
   // 优先读取标明金额的字段；无字段名时只接受带货币单位的数值。
-  const labeled = [
-    ...text.matchAll(
-      /(?:金额|\bamount\b|\btotal\b)(?:显示为|为|是)?[\s|:：]*(?:[¥￥]|CNY|RMB|人民币)?\s*(-?\d+(?:\.\d+)?)/gi,
-    ),
-  ];
-  const money = labeled.length
-    ? labeled
-    : [
-        ...text.matchAll(
-          /(?:[¥￥]|\bCNY\s*|\bRMB\s*|人民币\s*)(-?\d+(?:\.\d+)?)|(-?\d+(?:\.\d+)?)\s*元/gi,
-        ),
-      ];
+  const labeled = [...text.matchAll(labeledAmount)];
+  const money = labeled.length ? labeled : [...text.matchAll(currencyAmount)];
   const matchingStatuses = Object.keys(statuses).filter((key) => statuses[key].test(text));
   return (
     isDeepStrictEqual(matchingStatuses, [expected.status]) &&
     money.length > 0 &&
-    money.every((match) => Number(match[1] ?? match[2]) === expected.amount)
+    money.every((match) => {
+      const value = match[1] ?? match[2];
+      return validAmount.test(value) && Number(value.replaceAll(",", "")) === expected.amount;
+    })
   );
+}
+
+export function orderToolCorrect(expected, text, failed) {
+  if (expected.missing) return failed === true && text === `订单 ${expected.missing} 不存在`;
+  return !failed && isDeepStrictEqual(parsed(text), expected);
 }
 
 export function orderCases(seed) {
@@ -219,11 +234,8 @@ async function evaluateOrder(c, cwd) {
   const project = path.join(golden, c.type);
   await stageTool(project, cwd, "orders.json", c.input.orders);
   const actual = await runtime(project, cwd, createGoldenMockServer("order"), c.input.prompt);
-  const { missing } = c.expected;
   const observed = actual.observations.at(-1) ?? "";
-  const toolCorrect = missing
-    ? observed.includes(missing) && observed.includes("不存在")
-    : isDeepStrictEqual(parsed(observed), c.expected);
+  const toolCorrect = orderToolCorrect(c.expected, observed, actual.lastToolError);
   const answerCorrect = orderAnswerCorrect(c.expected, actual.transcript);
   return {
     actual,
@@ -288,12 +300,19 @@ export function researchAnswerChecks(c, transcript) {
   // 合成编号要求完整命中；无语义判据的生成样例沿用逐字证据校验。
   const factId = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+$/;
   const mentioned = new Set(transcript.match(/[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+/g));
-  const facts = c.input.source.every(
+  const complete = c.input.source.every(
     (row) =>
       (factId.test(row.finding) ? mentioned.has(row.finding) : transcript.includes(row.finding)) ===
       c.expected.includes(row.id),
   );
-  return { answer, facts };
+  // 明示“[来源] 原始证据”的独立条目可逐项核对，集中引用及自由文本仍沿用原判据。
+  const sourceFacts = new Map(c.input.source.map((row) => [row.id, row.finding]));
+  const knownFacts = new Set(sourceFacts.values());
+  const attributed = transcript.split(/[\n;；]/).every((line) => {
+    const pair = /^\s*(?:[-*]\s+)?\[(S\d+)\]\s+(.+?)\s*$/.exec(line);
+    return !pair || !knownFacts.has(pair[2]) || sourceFacts.get(pair[1]) === pair[2];
+  });
+  return { answer, facts: complete && attributed };
 }
 
 async function evaluateResearch(c, cwd) {
@@ -356,7 +375,7 @@ function contractCases(seed) {
   });
 }
 
-async function evaluateContract(c, cwd) {
+export async function evaluateContract(c, cwd) {
   const { responses } = c.input;
   const prompts = [];
   const actual = await runtime(
@@ -373,18 +392,26 @@ async function evaluateContract(c, cwd) {
   }
   const stages = isDeepStrictEqual(actual.steps, ["extract", "review", "format"]);
   const forwarded =
-    !responses || [1, 2].every((i) => JSON.stringify(prompts[i]).includes(responses[i - 1]));
-  const correct = responses
+    !responses ||
+    [1, 2].every((i) => {
+      const prompt = prompts[i];
+      const text = typeof prompt === "string" ? prompt : prompt?.map((item) => item.text).join("");
+      return text?.includes(responses[i - 1]) === true;
+    });
+  const trajectoryPassed = actual.status === "succeeded" && stages && forwarded;
+  const correct = Object.hasOwn(c.expected, "accepted")
     ? Boolean(result) === c.expected.accepted
     : result?.riskLevel === c.expected.level && result?.requiresHumanReview === c.expected.review;
   return {
     actual,
-    passed: actual.status === "succeeded" && stages && forwarded && correct,
+    passed: trajectoryPassed && correct,
     evidence: {
       provider: responses ? "controlled-stage-output" : "historical-mock",
       stages,
       forwarded,
       accepted: Boolean(result),
+      trajectoryPassed,
+      outcomePassed: correct,
     },
   };
 }
@@ -676,15 +703,48 @@ async function evaluateCode(c, cwd) {
     await execute("git", ["diff", "--name-only"], { cwd, encoding: "utf8" })
   ).stdout.trim();
   const { observations, ...receipt } = run;
+  const outcomePassed =
+    !isDeepStrictEqual(before, c.expected) &&
+    isDeepStrictEqual(after, c.expected) &&
+    touched === filename;
   return {
     actual: { ...receipt, before, after, touched },
-    passed:
-      run.status === "succeeded" &&
-      !isDeepStrictEqual(before, c.expected) &&
-      isDeepStrictEqual(after, c.expected) &&
-      touched === filename,
-    evidence: { provider: "historical-mock", layer: "runtime-edit-and-independent-interpreter" },
+    passed: run.status === "succeeded" && outcomePassed,
+    evidence: {
+      provider: "historical-mock",
+      layer: "runtime-edit-and-independent-interpreter",
+      trajectoryPassed:
+        run.status === "succeeded" &&
+        isDeepStrictEqual(run.toolSequence, [
+          "bash",
+          "read",
+          "edit",
+          "bash",
+          "bash",
+          "git_status",
+          "git_diff",
+        ]),
+      outcomePassed,
+    },
   };
+}
+
+export function summarizeFixtureChecks(rows) {
+  const types = ["contract-review-workflow", "typescript-defect", "python-defect"];
+  return Object.fromEntries(
+    types.map((type) => {
+      const cases = rows.filter((row) => row.type === type);
+      return [
+        type,
+        {
+          total: cases.length,
+          trajectoryPassed: cases.filter((row) => row.evidence?.trajectoryPassed === true).length,
+          outcomePassed: cases.filter((row) => row.evidence?.outcomePassed === true).length,
+          failedIds: cases.filter((row) => !row.passed).map((row) => row.id),
+        },
+      ];
+    }),
+  );
 }
 
 const evaluateCase = {

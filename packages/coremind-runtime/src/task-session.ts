@@ -754,7 +754,9 @@ function register(definitions: readonly TaskDefinition[]): Map<string, Registere
       !Number.isSafeInteger(definition.version) ||
       definition.version < 1 ||
       result.has(definition.type) ||
-      !definition.phases ||
+      definition.phases === null ||
+      typeof definition.phases !== "object" ||
+      Array.isArray(definition.phases) ||
       typeof definition.initialPhase !== "string" ||
       !ID.test(definition.initialPhase) ||
       !Object.hasOwn(definition.phases, definition.initialPhase) ||

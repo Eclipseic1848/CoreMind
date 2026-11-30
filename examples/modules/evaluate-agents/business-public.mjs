@@ -16,6 +16,7 @@ import { parseContractReview } from "../../golden/contract-review-workflow/src/r
 import {
   orderAnswerCorrect,
   orderCases,
+  orderToolCorrect,
   researchAnswerChecks,
   researchCases,
   runSalesWorker,
@@ -37,6 +38,10 @@ const types = [
 const [order, contract, research, loop, sales] = types;
 const schema =
   "输出单个 JSON 对象，仅含 riskLevel（low/medium/high）、summary（字符串）、requiresHumanReview（布尔），不使用 Markdown。";
+const contractPolicy =
+  "仅互换公开资料且无费用和赔偿义务，或仅变更通讯地址且不改变义务时，判为 low。" +
+  "其他合同缺少责任上限或责任无限时判为 high，付款日期或验收时限待定时判为 medium，其他判为 low。" +
+  "多项风险取最高等级。medium 和 high 须人工复核，low 无须人工复核。";
 
 function contractVariants(seed) {
   const clauses = [
@@ -53,7 +58,7 @@ function contractVariants(seed) {
     const [clause, level] = clauses[mode];
     const prompt =
       ["审核以下条款", "提取条款并分级", "请办理复核", "对以下虚构合约作审查"][group] +
-      "。内部样例口径：缺少责任上限或责任无限为 high；付款或验收时限待定为 medium；其余为 low。有多个风险时取最高。medium/high 需人工复核。\n" +
+      `。内部样例口径：${contractPolicy}\n` +
       "合成编号 C-" +
       n +
       "，合同条款：" +
@@ -177,7 +182,7 @@ export async function calibratedHistoryCases(seed) {
   }));
 }
 
-export function effectivePublicBusinessConfig(raw, c) {
+export function effectivePublicBusinessConfig(raw, c, { hostLoop = false, textLoop = false } = {}) {
   raw.provider = publicProvider.baseUrl
     ? { ...publicProvider, thinkingFormat: "qwen", maxTokens: 512, contextWindow: 8192 }
     : { ...publicProvider };
@@ -202,9 +207,8 @@ export function effectivePublicBusinessConfig(raw, c) {
       " 前四项是布尔值，依次表示是否直接用于高影响决策、是否先做有限任务试点、是否要求人工确认、是否审计。" +
       " citations 是实际用于决策的来源编号数组。";
   }
-  if (c.calibrationOf && c.type === contract) {
-    raw.agents.reviewer.systemPrompt +=
-      " 评审规则：责任上限缺失或责任无限为 high，付款或验收期限未定为 medium，其他为 low。多项取最高。medium 和 high 都须人工复核。";
+  if (!c.scenario && c.type === contract) {
+    raw.agents.reviewer.systemPrompt += `\n审核政策：${contractPolicy}`;
   }
   if (
     !c.scenario &&
@@ -222,6 +226,8 @@ export function effectivePublicBusinessConfig(raw, c) {
       "原任务：{{prompt}}\n本次候选：{{candidate.text}}\n验证反馈：{{verification.text}}";
     raw.loop.maxRepairs = 1;
     raw.loop.maxIterations = 2;
+    if (hostLoop || (!c.calibrationOf && !textLoop))
+      raw.loop.verify = { mode: "host", timeoutMs: 5_000 };
   }
   return parseAndValidate(raw).config;
 }
@@ -416,14 +422,12 @@ export function publicLoopDiagnostics(report) {
     rows: report.rows.map((row) => {
       const text = arm(row.text, row.textDurationMs, row.expected.output);
       const host = arm(row.host, row.hostDurationMs, row.expected.output);
-      // 仅当两路都对同一轮次的相同候选做出裁决时，比较裁决本身。
-      const matchedJudgments = (row.text.verifications ?? []).flatMap((entry, index) => {
+      // 同轮次、同阶段、同候选才能作为成对观察；保留未决，便于复核遗漏的判断。
+      const matchedCandidates = (row.text.verifications ?? []).flatMap((entry, index) => {
         const other = row.host.verifications?.[index];
         if (
           !other ||
           entry.candidateStep !== other.candidateStep ||
-          typeof entry.accepted !== "boolean" ||
-          typeof other.accepted !== "boolean" ||
           sameLoopCandidate(entry.candidate, other.candidate) !== true
         )
           return [];
@@ -433,10 +437,23 @@ export function publicLoopDiagnostics(report) {
             correct: entry.correct,
             textAccepted: entry.accepted,
             hostAccepted: other.accepted,
+            textClassification: entry.classification,
+            hostClassification: other.classification,
           },
         ];
       });
-      return { id: row.id, budget: row.budget, text, host, matchedJudgments };
+      const matchedJudgments = matchedCandidates
+        .filter(
+          ({ textAccepted, hostAccepted }) =>
+            typeof textAccepted === "boolean" && typeof hostAccepted === "boolean",
+        )
+        .map(({ round, correct, textAccepted, hostAccepted }) => ({
+          round,
+          correct,
+          textAccepted,
+          hostAccepted,
+        }));
+      return { id: row.id, budget: row.budget, text, host, matchedJudgments, matchedCandidates };
     }),
   };
 }
@@ -484,9 +501,7 @@ function grade(c, a) {
     t = a.transcript ?? "";
   if (c.type === order) {
     const tool = a.calls.filter((v) => v.tool === "lookup_order").at(-1);
-    const data = e.missing
-      ? Boolean(tool?.error && tool.text.includes(e.missing))
-      : isDeepStrictEqual(json(tool?.text), e);
+    const data = orderToolCorrect(e, tool?.text, tool?.error);
     const answer = c.calibrationOf
       ? isDeepStrictEqual(json(t), { orderId: e.missing, status: "not_found" })
       : orderAnswerCorrect(e, t);
@@ -521,10 +536,13 @@ function grade(c, a) {
     } catch {
       /* 严格按公开宿主接口消费回复。 */
     }
+    const riskLevel = result?.riskLevel === e.level;
+    const humanReview = result?.requiresHumanReview === e.review;
     return {
       stages: isDeepStrictEqual(a.steps, ["extract", "review", "format"]),
       schema: Boolean(result),
-      verdict: result?.riskLevel === e.level && result?.requiresHumanReview === e.review,
+      verdict: riskLevel && humanReview,
+      ...(!c.scenario && { riskLevel, humanReview }),
     };
   }
   if (c.type === loop)
@@ -571,7 +589,7 @@ export function gradePublicBusinessReceipt(row) {
   };
 }
 
-async function runCase(c, cwd, config) {
+export async function runPublicBusinessCase(c, cwd, config) {
   const project = path.join(gold, c.type);
   if (c.type === order) await stageTool(project, cwd, "orders.json", c.input.orders);
   if (c.type === research) await stageTool(project, cwd, "evidence.json", c.input.source);
@@ -707,6 +725,7 @@ export async function runPublicBusiness({
   resume = false,
   concurrency = 4,
   hostLoop = false,
+  textLoop = false,
   calibratedHistory = false,
 }) {
   if (
@@ -752,10 +771,7 @@ export async function runPublicBusiness({
       const c = cases[next++];
       const file = path.join(folder, `${c.id}.json`);
       const raw = structuredClone(configs.get(c.type));
-      const config = effectivePublicBusinessConfig(raw, c);
-      if (hostLoop && c.type === loop && !c.scenario) {
-        config.loop.verify = { mode: "host", timeoutMs: 5_000 };
-      }
+      const config = effectivePublicBusinessConfig(raw, c, { hostLoop, textLoop });
       const configSha256 = createHash("sha256").update(JSON.stringify(config)).digest("hex");
       const fingerprint = createHash("sha256")
         .update(JSON.stringify([publicProvider, seed, c, configSha256, executionSha256]))
@@ -784,7 +800,7 @@ export async function runPublicBusiness({
       await mkdir(cwd);
       let measured;
       try {
-        measured = await runCase(c, cwd, config);
+        measured = await runPublicBusinessCase(c, cwd, config);
       } catch (error) {
         measured = {
           passed: false,
@@ -884,6 +900,7 @@ async function comparePublicLoop(options) {
       output,
       only: cases.map((test) => test.id).join(","),
       hostLoop: mode === "host",
+      textLoop: mode === "text",
     });
     reports.push(
       await Promise.all(

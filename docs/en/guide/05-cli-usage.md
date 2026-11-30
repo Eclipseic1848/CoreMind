@@ -2,7 +2,7 @@
 
 The CLI provides project scaffolding, environment checks, static validation, interactive chat, one-shot execution, evaluation, and template discovery.
 
-Run `npx coremind-cli@2.3.0 create . --runtime-only --provider deepseek --model deepseek-flash` to create a minimal configuration with one agent. It preserves an existing `coremind.yaml`.
+Run `npx coremind-cli@2.4.0 create . --runtime-only --provider deepseek --model deepseek-flash` to create a minimal configuration with one agent. It preserves an existing `coremind.yaml`.
 
 ## Commands
 
@@ -17,15 +17,15 @@ coremind templates
 coremind providers
 ```
 
-Install with `npm install -g coremind-cli@2.3.0`. Run `coremind --version` to verify that it prints `coremind v2.3.0`. The `npx` commands below also work without a global installation. [npm package](https://www.npmjs.com/package/coremind-cli/v/2.3.0) · [Release notes](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.3.0)
+Install with `npm install -g coremind-cli@2.4.0`. Run `coremind --version` to verify that it prints `coremind v2.4.0`. The `npx` commands below also work without a global installation. [npm package](https://www.npmjs.com/package/coremind-cli/v/2.4.0) · [Release notes](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.4.0)
 
 ## Recommended first run
 
 ```bash
-npx coremind-cli@2.3.0 doctor
-npx coremind-cli@2.3.0 check coremind.yaml
-npx coremind-cli@2.3.0 run coremind.yaml --prompt "Summarize the task in one sentence."
-npx coremind-cli@2.3.0 chat coremind.yaml
+npx coremind-cli@2.4.0 doctor
+npx coremind-cli@2.4.0 check coremind.yaml
+npx coremind-cli@2.4.0 run coremind.yaml --prompt "Summarize the task in one sentence."
+npx coremind-cli@2.4.0 chat coremind.yaml
 ```
 
 The first two commands check the environment and configuration offline. Configure the chosen Provider credentials before running the live request or starting chat.

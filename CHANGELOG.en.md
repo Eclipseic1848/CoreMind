@@ -4,6 +4,16 @@ This file records user-facing changes. Historical release records remain unchang
 
 [简体中文](CHANGELOG.md)
 
+## 2.4.0
+
+[Upgrade from 2.2 to 2.4](docs/migrations/2.2-to-2.4.en.md) · [Release notes](docs/release/notes/v2.4.0.md) · [Historical evaluation baseline](examples/modules/evaluate-agents/TASK-AUDIT-20261130.zh-CN.md)
+
+This release includes the 2.3.0 source changes, which had no separate public release. The CLI and both SDKs share version 2.4.0. The standalone knowledge, memory and ontology services are version 0.1.2.
+
+- **Execution and recovery.** Workflows return the final step text and support multilingual output references and nested validation. Invalid durable task phase tables return `task_definition_invalid` when the host opens a session. Python chat follows the project default Agent and accepts an explicit selection. Session compaction retains confirmed tool history and file changes.
+- **Evaluation evidence.** Checks cover full order amounts, explicit missing-order results, research attribution and required case categories. Coding receipts retain allowlisted consistency details. History counts distinguish readable files from structurally valid run outcomes.
+- **Business acceptance.** A host checks reproducible sorting outcomes. Contract review tasks deliver the grading policy directly to the reviewer and record risk and human review separately. Fixture results and independent acceptance results remain visible.
+
 ## 2.3.0
 
 [2.2 to 2.3 migration](docs/migrations/2.2-to-2.3.en.md) · [Release notes](docs/release/notes/v2.3.0.md) · [Task evaluation report](examples/modules/evaluate-agents/TASK-AUDIT-20261128.zh-CN.md)

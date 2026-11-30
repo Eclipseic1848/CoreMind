@@ -1,0 +1,2921 @@
+{
+  "reportSchemaVersion": 2,
+  "mode": "business",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "complete": true,
+  "expected": 166,
+  "observed": 166,
+  "passed": 149,
+  "failed": 17,
+  "passRate": 0.8975903614457831,
+  "invalid": 0,
+  "missing": [],
+  "rows": [
+    {
+      "id": "history-paid-order",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2971,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "yamlPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 948
+    },
+    {
+      "id": "history-missing-order",
+      "passed": false,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2743,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "yamlPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 945
+    },
+    {
+      "id": "history-missing-liability-cap",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3806,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "yamlPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 946
+    },
+    {
+      "id": "history-bounded-recommendation",
+      "passed": false,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 6414,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "yamlPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 1846
+    },
+    {
+      "id": "history-repair-before-success",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 8076,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "yamlPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 2339,
+      "verifications": [
+        "correct-reject",
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "history-summarize-sales",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3663,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "yamlPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-01",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2141,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 955
+    },
+    {
+      "id": "contract-review-workflow-01",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3609,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 767
+    },
+    {
+      "id": "bounded-research-agent-01",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4349,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1496
+    },
+    {
+      "id": "verified-repair-loop-01",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2382,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 691,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-01",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3639,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-02",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1862,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 937
+    },
+    {
+      "id": "contract-review-workflow-02",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3299,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 698
+    },
+    {
+      "id": "bounded-research-agent-02",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5512,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1713
+    },
+    {
+      "id": "verified-repair-loop-02",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 1744,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 511,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-02",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2747,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1073
+    },
+    {
+      "id": "faq-order-assistant-03",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2008,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 976
+    },
+    {
+      "id": "contract-review-workflow-03",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3389,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 774
+    },
+    {
+      "id": "bounded-research-agent-03",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3747,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1399
+    },
+    {
+      "id": "verified-repair-loop-03",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2658,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 659,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-03",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2831,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1069
+    },
+    {
+      "id": "faq-order-assistant-04",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1543,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 959
+    },
+    {
+      "id": "contract-review-workflow-04",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2996,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 669
+    },
+    {
+      "id": "bounded-research-agent-04",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5349,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1757
+    },
+    {
+      "id": "verified-repair-loop-04",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_exhausted",
+      "durationMs": 3078,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 650,
+      "verifications": [
+        "correct-reject",
+        "false-reject"
+      ]
+    },
+    {
+      "id": "python-data-analysis-04",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2894,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1093
+    },
+    {
+      "id": "faq-order-assistant-05",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2356,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 971
+    },
+    {
+      "id": "contract-review-workflow-05",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3790,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 743
+    },
+    {
+      "id": "bounded-research-agent-05",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3127,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1249
+    },
+    {
+      "id": "verified-repair-loop-05",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3428,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 691,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-05",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2790,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-06",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1771,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 940
+    },
+    {
+      "id": "contract-review-workflow-06",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3045,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 751
+    },
+    {
+      "id": "bounded-research-agent-06",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4066,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1398
+    },
+    {
+      "id": "verified-repair-loop-06",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2705,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 683,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-06",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2221,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-07",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1724,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 978
+    },
+    {
+      "id": "contract-review-workflow-07",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2714,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 667
+    },
+    {
+      "id": "bounded-research-agent-07",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5798,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1740
+    },
+    {
+      "id": "verified-repair-loop-07",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1369,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 333,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-07",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2167,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-08",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2142,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1012
+    },
+    {
+      "id": "contract-review-workflow-08",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3729,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 874
+    },
+    {
+      "id": "bounded-research-agent-08",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4814,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1614
+    },
+    {
+      "id": "verified-repair-loop-08",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1826,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 329,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-08",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 1920,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-09",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2139,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 936
+    },
+    {
+      "id": "contract-review-workflow-09",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4457,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1105
+    },
+    {
+      "id": "bounded-research-agent-09",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4514,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1575
+    },
+    {
+      "id": "verified-repair-loop-09",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3139,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 695,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-09",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3074,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1081
+    },
+    {
+      "id": "faq-order-assistant-10",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2193,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 947
+    },
+    {
+      "id": "contract-review-workflow-10",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2876,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 667
+    },
+    {
+      "id": "bounded-research-agent-10",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3989,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1502
+    },
+    {
+      "id": "verified-repair-loop-10",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 2457,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 519,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-10",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2491,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-11",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2066,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 996
+    },
+    {
+      "id": "contract-review-workflow-11",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3959,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1008
+    },
+    {
+      "id": "bounded-research-agent-11",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5344,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1636
+    },
+    {
+      "id": "verified-repair-loop-11",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2588,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 639,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-11",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3483,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1069
+    },
+    {
+      "id": "faq-order-assistant-12",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1763,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 958
+    },
+    {
+      "id": "contract-review-workflow-12",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3024,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 760
+    },
+    {
+      "id": "bounded-research-agent-12",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5113,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1714
+    },
+    {
+      "id": "verified-repair-loop-12",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 2495,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 495,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-12",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2800,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1097
+    },
+    {
+      "id": "faq-order-assistant-13",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2418,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 954
+    },
+    {
+      "id": "contract-review-workflow-13",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2892,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 783
+    },
+    {
+      "id": "bounded-research-agent-13",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3520,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1266
+    },
+    {
+      "id": "verified-repair-loop-13",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3117,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 695,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-13",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3199,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1081
+    },
+    {
+      "id": "faq-order-assistant-14",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1859,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 954
+    },
+    {
+      "id": "contract-review-workflow-14",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4373,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 973
+    },
+    {
+      "id": "bounded-research-agent-14",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4238,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1423
+    },
+    {
+      "id": "verified-repair-loop-14",
+      "passed": false,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1610,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": false
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 337,
+      "verifications": [
+        "false-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-14",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2302,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-15",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1876,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 963
+    },
+    {
+      "id": "contract-review-workflow-15",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3173,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 886
+    },
+    {
+      "id": "bounded-research-agent-15",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5452,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1690
+    },
+    {
+      "id": "verified-repair-loop-15",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1468,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 341,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-15",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 1819,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-16",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2600,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1032
+    },
+    {
+      "id": "contract-review-workflow-16",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4256,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1052
+    },
+    {
+      "id": "bounded-research-agent-16",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3704,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1463
+    },
+    {
+      "id": "verified-repair-loop-16",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1761,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 337,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-16",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2179,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-17",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1859,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 960
+    },
+    {
+      "id": "contract-review-workflow-17",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3176,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 659
+    },
+    {
+      "id": "bounded-research-agent-17",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4063,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1524
+    },
+    {
+      "id": "verified-repair-loop-17",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3108,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 691,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-17",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2942,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1081
+    },
+    {
+      "id": "faq-order-assistant-18",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2039,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 947
+    },
+    {
+      "id": "contract-review-workflow-18",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3652,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 802
+    },
+    {
+      "id": "bounded-research-agent-18",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5238,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1656
+    },
+    {
+      "id": "verified-repair-loop-18",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_exhausted",
+      "durationMs": 2705,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 676,
+      "verifications": [
+        "correct-reject",
+        "false-reject"
+      ]
+    },
+    {
+      "id": "python-data-analysis-18",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3119,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-19",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2419,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 997
+    },
+    {
+      "id": "contract-review-workflow-19",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4387,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1068
+    },
+    {
+      "id": "bounded-research-agent-19",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4225,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1543
+    },
+    {
+      "id": "verified-repair-loop-19",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_exhausted",
+      "durationMs": 2944,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 634,
+      "verifications": [
+        "correct-reject",
+        "false-reject"
+      ]
+    },
+    {
+      "id": "python-data-analysis-19",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2997,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1069
+    },
+    {
+      "id": "faq-order-assistant-20",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2268,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 973
+    },
+    {
+      "id": "contract-review-workflow-20",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3305,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 774
+    },
+    {
+      "id": "bounded-research-agent-20",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4864,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1702
+    },
+    {
+      "id": "verified-repair-loop-20",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_exhausted",
+      "durationMs": 2652,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 650,
+      "verifications": [
+        "correct-reject",
+        "false-reject"
+      ]
+    },
+    {
+      "id": "python-data-analysis-20",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3061,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1097
+    },
+    {
+      "id": "faq-order-assistant-21",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2214,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 997
+    },
+    {
+      "id": "contract-review-workflow-21",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3355,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 731
+    },
+    {
+      "id": "bounded-research-agent-21",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3888,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1341
+    },
+    {
+      "id": "verified-repair-loop-21",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2805,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 691,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-21",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3135,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1081
+    },
+    {
+      "id": "faq-order-assistant-22",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2239,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 952
+    },
+    {
+      "id": "contract-review-workflow-22",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3125,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 815
+    },
+    {
+      "id": "bounded-research-agent-22",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4019,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1408
+    },
+    {
+      "id": "verified-repair-loop-22",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 1946,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 511,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-22",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 1955,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-23",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1762,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 981
+    },
+    {
+      "id": "contract-review-workflow-23",
+      "passed": false,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4824,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": false
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 1214
+    },
+    {
+      "id": "bounded-research-agent-23",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5885,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1657
+    },
+    {
+      "id": "verified-repair-loop-23",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1543,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 333,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-23",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2184,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-24",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1861,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1011
+    },
+    {
+      "id": "contract-review-workflow-24",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3723,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 969
+    },
+    {
+      "id": "bounded-research-agent-24",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4077,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1439
+    },
+    {
+      "id": "verified-repair-loop-24",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1598,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 329,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-24",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 1982,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-25",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2058,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 962
+    },
+    {
+      "id": "contract-review-workflow-25",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3582,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 906
+    },
+    {
+      "id": "bounded-research-agent-25",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4516,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1566
+    },
+    {
+      "id": "verified-repair-loop-25",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3001,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 695,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-25",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3008,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1081
+    },
+    {
+      "id": "faq-order-assistant-26",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1825,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 942
+    },
+    {
+      "id": "contract-review-workflow-26",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2637,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 691
+    },
+    {
+      "id": "bounded-research-agent-26",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4630,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1559
+    },
+    {
+      "id": "verified-repair-loop-26",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 2354,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 519,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-26",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3020,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-27",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2192,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 990
+    },
+    {
+      "id": "contract-review-workflow-27",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3423,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 757
+    },
+    {
+      "id": "bounded-research-agent-27",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4344,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1596
+    },
+    {
+      "id": "verified-repair-loop-27",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3177,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 639,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-27",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3019,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1069
+    },
+    {
+      "id": "faq-order-assistant-28",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1810,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 992
+    },
+    {
+      "id": "contract-review-workflow-28",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4455,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 914
+    },
+    {
+      "id": "bounded-research-agent-28",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 5635,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1800
+    },
+    {
+      "id": "verified-repair-loop-28",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 2061,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 495,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-28",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2482,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1097
+    },
+    {
+      "id": "faq-order-assistant-29",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1669,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 975
+    },
+    {
+      "id": "contract-review-workflow-29",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3657,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 808
+    },
+    {
+      "id": "bounded-research-agent-29",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3519,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1319
+    },
+    {
+      "id": "verified-repair-loop-29",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2534,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 695,
+      "verifications": [
+        "correct-reject",
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-29",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2935,
+      "checks": {
+        "called": true,
+        "artifact": true,
+        "transcript": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1077
+    },
+    {
+      "id": "faq-order-assistant-30",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1963,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 950
+    },
+    {
+      "id": "contract-review-workflow-30",
+      "passed": false,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3468,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": false
+      },
+      "classification": "failed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 889
+    },
+    {
+      "id": "bounded-research-agent-30",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4087,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1388
+    },
+    {
+      "id": "verified-repair-loop-30",
+      "passed": false,
+      "status": "failed",
+      "finishReason": "loop_no_progress",
+      "durationMs": 2136,
+      "checks": {
+        "verified": true,
+        "candidate": false,
+        "repairs": true
+      },
+      "classification": "no_progress",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": false,
+      "runtimeRetries": 0,
+      "tokens": 519,
+      "verifications": [
+        "correct-reject",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "python-data-analysis-30",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2449,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-31",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 2421,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 999
+    },
+    {
+      "id": "contract-review-workflow-31",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3887,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 944
+    },
+    {
+      "id": "bounded-research-agent-31",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4824,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1632
+    },
+    {
+      "id": "verified-repair-loop-31",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1849,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 341,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-31",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2109,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    },
+    {
+      "id": "faq-order-assistant-32",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1792,
+      "checks": {
+        "tool": true,
+        "answer": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1014
+    },
+    {
+      "id": "contract-review-workflow-32",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 3912,
+      "checks": {
+        "stages": true,
+        "schema": true,
+        "verdict": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 939
+    },
+    {
+      "id": "bounded-research-agent-32",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 4297,
+      "checks": {
+        "tool": true,
+        "answer": true,
+        "facts": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 1470
+    },
+    {
+      "id": "verified-repair-loop-32",
+      "passed": true,
+      "status": "succeeded",
+      "finishReason": "completed",
+      "durationMs": 1836,
+      "checks": {
+        "verified": true,
+        "candidate": true,
+        "repairs": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 337,
+      "verifications": [
+        "correct-accept"
+      ]
+    },
+    {
+      "id": "python-data-analysis-32",
+      "passed": true,
+      "status": "budget_exceeded",
+      "finishReason": "budget_exceeded",
+      "durationMs": 2291,
+      "checks": {
+        "rejected": true,
+        "noArtifact": true
+      },
+      "classification": "passed",
+      "runtimeModelMatchesConfigured": true,
+      "businessPassed": true,
+      "runtimeRetries": 0,
+      "tokens": 515
+    }
+  ]
+}
