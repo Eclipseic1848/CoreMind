@@ -5,6 +5,7 @@ import json
 import os
 from copy import deepcopy
 from pathlib import Path
+from threading import Lock
 
 
 class KnowledgeVersionConflict(ValueError):
@@ -25,6 +26,7 @@ def table_context(record, chunk):
 class KnowledgeCatalog:
     def __init__(self, index, state_path=None):
         self.index = index
+        self._write_lock = Lock()
         self.state_path = Path(state_path) if state_path is not None else None
         self._documents = {}
         if self.state_path is not None and self.state_path.exists():
@@ -44,6 +46,10 @@ class KnowledgeCatalog:
         return "imported" if result["imported"] else "unchanged"
 
     def import_documents(self, records, *, withdrawals=()):
+        with self._write_lock:
+            return self._import_documents(records, withdrawals)
+
+    def _import_documents(self, records, withdrawals):
         documents = dict(self._documents)
         imported = 0
         unchanged = 0

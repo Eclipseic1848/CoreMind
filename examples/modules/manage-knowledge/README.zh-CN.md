@@ -8,7 +8,7 @@
 
 ## 从空白 TypeScript 项目直接查询
 
-按[独立组件说明](../../../components/knowledge/README.md)用公开知识 0.1.2 和合成 Markdown 清单启动服务。使用 `records` 阅读范围。将 [direct-project](direct-project/package.json) 目录复制到仓库外的空白项目。使用 Node.js 22.19 或更高版本，在该目录执行 `npm install --save-exact coremind-ai@2.2.0`。
+按[独立组件说明](../../../components/knowledge/README.md)用公开知识 0.1.2 和合成 Markdown 清单启动服务。使用 `records` 阅读范围。将 [direct-project](direct-project/package.json) 目录复制到仓库外的空白项目。使用 Node.js 22.19 或更高版本，在该目录执行 `npm install` 安装清单中固定的 SDK 版本。
 
 应用从环境读取完整的 `COREMIND_KNOWLEDGE_AUTHORIZATION` 读令牌。示例使用回环地址，`KNOWLEDGE_MCP_URL` 默认是 `http://127.0.0.1:8767/mcp`，端口可按实际服务调整。直接查询只用标准 MCP 客户端。Agent 模式还需要用 `COREMIND_MODEL_BASE_URL`、`COREMIND_MODEL_NAME` 和 `COREMIND_MODEL_API_KEY` 配置应用自己的 OpenAI 兼容模型。
 

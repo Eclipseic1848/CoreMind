@@ -1,10 +1,12 @@
 import "../../../test/setup-env.js";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { CoreMindConfig } from "coremind-config";
+import { CoreMindRuntime } from "coremind-runtime";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const cliPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "cli.js");
@@ -138,6 +140,59 @@ afterAll(() => {
 });
 
 describe("coremind CLI 端到端", () => {
+  it.each([
+    { keys: [undefined], final: "DRAFT" },
+    { keys: ["a", undefined], final: "REVIEWED" },
+    { keys: ["a", "b", "a"], final: "FINAL" },
+  ])(
+    "工作流的最终步骤事件、SDK 正文和 --print 一致：$final",
+    async ({ keys, final }) => {
+      const cwd = mkdtempSync(path.join(tmpdir(), "coremind-cli-workflow-"));
+      const env = { COREMIND_TEST_API_KEY: "test-only" };
+      try {
+        const config: CoreMindConfig = {
+          schemaVersion: 2,
+          name: "workflow",
+          agents: { main: {} },
+          provider: {
+            id: "mock",
+            model: "mock-model",
+            apiKeyEnv: "COREMIND_TEST_API_KEY",
+            baseUrl: `http://127.0.0.1:${MOCK_PORT}/v1`,
+          },
+          workflow: keys.map((saveAs, index) => ({
+            id: `s${index}`,
+            type: "prompt",
+            agent: "main",
+            input: ["DRAFT", "REVIEWED", "FINAL"][index]!,
+            ...(saveAs ? { saveAs } : {}),
+          })),
+        };
+        const file = path.join(cwd, "coremind.json");
+        writeFileSync(file, JSON.stringify(config), "utf8");
+        const result = await (
+          await CoreMindRuntime.create({ config, configDir: cwd, cwd, env, initialPrompt: "运行" })
+        ).run();
+        expect(result.outcome.status).toBe("succeeded");
+        const lastOutput = result.trace
+          .map((entry) => entry.event)
+          .filter((event) => event.type === "step_output")
+          .at(-1);
+        expect(lastOutput?.text).toBe(`mock回复：${final}`);
+        expect(result.transcript).toBe(lastOutput?.text);
+        expect([...result.outputs.keys()]).toEqual([
+          ...new Set(keys.filter((key) => key !== undefined)),
+        ]);
+        const cli = await runCliAsync(["run", file, "--prompt", "运行", "--print"], { cwd, env });
+        expect(cli.code, cli.stderr).toBe(0);
+        expect(cli.stdout).toBe(`${result.transcript}\n`);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+    65_000,
+  );
+
   it("run --print 对截断返回 1，stdout 保留部分正文且 stderr 给出诊断", async () => {
     const result = await runCliAsync(
       ["run", mockConfigPath, "--prompt", "__COREMIND_OUTPUT_LIMIT__", "--print"],
@@ -450,6 +505,36 @@ describe("coremind CLI 端到端", () => {
     expect(checked.code).toBe(0);
     expect(checked.stdout).toContain("质量门禁通过");
   }, 15_000);
+
+  it("check 在文件名前后使用 --json 都检查指定文件，并读取 --profile 的值", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "coremind-check-args-"));
+    try {
+      const valid = "schemaVersion: 2\nname: selected\nagents:\n  main: {}\n";
+      writeFileSync(path.join(cwd, "coremind.yaml"), valid, "utf8");
+      writeFileSync(path.join(cwd, "valid.yaml"), valid, "utf8");
+      writeFileSync(path.join(cwd, "invalid.yaml"), "schemaVersion: 0\n", "utf8");
+      for (const file of ["valid.yaml", "invalid.yaml"]) {
+        for (const flags of [
+          ["--json", file],
+          [file, "--json"],
+        ]) {
+          const checked = runCli(["check", ...flags, "--profile", "development"], {
+            cwd,
+            env: { DEEPSEEK_API_KEY: "test-key" },
+          });
+          expect(checked.code).toBe(file === "valid.yaml" ? 0 : 1);
+          if (checked.code === 0) {
+            expect(JSON.parse(checked.stdout)).toMatchObject({
+              passed: true,
+              profile: "development",
+            });
+          }
+        }
+      }
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }, 30_000);
 
   it("check 不允许用覆盖原因绕过明文密钥", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "coremind-check-secret-e2e-"));

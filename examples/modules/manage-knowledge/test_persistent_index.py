@@ -5,8 +5,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from contextlib import closing, redirect_stderr
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 from knowledge_catalog import KnowledgeCatalog
@@ -46,6 +48,43 @@ def search(catalog, text, scope="public", day="2026-02-01"):
 
 
 class PersistentIndexTest(unittest.TestCase):
+    def test_overlapping_imports_preserve_both_documents_and_index_after_reopen(self):
+        entered, release, second_started = Event(), Event(), Event()
+        first, second = document("first", "蓝鹭"), document("second", "翠谷")
+
+        def delayed_records():
+            entered.set()
+            self.assertTrue(release.wait(10))
+            yield first
+
+        def import_second(catalog):
+            second_started.set()
+            return catalog.import_document(second)
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            state, vectors = root / "catalog.json", root / "vectors"
+            with closing(TestIndex(vectors)) as index, ThreadPoolExecutor(max_workers=2) as pool:
+                catalog = KnowledgeCatalog(index, state)
+                one = pool.submit(catalog.import_documents, delayed_records())
+                try:
+                    self.assertTrue(entered.wait(5))
+                    two = pool.submit(import_second, catalog)
+                    self.assertTrue(second_started.wait(5))
+                    with self.assertRaises(FutureTimeout):
+                        two.result(timeout=0.25)
+                finally:
+                    release.set()
+                self.assertEqual(one.result(timeout=5)["imported"], 1)
+                self.assertEqual(two.result(timeout=5), "imported")
+                self.assertEqual(set(catalog.documents), {("first", 1), ("second", 1)})
+            with closing(TestIndex(vectors)) as index:
+                restored = KnowledgeCatalog(index, state)
+                self.assertEqual(index.encoded, [])
+                for record in (first, second):
+                    self.assertIn((record["docId"], 1), restored.documents)
+                    self.assertEqual(search(restored, record["chunks"][0]["text"])[0]["docId"], record["docId"])
+
     def test_explicit_identifier_ranks_visible_current_chunks_ahead_of_similar_ids(self):
         with tempfile.TemporaryDirectory() as folder, closing(TestIndex(Path(folder) / "vectors")) as index:
             catalog = KnowledgeCatalog(index)

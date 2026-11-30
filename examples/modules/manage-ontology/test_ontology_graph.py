@@ -73,8 +73,42 @@ class OntologyGraphTest(unittest.TestCase):
         query = (URIRef(BASE + "item"), URIRef(BASE + "title"))
         self.assertEqual(list(ontology.data.objects(*query)), [Literal("地方志", lang="zh")])
         ontology.set_state(BASE + "item", BASE + "title", "地方文献")
-        self.assertEqual(list(ontology.data.objects(*query)), [Literal("地方文献")])
+        self.assertEqual(list(ontology.data.objects(*query)), [Literal("地方文献", lang="zh")])
         self.assertEqual(ontology.validate()["status"], "conforms")
+
+    def test_repeated_validation_counts_only_candidate_triples(self):
+        from coremind_ontology.graph import MAX_TRIPLES
+
+        shapes = PREFIXES + "ex:S a sh:NodeShape ; sh:targetNode ex:item ."
+        shape_count = len(Graph().parse(data=shapes, format="turtle"))
+        data = PREFIXES + "\n".join(
+            f'ex:n{i} ex:title "x" .' for i in range(MAX_TRIPLES - shape_count - 2)
+        ) + '\nex:item ex:title "old" .'
+        subject = URIRef(BASE + "item")
+        replacement = Graph().parse(data=PREFIXES + 'ex:item ex:title "new" .', format="turtle")
+        for addition in ("", '\nex:last ex:title "x" .'):
+            with self.subTest(at_limit=bool(addition)):
+                ontology = OntologyGraph("", shapes, data + addition)
+                for _ in range(2):
+                    self.assertEqual(ontology.validate()["status"], "conforms")
+                    self.assertEqual(ontology.validate(replacement, subject=subject)["status"], "conforms")
+        replacement.add((subject, URIRef(BASE + "extra"), Literal("x")))
+        self.assertEqual(ontology.validate(replacement, subject=subject)["reason"], "input-limit")
+        with self.assertRaisesRegex(ValueError, "三元组"):
+            OntologyGraph("", shapes, data + '\nex:last ex:title "x", "y" .')
+
+    def test_numeric_state_respects_xsd_lexical_space(self):
+        for datatype, valid, invalid in (
+            ("integer", "+01", "1_0"), ("unsignedShort", "1", "１２"),
+            ("decimal", ".01", "1e3"), ("double", "-1E+3", "infinity"),
+        ):
+            with self.subTest(datatype=datatype):
+                data = PREFIXES + f'ex:item ex:value "0"^^<http://www.w3.org/2001/XMLSchema#{datatype}> .'
+                graph = OntologyGraph("", "", data)
+                check = graph.validate_state(BASE + "item", BASE + "value", invalid)
+                self.assertEqual((check["status"], check["reason"]), ("violates", "invalid-state-literal"))
+                graph.set_state(BASE + "item", BASE + "value", valid)
+                self.assertEqual(graph.describe(BASE + "item")["properties"][0]["value"], valid)
 
     def test_validation_engine_errors_are_unavailable(self):
         ontology = OntologyGraph(MODEL, SHAPES, DATA)

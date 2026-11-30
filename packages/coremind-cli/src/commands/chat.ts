@@ -210,15 +210,16 @@ export async function runReadlineChat(
   };
   const writer = delivery?.writer ?? createBoundedOutput(streams.output, { onFailure: stopOutput });
   delivery?.signal.addEventListener("abort", stopOutput, { once: true });
+  let interrupted = false;
   const onSigint = () => {
+    if (interrupted) return;
+    interrupted = true;
     cancelLogin();
     session.abort();
     rl.close();
   };
-  if (mcp) {
-    process.on("SIGINT", onSigint);
-    rl.on("SIGINT", onSigint);
-  }
+  process.on("SIGINT", onSigint);
+  rl.on("SIGINT", onSigint);
   const unbindApprovals = bindReadlineApprovals(approvals, {
     question: (prompt) =>
       new Promise<string>((resolve) => {

@@ -1,16 +1,24 @@
 """加载宿主提供的 Turtle，并提供 RDF 查询与 SHACL Core 校验。"""
 
+import re
+from decimal import Decimal
 from hashlib import sha256
 from heapq import nsmallest
 
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.graph import ReadOnlyGraphAggregate
-from rdflib.namespace import RDF, SH
+from rdflib.namespace import RDF, SH, XSD
 
 
 MAX_TURTLE_BYTES = 1024 * 1024
 MAX_TRIPLES = 10_000
 MAX_VIOLATIONS = 100
+DECIMAL_LEXICAL = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+NUMERIC_LEXICAL = {
+    int: re.compile(r"[+-]?[0-9]+"),
+    Decimal: re.compile(DECIMAL_LEXICAL),
+    float: re.compile(rf"{DECIMAL_LEXICAL}(?:[Ee][+-]?[0-9]+)?|[+-]?INF|NaN"),
+}
 UNSUPPORTED_SH_TERMS = {
     "ask", "construct", "expression", "function", "nodeValidator", "propertyValidator",
     "rule", "select", "target", "validator", "ConstraintComponent", "Rule", "TripleRule",
@@ -28,6 +36,20 @@ def _node_text(node):
     if isinstance(node, BNode):
         return node.n3()
     return None if node is None else str(node)
+
+
+def _set_state(data: Graph, resource: str, predicate: str, value: str) -> None:
+    subject, prop = URIRef(resource), URIRef(predicate)
+    previous = data.value(subject, prop)
+    if isinstance(previous, Literal):
+        literal = Literal(value, lang=previous.language, datatype=previous.datatype, normalize=False)
+        # Python 的数字转换还接受下划线、全角数字等形式；XSD 数字有自己的词法。
+        pattern = NUMERIC_LEXICAL.get(type(literal.value)) if str(previous.datatype).startswith(str(XSD)) else None
+        if literal.ill_typed or (pattern is not None and not pattern.fullmatch(value.strip(" \t\r\n"))):
+            raise ValueError(f"状态值不符合数据类型 {previous.datatype}")
+    else:
+        literal = Literal(value)
+    data.set((subject, prop, literal))
 
 
 def _uses_executable_shacl(shapes: Graph) -> bool:
@@ -99,7 +121,7 @@ class OntologyGraph:
 
     def set_state(self, resource: str, predicate: str, value: str) -> None:
         """由宿主在已有动作回执确认成功后更新实例状态。"""
-        self._data.set((URIRef(resource), URIRef(predicate), Literal(value)))
+        _set_state(self._data, resource, predicate, value)
 
     def describe(self, resource: str) -> dict:
         node = URIRef(resource)
@@ -137,7 +159,17 @@ class OntologyGraph:
     def prepare_state(self, resource: str, predicate: str, value: str) -> tuple[Graph, dict]:
         data = Graph()
         data += self._data
-        data.set((URIRef(resource), URIRef(predicate), Literal(value)))
+        try:
+            _set_state(data, resource, predicate, value)
+        except ValueError as error:
+            return data, {
+                "status": "violates", "modelDigest": self.model_digest, "reason": "invalid-state-literal",
+                "resultCount": 1, "truncated": False, "violations": [{
+                    "focusNode": resource, "path": predicate, "sourceShape": None,
+                    "constraintComponent": str(SH.DatatypeConstraintComponent),
+                    "severity": str(SH.Violation), "message": str(error),
+                }],
+            }
         return data, self._validate(data)
 
     def publish_state(self, data: Graph) -> None:
@@ -147,8 +179,7 @@ class OntologyGraph:
         result = {"status": "unavailable", "modelDigest": self.model_digest, "violations": []}
         if _uses_executable_shacl(self._shapes):
             return dict(result, reason="unsupported-shape-feature")
-        triple_count = len(self._model) + len(self._shapes) + len(instances)
-        if triple_count + (len(extra) if extra is not None else 0) > MAX_TRIPLES:
+        if extra is not None and len(extra) > MAX_TRIPLES:
             return dict(result, reason="input-limit")
         try:
             from pyshacl import validate as validate_shacl
@@ -163,12 +194,16 @@ class OntologyGraph:
             data += self._model
             if extra is not None:
                 data += extra
+            if len(data) + len(self._shapes) > MAX_TRIPLES:
+                return dict(result, reason="input-limit")
+            # 校验器会补写形状三元组，每次传入独立副本。
+            shapes = self._shapes + Graph()
             if subject is not None:
-                conforms, report = _validate_record_shapes(data, self._shapes, subject)
+                conforms, report = _validate_record_shapes(data, shapes, subject)
             else:
                 conforms, report, _ = validate_shacl(
-                    data, shacl_graph=self._shapes, inference="none", advanced=False, js=False,
-                    do_owl_imports=False, max_validation_depth=15, meta_shacl=bool(self._shapes),
+                    data, shacl_graph=shapes, inference="none", advanced=False, js=False,
+                    do_owl_imports=False, max_validation_depth=15, meta_shacl=bool(shapes),
                 )
             if not isinstance(report, Graph):
                 return dict(result, reason="validation-error")

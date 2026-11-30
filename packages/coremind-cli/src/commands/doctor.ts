@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { inspectRuntimeCompatibility, loadConfigFile, parseAndValidate } from "coremind-ai";
 import { buildProviderRuntime, enforceExecutionSecurity } from "coremind-ai/internal";
 import type { ParsedArgs } from "../args.js";
@@ -25,11 +26,16 @@ export async function cmdDoctor(_parsed: ParsedArgs, positionals: string[]): Pro
   let configuredApiKeyEnv: string | undefined;
 
   // 1. Node 版本
-  const nodeMajor = Number(process.versions.node.split(".")[0]);
+  const { engines } = createRequire(import.meta.url)("../../package.json") as {
+    engines: { node: string };
+  };
+  const minimum = engines.node.slice(2).split(".").map(Number);
+  const actual = process.versions.node.split(".").map(Number);
+  const difference = actual.map((part, index) => part - minimum[index]!).find((part) => part !== 0);
   checks.push({
     name: "Node 版本",
-    ok: nodeMajor >= 22,
-    detail: `v${process.versions.node}（要求 >= 22.19）`,
+    ok: (difference ?? 0) >= 0 && !process.versions.node.includes("-"),
+    detail: `v${process.versions.node}（要求 ${engines.node}）`,
   });
 
   const compatibility = inspectRuntimeCompatibility();

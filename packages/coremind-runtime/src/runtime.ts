@@ -3978,7 +3978,7 @@ export class CoreMindRuntime {
               completedSteps: resumePlan?.completedSteps,
             });
             const workflowOutputs = await orchestrator.run();
-            return { outputs: workflowOutputs, transcript: lastOutputText(workflowOutputs) };
+            return { outputs: workflowOutputs, transcript: orchestrator.transcript };
           }
           // 单 agent 模式
           const name = this.config.defaultAgent ?? firstKey(this.config.agents);
@@ -4311,7 +4311,8 @@ export class CoreMindRuntime {
       }
     }
     let evaluation = createEvaluationReport(this.config.quality, metrics);
-    let releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+    const minScenarioPassRate = this.config.quality?.minScenarioPassRate;
+    let releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     const irreversibleTools = [
       ...new Set(
         checkpointManager.records
@@ -4372,7 +4373,7 @@ export class CoreMindRuntime {
         terminalError,
       );
       evaluation = createEvaluationReport(this.config.quality, metrics);
-      releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+      releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
     }
     const terminalKind = outcome.status === "paused" ? "pause" : "finish";
     const pausedDiscoveryOwners = [
@@ -4428,7 +4429,7 @@ export class CoreMindRuntime {
           terminalError,
         );
         evaluation = createEvaluationReport(this.config.quality, metrics);
-        releaseReadiness = assessReleaseReadiness(outcome, evaluation);
+        releaseReadiness = assessReleaseReadiness(outcome, evaluation, minScenarioPassRate);
       }
     }
     const persistedRecords = terminalPersisted ? await runStore.read(runId) : undefined;
@@ -5406,12 +5407,6 @@ function trimRejectedTrail(messages: readonly CoreMindMessage[]): CoreMindMessag
 function sessionDir(config: CoreMindConfig, configDir: string): string {
   const configured = config.session?.dir;
   return configured ? path.resolve(configDir, configured) : path.join(configDir, "sessions");
-}
-
-function lastOutputText(outputs: Map<string, StepOutput>): string {
-  const values = [...outputs.values()];
-  const last = values[values.length - 1];
-  return last ? last.text : "";
 }
 
 function telemetryPolicyFromConfig(config: CoreMindConfig): TelemetryPolicy {

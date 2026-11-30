@@ -8,6 +8,20 @@ import siteConfig from "../docs/.vitepress/config.mjs";
 
 afterAll(() => disposeMdItInstance());
 
+it("独立知识示例的双语安装指令都沿用清单固定的 SDK", () => {
+  const directory = path.resolve("examples/modules/manage-knowledge");
+  const manifest = JSON.parse(
+    readFileSync(path.join(directory, "direct-project/package.json"), "utf8"),
+  );
+  expect(manifest.dependencies["coremind-ai"]).toMatch(/^\d+\.\d+\.\d+$/u);
+  for (const language of ["en", "zh-CN"]) {
+    const guide = readFileSync(path.join(directory, `README.${language}.md`), "utf8");
+    const install = guide.split("\n").find((line) => line.includes("direct-project/package.json"));
+    expect(install).toContain("`npm install`");
+    expect(install).not.toMatch(/npm install [^`]*coremind-ai/u);
+  }
+});
+
 function compile(source: string) {
   return compileTemplate({
     ...siteConfig.vue?.template,

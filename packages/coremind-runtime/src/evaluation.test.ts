@@ -1,9 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { CoreMindConfig } from "coremind-config";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type EvaluationRuntimeFactory,
   runEvaluationSuite,
@@ -14,6 +22,7 @@ import {
   type DiffGrader,
   evaluateGraders,
 } from "./evaluation-graders.js";
+import { assessReleaseReadiness } from "./result.js";
 
 const config: CoreMindConfig = {
   schemaVersion: 2,
@@ -61,6 +70,26 @@ describe("runEvaluationSuite", () => {
     expect(result.report.scenarioResults[0]).toMatchObject({ passed: true, score: 1 });
     expect(result.passRate).toBe(1);
     expect(result.releaseReadiness.ready).toBe(true);
+  });
+
+  it("场景重复次数不同时，套件与公开发布判断使用同一尝试通过率", async () => {
+    const result = await runEvaluationSuite({
+      config: { ...config, quality: { profile: "development", minScenarioPassRate: 0.75 } },
+      configDir: ".",
+      runtimeFactory: async () => ({ run: async () => successfulResult("完成") }),
+      suite: {
+        schemaVersion: 1,
+        scenarios: [
+          { id: "ok", input: "执行", expected: { equals: "完成" }, repetitions: 3 },
+          { id: "miss", input: "执行", expected: { equals: "缺失" } },
+        ],
+      },
+    });
+    expect(result.passRate).toBe(0.75);
+    expect(result.releaseReadiness.ready).toBe(true);
+    const outcome = { status: "succeeded", finishReason: "done" } as const;
+    expect(assessReleaseReadiness(outcome, result.report, 0.75)).toEqual(result.releaseReadiness);
+    expect(assessReleaseReadiness(outcome, result.report).ready).toBe(false);
   });
 
   it("失败运行不会被计为场景通过", async () => {
@@ -197,6 +226,127 @@ describe("runEvaluationSuite", () => {
     expect(result.attempts[0]?.graderResults).toHaveLength(7);
     expect(result.attempts[0]?.metrics?.toolCalls).toBe(5);
     expect(result.attempts[0]?.approvalCount).toBe(0);
+  });
+
+  it.each(["成功", "失败"])(
+    "%s运行在判分期间取消会结束子进程并跳过下一命令",
+    async (status) => {
+      const cwd = mkdtempSync(path.join(tmpdir(), "coremind-grader-cancel-"));
+      const controller = new AbortController();
+      const marker = path.join(cwd, "started");
+      const running = runEvaluationSuite({
+        config: { ...config, quality: { profile: "development" } },
+        configDir: cwd,
+        signal: controller.signal,
+        runtimeFactory: async () => ({
+          run: async () => {
+            if (status === "失败") throw new Error("模拟失败");
+            return successfulResult("完成");
+          },
+        }),
+        suite: {
+          schemaVersion: 2,
+          scenarios: [
+            {
+              id: "cancel",
+              input: "执行",
+              graders: [
+                { type: "outcome", status: "succeeded" },
+                {
+                  type: "command",
+                  command: process.execPath,
+                  args: [
+                    "-e",
+                    "const fs = require('node:fs'); fs.writeFileSync('started', String(process.pid)); setTimeout(() => fs.writeFileSync('finished', ''), 3000)",
+                  ],
+                },
+                {
+                  type: "command",
+                  command: process.execPath,
+                  args: ["-e", "require('node:fs').writeFileSync('second', '')"],
+                },
+              ],
+            },
+          ],
+        },
+      });
+      const rejected = expect(running).rejects.toMatchObject({ code: "aborted" });
+      try {
+        await vi.waitFor(() => expect(existsSync(marker)).toBe(true), { timeout: 5000 });
+        const pid = Number(readFileSync(marker, "utf8"));
+        controller.abort();
+        await rejected;
+        expect(() => process.kill(pid, 0)).toThrow();
+        expect(existsSync(path.join(cwd, "finished"))).toBe(false);
+        expect(existsSync(path.join(cwd, "second"))).toBe(false);
+      } finally {
+        controller.abort();
+        await running.catch(() => {});
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+    15_000,
+  );
+
+  it.each([".", "src"])("diff 从 %s 按评测目录匹配已跟踪文件、新文件与旧脏文件", async (subdir) => {
+    const root = createEvaluationRepository();
+    try {
+      const cwd = path.join(root, subdir);
+      const prefix = subdir === "." ? "src/" : "";
+      const dirty = path.join(root, "src", "draft.txt");
+      writeFileSync(dirty, "草稿\n", "utf8");
+      const paths = ["added.txt", "value.js"].map((file) => prefix + file);
+      const graders: DiffGrader[] = [
+        {
+          type: "diff",
+          requiredPaths: paths,
+          allowedPaths: paths,
+          contains: ["+updated", "+added"],
+        },
+      ];
+      const baseline = await captureEvaluationBaseline(cwd, graders);
+      writeFileSync(path.join(root, "src", "value.js"), "updated\n", "utf8");
+      writeFileSync(path.join(root, "src", "added.txt"), "added\n", "utf8");
+      const grade = () => evaluateGraders(graders, successfulResult("完成"), cwd, baseline);
+      expect(await grade()).toMatchObject([{ passed: true, evidence: { changedPaths: paths } }]);
+      writeFileSync(dirty, "覆盖草稿\n", "utf8");
+      expect(await grade()).toMatchObject([
+        { passed: false, reason: `既有脏工作区内容被修改：${prefix}draft.txt` },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it.each(["仅提交", "提交和未提交", "首次提交"])("diff 明确报告 HEAD 移动：%s", async (mode) => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "coremind-diff-head-"));
+    try {
+      git(cwd, "init");
+      git(cwd, "config", "user.email", "coremind@example.invalid");
+      git(cwd, "config", "user.name", "CoreMind Test");
+      if (mode !== "首次提交") git(cwd, "commit", "--allow-empty", "-m", "baseline");
+      const graders: DiffGrader[] = [{ type: "diff", requiredPaths: ["change.txt"] }];
+      const baseline = await captureEvaluationBaseline(cwd, graders);
+      writeFileSync(path.join(cwd, "change.txt"), "修改\n", "utf8");
+      git(cwd, "add", "change.txt");
+      git(cwd, "commit", "-m", "change");
+      if (mode === "提交和未提交") writeFileSync(path.join(cwd, "working.txt"), "暂存外\n", "utf8");
+      const finalHead = execFileSync("git", ["rev-parse", "HEAD"], {
+        cwd,
+        encoding: "utf8",
+      }).trim();
+      expect(await evaluateGraders(graders, successfulResult("完成"), cwd, baseline)).toMatchObject(
+        [
+          {
+            passed: false,
+            reason: expect.stringContaining("HEAD"),
+            evidence: { baselineHead: mode === "首次提交" ? null : expect.any(String), finalHead },
+          },
+        ],
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 
   it("diff grader 识别并阻止覆盖既有脏工作区内容", async () => {

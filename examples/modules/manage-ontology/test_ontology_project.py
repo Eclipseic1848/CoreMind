@@ -3,11 +3,13 @@ import shutil
 import sqlite3
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
 from unittest.mock import Mock, patch
 
+from rdflib.namespace import XSD
 from starlette.applications import Starlette
 from starlette.routing import Mount
 from starlette.testclient import TestClient
@@ -21,6 +23,43 @@ RECORD = {"externalId": "A3", "状态": "R", "克重": 1250, "owner": "urn:perso
 
 
 class OntologyProjectTest(unittest.TestCase):
+    def test_typed_state_is_validated_before_effect_and_restored_after_restart(self):
+        resource = "urn:doc:draft"
+        executor = Mock(side_effect=demo_transition)
+        with TemporaryDirectory() as temp:
+            model = Path(temp) / "model"
+            journal = Path(temp) / "receipts.db"
+            shutil.copytree(MODELS / "document-review", model)
+            (model / "data.ttl").write_text(
+                '@prefix ex: <urn:review:> . <urn:doc:draft> a ex:Document ; ex:state 0 .', encoding="utf-8")
+            (model / "shapes.ttl").write_text(
+                '@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <urn:review:> . '
+                'ex:S a sh:NodeShape ; sh:targetClass ex:Document ; sh:property '
+                '[ sh:path ex:state ; sh:datatype <http://www.w3.org/2001/XMLSchema#integer> ] .', encoding="utf-8")
+            actions = json.loads((model / "actions.json").read_text(encoding="utf-8"))
+            actions["actions"]["review"].update({"from": "0", "to": "01"})
+            actions["actions"]["publish"].update({"from": "0", "to": "invalid"})
+            (model / "actions.json").write_text(json.dumps(actions), encoding="utf-8")
+            with closing(OntologyProject(model, executor, receipt_db=journal)) as project:
+                invalid = project.perform_action("publish", resource, "bad")
+                self.assertEqual((invalid["status"], invalid["validation"]["reason"]),
+                                 ("denied", "invalid-state-literal"))
+                executor.assert_not_called()
+                # 在现有图恰好达到上限时，单次预检的前态、后态仍须使用相同的限额。
+                graph = project.graph
+                limit = len(graph.model) + len(graph._shapes) + len(graph.data)
+                with patch("coremind_ontology.graph.MAX_TRIPLES", limit):
+                    self.assertEqual(project.inspect_action("review", resource)["status"], "ready")
+                    completed = project.perform_action("review", resource, "good")
+                self.assertEqual(completed["status"], "completed")
+                expected = [{"predicate": "urn:review:state", "value": "01",
+                             "datatype": str(XSD.integer), "language": None}]
+                self.assertEqual(project.describe(resource)["properties"], expected)
+            with closing(OntologyProject(model, executor, receipt_db=journal)) as restored:
+                self.assertEqual(restored.describe(resource)["properties"], expected)
+                self.assertTrue(restored.perform_action("review", resource, "good")["replayed"])
+                executor.assert_called_once()
+
     def test_mcp_health_responds_during_host_action_and_requests_remain_idempotent(self):
         arrived, release = Event(), Event()
 

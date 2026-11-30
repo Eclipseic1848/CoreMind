@@ -57,6 +57,8 @@ scenarios:
 
 将 diff grader 的 `preserveExisting` 设为 `false` 只关闭旧脏内容保护，不关闭 `allowedPaths`、`forbiddenPaths`、`requiredPaths` 或 `maxChangedFiles`。这些约束仍比较基线与终态的状态或内容差异：状态和内容均未变化的既有脏文件不计入变化，原 untracked 文件被删除则计入变化。省略该字段或设为 `true` 时，既有脏内容继续受保护。
 
+diff 判分器以评测工作目录为路径起点。它比较同一 Git 提交上的工作区变化。如果场景创建提交或切换到另一个提交，判分失败，证据中的 `baselineHead` 和 `finalHead` 分别标明开始和结束时的提交。仓库尚无提交时，对应值为 `null`。
+
 ## 轻量实验
 
 ```ts

@@ -185,6 +185,12 @@ describe("GitHub Actions 收口合同", () => {
       .join("\n");
 
     expect(workflow.name).toBe("Candidate Qualification");
+    const candidateRuns = workflow.jobs.candidate.steps.map((step: { run?: string }) =>
+      step.run?.trim(),
+    );
+    const pinIndex = candidateRuns.indexOf("npm install --global npm@11.5.1");
+    expect(pinIndex).toBeGreaterThanOrEqual(0);
+    expect(candidateRuns.indexOf("npm ci")).toBeGreaterThan(pinIndex);
     expect(workflow.on).toHaveProperty("schedule");
     expect(workflow.on).toHaveProperty("workflow_dispatch");
     expect(workflow.on.workflow_dispatch.inputs.qualification_mode.required).toBe(true);
@@ -780,6 +786,13 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
     expect(publicCommands).toContain("npm pack");
     expect(publicCommands).toContain("validate-npm-tarballs.mjs --directory");
     expect(publicCommands).toContain("pip download");
+    expect(publicCommands).toContain("https://github.com/$GITHUB_REPOSITORY/releases/download/");
+    expect(publicCommands).toContain(
+      "verify-public-artifacts.mjs release-artifacts/release-manifest.json .scratch/public",
+    );
+    expect(publicCommands).toContain(
+      'validate-source-archive.mjs --archive ".scratch/public/$source_archive"',
+    );
     expect(publicCommands).toContain("check-python-wheel.py");
     expect(readFileSync("scripts/check-python-wheel.py", "utf8")).toContain(
       "COREMIND_SKIP_RELEASE_CHILD_RUN_SMOKE",

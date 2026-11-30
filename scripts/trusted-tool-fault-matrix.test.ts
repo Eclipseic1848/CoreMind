@@ -17,10 +17,27 @@ import {
   createFaultResourceTracker,
   runOwnedCrashProbe,
   summarizeFaultResources,
+  verifiedProjectionFixtures,
 } from "./trusted-tool-fault-probes.mjs";
 import { runLiveBoundaryProbe } from "./trusted-tool-live-boundary-probes.mjs";
 
 describe("0.3.x-B 独立可信工具故障矩阵", () => {
+  it.each(["success", "tool_error"])("B-10 拒绝缺失、跳过或失败的 %s 夹具", (fixture) => {
+    for (const status of ["missing", "pending", "failed"]) {
+      const assertionResults = ["success", "tool_error"]
+        .filter((name) => name !== fixture || status !== "missing")
+        .map((name) => ({
+          title: `B-10 ${name}：验收`,
+          status: name === fixture ? status : "passed",
+        }));
+      expect(() =>
+        verifiedProjectionFixtures({
+          success: status !== "failed",
+          testResults: [{ assertionResults }],
+        }),
+      ).toThrow("必须分别通过");
+    }
+  });
   it("读取终态记录前等待 during 故障留下的 Journal 写入静止", async () => {
     const workspaceRoot = mkdtempSync(path.join(tmpdir(), "coremind-live-boundary-quiescence-"));
     const tracker = createFaultResourceTracker();
@@ -279,6 +296,8 @@ describe("0.3.x-B 独立可信工具故障矩阵", () => {
               status: "passed",
               entries: ["cli", "tui", "typescript", "python"],
               fixtures: ["success", "tool_error"],
+              testsPassed: 2,
+              durationMs: expect.any(Number),
               source: "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx",
             }
           : { status: "not_run" },

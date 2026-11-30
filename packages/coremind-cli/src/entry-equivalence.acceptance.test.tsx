@@ -775,7 +775,7 @@ async function capturePython(
 }
 
 describe("四入口请求等价（门 A-2）", () => {
-  it("TS SDK / CLI / TUI / Python 驱动同 fixture 生成等价规范化请求与结果", async () => {
+  it("B-10 success：TS SDK / CLI / TUI / Python 驱动同 fixture 生成等价规范化请求与结果", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "coremind-eq-success-"));
     const tsCaptured = await captureTsSdk(false, undefined, directory);
     const cliCaptured = await captureCli(false, tsCaptured.port, directory);
@@ -895,7 +895,7 @@ describe("四入口请求等价（门 A-2）", () => {
     });
   }, 90_000);
 
-  it("Tool Error fault fixture 在四入口生成相同结果与 RecoveryDisposition", async () => {
+  it("B-10 tool_error：四入口生成相同结果与 RecoveryDisposition", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "coremind-eq-fault-"));
     const tsCaptured = await captureTsSdk(true, undefined, directory);
     const cliCaptured = await captureCli(true, tsCaptured.port, directory);

@@ -56,6 +56,39 @@ function log() {
 }
 
 describe("公共任务阶段合同", () => {
+  it("单项查询只复制目标任务，返回的嵌套状态仍独立", async () => {
+    const def = definition();
+    def.checkpointSchema = { type: "object" };
+    def.phases.a = ({ task }) => ({
+      phase: "b",
+      checkpoint: task.checkpoint,
+      sleepUntil: 100,
+      entries: [{ id: "history", role: "assistant", text: "对话".repeat(1000) }],
+    });
+    const session = await open(def, { clock: () => 50 });
+    await session.start({
+      taskId: "other",
+      type: "example",
+      checkpoint: { history: "历史".repeat(1000) },
+    });
+    await session.resume("other");
+    await session.start({ taskId: "target", type: "example", checkpoint: { n: 2 } });
+    const clone = vi.spyOn(globalThis, "structuredClone");
+    try {
+      const value = session.query("target")!;
+      expect(clone.mock.calls.map(([input]) => input)).toEqual([
+        expect.objectContaining({ checkpoint: expect.objectContaining({ checkpoint: { n: 2 } }) }),
+      ]);
+      (value.checkpoint as { n: number }).n = 9;
+      expect(session.query("target")?.checkpoint).toEqual({ n: 2 });
+      clone.mockClear();
+      expect(session.nextWake()?.taskId).toBe("other");
+      expect(clone).not.toHaveBeenCalled();
+    } finally {
+      clone.mockRestore();
+    }
+  });
+
   it("start 不执行处理器；resume 每次原子推进一个阶段，终态不重做", async () => {
     const session = await open();
     expect(session.query("job")).toBeUndefined();

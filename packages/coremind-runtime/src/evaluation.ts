@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import type { CoreMindConfig } from "coremind-config";
 import { parseConfigText } from "coremind-config";
-import { CoreMindError, terminalStatusForCode } from "./errors.js";
+import { terminalStatusForCode } from "./errors.js";
 import {
   captureEvaluationBaseline,
+  checkEvaluationCancellation,
   type EvaluationGrader,
   type EvaluationGraderResult,
   evaluateGraders,
@@ -11,7 +12,12 @@ import {
 } from "./evaluation-graders.js";
 import { normalizeExecutionError } from "./execution-error.js";
 import { projectLocalObservability } from "./observability.js";
-import type { EvaluationReport, ReleaseReadiness, RunOutcome } from "./result.js";
+import {
+  assessEvaluationReadiness,
+  type EvaluationReport,
+  type ReleaseReadiness,
+  type RunOutcome,
+} from "./result.js";
 import { CoreMindRuntime, type CoreMindRuntimeOptions, type RunResult } from "./runtime.js";
 import { createRunSnapshot } from "./snapshot.js";
 import type { ApprovalDecision, ToolApprovalRequest } from "./tool-policy.js";
@@ -150,9 +156,6 @@ export async function runEvaluationSuite(
   options: RunEvaluationOptions,
 ): Promise<EvaluationSuiteResult> {
   const suite = validateEvaluationSuite(options.suite);
-  const checkCancellation = () => {
-    if (options.signal?.aborted) throw new CoreMindError("aborted", "评测已取消");
-  };
   const profile = options.config.quality?.profile ?? "standard";
   const factory = options.runtimeFactory ?? CoreMindRuntime.create;
   const attempts: EvaluationAttempt[] = [];
@@ -161,12 +164,12 @@ export async function runEvaluationSuite(
   for (const scenario of suite.scenarios) {
     const repetitions = Math.max(scenario.repetitions ?? 1, profile === "strict" ? 3 : 1);
     for (let attempt = 1; attempt <= repetitions; attempt++) {
-      checkCancellation();
+      checkEvaluationCancellation(options.signal);
       const graders = scenario.graders ?? legacyGraders(scenario.expected ?? {});
       const cwd = options.cwd ?? options.configDir;
       const baseline = await captureEvaluationBaseline(cwd, graders);
       try {
-        checkCancellation();
+        checkEvaluationCancellation(options.signal);
         const runtime = await factory({
           config: options.config,
           configDir: options.configDir,
@@ -177,9 +180,9 @@ export async function runEvaluationSuite(
           signal: options.signal,
         });
         const result = await runtime.run();
-        checkCancellation();
+        checkEvaluationCancellation(options.signal);
         for (const finding of result.evaluation.securityFindings) securityFindings.add(finding);
-        const graderResults = await evaluateGraders(graders, result, cwd, baseline);
+        const graderResults = await evaluateGraders(graders, result, cwd, baseline, options.signal);
         const verdict = graderVerdict(graderResults);
         attempts.push({
           scenarioId: scenario.id,
@@ -195,7 +198,7 @@ export async function runEvaluationSuite(
           toolTrajectory: summarizeToolTrajectory(result),
         });
       } catch (error) {
-        checkCancellation();
+        checkEvaluationCancellation(options.signal);
         const normalized = normalizeExecutionError(error);
         const { code, message, audit } = normalized;
         const outcome: RunOutcome = {
@@ -204,7 +207,13 @@ export async function runEvaluationSuite(
           error: { code, message, ...(audit ? { audit } : {}) },
         };
         const failedResult = failedRunResult(outcome);
-        const graderResults = await evaluateGraders(graders, failedResult, cwd, baseline);
+        const graderResults = await evaluateGraders(
+          graders,
+          failedResult,
+          cwd,
+          baseline,
+          options.signal,
+        );
         const verdict = graderVerdict(graderResults);
         attempts.push({
           scenarioId: scenario.id,
@@ -222,7 +231,7 @@ export async function runEvaluationSuite(
     }
   }
 
-  checkCancellation();
+  checkEvaluationCancellation(options.signal);
   const scenarioResults = suite.scenarios.map((scenario) => {
     const own = attempts.filter((attempt) => attempt.scenarioId === scenario.id);
     const score = own.filter((attempt) => attempt.passed).length / own.length;
@@ -243,15 +252,10 @@ export async function runEvaluationSuite(
     qualityScores: { passRate, stability: scenarioResults.every((item) => item.passed) ? 1 : 0 },
     securityFindings: [...securityFindings],
   };
-  const threshold = options.config.quality?.minScenarioPassRate ?? 1;
-  const blockers: string[] = [];
-  if (passRate < threshold) blockers.push(`场景通过率 ${passRate} 低于门槛 ${threshold}`);
-  if (securityFindings.size > 0) blockers.push("存在未解决的安全发现");
-  const releaseReadiness: ReleaseReadiness = {
-    ready: blockers.length === 0,
-    blockers,
-    warnings: [],
-  };
+  const releaseReadiness = assessEvaluationReadiness(
+    report,
+    options.config.quality?.minScenarioPassRate,
+  );
   return { report, releaseReadiness, attempts, passRate, totalRuns: attempts.length };
 }
 

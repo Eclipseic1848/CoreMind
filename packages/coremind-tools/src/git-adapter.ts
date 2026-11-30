@@ -65,7 +65,35 @@ export class GitAdapter {
       ["status", "--short", "--untracked-files=all", "-z", "--", "."],
       signal,
     );
-    return parsePorcelainStatus(output);
+    const entries = parsePorcelainStatus(output);
+    if (entries.length === 0) return entries;
+    // Git 的 -z 状态始终使用仓库根目录，即使查询限制在工作区子目录。
+    const prefix = (await this.execute(["rev-parse", "--show-prefix"], signal)).replace(
+      /\r?\n$/u,
+      "",
+    );
+    if (prefix) {
+      const relative = (file: string) => {
+        if (!file.startsWith(prefix)) {
+          throw new GitAdapterError(
+            "git_path_outside_workspace",
+            `Git 状态路径超出工作区：${file}`,
+          );
+        }
+        return file.slice(prefix.length);
+      };
+      for (const entry of entries) {
+        entry.path = relative(entry.path);
+        if (entry.originalPath !== undefined) entry.originalPath = relative(entry.originalPath);
+      }
+    }
+    return entries;
+  }
+
+  async head(signal?: AbortSignal): Promise<string | null> {
+    // 尚无提交的仓库没有 HEAD，--revs-only 对此返回空串。
+    const oid = (await this.execute(["rev-parse", "--revs-only", "HEAD"], signal)).trim();
+    return oid || null;
   }
 
   async diff(options: GitDiffOptions = {}): Promise<string> {

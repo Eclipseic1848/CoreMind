@@ -136,6 +136,9 @@ const validateCommit = validator.compile({
   },
 });
 
+/** 仅供 TaskSession 在当前同步调用中查看检查点，不从包入口导出。 */
+export const inspectTaskEntries = Symbol("inspectTaskEntries");
+
 /**
  * 显式任务会话的唯一提交事实；尚不属于普通 ChatSession 或任务调度器。
  * 每个提交把 checkpoint、document 和 entry 放在一个 critical 原子记录中。
@@ -215,6 +218,22 @@ export class TaskCommitSession {
   snapshot(): TaskCommitProjection {
     this.assertAvailable();
     return structuredClone(this.projection);
+  }
+
+  get revision(): number {
+    this.assertAvailable();
+    return this.projection.revision;
+  }
+
+  task(taskId: string): TaskCheckpoint | undefined {
+    this.assertAvailable();
+    const tasks = this.projection.tasks;
+    return Object.hasOwn(tasks, taskId) ? structuredClone(tasks[taskId]) : undefined;
+  }
+
+  [inspectTaskEntries](): [string, Readonly<TaskCheckpoint>][] {
+    this.assertAvailable();
+    return Object.entries(this.projection.tasks);
   }
 
   async commit(input: TaskCommit): Promise<TaskCommitReceipt> {
