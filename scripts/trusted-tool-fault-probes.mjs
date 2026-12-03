@@ -1,5 +1,6 @@
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -197,37 +198,44 @@ export function createActualFaultInjector(scenario, workspaceRoot, tracker) {
 
 export async function runEntryProjectionParityProbe(repositoryRoot, tracker) {
   const source = "packages/coremind-cli/src/entry-equivalence.acceptance.test.tsx";
-  const result = await trackProcess(
-    tracker,
-    new ProcessRunner().run({
-      command: process.execPath,
-      args: [
-        path.join(repositoryRoot, "node_modules/vitest/vitest.mjs"),
-        "run",
-        "--project=coremind-cli",
-        source,
-        "--testNamePattern=B-10 (success|tool_error)：",
-        "--reporter=json",
-      ],
-      cwd: repositoryRoot,
-      timeoutMs: ENTRY_PROJECTION_PROBE_TIMEOUT_MS,
-      maxOutputBytes: 2 * 1024 * 1024,
-    }),
-  );
-  if (result.exitCode !== 0) {
-    throw new Error(
-      `四入口 Projection probe 失败：${(result.stderr || result.stdout).slice(-1200)}`,
+  const reportDirectory = await mkdtemp(path.join(tmpdir(), "coremind-entry-projection-"));
+  const reportPath = path.join(reportDirectory, "report.json");
+  try {
+    const result = await trackProcess(
+      tracker,
+      new ProcessRunner().run({
+        command: process.execPath,
+        args: [
+          path.join(repositoryRoot, "node_modules/vitest/vitest.mjs"),
+          "run",
+          "--project=coremind-cli",
+          source,
+          "--testNamePattern=B-10 (success|tool_error)：",
+          "--reporter=json",
+          `--outputFile=${reportPath}`,
+        ],
+        cwd: repositoryRoot,
+        timeoutMs: ENTRY_PROJECTION_PROBE_TIMEOUT_MS,
+        maxOutputBytes: 2 * 1024 * 1024,
+      }),
     );
+    if (result.exitCode !== 0) {
+      throw new Error(
+        `四入口 Projection probe 失败：${(result.stderr || result.stdout).slice(-1200)}`,
+      );
+    }
+    const fixtures = verifiedProjectionFixtures(JSON.parse(await readFile(reportPath, "utf8")));
+    return {
+      status: "passed",
+      entries: ["cli", "tui", "typescript", "python"],
+      fixtures,
+      testsPassed: fixtures.length,
+      durationMs: result.durationMs,
+      source,
+    };
+  } finally {
+    await rm(reportDirectory, { recursive: true, force: true });
   }
-  const fixtures = verifiedProjectionFixtures(JSON.parse(result.stdout));
-  return {
-    status: "passed",
-    entries: ["cli", "tui", "typescript", "python"],
-    fixtures,
-    testsPassed: fixtures.length,
-    durationMs: result.durationMs,
-    source,
-  };
 }
 
 export function verifiedProjectionFixtures(report) {
