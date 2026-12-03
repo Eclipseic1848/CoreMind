@@ -211631,10 +211631,10 @@ var init_dist11 = __esm({
   }
 });
 
-// node_modules/@modelcontextprotocol/client/dist/chunk-Br0eD_fh.mjs
+// node_modules/@modelcontextprotocol/client/dist/chunk-DYPzFuB5.mjs
 var __create2, __defProp2, __getOwnPropDesc2, __getOwnPropNames2, __getProtoOf2, __hasOwnProp2, __commonJSMin, __exportAll, __copyProps2, __toESM2;
-var init_chunk_Br0eD_fh = __esm({
-  "node_modules/@modelcontextprotocol/client/dist/chunk-Br0eD_fh.mjs"() {
+var init_chunk_DYPzFuB5 = __esm({
+  "node_modules/@modelcontextprotocol/client/dist/chunk-DYPzFuB5.mjs"() {
     __create2 = Object.create;
     __defProp2 = Object.defineProperty;
     __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
@@ -211676,7 +211676,7 @@ var init_chunk_Br0eD_fh = __esm({
   }
 });
 
-// node_modules/@modelcontextprotocol/client/dist/dialects-BOhdv1Fc.mjs
+// node_modules/@modelcontextprotocol/client/dist/dialects-BAIiebX0.mjs
 function declares2019Dialect($schema) {
   return typeof $schema === "string" && DRAFT_2019_09_URIS.has($schema.replace(/#$/, ""));
 }
@@ -211689,8 +211689,8 @@ function declaredDialect(schema, remedy) {
   throw new Error(`JSON Schema declares an unsupported dialect ("$schema": "${schema.$schema.slice(0, 200)}"). The default validator supports JSON Schema 2020-12, 2019-09, draft-07, and draft-06; ${remedy}`);
 }
 var DRAFT_2020_12_URIS, DRAFT_2019_09_URIS, DRAFT_07_URIS, DRAFT_06_URIS;
-var init_dialects_BOhdv1Fc = __esm({
-  "node_modules/@modelcontextprotocol/client/dist/dialects-BOhdv1Fc.mjs"() {
+var init_dialects_BAIiebX0 = __esm({
+  "node_modules/@modelcontextprotocol/client/dist/dialects-BAIiebX0.mjs"() {
     DRAFT_2020_12_URIS = /* @__PURE__ */ new Set(["https://json-schema.org/draft/2020-12/schema", "http://json-schema.org/draft/2020-12/schema"]);
     DRAFT_2019_09_URIS = /* @__PURE__ */ new Set(["https://json-schema.org/draft/2019-09/schema", "http://json-schema.org/draft/2019-09/schema"]);
     DRAFT_07_URIS = /* @__PURE__ */ new Set(["https://json-schema.org/draft-07/schema", "http://json-schema.org/draft-07/schema"]);
@@ -218756,10 +218756,10 @@ var init_v4 = __esm({
   }
 });
 
-// node_modules/@modelcontextprotocol/core/dist/auth-BNDyLTqp.mjs
-var LATEST_PROTOCOL_VERSION2, DEFAULT_NEGOTIATED_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS2, RELATED_TASK_META_KEY, PROTOCOL_VERSION_META_KEY, CLIENT_INFO_META_KEY, SERVER_INFO_META_KEY, CLIENT_CAPABILITIES_META_KEY, SUBSCRIPTION_ID_META_KEY, LOG_LEVEL_META_KEY, TRACEPARENT_META_KEY, TRACESTATE_META_KEY, BAGGAGE_META_KEY, JSONRPC_VERSION, PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR, JSONValueSchema, JSONObjectSchema, JSONArraySchema, ProgressTokenSchema, CursorSchema, TaskMetadataSchema, RelatedTaskMetadataSchema, RequestMetaSchema, BaseRequestParamsSchema, TaskAugmentedRequestParamsSchema, RequestSchema, NotificationsParamsSchema, NotificationSchema, ResultMetaObjectSchema, ResultSchema, RequestIdSchema, JSONRPCRequestSchema, JSONRPCNotificationSchema, JSONRPCResultResponseSchema, JSONRPCErrorResponseSchema, JSONRPCMessageSchema, JSONRPCResponseSchema, EmptyResultSchema, CancelledNotificationParamsSchema, CancelledNotificationSchema, IconSchema, IconsSchema, BaseMetadataSchema, ImplementationSchema, FormElicitationCapabilitySchema, ElicitationCapabilitySchema, ClientTasksCapabilitySchema, ServerTasksCapabilitySchema, ClientCapabilitiesSchema, InitializeRequestParamsSchema, InitializeRequestSchema2, ServerCapabilitiesSchema, InitializeResultSchema, InitializedNotificationSchema, DiscoverRequestSchema, DiscoverResultSchema, PingRequestSchema, ProgressSchema, ProgressNotificationParamsSchema, ProgressNotificationSchema, PaginatedRequestParamsSchema, PaginatedRequestSchema, PaginatedResultSchema, ResourceContentsSchema, TextResourceContentsSchema, Base64Schema, BlobResourceContentsSchema, RoleSchema, AnnotationsSchema, ResourceSchema, ResourceTemplateSchema, ListResourcesRequestSchema, ListResourcesResultSchema, ListResourceTemplatesRequestSchema, ListResourceTemplatesResultSchema, ResourceRequestParamsSchema, ReadResourceRequestParamsSchema, ReadResourceRequestSchema, ReadResourceResultSchema, ResourceListChangedNotificationSchema, SubscribeRequestParamsSchema, SubscribeRequestSchema, UnsubscribeRequestParamsSchema, UnsubscribeRequestSchema, SubscriptionFilterSchema, SubscriptionsListenRequestParamsSchema, SubscriptionsListenRequestSchema, SubscriptionsAcknowledgedNotificationParamsSchema, SubscriptionsAcknowledgedNotificationSchema, SubscriptionsListenResultMetaSchema, SubscriptionsListenResultSchema, ResourceUpdatedNotificationParamsSchema, ResourceUpdatedNotificationSchema, PromptArgumentSchema, PromptSchema, ListPromptsRequestSchema, ListPromptsResultSchema, GetPromptRequestParamsSchema, GetPromptRequestSchema, TextContentSchema, ImageContentSchema, AudioContentSchema, ToolUseContentSchema, EmbeddedResourceSchema, ResourceLinkSchema, ContentBlockSchema, PromptMessageSchema, GetPromptResultSchema, PromptListChangedNotificationSchema, ToolAnnotationsSchema, ToolExecutionSchema, ToolSchema, ListToolsRequestSchema, ListToolsResultSchema, CallToolResultSchema, CompatibilityCallToolResultSchema, CallToolRequestParamsSchema, CallToolRequestSchema, ToolListChangedNotificationSchema, ListChangedOptionsBaseSchema, LoggingLevelSchema, SetLevelRequestParamsSchema, SetLevelRequestSchema, LoggingMessageNotificationParamsSchema, LoggingMessageNotificationSchema, ModelHintSchema, ModelPreferencesSchema, ToolChoiceSchema, ToolResultContentSchema, SamplingContentSchema, SamplingMessageContentBlockSchema, SamplingMessageSchema, CreateMessageRequestParamsSchema, CreateMessageRequestSchema, CreateMessageResultSchema, CreateMessageResultWithToolsSchema, BooleanSchemaSchema, StringSchemaSchema, NumberSchemaSchema, UntitledSingleSelectEnumSchemaSchema, TitledSingleSelectEnumSchemaSchema, LegacyTitledEnumSchemaSchema, SingleSelectEnumSchemaSchema, UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema, MultiSelectEnumSchemaSchema, EnumSchemaSchema, PrimitiveSchemaDefinitionSchema, ElicitRequestFormParamsSchema, ElicitRequestURLParamsSchema, ElicitRequestParamsSchema, ElicitRequestSchema, ElicitationCompleteNotificationParamsSchema, ElicitationCompleteNotificationSchema, ElicitResultSchema, ResourceTemplateReferenceSchema, PromptReferenceSchema, CompleteRequestParamsSchema, CompleteRequestSchema, CompleteResultSchema, RootSchema, ListRootsRequestSchema, ListRootsResultSchema, RootsListChangedNotificationSchema, TaskCreationParamsSchema, TaskStatusSchema, TaskSchema, CreateTaskResultSchema, TaskStatusNotificationParamsSchema, TaskStatusNotificationSchema, GetTaskRequestSchema, GetTaskResultSchema, GetTaskPayloadRequestSchema, GetTaskPayloadResultSchema, ListTasksRequestSchema, ListTasksResultSchema, CancelTaskRequestSchema, CancelTaskResultSchema, ClientRequestSchema, ClientNotificationSchema, ClientResultSchema, ServerRequestSchema, ServerNotificationSchema, ServerResultSchema, SafeUrlSchema, OAuthProtectedResourceMetadataSchema, OAuthMetadataSchema, OpenIdProviderMetadataSchema, OpenIdProviderDiscoveryMetadataSchema, OAuthTokensSchema, IdJagTokenExchangeResponseSchema, OAuthErrorResponseSchema, OptionalSafeUrlSchema, OAuthClientMetadataSchema, OAuthClientInformationSchema, OAuthClientInformationFullSchema, OAuthClientRegistrationErrorSchema, OAuthTokenRevocationRequestSchema;
-var init_auth_BNDyLTqp = __esm({
-  "node_modules/@modelcontextprotocol/core/dist/auth-BNDyLTqp.mjs"() {
+// node_modules/@modelcontextprotocol/core/dist/schemas-DscsoNZN.mjs
+var LATEST_PROTOCOL_VERSION2, DEFAULT_NEGOTIATED_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS2, RELATED_TASK_META_KEY, PROTOCOL_VERSION_META_KEY, CLIENT_INFO_META_KEY, SERVER_INFO_META_KEY, CLIENT_CAPABILITIES_META_KEY, SUBSCRIPTION_ID_META_KEY, LOG_LEVEL_META_KEY, TRACEPARENT_META_KEY, TRACESTATE_META_KEY, BAGGAGE_META_KEY, JSONRPC_VERSION, PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR, JSONValueSchema, JSONObjectSchema, JSONArraySchema, ProgressTokenSchema, CursorSchema, TaskMetadataSchema, RelatedTaskMetadataSchema, RequestMetaSchema, BaseRequestParamsSchema, TaskAugmentedRequestParamsSchema, RequestSchema, NotificationsParamsSchema, NotificationSchema, ResultMetaObjectSchema, ResultSchema, RequestIdSchema, JSONRPCRequestSchema, JSONRPCNotificationSchema, JSONRPCResultResponseSchema, JSONRPCErrorResponseSchema, JSONRPCMessageSchema, JSONRPCResponseSchema, EmptyResultSchema, CancelledNotificationParamsSchema, CancelledNotificationSchema, IconSchema, IconsSchema, BaseMetadataSchema, ImplementationSchema, FormElicitationCapabilitySchema, ElicitationCapabilitySchema, ClientTasksCapabilitySchema, ServerTasksCapabilitySchema, ClientCapabilitiesSchema, InitializeRequestParamsSchema, InitializeRequestSchema2, ServerCapabilitiesSchema, InitializeResultSchema, InitializedNotificationSchema, DiscoverRequestSchema, DiscoverResultSchema, PingRequestSchema, ProgressSchema, ProgressNotificationParamsSchema, ProgressNotificationSchema, PaginatedRequestParamsSchema, PaginatedRequestSchema, PaginatedResultSchema, ResourceContentsSchema, TextResourceContentsSchema, Base64Schema, BlobResourceContentsSchema, RoleSchema, AnnotationsSchema, ResourceSchema, ResourceTemplateSchema, ListResourcesRequestSchema, ListResourcesResultSchema, ListResourceTemplatesRequestSchema, ListResourceTemplatesResultSchema, ResourceRequestParamsSchema, ReadResourceRequestParamsSchema, ReadResourceRequestSchema, ReadResourceResultSchema, ResourceListChangedNotificationSchema, SubscribeRequestParamsSchema, SubscribeRequestSchema, UnsubscribeRequestParamsSchema, UnsubscribeRequestSchema, SubscriptionFilterSchema, SubscriptionsListenRequestParamsSchema, SubscriptionsListenRequestSchema, SubscriptionsAcknowledgedNotificationParamsSchema, SubscriptionsAcknowledgedNotificationSchema, SubscriptionsListenResultMetaSchema, SubscriptionsListenResultSchema, ResourceUpdatedNotificationParamsSchema, ResourceUpdatedNotificationSchema, PromptArgumentSchema, PromptSchema, ListPromptsRequestSchema, ListPromptsResultSchema, GetPromptRequestParamsSchema, GetPromptRequestSchema, TextContentSchema, ImageContentSchema, AudioContentSchema, ToolUseContentSchema, EmbeddedResourceSchema, ResourceLinkSchema, ContentBlockSchema, PromptMessageSchema, GetPromptResultSchema, PromptListChangedNotificationSchema, ToolAnnotationsSchema, ToolExecutionSchema, ToolSchema, ListToolsRequestSchema, ListToolsResultSchema, CallToolResultSchema, CompatibilityCallToolResultSchema, CallToolRequestParamsSchema, CallToolRequestSchema, ToolListChangedNotificationSchema, ListChangedOptionsBaseSchema, LoggingLevelSchema, SetLevelRequestParamsSchema, SetLevelRequestSchema, LoggingMessageNotificationParamsSchema, LoggingMessageNotificationSchema, ModelHintSchema, ModelPreferencesSchema, ToolChoiceSchema, ToolResultContentSchema, SamplingContentSchema, SamplingMessageContentBlockSchema, SamplingMessageSchema, CreateMessageRequestParamsSchema, CreateMessageRequestSchema, CreateMessageResultSchema, CreateMessageResultWithToolsSchema, BooleanSchemaSchema, StringSchemaSchema, NumberSchemaSchema, UntitledSingleSelectEnumSchemaSchema, TitledSingleSelectEnumSchemaSchema, LegacyTitledEnumSchemaSchema, SingleSelectEnumSchemaSchema, UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema, MultiSelectEnumSchemaSchema, EnumSchemaSchema, PrimitiveSchemaDefinitionSchema, ElicitRequestFormParamsSchema, ElicitRequestURLParamsSchema, ElicitRequestParamsSchema, ElicitRequestSchema, ElicitationCompleteNotificationParamsSchema, ElicitationCompleteNotificationSchema, ElicitResultSchema, ResourceTemplateReferenceSchema, PromptReferenceSchema, CompleteRequestParamsSchema, CompleteRequestSchema, CompleteResultSchema, RootSchema, ListRootsRequestSchema, ListRootsResultSchema, RootsListChangedNotificationSchema, TaskCreationParamsSchema, TaskStatusSchema, TaskSchema, CreateTaskResultSchema, TaskStatusNotificationParamsSchema, TaskStatusNotificationSchema, GetTaskRequestSchema, GetTaskResultSchema, GetTaskPayloadRequestSchema, GetTaskPayloadResultSchema, ListTasksRequestSchema, ListTasksResultSchema, CancelTaskRequestSchema, CancelTaskResultSchema, ClientRequestSchema, ClientNotificationSchema, ClientResultSchema, ServerRequestSchema, ServerNotificationSchema, ServerResultSchema;
+var init_schemas_DscsoNZN = __esm({
+  "node_modules/@modelcontextprotocol/core/dist/schemas-DscsoNZN.mjs"() {
     init_v4();
     LATEST_PROTOCOL_VERSION2 = "2025-11-25";
     DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
@@ -219557,6 +219557,14 @@ var init_auth_BNDyLTqp = __esm({
       ListToolsResultSchema,
       SubscriptionsListenResultSchema
     ]);
+  }
+});
+
+// node_modules/@modelcontextprotocol/core/dist/auth-UMQCo-ad.mjs
+var SafeUrlSchema, OAuthProtectedResourceMetadataSchema, OAuthMetadataSchema, OpenIdProviderMetadataSchema, OpenIdProviderDiscoveryMetadataSchema, OAuthTokensSchema, IdJagTokenExchangeResponseSchema, OAuthErrorResponseSchema, OptionalSafeUrlSchema, OAuthClientMetadataSchema, OAuthClientInformationSchema, OAuthClientInformationFullSchema, OAuthClientRegistrationErrorSchema, OAuthTokenRevocationRequestSchema;
+var init_auth_UMQCo_ad = __esm({
+  "node_modules/@modelcontextprotocol/core/dist/auth-UMQCo-ad.mjs"() {
+    init_v4();
     SafeUrlSchema = url().superRefine((val, ctx) => {
       if (!URL.canParse(val)) {
         ctx.addIssue({
@@ -219715,11 +219723,12 @@ var init_auth_BNDyLTqp = __esm({
 // node_modules/@modelcontextprotocol/core/dist/internal.mjs
 var init_internal = __esm({
   "node_modules/@modelcontextprotocol/core/dist/internal.mjs"() {
-    init_auth_BNDyLTqp();
+    init_schemas_DscsoNZN();
+    init_auth_UMQCo_ad();
   }
 });
 
-// node_modules/@modelcontextprotocol/client/dist/src-WCy6ifGf.mjs
+// node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs
 function stampErrorBrands(instance, ctor) {
   const brands = /* @__PURE__ */ new Set();
   let current = ctor;
@@ -221903,6 +221912,7 @@ function assertCompleteRequestResourceTemplate(request2) {
 function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
+  let numberFault;
   const visit = (node2, path52, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
@@ -221912,7 +221922,11 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (typeof raw !== "string" || raw.length === 0) return `${pathName(path52)}: x-mcp-header MUST be a non-empty string`;
       if (!RFC9110_TOKEN.test(raw)) return `${pathName(path52)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
-      if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) return `${pathName(path52)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+      if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
+        const fault$1 = `${pathName(path52)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        if (type !== "number") return fault$1;
+        numberFault ??= fault$1;
+      }
       const lower2 = raw.toLowerCase();
       const prior = seenLower.get(lower2);
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
@@ -221939,12 +221953,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
     }
   };
   const fault = visit(inputSchema, [], true);
-  return fault === void 0 ? {
+  if (fault !== void 0) return {
+    valid: false,
+    reason: numberFault ?? fault
+  };
+  return numberFault === void 0 ? {
     valid: true,
     declarations
   } : {
     valid: false,
-    reason: fault
+    reason: numberFault,
+    declarations
   };
 }
 function pathName(path52) {
@@ -222051,15 +222070,17 @@ function standardSchemaToJsonSchema(schema, io = "input") {
     ...result
   };
 }
-function isProvablyObjectShapedRoot(schema) {
+function isProvablyObjectShapedRoot(schema, root = schema) {
   if ("properties" in schema || "patternProperties" in schema || "additionalProperties" in schema || "required" in schema) return true;
+  const ref = typeof schema.$ref === "string" && LOCAL_DEFINITION_REF.exec(schema.$ref);
+  if (ref && root[ref[1]]?.[ref[2]]?.type === "object") return true;
   for (const key of [
     "oneOf",
     "anyOf",
     "allOf"
   ]) {
     const members2 = schema[key];
-    if (Array.isArray(members2) && members2.length > 0) return members2.every((m3) => m3 !== null && typeof m3 === "object" && (m3.type === "object" || isProvablyObjectShapedRoot(m3)));
+    if (Array.isArray(members2) && members2.length > 0) return members2.every((m3) => m3 !== null && typeof m3 === "object" && (m3.type === "object" || isProvablyObjectShapedRoot(m3, "$id" in m3 ? {} : root)));
   }
   return false;
 }
@@ -222622,11 +222643,11 @@ function fromJsonSchema(schema, validator2) {
     }
   } };
 }
-var BRANDS, OAuthErrorCode, OAuthError3, SdkErrorCode, SdkError, SdkHttpError, FIRST_MODERN_PROTOCOL_VERSION, SUPPORTED_MODERN_PROTOCOL_VERSIONS, TOOL_RESULT_FOREIGN_FAMILY_KEYS, memo$1, REF_REWRITE_DATA_POSITION_KEYS, REF_REWRITE_NAME_MAP_KEYS, requestMethodKeys$1, notificationMethodKeys$1, resultMethodKeys, maps$1, rev2025RequestMethods, rev2025NotificationMethods, NOT_IN_ERA$1, rev2025Codec, memo2, CACHEABLE_RESULT_METHODS, RESULT_CACHE_HINT_FALLBACK, ProtocolErrorCode, ProtocolError, ResourceNotFoundError, UrlElicitationRequiredError, UnsupportedProtocolVersionError, MissingRequiredClientCapabilityError, DEFAULT_CACHE_TTL_MS, DEFAULT_CACHE_SCOPE, EXTENDED_RESULT_TYPE_METHODS, INPUT_REQUEST_METHODS_2026, maps, requestMethodKeys, notificationMethodKeys, rev2026RequestMethods, rev2026NotificationMethods, NOT_IN_ERA, REQUIRED_ENVELOPE_KEYS, rev2026Codec, wireResultSchemasMemo, MODERN_WIRE_REVISION, ALL_CODECS, schemas_exports2, isJSONRPCRequest, isJSONRPCNotification, isJSONRPCResultResponse, isJSONRPCErrorResponse, isJSONRPCResponse, isCallToolResult, isInputRequiredResult, isTaskAugmentedRequestParams, isInitializeRequest, isInitializedNotification, MCP_PARAM_HEADER_PREFIX, X_MCP_HEADER_KEY, RFC9110_TOKEN, PERMITTED_X_MCP_HEADER_TYPES, NON_REACHABLE_SUBSCHEMA_KEYWORDS, OBJECT_VALUED_SUBSCHEMA_KEYWORDS, BASE64_SENTINEL_PREFIX, BASE64_SENTINEL_SUFFIX, HEADER_MISMATCH_ERROR_CODE, INBOUND_VALIDATION_LADDER, LADDER_ERROR_HTTP_STATUS, MCP_NAME_HEADER_SOURCE, warnedZodFallback, JSON_SCHEMA_CONVERSION_TARGET, DATETIME_FRACTION_DIGITS, ANNOTATION_ONLY_JSON_SCHEMA_KEYWORDS, ROOT_KEYS, PROPERTY_KEYS_BY_TYPE, SUPPORTED_STRING_FORMATS, inputRequired, DEFAULT_INPUT_REQUIRED_AUTO_FULFILL, DEFAULT_INPUT_REQUIRED_MAX_ROUNDS, REQUEST_STATE_ONLY_LEG_PACING_MS, SPEC_SCHEMA_KEYS, authSchemas, _specTypeSchemas, _isSpecType, specTypeSchemas, isSpecType, DEFAULT_REQUEST_TIMEOUT_MSEC, RESERVED_ENVELOPE_META_KEYS, RETRY_PARAMS_KEYS, NO_REQUEST_STATE, writeNegotiatedProtocolVersion, Protocol, require_content_type, import_content_type, STDIO_DEFAULT_MAX_BUFFER_SIZE, ReadBuffer, REDIRECT_STATUSES, MAX_REDIRECTS, leftToFetch, MAX_TEMPLATE_LENGTH, MAX_VARIABLE_LENGTH, MAX_TEMPLATE_EXPRESSIONS, MAX_REGEX_LENGTH, UriTemplate3, InMemoryTransport;
-var init_src_WCy6ifGf = __esm({
-  "node_modules/@modelcontextprotocol/client/dist/src-WCy6ifGf.mjs"() {
-    init_chunk_Br0eD_fh();
-    init_dialects_BOhdv1Fc();
+var BRANDS, OAuthErrorCode, OAuthError3, SdkErrorCode, SdkError, SdkHttpError, FIRST_MODERN_PROTOCOL_VERSION, SUPPORTED_MODERN_PROTOCOL_VERSIONS, TOOL_RESULT_FOREIGN_FAMILY_KEYS, memo$1, REF_REWRITE_DATA_POSITION_KEYS, REF_REWRITE_NAME_MAP_KEYS, requestMethodKeys$1, notificationMethodKeys$1, resultMethodKeys, maps$1, rev2025RequestMethods, rev2025NotificationMethods, NOT_IN_ERA$1, rev2025Codec, memo2, CACHEABLE_RESULT_METHODS, RESULT_CACHE_HINT_FALLBACK, ProtocolErrorCode, ProtocolError, ResourceNotFoundError, UrlElicitationRequiredError, UnsupportedProtocolVersionError, MissingRequiredClientCapabilityError, DEFAULT_CACHE_TTL_MS, DEFAULT_CACHE_SCOPE, EXTENDED_RESULT_TYPE_METHODS, INPUT_REQUEST_METHODS_2026, maps, requestMethodKeys, notificationMethodKeys, rev2026RequestMethods, rev2026NotificationMethods, NOT_IN_ERA, REQUIRED_ENVELOPE_KEYS, rev2026Codec, wireResultSchemasMemo, MODERN_WIRE_REVISION, ALL_CODECS, schemas_exports2, isJSONRPCRequest, isJSONRPCNotification, isJSONRPCResultResponse, isJSONRPCErrorResponse, isJSONRPCResponse, isCallToolResult, isInputRequiredResult, isTaskAugmentedRequestParams, isInitializeRequest, isInitializedNotification, MCP_PARAM_HEADER_PREFIX, X_MCP_HEADER_KEY, RFC9110_TOKEN, PERMITTED_X_MCP_HEADER_TYPES, NON_REACHABLE_SUBSCHEMA_KEYWORDS, OBJECT_VALUED_SUBSCHEMA_KEYWORDS, BASE64_SENTINEL_PREFIX, BASE64_SENTINEL_SUFFIX, HEADER_MISMATCH_ERROR_CODE, INBOUND_VALIDATION_LADDER, LADDER_ERROR_HTTP_STATUS, MCP_NAME_HEADER_SOURCE, warnedZodFallback, JSON_SCHEMA_CONVERSION_TARGET, LOCAL_DEFINITION_REF, DATETIME_FRACTION_DIGITS, ANNOTATION_ONLY_JSON_SCHEMA_KEYWORDS, ROOT_KEYS, PROPERTY_KEYS_BY_TYPE, SUPPORTED_STRING_FORMATS, inputRequired, DEFAULT_INPUT_REQUIRED_AUTO_FULFILL, DEFAULT_INPUT_REQUIRED_MAX_ROUNDS, REQUEST_STATE_ONLY_LEG_PACING_MS, SPEC_SCHEMA_KEYS, authSchemas, _specTypeSchemas, _isSpecType, specTypeSchemas, isSpecType, DEFAULT_REQUEST_TIMEOUT_MSEC, RESERVED_ENVELOPE_META_KEYS, RETRY_PARAMS_KEYS, NO_REQUEST_STATE, writeNegotiatedProtocolVersion, Protocol, require_content_type, import_content_type, STDIO_DEFAULT_MAX_BUFFER_SIZE, ReadBuffer, REDIRECT_STATUSES, MAX_REDIRECTS, leftToFetch, MAX_TEMPLATE_LENGTH, MAX_VARIABLE_LENGTH, MAX_TEMPLATE_EXPRESSIONS, MAX_REGEX_LENGTH, UriTemplate3, InMemoryTransport;
+var init_src_CeKsbNLO = __esm({
+  "node_modules/@modelcontextprotocol/client/dist/src-CeKsbNLO.mjs"() {
+    init_chunk_DYPzFuB5();
+    init_dialects_BAIiebX0();
     init_internal();
     init_v4();
     BRANDS = /* @__PURE__ */ Symbol.for("mcp.sdk.errorBrands");
@@ -223387,8 +223408,7 @@ var init_src_WCy6ifGf = __esm({
     PERMITTED_X_MCP_HEADER_TYPES = /* @__PURE__ */ new Set([
       "string",
       "integer",
-      "boolean",
-      "number"
+      "boolean"
     ]);
     NON_REACHABLE_SUBSCHEMA_KEYWORDS = [
       "items",
@@ -223515,6 +223535,7 @@ var init_src_WCy6ifGf = __esm({
     };
     warnedZodFallback = false;
     JSON_SCHEMA_CONVERSION_TARGET = "draft-2020-12";
+    LOCAL_DEFINITION_REF = /^#\/(\$defs|definitions)\/([^/~%]+)$/;
     DATETIME_FRACTION_DIGITS = /\\\.\\d\{(\d+)\}/;
     ANNOTATION_ONLY_JSON_SCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
       "$comment",
@@ -224846,7 +224867,7 @@ var init_src_WCy6ifGf = __esm({
   }
 });
 
-// node_modules/@modelcontextprotocol/client/dist/ajvProvider-97rDpkRx.mjs
+// node_modules/@modelcontextprotocol/client/dist/ajvProvider-BIwGVY6G.mjs
 function createDefaultAjvInstance(engineClass) {
   const ajv = new engineClass({
     strict: false,
@@ -224858,10 +224879,10 @@ function createDefaultAjvInstance(engineClass) {
   return ajv;
 }
 var require_code$1, require_scope, require_codegen, require_util9, require_names, require_errors3, require_boolSchema, require_rules, require_applicability, require_dataType, require_defaults, require_code, require_keyword, require_subschema, require_fast_deep_equal, require_json_schema_traverse, require_resolve, require_validate, require_validation_error, require_ref_error, require_compile, require_data, require_utils2, require_schemes, require_fast_uri, require_uri, require_core$3, require_id, require_ref, require_core$2, require_limitNumber, require_multipleOf, require_ucs2length, require_limitLength, require_pattern, require_limitProperties, require_required, require_limitItems, require_equal, require_uniqueItems, require_const, require_enum, require_validation$2, require_additionalItems, require_items, require_prefixItems, require_items2020, require_contains, require_dependencies, require_propertyNames, require_additionalProperties, require_properties, require_patternProperties, require_not, require_anyOf, require_oneOf, require_allOf, require_if, require_thenElse, require_applicator$2, require_format$2, require_format$1, require_metadata, require_draft7, require_types, require_discriminator, require_json_schema_draft_07, require_ajv, require_dynamicAnchor, require_dynamicRef, require_recursiveAnchor, require_recursiveRef, require_dynamic, require_dependentRequired, require_dependentSchemas, require_limitContains, require_next, require_unevaluatedProperties, require_unevaluatedItems, require_unevaluated$1, require_schema$1, require_applicator$1, require_content$1, require_core$1, require_format, require_meta_data$1, require_validation$1, require_json_schema_2019_09, require__2019, require_draft2020, require_schema4, require_applicator, require_unevaluated, require_content, require_core2, require_format_annotation, require_meta_data, require_validation2, require_json_schema_2020_12, require__2020, require_formats, require_limit, require_dist6, import_ajv, import__2019, import__2020, import_dist, addFormats, AjvJsonSchemaValidator, Ajv;
-var init_ajvProvider_97rDpkRx = __esm({
-  "node_modules/@modelcontextprotocol/client/dist/ajvProvider-97rDpkRx.mjs"() {
-    init_chunk_Br0eD_fh();
-    init_dialects_BOhdv1Fc();
+var init_ajvProvider_BIwGVY6G = __esm({
+  "node_modules/@modelcontextprotocol/client/dist/ajvProvider-BIwGVY6G.mjs"() {
+    init_chunk_DYPzFuB5();
+    init_dialects_BAIiebX0();
     require_code$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
       Object.defineProperty(exports, "__esModule", { value: true });
       exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -227543,6 +227564,22 @@ var init_ajvProvider_97rDpkRx = __esm({
     require_utils2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       const isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
       const isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
+      const isPort = RegExp.prototype.test.bind(/^\d*$/u);
+      const isHexPair = RegExp.prototype.test.bind(/^[\da-f]{2}$/iu);
+      const isUnreserved = RegExp.prototype.test.bind(/^[\da-z\-._~]$/iu);
+      const isPathCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=:@/]$/u);
+      const isQueryFragmentCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=:@/?]$/u);
+      const isUserinfoCharacter = RegExp.prototype.test.bind(/^[A-Za-z0-9\-._~!$&'()*+,;=:]$/u);
+      const BYTE_HEX = new Array(256);
+      {
+        const HEX_DIGITS = "0123456789ABCDEF";
+        for (let i3 = 0; i3 < 256; i3++) BYTE_HEX[i3] = "%" + HEX_DIGITS[i3 >> 4] + HEX_DIGITS[i3 & 15];
+      }
+      function percentEncodeNonAscii(cp2) {
+        if (cp2 < 2048) return BYTE_HEX[192 | cp2 >> 6] + BYTE_HEX[128 | cp2 & 63];
+        if (cp2 < 65536) return BYTE_HEX[224 | cp2 >> 12] + BYTE_HEX[128 | cp2 >> 6 & 63] + BYTE_HEX[128 | cp2 & 63];
+        return BYTE_HEX[240 | cp2 >> 18] + BYTE_HEX[128 | cp2 >> 12 & 63] + BYTE_HEX[128 | cp2 >> 6 & 63] + BYTE_HEX[128 | cp2 & 63];
+      }
       function stringArrayToHexStripped(input) {
         let acc = "";
         let code = 0;
@@ -227561,83 +227598,120 @@ var init_ajvProvider_97rDpkRx = __esm({
         }
         return acc;
       }
+      const isHextet = RegExp.prototype.test.bind(/^[\dA-Fa-f]{1,4}$/);
+      const isIPvFuture = RegExp.prototype.test.bind(/^[vV][\dA-Fa-f]+\.[A-Za-z\d\-._~!$&'()*+,;=:]+$/);
+      const isZoneCharacter = RegExp.prototype.test.bind(/^[A-Za-z\d\-._~]$/);
       const nonSimpleDomain = RegExp.prototype.test.bind(/[^!"$&'()*+,\-.;=_`a-z{}~]/u);
-      function consumeIsZone(buffer) {
-        buffer.length = 0;
-        return true;
-      }
-      function consumeHextets(buffer, address, output) {
-        if (buffer.length) {
-          const hex = stringArrayToHexStripped(buffer);
-          if (hex !== "") address.push(hex);
-          else {
-            output.error = true;
-            return false;
+      function isZoneIdentifier(zone) {
+        if (zone.length === 0) return false;
+        for (let i3 = 0; i3 < zone.length; i3++) {
+          if (isZoneCharacter(zone[i3])) continue;
+          if (zone[i3] === "%" && i3 + 2 < zone.length && isHexPair(zone.slice(i3 + 1, i3 + 3))) {
+            i3 += 2;
+            continue;
           }
-          buffer.length = 0;
+          return false;
         }
         return true;
       }
-      function getIPV6(input) {
-        let tokenCount2 = 0;
-        const output = {
-          error: false,
-          address: "",
-          zone: ""
-        };
-        const address = [];
-        const buffer = [];
-        let endipv6Encountered = false;
-        let endIpv6 = false;
-        let consume = consumeHextets;
-        for (let i3 = 0; i3 < input.length; i3++) {
-          const cursor = input[i3];
-          if (cursor === "[" || cursor === "]") continue;
-          if (cursor === ":") {
-            if (endipv6Encountered === true) endIpv6 = true;
-            if (!consume(buffer, address, output)) break;
-            if (++tokenCount2 > 7) {
-              output.error = true;
-              break;
-            }
-            if (i3 > 0 && input[i3 - 1] === ":") endipv6Encountered = true;
-            address.push(":");
-            continue;
-          } else if (cursor === "%") {
-            if (!consume(buffer, address, output)) break;
-            consume = consumeIsZone;
-          } else {
-            buffer.push(cursor);
+      function compressIPv6ZeroRun(hextets) {
+        let bestStart = -1;
+        let bestLength = 0;
+        let runStart = -1;
+        let runLength = 0;
+        for (let i3 = 0; i3 < hextets.length; i3++) if (hextets[i3] === "0") {
+          if (runStart === -1) runStart = i3;
+          runLength++;
+          if (runLength > bestLength) {
+            bestLength = runLength;
+            bestStart = runStart;
+          }
+        } else {
+          runStart = -1;
+          runLength = 0;
+        }
+        if (bestLength < 2) return hextets.join(":");
+        const head = hextets.slice(0, bestStart).join(":");
+        const tail = hextets.slice(bestStart + bestLength).join(":");
+        return head + "::" + tail;
+      }
+      function normalizeIPv6Address(input) {
+        const compression = input.indexOf("::");
+        if (compression !== -1 && input.indexOf("::", compression + 1) !== -1) return void 0;
+        const left = compression === -1 ? input.split(":") : input.slice(0, compression).split(":");
+        const right = compression === -1 ? [] : input.slice(compression + 2).split(":");
+        if (compression !== -1) {
+          if (left.length === 1 && left[0] === "") left.length = 0;
+          if (right.length === 1 && right[0] === "") right.length = 0;
+        }
+        const parts = left.concat(right);
+        let hextetCount = 0;
+        for (let i3 = 0; i3 < parts.length; i3++) {
+          const part = parts[i3];
+          if (part === "") return void 0;
+          if (part.indexOf(".") !== -1) {
+            if (i3 !== parts.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
+            hextetCount += 2;
             continue;
           }
+          if (!isHextet(part)) return void 0;
+          parts[i3] = parseInt(part, 16).toString(16);
+          hextetCount++;
         }
-        if (buffer.length) if (consume === consumeIsZone) output.zone = buffer.join("");
-        else if (endIpv6) address.push(buffer.join(""));
-        else address.push(stringArrayToHexStripped(buffer));
-        output.address = address.join("");
-        return output;
+        if (compression === -1) {
+          if (hextetCount !== 8) return void 0;
+          return compressIPv6ZeroRun(parts);
+        }
+        if (hextetCount >= 8) return void 0;
+        const expanded = parts.slice(0, left.length);
+        for (let i3 = hextetCount; i3 < 8; i3++) expanded.push("0");
+        for (let i3 = left.length; i3 < parts.length; i3++) expanded.push(parts[i3]);
+        return compressIPv6ZeroRun(expanded);
       }
       function normalizeIPv6(host) {
-        if (findToken(host, ":") < 2) return {
+        const bracketed = host[0] === "[" && host[host.length - 1] === "]";
+        if ((host[0] === "[" || host[host.length - 1] === "]") && !bracketed) return {
           host,
-          isIPV6: false
+          isIPV6: false,
+          error: true
         };
-        const ipv62 = getIPV6(host);
-        if (!ipv62.error) {
-          let newHost = ipv62.address;
-          let escapedHost = ipv62.address;
-          if (ipv62.zone) {
-            newHost += "%" + ipv62.zone;
-            escapedHost += "%25" + ipv62.zone;
-          }
+        let input = bracketed ? host.slice(1, -1) : host;
+        if (bracketed && isIPvFuture(input)) {
+          input = input.toLowerCase();
           return {
-            host: newHost,
-            isIPV6: true,
-            escapedHost
+            host: `[${input}]`,
+            escapedHost: input,
+            isIPV6: false,
+            isIPVFuture: true
           };
-        } else return {
+        }
+        if (findToken(input, ":") < 2) return {
           host,
-          isIPV6: false
+          isIPV6: false,
+          error: bracketed
+        };
+        let zoneIdentifier = "";
+        const zoneSeparator = input.indexOf("%");
+        if (zoneSeparator !== -1) {
+          const separatorLength = input.slice(zoneSeparator, zoneSeparator + 3).toLowerCase() === "%25" ? 3 : 1;
+          zoneIdentifier = input.slice(zoneSeparator + separatorLength);
+          if (!isZoneIdentifier(zoneIdentifier)) return {
+            host,
+            isIPV6: false,
+            error: true
+          };
+          input = input.slice(0, zoneSeparator);
+        }
+        const address = normalizeIPv6Address(input);
+        if (address === void 0) return {
+          host,
+          isIPV6: false,
+          error: true
+        };
+        return {
+          host: address + (zoneIdentifier ? "%" + zoneIdentifier : ""),
+          escapedHost: address + (zoneIdentifier ? "%25" + zoneIdentifier : ""),
+          isIPV6: true
         };
       }
       function findToken(str3, token) {
@@ -227713,41 +227787,225 @@ var init_ajvProvider_97rDpkRx = __esm({
         }
         return output.join("");
       }
-      function normalizeComponentEncoding(component, esc2) {
-        const func = esc2 !== true ? escape : unescape;
-        if (component.scheme !== void 0) component.scheme = func(component.scheme);
-        if (component.userinfo !== void 0) component.userinfo = func(component.userinfo);
-        if (component.host !== void 0) component.host = func(component.host);
-        if (component.path !== void 0) component.path = func(component.path);
-        if (component.query !== void 0) component.query = func(component.query);
-        if (component.fragment !== void 0) component.fragment = func(component.fragment);
-        return component;
+      const HOST_DELIMS = {
+        "@": "%40",
+        "/": "%2F",
+        "?": "%3F",
+        "#": "%23",
+        ":": "%3A"
+      };
+      const HOST_DELIM_RE = /[@/?#:]/g;
+      const HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
+      function reescapeHostDelimiters(host, isIP5) {
+        const re = isIP5 ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
+        re.lastIndex = 0;
+        return host.replace(re, (ch) => HOST_DELIMS[ch]);
+      }
+      function normalizePercentEncoding(input, decodeUnreserved = false) {
+        if (input.indexOf("%") === -1) return input;
+        let output = "";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          if (input[i3] === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              const normalizedHex = hex.toUpperCase();
+              const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
+              if (decodeUnreserved && isUnreserved(decoded)) output += decoded;
+              else output += "%" + normalizedHex;
+              i3 += 2;
+              continue;
+            }
+          }
+          output += input[i3];
+        }
+        return output;
+      }
+      function normalizePathEncoding(input) {
+        let output = "";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          const ch = input[i3];
+          if (ch === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              const normalizedHex = hex.toUpperCase();
+              const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
+              if (decoded !== "." && isUnreserved(decoded)) output += decoded;
+              else output += "%" + normalizedHex;
+              i3 += 2;
+              continue;
+            }
+          }
+          if (isPathCharacter(ch)) output += ch;
+          else {
+            const code = input.charCodeAt(i3);
+            if (code < 128) output += isEscapeSafe(code) ? ch : BYTE_HEX[code];
+            else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
+            else if (code <= 56319 && i3 + 1 < input.length) {
+              const low = input.charCodeAt(i3 + 1);
+              if (low >= 56320 && low <= 57343) {
+                output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+                i3++;
+              } else output += percentEncodeNonAscii(65533);
+            } else output += percentEncodeNonAscii(65533);
+          }
+        }
+        return output;
+      }
+      function serializePathEncoding(input, pathNoScheme = false) {
+        let output = "";
+        let firstSegment = pathNoScheme && input[0] !== "/";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          const ch = input[i3];
+          if (ch === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              output += "%" + hex.toUpperCase();
+              i3 += 2;
+              continue;
+            }
+          }
+          if (ch === "/") firstSegment = false;
+          if (isPathCharacter(ch) && (ch !== ":" || !firstSegment)) output += ch;
+          else {
+            const code = input.charCodeAt(i3);
+            if (code < 128) output += BYTE_HEX[code];
+            else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
+            else if (code <= 56319 && i3 + 1 < input.length) {
+              const low = input.charCodeAt(i3 + 1);
+              if (low >= 56320 && low <= 57343) {
+                output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+                i3++;
+              } else output += percentEncodeNonAscii(65533);
+            } else output += percentEncodeNonAscii(65533);
+          }
+        }
+        return output;
+      }
+      function encodeComponent(input, isAllowed) {
+        let output = "";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          const ch = input[i3];
+          if (ch === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              output += "%" + hex.toUpperCase();
+              i3 += 2;
+              continue;
+            }
+          }
+          if (isAllowed(ch)) output += ch;
+          else {
+            const code = input.charCodeAt(i3);
+            if (code < 128) output += BYTE_HEX[code];
+            else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
+            else if (code <= 56319 && i3 + 1 < input.length) {
+              const low = input.charCodeAt(i3 + 1);
+              if (low >= 56320 && low <= 57343) {
+                output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+                i3++;
+              } else output += percentEncodeNonAscii(65533);
+            } else output += percentEncodeNonAscii(65533);
+          }
+        }
+        return output;
+      }
+      function encodeUserinfo(input) {
+        return encodeComponent(input, isUserinfoCharacter);
+      }
+      function encodeQuery(input) {
+        return encodeComponent(input, isQueryFragmentCharacter);
+      }
+      function encodeFragment(input) {
+        return encodeComponent(input, isQueryFragmentCharacter);
+      }
+      function isEscapeSafe(cp2) {
+        return cp2 >= 48 && cp2 <= 57 || cp2 >= 65 && cp2 <= 90 || cp2 >= 97 && cp2 <= 122 || cp2 === 42 || cp2 === 43 || cp2 === 45 || cp2 === 46 || cp2 === 47 || cp2 === 64 || cp2 === 95;
+      }
+      function normalizeQueryFragmentEncoding(input) {
+        let output = "";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          const ch = input[i3];
+          if (ch === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              const normalizedHex = hex.toUpperCase();
+              const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
+              if (isUnreserved(decoded)) output += decoded;
+              else output += "%" + normalizedHex;
+              i3 += 2;
+              continue;
+            }
+          }
+          if (isQueryFragmentCharacter(ch)) output += ch;
+          else {
+            const code = input.charCodeAt(i3);
+            if (code < 128) output += isEscapeSafe(code) ? ch : BYTE_HEX[code];
+            else if (code < 55296 || code > 57343) output += percentEncodeNonAscii(code);
+            else if (code <= 56319 && i3 + 1 < input.length) {
+              const low = input.charCodeAt(i3 + 1);
+              if (low >= 56320 && low <= 57343) {
+                output += percentEncodeNonAscii(65536 + (code - 55296 << 10) + (low - 56320));
+                i3++;
+              } else output += percentEncodeNonAscii(65533);
+            } else output += percentEncodeNonAscii(65533);
+          }
+        }
+        return output;
+      }
+      function escapePreservingEscapes(input) {
+        let output = "";
+        for (let i3 = 0; i3 < input.length; i3++) {
+          if (input[i3] === "%" && i3 + 2 < input.length) {
+            const hex = input.slice(i3 + 1, i3 + 3);
+            if (isHexPair(hex)) {
+              output += "%" + hex.toUpperCase();
+              i3 += 2;
+              continue;
+            }
+          }
+          output += escape(input[i3]);
+        }
+        return output;
       }
       function recomposeAuthority(component) {
         const uriTokens = [];
         if (component.userinfo !== void 0) {
-          uriTokens.push(component.userinfo);
+          uriTokens.push(encodeUserinfo(component.userinfo));
           uriTokens.push("@");
         }
         if (component.host !== void 0) {
-          let host = unescape(component.host);
+          let host = component.host;
           if (!isIPv4(host)) {
-            const ipV6res = normalizeIPv6(host);
-            if (ipV6res.isIPV6 === true) host = `[${ipV6res.escapedHost}]`;
-            else host = component.host;
+            let ipV6res = normalizeIPv6(host);
+            if (ipV6res.isIPV6 !== true && ipV6res.isIPVFuture !== true) {
+              host = normalizePercentEncoding(host, true);
+              ipV6res = normalizeIPv6(host);
+            }
+            if (ipV6res.isIPV6 === true || ipV6res.isIPVFuture === true) host = `[${ipV6res.escapedHost}]`;
+            else host = reescapeHostDelimiters(host, false);
           }
           uriTokens.push(host);
         }
         if (typeof component.port === "number" || typeof component.port === "string") {
+          const port = String(component.port);
+          if (!isPort(port)) throw new TypeError("URI port is malformed.");
           uriTokens.push(":");
-          uriTokens.push(String(component.port));
+          uriTokens.push(port);
         }
         return uriTokens.length ? uriTokens.join("") : void 0;
       }
       module.exports = {
         nonSimpleDomain,
         recomposeAuthority,
-        normalizeComponentEncoding,
+        reescapeHostDelimiters,
+        normalizePercentEncoding,
+        normalizePathEncoding,
+        serializePathEncoding,
+        normalizeQueryFragmentEncoding,
+        encodeUserinfo,
+        encodeQuery,
+        encodeFragment,
+        escapePreservingEscapes,
         removeDotSegments,
         isIPv4,
         isUUID,
@@ -227757,7 +228015,7 @@ var init_ajvProvider_97rDpkRx = __esm({
     }));
     require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       const { isUUID } = require_utils2();
-      const URN_REG = /([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-.:;=@]|%[\da-f]{2})+)/iu;
+      const URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
       const supportedSchemeNames = [
         "http",
         "https",
@@ -227799,9 +228057,10 @@ var init_ajvProvider_97rDpkRx = __esm({
           wsComponent.secure = void 0;
         }
         if (wsComponent.resourceName) {
-          const [path52, query] = wsComponent.resourceName.split("?");
+          const queryIndex = wsComponent.resourceName.indexOf("?");
+          const path52 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
           wsComponent.path = path52 && path52 !== "/" ? path52 : void 0;
-          wsComponent.query = query;
+          wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
           wsComponent.resourceName = void 0;
         }
         wsComponent.fragment = void 0;
@@ -227813,7 +228072,7 @@ var init_ajvProvider_97rDpkRx = __esm({
           return urnComponent;
         }
         const matches2 = urnComponent.path.match(URN_REG);
-        if (matches2) {
+        if (matches2 && matches2[0] === urnComponent.path) {
           const scheme = options2.scheme || urnComponent.scheme || "urn";
           urnComponent.nid = matches2[1].toLowerCase();
           urnComponent.nss = matches2[2];
@@ -227903,16 +228162,32 @@ var init_ajvProvider_97rDpkRx = __esm({
       };
     }));
     require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-      const { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizeComponentEncoding, isIPv4, nonSimpleDomain } = require_utils2();
+      const { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils2();
       const { SCHEMES, getSchemeHandler } = require_schemes();
+      const VALID_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*$/u;
+      const MALFORMED_SCHEME_ERROR = "URI scheme is malformed.";
+      function decodeValidScheme(scheme) {
+        const decodedScheme = unescape(String(scheme));
+        if (!VALID_SCHEME.test(decodedScheme)) throw new TypeError(MALFORMED_SCHEME_ERROR);
+        return decodedScheme;
+      }
       function normalize5(uri, options2) {
-        if (typeof uri === "string") uri = serialize2(parse3(uri, options2), options2);
+        if (typeof uri === "string") uri = normalizeString(uri, options2);
         else if (typeof uri === "object") uri = parse3(serialize2(uri, options2), options2);
         return uri;
       }
       function resolve11(baseURI, relativeURI, options2) {
         const schemelessOptions = options2 ? Object.assign({ scheme: "null" }, options2) : { scheme: "null" };
-        const resolved = resolveComponent(parse3(baseURI, schemelessOptions), parse3(relativeURI, schemelessOptions), schemelessOptions, true);
+        const { parsed: baseParsed, malformedAuthorityOrPort: baseMalformed, malformedPercentEncoding: baseMalformedPercentEncoding, malformedSchemeSpecific: baseMalformedSchemeSpecific, malformedHost: baseMalformedHost, malformedScheme: baseMalformedScheme } = parseWithStatus(baseURI, schemelessOptions);
+        const { parsed: relativeParsed, malformedAuthorityOrPort: relativeMalformed, malformedPercentEncoding: relativeMalformedPercentEncoding, malformedSchemeSpecific: relativeMalformedSchemeSpecific, malformedHost: relativeMalformedHost, malformedScheme: relativeMalformedScheme } = parseWithStatus(relativeURI, schemelessOptions);
+        if (baseMalformed || relativeMalformed || baseMalformedPercentEncoding || relativeMalformedPercentEncoding || baseMalformedSchemeSpecific || relativeMalformedSchemeSpecific || baseMalformedHost || relativeMalformedHost || baseMalformedScheme || relativeMalformedScheme) throw new Error(baseParsed.error || relativeParsed.error || "URI is malformed.");
+        const resolved = resolveComponent(baseParsed, relativeParsed, schemelessOptions, true);
+        const resolvedSchemeHandler = getSchemeHandler(options2 && options2.scheme || resolved.scheme);
+        const resolvedHost = resolved.host;
+        const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
+        canonicalizeHost(resolved, options2 || {}, resolvedSchemeHandler, resolvedHostIsIP);
+        const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
+        if (resolved.error && !encodedASCIIHost) throw new Error(resolved.error);
         schemelessOptions.skipEscape = true;
         return serialize2(resolved, schemelessOptions);
       }
@@ -227962,27 +228237,9 @@ var init_ajvProvider_97rDpkRx = __esm({
         return target;
       }
       function equal2(uriA, uriB, options2) {
-        if (typeof uriA === "string") {
-          uriA = unescape(uriA);
-          uriA = serialize2(normalizeComponentEncoding(parse3(uriA, options2), true), {
-            ...options2,
-            skipEscape: true
-          });
-        } else if (typeof uriA === "object") uriA = serialize2(normalizeComponentEncoding(uriA, true), {
-          ...options2,
-          skipEscape: true
-        });
-        if (typeof uriB === "string") {
-          uriB = unescape(uriB);
-          uriB = serialize2(normalizeComponentEncoding(parse3(uriB, options2), true), {
-            ...options2,
-            skipEscape: true
-          });
-        } else if (typeof uriB === "object") uriB = serialize2(normalizeComponentEncoding(uriB, true), {
-          ...options2,
-          skipEscape: true
-        });
-        return uriA.toLowerCase() === uriB.toLowerCase();
+        const normalizedA = normalizeComparableURI(uriA, options2);
+        const normalizedB = normalizeComparableURI(uriB, options2);
+        return normalizedA !== void 0 && normalizedB !== void 0 && normalizedA === normalizedB;
       }
       function serialize2(cmpts, opts) {
         const component = {
@@ -228003,13 +228260,17 @@ var init_ajvProvider_97rDpkRx = __esm({
         };
         const options2 = Object.assign({}, opts);
         const uriTokens = [];
+        if (component.scheme) component.scheme = decodeValidScheme(component.scheme);
         const schemeHandler = getSchemeHandler(options2.scheme || component.scheme);
         if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options2);
-        if (component.path !== void 0) if (!options2.skipEscape) {
-          component.path = escape(component.path);
-          if (component.scheme !== void 0) component.path = component.path.split("%3A").join(":");
-        } else component.path = unescape(component.path);
-        if (options2.reference !== "suffix" && component.scheme) uriTokens.push(component.scheme, ":");
+        const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
+        const pathNoScheme = !options2.skipEscape && component.scheme === void 0 && !hasAuthority;
+        if (component.path !== void 0) if (!options2.skipEscape) component.path = serializePathEncoding(component.path, pathNoScheme);
+        else component.path = normalizePercentEncoding(component.path);
+        if (options2.reference !== "suffix" && component.scheme) {
+          component.scheme = decodeValidScheme(component.scheme);
+          uriTokens.push(component.scheme, ":");
+        }
         const authority = recomposeAuthority(component);
         if (authority !== void 0) {
           if (options2.reference !== "suffix") uriTokens.push("//");
@@ -228019,15 +228280,47 @@ var init_ajvProvider_97rDpkRx = __esm({
         if (component.path !== void 0) {
           let s2 = component.path;
           if (!options2.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) s2 = removeDotSegments(s2);
+          if (pathNoScheme) s2 = serializePathEncoding(s2, true);
           if (authority === void 0 && s2[0] === "/" && s2[1] === "/") s2 = "/%2F" + s2.slice(2);
           uriTokens.push(s2);
         }
-        if (component.query !== void 0) uriTokens.push("?", component.query);
-        if (component.fragment !== void 0) uriTokens.push("#", component.fragment);
+        if (component.query !== void 0) uriTokens.push("?", encodeQuery(component.query));
+        if (component.fragment !== void 0) uriTokens.push("#", encodeFragment(component.fragment));
         return uriTokens.join("");
       }
       const URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
-      function parse3(uri, opts) {
+      const AUTHORITY_PREFIX = /^(?:[^#/:?]+:)?\/\/([^/?#]*)/;
+      const AUTHORITY_INTRODUCER_REGION = /^(?:[^#/:?]+:)?([/\\\t\n\r]*)/;
+      function getParseError(parsed, matches2) {
+        if (matches2[2] !== void 0 && parsed.path && parsed.path[0] !== "/") return 'URI path must start with "/" when authority is present.';
+        if (typeof parsed.port === "number" && (parsed.port < 0 || parsed.port > 65535)) return "URI port is malformed.";
+      }
+      function hasMalformedPercentEncoding(component) {
+        if (component === void 0) return false;
+        let percent = component.indexOf("%");
+        while (percent !== -1) {
+          if (percent + 2 >= component.length || !/^[\da-f]{2}$/iu.test(component.slice(percent + 1, percent + 3))) return true;
+          percent = component.indexOf("%", percent + 3);
+        }
+        return false;
+      }
+      function isIPLiteral(host) {
+        return host[0] === "[" && host[host.length - 1] === "]";
+      }
+      function hasMalformedComponentPercentEncoding(matches2) {
+        const host = matches2[4];
+        return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
+      }
+      function canonicalizeHost(parsed, options2, schemeHandler, isIP5) {
+        if (!options2.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && isIP5 === false && nonSimpleDomain(parsed.host)) try {
+          parsed.host = new URL("http://" + parsed.host).hostname;
+        } catch (e2) {
+          parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e2;
+          return true;
+        }
+        return false;
+      }
+      function parseWithStatus(uri, opts) {
         const options2 = Object.assign({}, opts);
         const parsed = {
           scheme: void 0,
@@ -228038,9 +228331,34 @@ var init_ajvProvider_97rDpkRx = __esm({
           query: void 0,
           fragment: void 0
         };
+        let malformedAuthorityOrPort = false;
+        let malformedPercentEncoding = false;
+        let malformedSchemeSpecific = false;
+        let malformedHost = false;
+        let malformedIPLiteral = false;
+        let malformedScheme = false;
         let isIP5 = false;
         if (options2.reference === "suffix") if (options2.scheme) uri = options2.scheme + ":" + uri;
         else uri = "//" + uri;
+        const authorityMatch = uri.match(AUTHORITY_PREFIX);
+        if (authorityMatch !== null && authorityMatch[1].indexOf("\\") !== -1) {
+          parsed.error = "URI authority must not contain a literal backslash.";
+          malformedAuthorityOrPort = true;
+        }
+        const introducerMatch = uri.match(AUTHORITY_INTRODUCER_REGION);
+        if (introducerMatch !== null) {
+          const region = introducerMatch[1];
+          const normalizedRegion = region.replace(/[\t\n\r]/g, "");
+          if (normalizedRegion.length >= 2) {
+            if (normalizedRegion.slice(0, 2) !== "//") {
+              parsed.error = parsed.error || "URI authority must not contain a literal backslash.";
+              malformedAuthorityOrPort = true;
+            } else if (region.length !== normalizedRegion.length) {
+              parsed.error = parsed.error || "URI authority introducer must not contain whitespace.";
+              malformedAuthorityOrPort = true;
+            }
+          }
+        }
         const matches2 = uri.match(URI_PARSE);
         if (matches2) {
           parsed.scheme = matches2[1];
@@ -228050,11 +228368,33 @@ var init_ajvProvider_97rDpkRx = __esm({
           parsed.path = matches2[6] || "";
           parsed.query = matches2[7];
           parsed.fragment = matches2[8];
+          if (parsed.scheme !== void 0) {
+            const decodedScheme = unescape(parsed.scheme);
+            if (VALID_SCHEME.test(decodedScheme)) parsed.scheme = decodedScheme.toLowerCase();
+            else {
+              parsed.error = parsed.error || MALFORMED_SCHEME_ERROR;
+              malformedScheme = true;
+            }
+          }
+          malformedPercentEncoding = hasMalformedComponentPercentEncoding(matches2);
+          if (malformedPercentEncoding) parsed.error = parsed.error || "URI contains malformed percent-encoding.";
           if (isNaN(parsed.port)) parsed.port = matches2[5];
+          const parseError = getParseError(parsed, matches2);
+          if (parseError !== void 0) {
+            parsed.error = parsed.error || parseError;
+            malformedAuthorityOrPort = true;
+          }
           if (parsed.host) if (isIPv4(parsed.host) === false) {
+            const bracketedIPLiteral = isIPLiteral(parsed.host);
+            const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            parsed.host = ipv6result.host.toLowerCase();
-            isIP5 = ipv6result.isIPV6;
+            isIP5 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
+            parsed.host = isIP5 ? ipv6result.host : ipv6result.host.toLowerCase();
+            if (malformedIPLiteral) {
+              parsed.error = parsed.error || "URI host is malformed.";
+              malformedAuthorityOrPort = true;
+            }
           } else isIP5 = true;
           if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) parsed.reference = "same-document";
           else if (parsed.scheme === void 0) parsed.reference = "relative";
@@ -228062,24 +228402,58 @@ var init_ajvProvider_97rDpkRx = __esm({
           else parsed.reference = "uri";
           if (options2.reference && options2.reference !== "suffix" && options2.reference !== parsed.reference) parsed.error = parsed.error || "URI is not a " + options2.reference + " reference.";
           const schemeHandler = getSchemeHandler(options2.scheme || parsed.scheme);
-          if (!options2.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport)) {
-            if (parsed.host && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && isIP5 === false && nonSimpleDomain(parsed.host)) try {
-              parsed.host = URL.domainToASCII(parsed.host.toLowerCase());
-            } catch (e2) {
-              parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e2;
-            }
+          if (!malformedIPLiteral) malformedHost = canonicalizeHost(parsed, options2, schemeHandler, isIP5);
+          if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
+            let host = isIP5 ? parsed.host : normalizePercentEncoding(parsed.host, true);
+            if (!isIP5) host = normalizePercentEncoding(host.toLowerCase());
+            parsed.host = reescapeHostDelimiters(host, isIP5);
           }
           if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
-            if (uri.indexOf("%") !== -1) {
-              if (parsed.scheme !== void 0) parsed.scheme = unescape(parsed.scheme);
-              if (parsed.host !== void 0) parsed.host = unescape(parsed.host);
-            }
-            if (parsed.path) parsed.path = escape(unescape(parsed.path));
-            if (parsed.fragment) parsed.fragment = encodeURI(decodeURIComponent(parsed.fragment));
+            if (parsed.path) parsed.path = normalizePathEncoding(parsed.path);
+            if (parsed.query) parsed.query = normalizeQueryFragmentEncoding(parsed.query);
+            if (parsed.fragment) parsed.fragment = normalizeQueryFragmentEncoding(parsed.fragment);
           }
-          if (schemeHandler && schemeHandler.parse) schemeHandler.parse(parsed, options2);
+          if (schemeHandler && schemeHandler.parse) {
+            schemeHandler.parse(parsed, options2);
+            if (schemeHandler === SCHEMES.urn && parsed.nid === void 0) malformedSchemeSpecific = true;
+          }
         } else parsed.error = parsed.error || "URI can not be parsed.";
-        return parsed;
+        return {
+          parsed,
+          malformedAuthorityOrPort,
+          malformedPercentEncoding,
+          malformedSchemeSpecific,
+          malformedHost,
+          malformedScheme
+        };
+      }
+      function parse3(uri, opts) {
+        return parseWithStatus(uri, opts).parsed;
+      }
+      function normalizeString(uri, opts) {
+        return normalizeStringWithStatus(uri, opts).normalized;
+      }
+      function normalizeStringWithStatus(uri, opts) {
+        const { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = parseWithStatus(uri, opts);
+        return {
+          normalized: malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? uri : serialize2(parsed, opts),
+          malformedAuthorityOrPort,
+          malformedPercentEncoding,
+          malformedSchemeSpecific,
+          malformedHost,
+          malformedScheme
+        };
+      }
+      function normalizeComparableURI(uri, opts) {
+        if (typeof uri !== "string" && typeof uri !== "object") return;
+        let value;
+        try {
+          value = typeof uri === "string" ? uri : serialize2(uri, opts);
+        } catch {
+          return;
+        }
+        const { normalized, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = normalizeStringWithStatus(value, opts);
+        return malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? void 0 : normalized;
       }
       const fastUri = {
         SCHEMES,
@@ -231867,7 +232241,7 @@ var init_ajvProvider_97rDpkRx = __esm({
 var CORS_IS_POSSIBLE;
 var init_shimsNode = __esm({
   "node_modules/@modelcontextprotocol/client/dist/shimsNode.mjs"() {
-    init_ajvProvider_97rDpkRx();
+    init_ajvProvider_BIwGVY6G();
     CORS_IS_POSSIBLE = false;
   }
 });
@@ -231916,6 +232290,3261 @@ var init_index_node = __esm({
     crypto4 = globalThis.crypto?.webcrypto ?? // Node.js [18-16] REPL
     globalThis.crypto ?? // Node.js >18
     import("node:crypto").then((m3) => m3.webcrypto);
+  }
+});
+
+// node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs
+function discardIfIssuerMismatch(stored, issuer, opts) {
+  if (!stored) return void 0;
+  if (typeof stored.issuer !== "string") {
+    if (opts?.canPersistStamp !== false) console.warn("[mcp-sdk] SEP-2352: stored OAuth credential has no 'issuer' stamp (pre-upgrade storage or provider not round-tripping the value). SEP-2352 isolation is inactive for this read; ensure your provider round-trips the issuer field.");
+    return stored.issuer === void 0 ? stored : {
+      ...stored,
+      issuer: void 0
+    };
+  }
+  return issuersMatch(stored.issuer, issuer) ? stored : void 0;
+}
+function issuersMatch(a2, b2) {
+  return a2 === b2 || a2.endsWith("/") && a2.slice(0, -1) === b2 || b2.endsWith("/") && b2.slice(0, -1) === a2;
+}
+function isOAuthClientProvider(provider2) {
+  if (provider2 == null) return false;
+  const p = provider2;
+  return typeof p.tokens === "function" && typeof p.clientInformation === "function";
+}
+async function handleOAuthUnauthorized(provider2, ctx, extraAuthOptions) {
+  const { resourceMetadataUrl, scope } = extractWWWAuthenticateParams(ctx.response);
+  if (await auth(provider2, {
+    serverUrl: ctx.serverUrl,
+    resourceMetadataUrl,
+    scope,
+    fetchFn: ctx.fetchFn,
+    ...extraAuthOptions
+  }) !== "AUTHORIZED") throw new UnauthorizedError();
+}
+function adaptOAuthProvider(provider2, extraAuthOptions) {
+  return {
+    token: async () => {
+      return (await provider2.tokens())?.access_token;
+    },
+    onUnauthorized: async (ctx) => handleOAuthUnauthorized(provider2, ctx, extraAuthOptions)
+  };
+}
+function isIssParameterSupported(metadata) {
+  return metadata?.authorization_response_iss_parameter_supported === true;
+}
+function validateAuthorizationResponseIssuer({ iss, expectedIssuer, issParameterSupported }) {
+  if (expectedIssuer === void 0) return;
+  if (iss === void 0) {
+    if (issParameterSupported) throw new IssuerMismatchError("authorization_response", expectedIssuer, void 0);
+    return;
+  }
+  if (iss !== expectedIssuer) throw new IssuerMismatchError("authorization_response", expectedIssuer, iss);
+}
+function computeScopeUnion(...scopes) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const scope of scopes) {
+    if (!scope) continue;
+    for (const token of scope.split(/\s+/)) if (token) seen.add(token);
+  }
+  return seen.size > 0 ? [...seen].join(" ") : void 0;
+}
+function isStrictScopeSuperset(union4, current) {
+  if (!union4) return false;
+  const currentSet = new Set((current ?? "").split(/\s+/).filter(Boolean));
+  for (const token of union4.split(/\s+/)) if (token && !currentSet.has(token)) return true;
+  return false;
+}
+async function resolveAuthorizationCallbackParams(codeOrParams, iss, provider2, serverUrl, opts) {
+  if (typeof codeOrParams === "string") return {
+    authorizationCode: codeOrParams,
+    iss
+  };
+  const issParam = codeOrParams.get("iss") ?? void 0;
+  const code = codeOrParams.get("code");
+  if (code) return {
+    authorizationCode: code,
+    iss: issParam
+  };
+  let metadata = (await provider2.discoveryState?.())?.authorizationServerMetadata;
+  if (!metadata) try {
+    metadata = (await discoverOAuthServerInfo2(serverUrl, opts)).authorizationServerMetadata;
+  } catch {
+    metadata = void 0;
+  }
+  if (!metadata) throw new UnauthorizedError("Authorization callback failed and the issuer could not be verified");
+  validateAuthorizationResponseIssuer({
+    iss: issParam,
+    expectedIssuer: metadata.issuer,
+    issParameterSupported: isIssParameterSupported(metadata)
+  });
+  const error3 = codeOrParams.get("error");
+  if (error3) throw new OAuthError3(error3, codeOrParams.get("error_description") ?? error3, codeOrParams.get("error_uri") ?? void 0);
+  throw new UnauthorizedError("Authorization callback contained neither `code` nor `error`");
+}
+function isClientAuthMethod(method) {
+  return [
+    "client_secret_basic",
+    "client_secret_post",
+    "none"
+  ].includes(method);
+}
+function selectClientAuthMethod2(clientInformation, supportedMethods) {
+  const hasClientSecret = clientInformation.client_secret !== void 0;
+  if ("token_endpoint_auth_method" in clientInformation && clientInformation.token_endpoint_auth_method && isClientAuthMethod(clientInformation.token_endpoint_auth_method) && (supportedMethods.length === 0 || supportedMethods.includes(clientInformation.token_endpoint_auth_method))) return clientInformation.token_endpoint_auth_method;
+  if (supportedMethods.length === 0) return hasClientSecret ? "client_secret_basic" : "none";
+  if (hasClientSecret && supportedMethods.includes("client_secret_basic")) return "client_secret_basic";
+  if (hasClientSecret && supportedMethods.includes("client_secret_post")) return "client_secret_post";
+  if (supportedMethods.includes("none")) return "none";
+  return hasClientSecret ? "client_secret_post" : "none";
+}
+function applyClientAuthentication2(method, clientInformation, headers, params) {
+  const { client_id, client_secret } = clientInformation;
+  switch (method) {
+    case "client_secret_basic":
+      applyBasicAuth(client_id, client_secret, headers);
+      return;
+    case "client_secret_post":
+      applyPostAuth(client_id, client_secret, params);
+      return;
+    case "none":
+      applyPublicAuth(client_id, params);
+      return;
+    default:
+      throw new Error(`Unsupported client authentication method: ${method}`);
+  }
+}
+function applyBasicAuth(clientId, clientSecret, headers) {
+  if (!clientSecret) throw new Error("client_secret_basic authentication requires a client_secret");
+  const credentials = btoa(`${clientId}:${clientSecret}`);
+  headers.set("Authorization", `Basic ${credentials}`);
+}
+function applyPostAuth(clientId, clientSecret, params) {
+  params.set("client_id", clientId);
+  if (clientSecret) params.set("client_secret", clientSecret);
+}
+function applyPublicAuth(clientId, params) {
+  params.set("client_id", clientId);
+}
+function isLoopbackHost(hostname) {
+  return hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1" || hostname === "[::1]" || hostname === "::1";
+}
+function assertSecureTokenEndpoint(tokenEndpoint) {
+  const url2 = new URL(String(tokenEndpoint));
+  if (url2.protocol !== "https:" && !isLoopbackHost(url2.hostname)) throw new InsecureTokenEndpointError(url2.href);
+  return url2;
+}
+function deriveApplicationType(redirectUris) {
+  for (const raw of redirectUris ?? []) {
+    let url2;
+    try {
+      url2 = new URL(raw);
+    } catch {
+      continue;
+    }
+    if (url2.protocol !== "http:" && url2.protocol !== "https:") return "native";
+    if (isLoopbackHost(url2.hostname)) return "native";
+  }
+  return "web";
+}
+function resolveClientMetadata(provider2) {
+  const clientMetadata = provider2.clientMetadata;
+  return {
+    ...clientMetadata,
+    grant_types: clientMetadata.grant_types ?? (provider2.redirectUrl === void 0 ? void 0 : ["authorization_code", "refresh_token"]),
+    application_type: clientMetadata.application_type ?? deriveApplicationType(clientMetadata.redirect_uris)
+  };
+}
+async function parseErrorResponse2(input) {
+  const statusCode = input instanceof Response ? input.status : void 0;
+  const body = input instanceof Response ? await input.text() : input;
+  try {
+    const result = OAuthErrorResponseSchema.parse(JSON.parse(body));
+    return OAuthError3.fromResponse(result);
+  } catch (error3) {
+    const errorMessage6 = `${statusCode ? `HTTP ${statusCode}: ` : ""}Invalid OAuth error response: ${error3}. Raw body: ${body}`;
+    return new OAuthError3(OAuthErrorCode.ServerError, errorMessage6);
+  }
+}
+function warnCredentialInvalidation(provider2, error3, invalidated) {
+  const action = provider2.invalidateCredentials === void 0 ? `retrying authorization without discarding the stored ${invalidated} (provider implements no invalidateCredentials())` : `invalidating the stored ${invalidated} and retrying authorization`;
+  console.warn(`[mcp-sdk] OAuth ${JSON.stringify(error3.code)} \u2014 ${action}. Cause: ${JSON.stringify(error3.message)}`);
+}
+async function auth(provider2, options2) {
+  try {
+    return await authInternal(provider2, options2);
+  } catch (error3) {
+    if (error3 instanceof OAuthError3) {
+      if (error3.code === OAuthErrorCode.InvalidClient || error3.code === OAuthErrorCode.UnauthorizedClient) {
+        warnCredentialInvalidation(provider2, error3, "client credentials and tokens");
+        await provider2.invalidateCredentials?.("client");
+        await provider2.invalidateCredentials?.("tokens");
+        return await authInternal(provider2, options2);
+      } else if (error3.code === OAuthErrorCode.InvalidGrant || error3.code === OAuthErrorCode.InvalidDpopProof) {
+        warnCredentialInvalidation(provider2, error3, "tokens");
+        await provider2.invalidateCredentials?.("tokens");
+        return await authInternal(provider2, options2);
+      }
+    }
+    throw error3;
+  }
+}
+function determineScope(options2) {
+  const { requestedScope, resourceMetadata, authServerMetadata, clientMetadata } = options2;
+  let effectiveScope = requestedScope || resourceMetadata?.scopes_supported?.join(" ") || clientMetadata.scope;
+  if (effectiveScope && authServerMetadata?.scopes_supported?.includes("offline_access") && !effectiveScope.split(" ").includes("offline_access") && clientMetadata.grant_types?.includes("refresh_token")) effectiveScope = `${effectiveScope} offline_access`;
+  return effectiveScope;
+}
+async function authInternal(provider2, { serverUrl, authorizationCode, iss, scope, resourceMetadataUrl, fetchFn, skipIssuerMetadataValidation, forceReauthorization }) {
+  const clientMetadata = resolveClientMetadata(provider2);
+  const cachedState = await provider2.discoveryState?.();
+  let resourceMetadata;
+  let authorizationServerUrl;
+  let metadata;
+  let freshDiscoveryState;
+  let effectiveResourceMetadataUrl = resourceMetadataUrl;
+  if (!effectiveResourceMetadataUrl && cachedState?.resourceMetadataUrl) effectiveResourceMetadataUrl = new URL(cachedState.resourceMetadataUrl);
+  if (cachedState?.authorizationServerUrl) {
+    authorizationServerUrl = cachedState.authorizationServerUrl;
+    resourceMetadata = cachedState.resourceMetadata;
+    metadata = cachedState.authorizationServerMetadata ?? await discoverAuthorizationServerMetadata2(authorizationServerUrl, {
+      fetchFn,
+      skipIssuerValidation: skipIssuerMetadataValidation
+    });
+    if (!resourceMetadata) try {
+      resourceMetadata = await discoverOAuthProtectedResourceMetadata(serverUrl, { resourceMetadataUrl: effectiveResourceMetadataUrl }, fetchFn);
+    } catch (error3) {
+      if (error3 instanceof TypeError) throw error3;
+    }
+    if (metadata !== cachedState.authorizationServerMetadata || resourceMetadata !== cachedState.resourceMetadata) await provider2.saveDiscoveryState?.({
+      authorizationServerUrl: String(authorizationServerUrl),
+      resourceMetadataUrl: effectiveResourceMetadataUrl?.toString(),
+      resourceMetadata,
+      authorizationServerMetadata: metadata
+    });
+  } else {
+    const serverInfo = await discoverOAuthServerInfo2(serverUrl, {
+      resourceMetadataUrl: effectiveResourceMetadataUrl,
+      fetchFn,
+      skipIssuerMetadataValidation
+    });
+    authorizationServerUrl = serverInfo.authorizationServerUrl;
+    metadata = serverInfo.authorizationServerMetadata;
+    resourceMetadata = serverInfo.resourceMetadata;
+    freshDiscoveryState = {
+      authorizationServerUrl: String(authorizationServerUrl),
+      resourceMetadataUrl: effectiveResourceMetadataUrl?.toString(),
+      resourceMetadata,
+      authorizationServerMetadata: metadata
+    };
+  }
+  const issuer = metadata?.issuer ?? String(authorizationServerUrl);
+  const infoCtx = { issuer };
+  await provider2.saveAuthorizationServerUrl?.(issuer);
+  if (authorizationCode !== void 0) {
+    const recordedIssuer = cachedState?.authorizationServerMetadata?.issuer ?? cachedState?.authorizationServerUrl;
+    if (recordedIssuer === void 0) {
+      if (provider2.saveDiscoveryState !== void 0) throw new AuthorizationServerMismatchError("discoveryState was not available on the callback leg; ensure your provider persists discoveryState alongside codeVerifier", issuer);
+      console.warn("[mcp-sdk] OAuthClientProvider does not implement saveDiscoveryState()/discoveryState(); the SEP-2352 callback-leg authorization-server binding cannot be checked. Implement discoveryState (persist alongside codeVerifier) \u2014 see docs/migration/upgrade-to-v2.md \xA7SEP-2352.");
+    } else if (!issuersMatch(recordedIssuer, issuer)) throw new AuthorizationServerMismatchError(recordedIssuer, issuer);
+  }
+  if (freshDiscoveryState) await provider2.saveDiscoveryState?.(freshDiscoveryState);
+  const selectedResource = await selectResourceURL(serverUrl, provider2, resourceMetadata);
+  const resource = selectedResource && resourceMetadata && !provider2.validateResourceURL ? resourceMetadata.resource : selectedResource;
+  if (resource) await provider2.saveResourceUrl?.(resourceIndicatorToString(resource));
+  const resolvedScope = determineScope({
+    requestedScope: scope,
+    resourceMetadata,
+    authServerMetadata: metadata,
+    clientMetadata: provider2.clientMetadata
+  });
+  const rawClientInfo = await Promise.resolve(provider2.clientInformation(infoCtx));
+  let clientInformation = discardIfIssuerMismatch(rawClientInfo, issuer, { canPersistStamp: provider2.saveClientInformation !== void 0 });
+  if (clientInformation === void 0 && rawClientInfo?.issuer && provider2.saveClientInformation === void 0) throw new AuthorizationServerMismatchError(rawClientInfo.issuer, issuer);
+  if (clientInformation && clientInformation.issuer === void 0) {
+    clientInformation = {
+      ...clientInformation,
+      issuer
+    };
+    await provider2.saveClientInformation?.(clientInformation, infoCtx);
+  }
+  if (!clientInformation) {
+    if (authorizationCode !== void 0) throw new Error("Existing OAuth client information is required when exchanging an authorization code");
+    const supportsUrlBasedClientId = metadata?.client_id_metadata_document_supported === true;
+    const clientMetadataUrl = provider2.clientMetadataUrl;
+    if (clientMetadataUrl && !isHttpsUrl(clientMetadataUrl)) throw new OAuthError3(OAuthErrorCode.InvalidClientMetadata, `clientMetadataUrl must be a valid HTTPS URL with a non-root pathname, got: ${clientMetadataUrl}`);
+    if (supportsUrlBasedClientId && clientMetadataUrl) {
+      clientInformation = {
+        client_id: clientMetadataUrl,
+        issuer
+      };
+      await provider2.saveClientInformation?.(clientInformation, infoCtx);
+    } else {
+      if (!provider2.saveClientInformation) throw new Error("OAuth client information must be saveable for dynamic registration");
+      clientInformation = {
+        ...await registerClient2(authorizationServerUrl, {
+          metadata,
+          clientMetadata,
+          scope: resolvedScope,
+          fetchFn
+        }),
+        issuer
+      };
+      await provider2.saveClientInformation(clientInformation, infoCtx);
+    }
+  }
+  const nonInteractiveFlow = !provider2.redirectUrl;
+  if (authorizationCode !== void 0 || nonInteractiveFlow) {
+    if (authorizationCode !== void 0) validateAuthorizationResponseIssuer({
+      iss,
+      expectedIssuer: metadata?.issuer,
+      issParameterSupported: isIssParameterSupported(metadata)
+    });
+    const tokens$1 = await fetchToken(provider2, authorizationServerUrl, {
+      metadata,
+      resource,
+      authorizationCode,
+      iss,
+      scope: resolvedScope,
+      fetchFn
+    });
+    await provider2.saveTokens({
+      ...tokens$1,
+      issuer
+    }, infoCtx);
+    return "AUTHORIZED";
+  }
+  let tokens = discardIfIssuerMismatch(await provider2.tokens(infoCtx), issuer);
+  if (tokens && tokens.issuer === void 0) {
+    tokens = {
+      ...tokens,
+      issuer
+    };
+    await provider2.saveTokens(tokens, infoCtx);
+  }
+  if (tokens?.refresh_token && !forceReauthorization) {
+    const refreshScope = await provider2.scopeForRefresh?.(tokens);
+    let newTokens;
+    try {
+      newTokens = await refreshAuthorization2(authorizationServerUrl, {
+        metadata,
+        clientInformation,
+        refreshToken: tokens.refresh_token,
+        scope: refreshScope,
+        resource,
+        addClientAuthentication: provider2.addClientAuthentication,
+        dpop: await provider2.dpop?.(),
+        fetchFn
+      });
+    } catch (error3) {
+      if (error3 instanceof InsecureTokenEndpointError) throw error3;
+      if (!(error3 instanceof OAuthError3) || error3.code === OAuthErrorCode.ServerError) console.warn(`[mcp-sdk] Could not refresh OAuth tokens; falling back to a new authorization request. Cause: ${JSON.stringify(error3 instanceof Error ? error3.message : String(error3))}`);
+      else throw error3;
+    }
+    if (newTokens) {
+      await provider2.saveTokens({
+        ...newTokens,
+        issuer
+      }, infoCtx);
+      return "AUTHORIZED";
+    }
+  }
+  const state3 = provider2.state ? await provider2.state() : void 0;
+  const { authorizationUrl, codeVerifier } = await startAuthorization2(authorizationServerUrl, {
+    metadata,
+    clientInformation,
+    state: state3,
+    redirectUrl: provider2.redirectUrl,
+    scope: resolvedScope,
+    resource
+  });
+  await provider2.saveCodeVerifier(codeVerifier);
+  await provider2.redirectToAuthorization(authorizationUrl);
+  return "REDIRECT";
+}
+function validateClientMetadataUrl(url2) {
+  if (url2 && !isHttpsUrl(url2)) throw new OAuthError3(OAuthErrorCode.InvalidClientMetadata, `clientMetadataUrl must be a valid HTTPS URL with a non-root pathname, got: ${url2}`);
+}
+function isHttpsUrl(value) {
+  if (!value) return false;
+  try {
+    const url2 = new URL(value);
+    return url2.protocol === "https:" && url2.pathname !== "/";
+  } catch {
+    return false;
+  }
+}
+async function selectResourceURL(serverUrl, provider2, resourceMetadata) {
+  const defaultResource = resourceUrlFromServerUrl2(serverUrl);
+  if (provider2.validateResourceURL) return await provider2.validateResourceURL(defaultResource, resourceMetadata?.resource);
+  if (!resourceMetadata) return;
+  if (!checkResourceAllowed({
+    requestedResource: defaultResource,
+    configuredResource: resourceMetadata.resource
+  })) throw new Error(`Protected resource ${resourceMetadata.resource} does not match expected ${defaultResource} (or origin)`);
+  return new URL(resourceMetadata.resource);
+}
+function extractWWWAuthenticateParams(res) {
+  const authenticateHeader = res.headers.get("WWW-Authenticate");
+  if (!authenticateHeader) return {};
+  const [type, scheme] = authenticateHeader.split(" ");
+  if (!type || !RECOGNIZED_CHALLENGE_SCHEMES.has(type.toLowerCase()) || !scheme) return {};
+  const resourceMetadataMatch = extractFieldFromWwwAuth(res, "resource_metadata") || void 0;
+  let resourceMetadataUrl;
+  if (resourceMetadataMatch) try {
+    resourceMetadataUrl = new URL(resourceMetadataMatch);
+  } catch {
+  }
+  const scope = extractFieldFromWwwAuth(res, "scope") || void 0;
+  const error3 = extractFieldFromWwwAuth(res, "error") || void 0;
+  const errorDescription = extractFieldFromWwwAuth(res, "error_description") || void 0;
+  return {
+    resourceMetadataUrl,
+    scope,
+    error: error3,
+    errorDescription
+  };
+}
+function extractFieldFromWwwAuth(response, fieldName) {
+  const wwwAuthHeader = response.headers.get("WWW-Authenticate");
+  if (!wwwAuthHeader) return null;
+  const pattern = new RegExp(String.raw`${fieldName}=(?:"([^"]+)"|([^\s,]+))`);
+  const match3 = wwwAuthHeader.match(pattern);
+  if (match3) {
+    const result = match3[1] || match3[2];
+    if (result) return result;
+  }
+  return null;
+}
+function extractResourceMetadataUrl(res) {
+  const authenticateHeader = res.headers.get("WWW-Authenticate");
+  if (!authenticateHeader) return;
+  const [type, scheme] = authenticateHeader.split(" ");
+  if (type?.toLowerCase() !== "bearer" || !scheme) return;
+  const match3 = /resource_metadata="([^"]*)"/.exec(authenticateHeader);
+  if (!match3 || !match3[1]) return;
+  try {
+    return new URL(match3[1]);
+  } catch {
+    return;
+  }
+}
+async function discoverOAuthProtectedResourceMetadata(serverUrl, opts, fetchFn = fetch) {
+  const response = await discoverMetadataWithFallback(serverUrl, "oauth-protected-resource", fetchFn, {
+    protocolVersion: opts?.protocolVersion,
+    metadataUrl: opts?.resourceMetadataUrl
+  });
+  if (!response || response.status === 404) {
+    await response?.text?.().catch(() => {
+    });
+    throw new Error(`Resource server does not implement OAuth 2.0 Protected Resource Metadata.`);
+  }
+  if (!response.ok) {
+    await response.text?.().catch(() => {
+    });
+    throw new Error(`HTTP ${response.status} trying to load well-known OAuth protected resource metadata.`);
+  }
+  return OAuthProtectedResourceMetadataSchema.parse(await response.json());
+}
+async function fetchWithCorsRetry(url2, headers, fetchFn = fetch) {
+  const withinOrigin = fetchWithinOrigin(fetchFn);
+  try {
+    return await withinOrigin(url2, { headers });
+  } catch (error3) {
+    if (!(error3 instanceof TypeError) || !CORS_IS_POSSIBLE) throw error3;
+    if (headers) try {
+      return await withinOrigin(url2, {});
+    } catch (retryError) {
+      if (!(retryError instanceof TypeError)) throw retryError;
+      return;
+    }
+    return;
+  }
+}
+function buildWellKnownPath(wellKnownPrefix, pathname = "", options2 = {}) {
+  if (pathname.endsWith("/")) pathname = pathname.slice(0, -1);
+  return options2.prependPathname ? `${pathname}/.well-known/${wellKnownPrefix}` : `/.well-known/${wellKnownPrefix}${pathname}`;
+}
+async function tryMetadataDiscovery(url2, protocolVersion, fetchFn = fetch) {
+  return await fetchWithCorsRetry(url2, { "MCP-Protocol-Version": protocolVersion }, fetchFn);
+}
+function shouldAttemptFallback(response, pathname) {
+  if (!response) return true;
+  if (pathname === "/") return false;
+  return !response.ok && response.status < 500 || response.status === 502;
+}
+async function discoverMetadataWithFallback(serverUrl, wellKnownType, fetchFn, opts) {
+  const issuer = new URL(serverUrl);
+  const protocolVersion = opts?.protocolVersion ?? LATEST_PROTOCOL_VERSION2;
+  let url2;
+  if (opts?.metadataUrl) url2 = new URL(opts.metadataUrl);
+  else {
+    const wellKnownPath = buildWellKnownPath(wellKnownType, issuer.pathname);
+    url2 = new URL(wellKnownPath, opts?.metadataServerUrl ?? issuer);
+    url2.search = issuer.search;
+  }
+  let response = await tryMetadataDiscovery(url2, protocolVersion, fetchFn);
+  if (!opts?.metadataUrl && shouldAttemptFallback(response, issuer.pathname)) response = await tryMetadataDiscovery(new URL(`/.well-known/${wellKnownType}`, issuer), protocolVersion, fetchFn);
+  return response;
+}
+async function discoverOAuthMetadata(issuer, { authorizationServerUrl, protocolVersion } = {}, fetchFn = fetch) {
+  if (typeof issuer === "string") issuer = new URL(issuer);
+  if (!authorizationServerUrl) authorizationServerUrl = issuer;
+  if (typeof authorizationServerUrl === "string") authorizationServerUrl = new URL(authorizationServerUrl);
+  protocolVersion ??= LATEST_PROTOCOL_VERSION2;
+  const response = await discoverMetadataWithFallback(authorizationServerUrl, "oauth-authorization-server", fetchFn, {
+    protocolVersion,
+    metadataServerUrl: authorizationServerUrl
+  });
+  if (!response || response.status === 404) {
+    await response?.text?.().catch(() => {
+    });
+    return;
+  }
+  if (!response.ok) {
+    await response.text?.().catch(() => {
+    });
+    throw new Error(`HTTP ${response.status} trying to load well-known OAuth metadata`);
+  }
+  return OAuthMetadataSchema.parse(await response.json());
+}
+function buildDiscoveryUrls(authorizationServerUrl) {
+  const url2 = typeof authorizationServerUrl === "string" ? new URL(authorizationServerUrl) : authorizationServerUrl;
+  const hasPath = url2.pathname !== "/";
+  const urlsToTry = [];
+  if (!hasPath) {
+    urlsToTry.push({
+      url: new URL("/.well-known/oauth-authorization-server", url2.origin),
+      type: "oauth"
+    }, {
+      url: new URL(`/.well-known/openid-configuration`, url2.origin),
+      type: "oidc"
+    });
+    return urlsToTry;
+  }
+  let pathname = url2.pathname;
+  if (pathname.endsWith("/")) pathname = pathname.slice(0, -1);
+  urlsToTry.push({
+    url: new URL(`/.well-known/oauth-authorization-server${pathname}`, url2.origin),
+    type: "oauth"
+  }, {
+    url: new URL(`/.well-known/openid-configuration${pathname}`, url2.origin),
+    type: "oidc"
+  }, {
+    url: new URL(`${pathname}/.well-known/openid-configuration`, url2.origin),
+    type: "oidc"
+  });
+  return urlsToTry;
+}
+async function discoverAuthorizationServerMetadata2(authorizationServerUrl, { fetchFn = fetch, protocolVersion = LATEST_PROTOCOL_VERSION2, skipIssuerValidation = false } = {}) {
+  const headers = {
+    "MCP-Protocol-Version": protocolVersion,
+    Accept: "application/json"
+  };
+  const urlsToTry = buildDiscoveryUrls(authorizationServerUrl);
+  for (const { url: endpointUrl, type } of urlsToTry) {
+    const response = await fetchWithCorsRetry(endpointUrl, headers, fetchFn);
+    if (!response)
+      continue;
+    if (!response.ok) {
+      await response.text?.().catch(() => {
+      });
+      if (response.status < 500 || response.status === 502) continue;
+      throw new Error(`HTTP ${response.status} trying to load ${type === "oauth" ? "OAuth" : "OpenID provider"} metadata from ${endpointUrl}`);
+    }
+    const parsed = type === "oauth" ? OAuthMetadataSchema.parse(await response.json()) : OpenIdProviderDiscoveryMetadataSchema.parse(await response.json());
+    if (!skipIssuerValidation) {
+      const expectedIssuer = typeof authorizationServerUrl === "string" ? authorizationServerUrl : authorizationServerUrl.href;
+      if (!(parsed.issuer === expectedIssuer || expectedIssuer.endsWith("/") && parsed.issuer === expectedIssuer.slice(0, -1))) throw new IssuerMismatchError("metadata", expectedIssuer, parsed.issuer);
+    }
+    return parsed;
+  }
+}
+async function discoverOAuthServerInfo2(serverUrl, opts) {
+  let resourceMetadata;
+  let authorizationServerUrl;
+  try {
+    resourceMetadata = await discoverOAuthProtectedResourceMetadata(serverUrl, { resourceMetadataUrl: opts?.resourceMetadataUrl }, opts?.fetchFn);
+    if (resourceMetadata.authorization_servers && resourceMetadata.authorization_servers.length > 0) authorizationServerUrl = resourceMetadata.authorization_servers[0];
+  } catch (error3) {
+    if (error3 instanceof TypeError) throw error3;
+  }
+  if (!authorizationServerUrl) authorizationServerUrl = String(new URL("/", serverUrl));
+  const authorizationServerMetadata = await discoverAuthorizationServerMetadata2(authorizationServerUrl, {
+    fetchFn: opts?.fetchFn,
+    skipIssuerValidation: opts?.skipIssuerMetadataValidation
+  });
+  return {
+    authorizationServerUrl,
+    authorizationServerMetadata,
+    resourceMetadata
+  };
+}
+function resourceIndicatorToString(resource) {
+  return typeof resource === "string" ? resource : resource.href;
+}
+async function startAuthorization2(authorizationServerUrl, { metadata, clientInformation, redirectUrl, scope, state: state3, resource }) {
+  let authorizationUrl;
+  if (metadata) {
+    authorizationUrl = new URL(metadata.authorization_endpoint);
+    if (!metadata.response_types_supported.includes(AUTHORIZATION_CODE_RESPONSE_TYPE)) throw new Error(`Incompatible auth server: does not support response type ${AUTHORIZATION_CODE_RESPONSE_TYPE}`);
+    if (metadata.code_challenge_methods_supported && !metadata.code_challenge_methods_supported.includes(AUTHORIZATION_CODE_CHALLENGE_METHOD)) throw new Error(`Incompatible auth server: does not support code challenge method ${AUTHORIZATION_CODE_CHALLENGE_METHOD}`);
+  } else authorizationUrl = new URL("/authorize", authorizationServerUrl);
+  const challenge = await pkceChallenge();
+  const codeVerifier = challenge.code_verifier;
+  const codeChallenge = challenge.code_challenge;
+  authorizationUrl.searchParams.set("response_type", AUTHORIZATION_CODE_RESPONSE_TYPE);
+  authorizationUrl.searchParams.set("client_id", clientInformation.client_id);
+  authorizationUrl.searchParams.set("code_challenge", codeChallenge);
+  authorizationUrl.searchParams.set("code_challenge_method", AUTHORIZATION_CODE_CHALLENGE_METHOD);
+  authorizationUrl.searchParams.set("redirect_uri", String(redirectUrl));
+  if (state3) authorizationUrl.searchParams.set("state", state3);
+  if (scope) authorizationUrl.searchParams.set("scope", scope);
+  if (scope?.split(" ").includes("offline_access")) authorizationUrl.searchParams.append("prompt", "consent");
+  if (resource) authorizationUrl.searchParams.set("resource", resourceIndicatorToString(resource));
+  return {
+    authorizationUrl,
+    codeVerifier
+  };
+}
+function prepareAuthorizationCodeRequest(authorizationCode, codeVerifier, redirectUri) {
+  return new URLSearchParams({
+    grant_type: "authorization_code",
+    code: authorizationCode,
+    code_verifier: codeVerifier,
+    redirect_uri: String(redirectUri)
+  });
+}
+async function executeTokenRequest(authorizationServerUrl, { metadata, tokenRequestParams, clientInformation, addClientAuthentication, resource, dpop, fetchFn }) {
+  const tokenUrl = assertSecureTokenEndpoint(metadata?.token_endpoint ?? new URL("/token", authorizationServerUrl));
+  const headers = new Headers({
+    "Content-Type": "application/x-www-form-urlencoded",
+    Accept: "application/json"
+  });
+  if (resource) tokenRequestParams.set("resource", resourceIndicatorToString(resource));
+  if (!addClientAuthentication && clientInformation) applyClientAuthentication2(selectClientAuthMethod2(clientInformation, metadata?.token_endpoint_auth_methods_supported ?? []), clientInformation, headers, tokenRequestParams);
+  const requestOnce = async () => {
+    const requestHeaders = new Headers(headers);
+    if (addClientAuthentication) await addClientAuthentication(requestHeaders, tokenRequestParams, tokenUrl, metadata);
+    if (dpop) requestHeaders.set("DPoP", await dpop.buildProof({
+      htm: "POST",
+      htu: tokenUrl
+    }));
+    return fetchWithinOrigin(fetchFn ?? fetch)(tokenUrl, {
+      method: "POST",
+      headers: requestHeaders,
+      body: tokenRequestParams
+    });
+  };
+  let response = await requestOnce();
+  if (dpop && response.status === 400) {
+    if ((await response.clone().json().catch(() => {
+    }))?.error === OAuthErrorCode.UseDpopNonce) {
+      dpop.observeNonce(response, tokenUrl);
+      response = await requestOnce();
+    }
+  }
+  dpop?.observeNonce(response, tokenUrl);
+  if (!response.ok) throw await parseErrorResponse2(response);
+  const json3 = await response.json();
+  try {
+    return OAuthTokensSchema.parse(withoutIssuer(json3));
+  } catch (parseError) {
+    if (typeof json3 === "object" && json3 !== null && "error" in json3) throw await parseErrorResponse2(JSON.stringify(json3));
+    throw parseError;
+  }
+}
+async function exchangeAuthorization(authorizationServerUrl, { metadata, clientInformation, authorizationCode, iss, codeVerifier, redirectUri, resource, addClientAuthentication, dpop, fetchFn }) {
+  validateAuthorizationResponseIssuer({
+    iss,
+    expectedIssuer: metadata?.issuer,
+    issParameterSupported: isIssParameterSupported(metadata)
+  });
+  return executeTokenRequest(authorizationServerUrl, {
+    metadata,
+    tokenRequestParams: prepareAuthorizationCodeRequest(authorizationCode, codeVerifier, redirectUri),
+    clientInformation,
+    addClientAuthentication,
+    resource,
+    dpop,
+    fetchFn
+  });
+}
+async function refreshAuthorization2(authorizationServerUrl, { metadata, clientInformation, refreshToken, scope, resource, addClientAuthentication, dpop, fetchFn }) {
+  const tokenRequestParams = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken
+  });
+  if (scope) tokenRequestParams.set("scope", scope);
+  const tokens = await executeTokenRequest(authorizationServerUrl, {
+    metadata,
+    tokenRequestParams,
+    clientInformation,
+    addClientAuthentication,
+    resource,
+    dpop,
+    fetchFn
+  });
+  return {
+    refresh_token: refreshToken,
+    ...tokens,
+    ...scope && !tokens.scope && { scope }
+  };
+}
+async function fetchToken(provider2, authorizationServerUrl, { metadata, resource, authorizationCode, iss, scope, fetchFn } = {}) {
+  if (authorizationCode !== void 0) validateAuthorizationResponseIssuer({
+    iss,
+    expectedIssuer: metadata?.issuer,
+    issParameterSupported: isIssParameterSupported(metadata)
+  });
+  const issuer = metadata?.issuer ?? String(authorizationServerUrl);
+  const readClientInformation = async () => {
+    const rawClientInfo = await provider2.clientInformation({ issuer });
+    const checked = discardIfIssuerMismatch(rawClientInfo, issuer, { canPersistStamp: false });
+    if (rawClientInfo && checked === void 0) throw new AuthorizationServerMismatchError(String(rawClientInfo.issuer), issuer);
+    return checked;
+  };
+  let clientInformation = await readClientInformation();
+  const effectiveScope = scope ?? provider2.clientMetadata.scope;
+  let tokenRequestParams;
+  if (provider2.prepareTokenRequest) tokenRequestParams = await provider2.prepareTokenRequest(effectiveScope);
+  if (!tokenRequestParams) {
+    if (!authorizationCode) throw new Error("Either provider.prepareTokenRequest() or authorizationCode is required");
+    if (!provider2.redirectUrl) throw new Error("redirectUrl is required for authorization_code flow");
+    tokenRequestParams = prepareAuthorizationCodeRequest(authorizationCode, await provider2.codeVerifier(), provider2.redirectUrl);
+  }
+  clientInformation ??= await readClientInformation();
+  return executeTokenRequest(authorizationServerUrl, {
+    metadata,
+    tokenRequestParams,
+    clientInformation,
+    addClientAuthentication: provider2.addClientAuthentication,
+    resource,
+    dpop: await provider2.dpop?.(),
+    fetchFn
+  });
+}
+async function registerClient2(authorizationServerUrl, { metadata, clientMetadata, scope, fetchFn }) {
+  let registrationUrl;
+  if (metadata) {
+    if (!metadata.registration_endpoint) throw new Error("Incompatible auth server: does not support dynamic client registration");
+    registrationUrl = new URL(metadata.registration_endpoint);
+  } else registrationUrl = new URL("/register", authorizationServerUrl);
+  const submittedMetadata = {
+    ...clientMetadata,
+    ...scope === void 0 ? {} : { scope }
+  };
+  const response = await fetchWithinOrigin(fetchFn ?? fetch)(registrationUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(submittedMetadata)
+  });
+  if (!response.ok) throw new RegistrationRejectedError({
+    status: response.status,
+    body: await response.text(),
+    submittedMetadata
+  });
+  return OAuthClientInformationFullSchema.parse(withoutIssuer(await response.json()));
+}
+function keyOf(key) {
+  return `${key.method}\0${JSON.stringify([key.partition ?? "", key.params ?? ""])}`;
+}
+function genKey(method, params) {
+  return params === void 0 ? method : `${method}\0${params}`;
+}
+function encodeCacheValue(value) {
+  let json3;
+  try {
+    json3 = JSON.stringify(value);
+  } catch (error3) {
+    throw new TypeError(`cache value is not JSON-serializable: ${error3 instanceof Error ? error3.message : String(error3)}`);
+  }
+  if (typeof json3 !== "string") throw new TypeError("cache value is not JSON-serializable: it has no JSON representation");
+  return json3;
+}
+function markAuthSeamEscape(error3) {
+  if (typeof error3 === "object" && error3 !== null || typeof error3 === "function") try {
+    Object.defineProperty(error3, AUTH_SEAM, {
+      value: true,
+      configurable: true
+    });
+  } catch {
+  }
+  return error3;
+}
+function isAuthSeamEscape(error3) {
+  return (typeof error3 === "object" && error3 !== null || typeof error3 === "function") && error3[AUTH_SEAM] === true;
+}
+function classifyProbeOutcome(outcome, context) {
+  switch (outcome.kind) {
+    case "result":
+      return classifyResult(outcome.result, context);
+    case "rpc-error":
+      return classifyRpcError(outcome, context);
+    case "http-error":
+      return classifyHttpError(outcome, context);
+    case "network-error":
+      return classifyNetworkError(outcome.error, context);
+    case "unusable-reply":
+      return {
+        kind: "error",
+        error: new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation probe failed: the server answered with an unusable reply (${describeError2(outcome.error)})`, { cause: outcome.error }, { cause: outcome.error })
+      };
+    case "auth-required":
+      return {
+        kind: "error",
+        error: outcome.error
+      };
+    case "closed":
+      if (context.transportKind === "stdio") return { kind: "legacy" };
+      return classifyNetworkError(/* @__PURE__ */ new Error("Connection closed during the version negotiation probe"), context);
+    case "timeout":
+      if (context.transportKind === "stdio") return { kind: "legacy" };
+      return {
+        kind: "error",
+        error: new SdkError(SdkErrorCode.RequestTimeout, `Version negotiation probe timed out after ${outcome.timeoutMs}ms`, { timeout: outcome.timeoutMs })
+      };
+  }
+}
+function classifyResult(result, context) {
+  const parsed = codecForVersion(MODERN_WIRE_REVISION).validateResult("server/discover", result);
+  if (!parsed.ok) return { kind: "legacy" };
+  const supportedVersions = parsed.value.supportedVersions;
+  const overlap = context.clientModernVersions.find((version2) => supportedVersions.includes(version2));
+  if (overlap !== void 0) return {
+    kind: "modern",
+    version: overlap,
+    discover: parsed.value
+  };
+  if (context.fallbackAvailable) return { kind: "legacy" };
+  return {
+    kind: "error",
+    error: new UnsupportedProtocolVersionError({
+      supported: [...supportedVersions],
+      requested: context.requestedVersion
+    })
+  };
+}
+function classifyRpcError(outcome, context) {
+  const { code, message: message3, data } = outcome;
+  if (code === UNSUPPORTED_PROTOCOL_VERSION) {
+    const supported3 = parseSupportedList(data);
+    if (supported3 === void 0) return { kind: "legacy" };
+    const error3 = new UnsupportedProtocolVersionError({
+      supported: supported3,
+      requested: parseRequested(data) ?? context.requestedVersion
+    }, message3);
+    const supportedModern = modernProtocolVersions(supported3);
+    const mutual = context.clientModernVersions.find((version2) => supportedModern.includes(version2));
+    if (mutual !== void 0) return {
+      kind: "corrective",
+      version: mutual,
+      error: error3
+    };
+    if (supportedModern.length > 0) return {
+      kind: "error",
+      error: error3
+    };
+    return context.fallbackAvailable ? { kind: "legacy" } : {
+      kind: "error",
+      error: error3
+    };
+  }
+  if (NOT_PROBE_RECOGNIZED.has(code)) return { kind: "legacy" };
+  return { kind: "legacy" };
+}
+function classifyHttpError(outcome, context) {
+  if (outcome.status === 401 || outcome.status === 403) {
+    const isDenial = outcome.status === 403;
+    return {
+      kind: "error",
+      error: new SdkHttpError(isDenial ? SdkErrorCode.ClientHttpForbidden : SdkErrorCode.ClientHttpAuthentication, `Version negotiation failed: ${isDenial ? "the server denied access (HTTP 403)" : "the server requires authorization (HTTP 401)"}`, {
+        status: outcome.status,
+        statusText: outcome.statusText,
+        text: outcome.body
+      })
+    };
+  }
+  if (outcome.status >= 500) return {
+    kind: "error",
+    error: new SdkHttpError(SdkErrorCode.EraNegotiationFailed, `Version negotiation failed: the server answered the probe with HTTP ${outcome.status}`, {
+      status: outcome.status,
+      statusText: outcome.statusText,
+      text: outcome.body
+    })
+  };
+  const rpcError = parseJsonRpcErrorBody(outcome.body);
+  if (rpcError !== void 0) return classifyRpcError(rpcError, context);
+  return { kind: "legacy" };
+}
+function classifyNetworkError(error3, context) {
+  if (context.environment === "browser" && isOpaqueFetchTypeError(error3)) return { kind: "legacy" };
+  return {
+    kind: "error",
+    error: new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation probe failed: ${describeError2(error3)}`, { cause: error3 }, { cause: error3 })
+  };
+}
+function isOpaqueFetchTypeError(error3) {
+  return error3 instanceof TypeError || error3 instanceof Error && error3.name === "TypeError";
+}
+function describeError2(error3) {
+  return error3 instanceof Error ? error3.message : String(error3);
+}
+function parseSupportedList(data) {
+  if (typeof data !== "object" || data === null) return void 0;
+  const supported3 = data.supported;
+  if (!Array.isArray(supported3) || supported3.length === 0 || !supported3.every((v2) => typeof v2 === "string")) return;
+  return supported3;
+}
+function parseRequested(data) {
+  if (typeof data !== "object" || data === null) return void 0;
+  const requested = data.requested;
+  return typeof requested === "string" ? requested : void 0;
+}
+function parseJsonRpcErrorBody(body) {
+  if (body === void 0 || body === "") return void 0;
+  let parsed;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return;
+  }
+  if (typeof parsed !== "object" || parsed === null) return void 0;
+  const error3 = parsed.error;
+  if (typeof error3 !== "object" || error3 === null) return void 0;
+  const { code, message: message3, data } = error3;
+  if (typeof code !== "number") return void 0;
+  return {
+    code,
+    message: typeof message3 === "string" ? message3 : "",
+    data
+  };
+}
+function resolveVersionNegotiation(options2, supportedProtocolVersionsOption) {
+  const mode = options2?.mode ?? DEFAULT_VERSION_NEGOTIATION_MODE;
+  if (mode === "legacy") return { kind: "legacy" };
+  const probe = options2?.probe ?? {};
+  if (typeof mode === "object") {
+    if (!isModernProtocolVersion(mode.pin)) throw new TypeError(`versionNegotiation: { pin: '${mode.pin}' } is not a modern protocol revision \u2014 pinning is for 2026-07-28 and later; omit versionNegotiation (or use mode: 'legacy') for 2025-era servers.`);
+    return {
+      kind: "pin",
+      version: mode.pin,
+      probe
+    };
+  }
+  const explicitModern = supportedProtocolVersionsOption ? modernProtocolVersions(supportedProtocolVersionsOption) : [];
+  return {
+    kind: "auto",
+    modernVersions: explicitModern.length > 0 ? explicitModern : [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],
+    fallbackAvailable: supportedProtocolVersionsOption ? legacyProtocolVersions(supportedProtocolVersionsOption).length > 0 : true,
+    probe
+  };
+}
+function detectProbeEnvironment() {
+  const g = globalThis;
+  return g.window !== void 0 && g.document !== void 0 ? "browser" : "node";
+}
+function detectProbeTransportKind(transport3) {
+  return "stderr" in transport3 && "pid" in transport3 ? "stdio" : "http";
+}
+function disarmSpentCloseGuard(transport3) {
+  const disarm = pendingSpentCloseGuards.get(transport3);
+  pendingSpentCloseGuards.delete(transport3);
+  disarm?.();
+}
+function buildProbeRequest(id2, protocolVersion, clientInfo, capabilities) {
+  return {
+    jsonrpc: "2.0",
+    id: id2,
+    method: "server/discover",
+    params: { _meta: codecForVersion(protocolVersion).outboundEnvelope({
+      protocolVersion,
+      clientInfo,
+      clientCapabilities: capabilities
+    }) }
+  };
+}
+function isUnusableReplyError(error3) {
+  if (error3 instanceof SdkError && error3.code === SdkErrorCode.ClientHttpUnexpectedContent) return true;
+  return error3 instanceof Error && error3.name === "SyntaxError";
+}
+function normalizeReply(reply, timeoutMs) {
+  switch (reply.kind) {
+    case "response":
+      return reply.error === void 0 ? {
+        kind: "result",
+        result: reply.result
+      } : {
+        kind: "rpc-error",
+        ...reply.error
+      };
+    case "send-error": {
+      const error3 = reply.error;
+      if (isAuthSeamEscape(error3) || error3 instanceof UnauthorizedError || error3 instanceof Error && error3.name === "UnauthorizedError") return {
+        kind: "auth-required",
+        error: error3
+      };
+      if (error3 instanceof SdkHttpError) {
+        const text2 = error3.data?.text;
+        return {
+          kind: "http-error",
+          status: error3.data.status,
+          body: typeof text2 === "string" ? text2 : void 0,
+          statusText: error3.data.statusText
+        };
+      }
+      if (isUnusableReplyError(error3)) return {
+        kind: "unusable-reply",
+        error: error3
+      };
+      return {
+        kind: "network-error",
+        error: error3
+      };
+    }
+    case "closed":
+      return { kind: "closed" };
+    case "timeout":
+      return {
+        kind: "timeout",
+        timeoutMs
+      };
+  }
+}
+async function negotiateEra(negotiation, deps) {
+  const timeoutMs = negotiation.probe.timeoutMs ?? deps.defaultTimeoutMs;
+  const maxRetries = Math.max(0, negotiation.probe.maxRetries ?? 0);
+  const clientModernVersions = negotiation.kind === "pin" ? [negotiation.version] : negotiation.modernVersions;
+  const fallbackAvailable = negotiation.kind === "auto" && negotiation.fallbackAvailable;
+  const window2 = await ProbeWindow.open(deps.transport);
+  const probe = async () => {
+    let requestedVersion = clientModernVersions[0];
+    let correctiveUsed = false;
+    let timeoutRetriesRemaining = maxRetries;
+    for (; ; ) {
+      const reply = await window2.exchange((id2) => buildProbeRequest(id2, requestedVersion, deps.clientInfo, deps.capabilities), timeoutMs);
+      if (reply.kind === "timeout" && timeoutRetriesRemaining > 0) {
+        timeoutRetriesRemaining--;
+        continue;
+      }
+      const outcome = normalizeReply(reply, timeoutMs);
+      const verdict = classifyProbeOutcome(outcome, {
+        clientModernVersions,
+        requestedVersion,
+        fallbackAvailable,
+        environment: deps.environment,
+        transportKind: deps.transportKind
+      });
+      switch (verdict.kind) {
+        case "modern":
+          return {
+            era: "modern",
+            version: verdict.version,
+            discover: verdict.discover
+          };
+        case "corrective":
+          if (correctiveUsed) throw verdict.error;
+          correctiveUsed = true;
+          requestedVersion = verdict.version;
+          continue;
+        case "legacy": {
+          const closedCause = outcome.kind === "closed" ? "the connection closed during the server/discover probe" : void 0;
+          if (negotiation.kind === "pin") throw new SdkError(SdkErrorCode.EraNegotiationFailed, closedCause === void 0 ? `Version negotiation failed: the server did not offer pinned protocol version ${negotiation.version} via server/discover (no fallback in pin mode)` : `Version negotiation failed: ${closedCause} before the server offered pinned protocol version ${negotiation.version} (no fallback in pin mode)`);
+          if (!negotiation.fallbackAvailable) throw new SdkError(SdkErrorCode.EraNegotiationFailed, closedCause === void 0 ? "Version negotiation failed: the server gave no modern evidence and this client supports no pre-2026-07-28 protocol version to fall back to" : `Version negotiation failed: ${closedCause} and this client supports no pre-2026-07-28 protocol version to fall back to`);
+          if (closedCause !== void 0 && deps.disposableProbe !== true) throw new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation failed: ${closedCause} (this transport probed in place \u2014 the disposable sibling probe requires the SDK's base StdioClientTransport)`);
+          return { era: "legacy" };
+        }
+        case "error":
+          throw verdict.error;
+      }
+    }
+  };
+  let result;
+  try {
+    result = await probe();
+  } catch (error3) {
+    window2.detach();
+    throw error3;
+  }
+  window2.release();
+  return result;
+}
+function readStdioServerParams(transport3) {
+  const proto = Object.getPrototypeOf(transport3);
+  if (proto === null || !Object.prototype.hasOwnProperty.call(proto, "_dispose")) return;
+  const params = transport3._serverParams;
+  return typeof params === "object" && params !== null && typeof params.command === "string" ? params : void 0;
+}
+async function negotiateStdioViaSibling(negotiation, sessionTransport, params, deps) {
+  const SiblingTransport = sessionTransport.constructor;
+  const sibling = new SiblingTransport({
+    ...params,
+    stderr: "ignore"
+  });
+  const originalClose = sessionTransport.close;
+  let callerClosed = false;
+  let signalClosed;
+  const closedSignal = new Promise((_2, reject) => {
+    signalClosed = () => reject(callerCloseAbortError());
+  });
+  sessionTransport.close = async function() {
+    callerClosed = true;
+    signalClosed?.();
+    return originalClose.call(sessionTransport);
+  };
+  let result;
+  try {
+    const negotiated = negotiateEra(negotiation, {
+      ...deps,
+      transport: sibling,
+      transportKind: "stdio",
+      disposableProbe: true
+    });
+    negotiated.catch(() => {
+    });
+    result = await Promise.race([negotiated, closedSignal]);
+  } finally {
+    await disposeSibling(sibling);
+    sessionTransport.close = originalClose;
+  }
+  if (callerClosed) throw callerCloseAbortError();
+  return result;
+}
+function callerCloseAbortError() {
+  return new SdkError(SdkErrorCode.EraNegotiationFailed, "Version negotiation failed: the transport was closed during the server/discover probe");
+}
+async function disposeSibling(sibling) {
+  try {
+    const dispose = sibling._dispose;
+    await (typeof dispose === "function" ? dispose.call(sibling) : sibling.close());
+  } catch {
+  }
+}
+function serverInfoFromDiscover(discover) {
+  const fromMeta = discover._meta?.[SERVER_INFO_META_KEY];
+  return isSpecType.Implementation(fromMeta) ? fromMeta : void 0;
+}
+function applyElicitationDefaults(schema, data) {
+  if (!schema || data === null || typeof data !== "object") return;
+  if (schema.type === "object" && schema.properties && typeof schema.properties === "object") {
+    const obj2 = data;
+    const props = schema.properties;
+    for (const key of Object.keys(props)) {
+      const propSchema = props[key];
+      if (obj2[key] === void 0 && Object.prototype.hasOwnProperty.call(propSchema, "default")) obj2[key] = propSchema.default;
+      if (obj2[key] !== void 0) applyElicitationDefaults(propSchema, obj2[key]);
+    }
+  }
+  if (Array.isArray(schema.anyOf)) {
+    for (const sub of schema.anyOf) if (typeof sub !== "boolean") applyElicitationDefaults(sub, data);
+  }
+  if (Array.isArray(schema.oneOf)) {
+    for (const sub of schema.oneOf) if (typeof sub !== "boolean") applyElicitationDefaults(sub, data);
+  }
+}
+function getSupportedElicitationModes(capabilities) {
+  if (!capabilities) return {
+    supportsFormMode: false,
+    supportsUrlMode: false
+  };
+  const hasFormCapability = capabilities.form !== void 0;
+  const hasUrlCapability = capabilities.url !== void 0;
+  return {
+    supportsFormMode: hasFormCapability || !hasFormCapability && !hasUrlCapability,
+    supportsUrlMode: hasUrlCapability
+  };
+}
+function validatePrior(prior) {
+  if (typeof prior === "object" && prior !== null) {
+    if (prior.kind === "legacy" && !("supportedVersions" in prior) && !("discover" in prior)) return prior;
+    if (prior.kind === "modern" && DiscoverResultSchema.safeParse(prior.discover).success) return prior;
+  }
+  throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }): unrecognized prior \u2014 expected { kind: 'modern', discover } or { kind: 'legacy' }");
+}
+var OAuthClientFlowError, IssuerMismatchError, RegistrationRejectedError, InsecureTokenEndpointError, AuthorizationServerMismatchError, InsufficientScopeError, UnauthorizedError, AUTHORIZATION_CODE_RESPONSE_TYPE, AUTHORIZATION_CODE_CHALLENGE_METHOD, RECOGNIZED_CHALLENGE_SCHEMES, CAP_EXEMPT_METHODS, InMemoryResponseCacheStore, MAX_CACHE_TTL_MS, ClientResponseCache, AUTH_SEAM, UNSUPPORTED_PROTOCOL_VERSION, NOT_PROBE_RECOGNIZED, DEFAULT_VERSION_NEGOTIATION_MODE, ProbeWindow, pendingSpentCloseGuards, LIST_CHANGED_EVICTIONS, DEFAULT_LIST_MAX_PAGES, clientInternals, Client2;
+var init_public_CvV4ZHkX = __esm({
+  "node_modules/@modelcontextprotocol/client/dist/public-CvV4ZHkX.mjs"() {
+    init_src_CeKsbNLO();
+    init_shimsNode();
+    init_index_node();
+    OAuthClientFlowError = class extends Error {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.OAuthClientFlowError" });
+      }
+      static [Symbol.hasInstance](value) {
+        return brandedHasInstance(this, value);
+      }
+      /**
+      * Brand-based type guard: equivalent to `value instanceof this`, as an
+      * explicit static predicate (the axios/AWS-SDK `isInstance` style). Reads
+      * the caller's own brand via `this`, so every branded subclass gets a
+      * correctly-scoped guard by inheritance. Must be invoked on the class —
+      * in callback position write `v => SdkError.isInstance(v)`, not
+      * `.filter(SdkError.isInstance)` (detached calls throw rather than
+      * silently matching nothing).
+      */
+      static isInstance(value) {
+        if (typeof this !== "function") throw new TypeError("isInstance must be called on the class (e.g. `SdkError.isInstance(value)`); for callbacks use `v => SdkError.isInstance(v)`");
+        return brandedHasInstance(this, value);
+      }
+      constructor(message3) {
+        super(message3);
+        this.name = new.target.name;
+        stampErrorBrands(this, new.target);
+      }
+    };
+    IssuerMismatchError = class extends OAuthClientFlowError {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.IssuerMismatchError" });
+      }
+      /** Which check failed — metadata echo (RFC 8414 §3.3) or authorization-response `iss` (RFC 9207). */
+      kind;
+      /** The issuer the client expected (from validated metadata / discovery input). */
+      expected;
+      /** The issuer value that was received. Attacker-controllable on the `'authorization_response'` path. */
+      received;
+      constructor(kind, expected, received) {
+        super(`Issuer mismatch in ${kind === "metadata" ? "authorization server metadata (RFC 8414 \xA73.3)" : "authorization response (RFC 9207)"}: expected ${JSON.stringify(expected)}, received ${JSON.stringify(received)}`);
+        this.kind = kind;
+        this.expected = expected;
+        this.received = received;
+      }
+    };
+    RegistrationRejectedError = class extends OAuthClientFlowError {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.RegistrationRejectedError" });
+      }
+      /** HTTP status code returned by the registration endpoint. */
+      status;
+      /** Raw response body text (typically an RFC 7591 error JSON document). */
+      body;
+      /** The exact client metadata that was POSTed (after SDK defaults were applied). */
+      submittedMetadata;
+      constructor(args) {
+        super(`Dynamic Client Registration rejected (HTTP ${args.status}): ${args.body}`);
+        this.status = args.status;
+        this.body = args.body;
+        this.submittedMetadata = args.submittedMetadata;
+      }
+    };
+    InsecureTokenEndpointError = class extends OAuthClientFlowError {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.InsecureTokenEndpointError" });
+      }
+      /** The token endpoint URL that was rejected. */
+      tokenEndpoint;
+      constructor(tokenEndpoint) {
+        super(`Refusing to send credentials to non-https token endpoint '${tokenEndpoint}'. OAuth token requests MUST use TLS (localhost / *.localhost / 127.0.0.1 / ::1 are exempt).`);
+        this.tokenEndpoint = tokenEndpoint;
+      }
+    };
+    AuthorizationServerMismatchError = class extends OAuthClientFlowError {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.AuthorizationServerMismatchError" });
+      }
+      constructor(recordedIssuer, currentIssuer) {
+        super(`Authorization server mismatch: credentials are bound to ${JSON.stringify(recordedIssuer)} but this call resolved ${JSON.stringify(currentIssuer)}; refusing to present them to a different authorization server`);
+        this.recordedIssuer = recordedIssuer;
+        this.currentIssuer = currentIssuer;
+      }
+    };
+    InsufficientScopeError = class extends OAuthClientFlowError {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.InsufficientScopeError" });
+      }
+      /** The `scope` value from the `WWW-Authenticate` challenge — the scopes the resource server says are required. */
+      requiredScope;
+      /** The `resource_metadata` URL from the `WWW-Authenticate` challenge, if present. */
+      resourceMetadataUrl;
+      /** The `error_description` from the `WWW-Authenticate` challenge, if present. */
+      errorDescription;
+      constructor(init) {
+        super(`Insufficient scope${init.requiredScope ? `: required "${init.requiredScope}"` : ""}`);
+        this.requiredScope = init.requiredScope;
+        this.resourceMetadataUrl = init.resourceMetadataUrl;
+        this.errorDescription = init.errorDescription;
+      }
+    };
+    UnauthorizedError = class extends Error {
+      static {
+        Object.defineProperty(this, "mcpBrand", { value: "mcp.UnauthorizedError" });
+      }
+      static [Symbol.hasInstance](value) {
+        return brandedHasInstance(this, value);
+      }
+      /**
+      * Brand-based type guard: equivalent to `value instanceof this`, as an
+      * explicit static predicate (the axios/AWS-SDK `isInstance` style). Reads
+      * the caller's own brand via `this`, so every branded subclass gets a
+      * correctly-scoped guard by inheritance. Must be invoked on the class —
+      * in callback position write `v => SdkError.isInstance(v)`, not
+      * `.filter(SdkError.isInstance)` (detached calls throw rather than
+      * silently matching nothing).
+      */
+      static isInstance(value) {
+        if (typeof this !== "function") throw new TypeError("isInstance must be called on the class (e.g. `SdkError.isInstance(value)`); for callbacks use `v => SdkError.isInstance(v)`");
+        return brandedHasInstance(this, value);
+      }
+      constructor(message3) {
+        super(message3 ?? "Unauthorized");
+        this.name = "UnauthorizedError";
+        stampErrorBrands(this, new.target);
+      }
+    };
+    AUTHORIZATION_CODE_RESPONSE_TYPE = "code";
+    AUTHORIZATION_CODE_CHALLENGE_METHOD = "S256";
+    RECOGNIZED_CHALLENGE_SCHEMES = /* @__PURE__ */ new Set(["bearer", "dpop"]);
+    CAP_EXEMPT_METHODS = /* @__PURE__ */ new Set([
+      "tools/list",
+      "prompts/list",
+      "resources/list",
+      "resources/templates/list",
+      "server/discover"
+    ]);
+    InMemoryResponseCacheStore = class {
+      _entries = /* @__PURE__ */ new Map();
+      _maxEntries;
+      _stamp = 0;
+      /** Count of held entries that are subject to the cap (i.e. not in {@linkcode CAP_EXEMPT_METHODS}). */
+      _cappedSize = 0;
+      constructor(options2) {
+        this._maxEntries = options2?.maxEntries ?? 512;
+      }
+      /** Number of held entries (for diagnostics / bounding tests). */
+      get size() {
+        return this._entries.size;
+      }
+      get(key) {
+        return this._entries.get(keyOf(key));
+      }
+      set(key, entry) {
+        const k2 = keyOf(key);
+        const exempt = CAP_EXEMPT_METHODS.has(key.method);
+        const isNew = !this._entries.has(k2);
+        if (!exempt && isNew && this._maxEntries > 0 && this._cappedSize >= this._maxEntries) {
+          for (const oldKey of this._entries.keys()) if (!CAP_EXEMPT_METHODS.has(oldKey.slice(0, oldKey.indexOf("\0")))) {
+            this._entries.delete(oldKey);
+            this._cappedSize--;
+            break;
+          }
+        }
+        const stamp2 = ++this._stamp;
+        this._entries.set(k2, {
+          ...entry,
+          stamp: stamp2
+        });
+        if (isNew && !exempt) this._cappedSize++;
+        return stamp2;
+      }
+      delete(key) {
+        if (this._entries.delete(keyOf(key)) && !CAP_EXEMPT_METHODS.has(key.method)) this._cappedSize--;
+      }
+      evict(method) {
+        const prefix2 = `${method}\0`;
+        const exempt = CAP_EXEMPT_METHODS.has(method);
+        for (const k2 of this._entries.keys()) if (k2.startsWith(prefix2)) {
+          this._entries.delete(k2);
+          if (!exempt) this._cappedSize--;
+        }
+      }
+      clear() {
+        this._entries.clear();
+        this._cappedSize = 0;
+      }
+    };
+    MAX_CACHE_TTL_MS = 864e5;
+    ClientResponseCache = class {
+      /**
+      * Per-logical-key eviction-generation counter. {@linkcode evict} (whole
+      * method) and {@linkcode evictKey} (single `{method, params}`) bump it
+      * before touching the store; {@linkcode captureGeneration} reads it before
+      * the request; {@linkcode write} skips when it moved — so a `list_changed`
+      * arriving mid-walk, or a `resources/updated` arriving while a
+      * `readResource()` for the same URI is in flight, is not overwritten by
+      * the in-flight request's stale write. The map key is `method` for the
+      * list singletons and `` `${method}\0${params}` `` for per-URI keys.
+      *
+      * Growth is bounded by keys the CLIENT has issued a `captureGeneration`
+      * for: {@linkcode captureGeneration} records the key (so an interleaved
+      * {@linkcode evictKey} sees there is an in-flight write to suppress);
+      * {@linkcode evictKey} only bumps a key that is already recorded — a
+      * server streaming `notifications/resources/updated` for URIs the client
+      * has never read therefore cannot grow this map.
+      */
+      _evictionGeneration = /* @__PURE__ */ new Map();
+      /**
+      * `name → Tool` index derived from the cached `tools/list` entry, memoized
+      * against the entry's `stamp` so it re-derives only when the backing entry
+      * changes (mcp.d's `cachedTool` pattern).
+      */
+      _toolIndex;
+      /**
+      * `name → compiled output-schema validator` derived from the cached
+      * `tools/list` entry; same stamp-keyed memoization as `_toolIndex`. Typed
+      * `unknown` so this class stays free of any validator-provider dependency
+      * — the compile callback supplied to {@linkcode outputValidator} owns the
+      * concrete type.
+      */
+      _toolOutputValidatorIndex;
+      /**
+      * The connected server's identity (`serverInfo.name@version`, the
+      * transport's `sessionId`, or a client-generated per-connection
+      * surrogate). Set by the `Client` immediately after a successful connect;
+      * `''` is the pre-connect sentinel. Every storage partition is derived
+      * from this (see `_partitionFor`), so two clients sharing one store but
+      * connected to different servers never collide on `tools/list` and a
+      * server cannot read another server's `'public'` entries.
+      */
+      _serverIdentity = "";
+      constructor(_store, _isUserSupplied, _reportError = () => {
+      }, _cachePartition = "", _now = Date.now) {
+        this._store = _store;
+        this._isUserSupplied = _isUserSupplied;
+        this._reportError = _reportError;
+        this._cachePartition = _cachePartition;
+        this._now = _now;
+      }
+      /** The clock used for every freshness computation and check. */
+      now() {
+        return this._now();
+      }
+      /**
+      * Record the connected server's identity. Called by `Client` immediately
+      * after a successful connect: `serverInfo.name@version` when the server
+      * identified itself, else the transport's `sessionId`, else a
+      * client-generated per-connection surrogate (`serverInfo` is a spec
+      * SHOULD on 2026-07-28, so anonymous servers exist). Surrogate-keyed
+      * partitions are NOT stable across reconnects — no identity means no
+      * cross-connection cache reuse, and a shared long-lived store should
+      * bound its own size accordingly. Every partition derived after this
+      * call is scoped to this identity; entries written under the pre-connect
+      * `''` sentinel are no longer reachable.
+      */
+      setServerIdentity(identity3) {
+        this._serverIdentity = identity3;
+      }
+      /**
+      * Derive the storage partition for `scope`. The encoding is
+      * `JSON.stringify([serverIdentity, principal])` — JSON escaping makes it
+      * collision-free by construction: a malicious server cannot craft a
+      * `serverInfo.name`/`version` whose concatenated form bleeds into another
+      * server's namespace or another principal's slot, regardless of `@` / `|`
+      * / `"` / NUL in the server-controlled strings. `'public'` →
+      * `[serverIdentity, '']` (shared within this server); `'private'` →
+      * `[serverIdentity, cachePartition]`. When `cachePartition` is `''` the
+      * two coincide.
+      */
+      _partitionFor(scope) {
+        return JSON.stringify([this._serverIdentity, scope === "public" ? "" : this._cachePartition]);
+      }
+      /**
+      * Two-probe lookup: this client's own (private) partition first, then the
+      * connected server's shared (public) partition. The shared probe is gated
+      * on `entry.scope === 'public'` — a co-tenant client that omits
+      * `cachePartition` writes its `'private'`-scoped entries at the public
+      * partition, and serving those to a correctly-partitioned client would
+      * leak private bodies (mcp.d's `cachedEntry` two-probe order; the scope
+      * gate is defence-in-depth on top of the partition split). When
+      * `cachePartition` is `''` the two partitions are identical and only one
+      * probe is issued.
+      */
+      async _probe(method, params) {
+        const key = {
+          method,
+          params: params ?? ""
+        };
+        const ownPartition = this._partitionFor("private");
+        const own2 = await this._store.get({
+          ...key,
+          partition: ownPartition
+        });
+        if (own2 !== void 0) return own2;
+        const sharedPartition = this._partitionFor("public");
+        if (sharedPartition === ownPartition) return void 0;
+        const shared = await this._store.get({
+          ...key,
+          partition: sharedPartition
+        });
+        return shared?.scope === "public" ? shared : void 0;
+      }
+      /**
+      * Bump the per-method generation (so an in-flight {@linkcode write} for the
+      * same method becomes a no-op) and drop the connected server's two list
+      * singletons (own + shared partition; `params: ''`). The generation bump
+      * is unconditional and FIRST — the {@linkcode write} race guard relies on
+      * the bump, not on the store's deletes completing.
+      *
+      * Eviction is scoped to this client's `[serverIdentity, principal]`
+      * partitions (mirroring {@linkcode evictKey}) — the method-wide
+      * `store.evict()` is NOT called, so on a shared store one server's
+      * `list_changed` cannot wipe a co-tenant's entry. A custom store's
+      * `delete()` may throw or reject; each partition is guarded
+      * independently so a failure on one does not skip the other, the failure
+      * is reported via the constructor's sink, and the call resolves so
+      * dispatch proceeds.
+      */
+      async evict(method) {
+        this._evictionGeneration.set(method, (this._evictionGeneration.get(method) ?? 0) + 1);
+        await this._deleteBoth(method, "");
+      }
+      /**
+      * Guarded two-partition delete of `{method, params}`: each partition's
+      * `delete` is independently wrapped so a custom store's failure on one is
+      * reported and does not skip the other, and the call always resolves.
+      */
+      async _deleteBoth(method, params) {
+        const ownPartition = this._partitionFor("private");
+        const sharedPartition = this._partitionFor("public");
+        try {
+          await this._store.delete({
+            method,
+            params,
+            partition: ownPartition
+          });
+        } catch (error3) {
+          this._reportError(error3);
+        }
+        if (sharedPartition !== ownPartition) try {
+          await this._store.delete({
+            method,
+            params,
+            partition: sharedPartition
+          });
+        } catch (error3) {
+          this._reportError(error3);
+        }
+      }
+      /**
+      * Drop the single logical entry `{method, params}` from BOTH the private
+      * and public partitions for this client's connected server (mcp.d's
+      * `invalidateLogical`). Used for `notifications/resources/updated`'s
+      * per-URI eviction. The per-key generation is bumped FIRST (so an
+      * in-flight {@linkcode write} for the same `{method, params}` becomes a
+      * no-op and cannot re-cache the now-stale body) but only when the key was
+      * already recorded by {@linkcode captureGeneration} — bounding the map to
+      * keys the client has actually read. A custom store's `delete()` may
+      * throw or reject; each partition's delete is guarded independently so a
+      * failure on one does not skip the other, and the call resolves so
+      * dispatch proceeds.
+      */
+      async evictKey(method, params) {
+        const gk = genKey(method, params);
+        const current = this._evictionGeneration.get(gk);
+        if (current !== void 0) this._evictionGeneration.set(gk, current + 1);
+        await this._deleteBoth(method, params);
+      }
+      /**
+      * Snapshot the eviction generation for `{method, params}` before issuing
+      * the request (a list walk's page 1, or a `resources/read` for `params`).
+      * Records the key so an interleaved {@linkcode evictKey} for the same
+      * `{method, params}` knows there is an in-flight write to suppress and
+      * bumps; without the record, `evictKey`'s recorded-only bump would skip
+      * and the stale body would be cached.
+      */
+      captureGeneration(method, params) {
+        const gk = genKey(method, params);
+        const current = this._evictionGeneration.get(gk) ?? 0;
+        this._evictionGeneration.set(gk, current);
+        return current;
+      }
+      /**
+      * Write `value` under `{method}` unless the per-method generation moved
+      * since `capturedGen` was taken — a `list_changed` that landed mid-walk has
+      * already invalidated the result the caller is about to write, and
+      * overwriting the eviction with the stale aggregate would lose the
+      * invalidation.
+      *
+      * The value is stored as its JSON-serialized document; serialization
+      * doubles as the mutation barrier, so a caller mutating the returned
+      * aggregate cannot reach the cache or its derived indices. A value that
+      * is not JSON-serializable (reachable only via in-process transports)
+      * fails the write loudly into the `reportError` sink. A custom store
+      * whose `set()` throws or rejects is routed to the same sink and the
+      * write resolves — cache bookkeeping never costs the caller a result it
+      * already fetched.
+      *
+      * `freshness` carries the client-computed `expiresAt` (absolute ms epoch,
+      * `now + ttlMs`) and the server-reported `cacheScope`. The storage
+      * `partition` is derived from the scope via `_partitionFor`:
+      * `'public'` → `[serverIdentity, '']` (shared within this server);
+      * `'private'` → `[serverIdentity, cachePartition]` (so a shared store
+      * never serves a private entry to another identity). Absent `freshness`
+      * preserves the substrate write (no `expiresAt`, private partition) — the
+      * `tools/list` retain-for-schema posture: never served by
+      * {@linkcode read}'s freshness gate, always readable by
+      * {@linkcode toolDefinition}.
+      *
+      * After storing under the derived partition, the same `{method, params}`
+      * is deleted from the OPPOSITE partition (mirroring {@linkcode evictKey}'s
+      * two-partition posture). A server that flips a result's `cacheScope` for
+      * the same key would otherwise leave the previous entry in the other slot
+      * — and since `_probe` checks own-partition first, a stale private entry
+      * would shadow the fresh public one (or a stale public entry would keep
+      * serving co-tenants). Both store calls are independently guarded so a
+      * custom store's failure on one does not skip the other.
+      */
+      async write(method, value, capturedGen, freshness) {
+        if ((this._evictionGeneration.get(genKey(method, freshness?.params)) ?? 0) !== capturedGen) return;
+        const params = freshness?.params ?? "";
+        const ownPartition = this._partitionFor("private");
+        const sharedPartition = this._partitionFor("public");
+        const partition3 = (freshness?.scope ?? "private") === "public" ? sharedPartition : ownPartition;
+        try {
+          await this._store.set({
+            method,
+            params,
+            partition: partition3
+          }, {
+            value: encodeCacheValue(value),
+            expiresAt: freshness?.expiresAt,
+            scope: freshness?.scope
+          });
+        } catch (error3) {
+          this._reportError(error3);
+        }
+        if (sharedPartition !== ownPartition) try {
+          await this._store.delete({
+            method,
+            params,
+            partition: partition3 === ownPartition ? sharedPartition : ownPartition
+          });
+        } catch (error3) {
+          this._reportError(error3);
+        }
+      }
+      /**
+      * Serve the fresh cached result for `{method, params}`, or `undefined`.
+      * Lookup is the two-probe order (own-partition then this server's shared
+      * partition, gated on `scope === 'public'`); freshness is
+      * `entry.expiresAt > now()` (a missing `expiresAt` is never fresh),
+      * checked BEFORE decoding so stale entries cost no parse. Every hit is
+      * freshly parsed, so the caller owns the value outright. An entry whose
+      * document does not parse or is not an object (corrupted external
+      * store) is reported,
+      * deleted, and treated as a miss — deleted because a fresh-but-corrupt
+      * entry would otherwise re-parse and re-report on every read until its
+      * `expiresAt` passes.
+      */
+      async read(method, params) {
+        const entry = await this._probe(method, params);
+        if (entry?.expiresAt === void 0 || !(entry.expiresAt > this.now())) return void 0;
+        try {
+          const parsed = JSON.parse(entry.value);
+          if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new TypeError("cached document is not an object");
+          return { value: parsed };
+        } catch (error3) {
+          this._reportError(error3);
+          await this._deleteBoth(method, params ?? "");
+          return;
+        }
+      }
+      /**
+      * Connection reset. The per-instance default store IS cleared
+      * (connection-scoped); a user-supplied store is NOT — that would defeat
+      * the only reason to supply one. The generation map and every derived
+      * index are dropped regardless: they are connection-scoped even when the
+      * backing store survives, so the next read re-derives from whatever the
+      * store still holds. The server identity returns to the pre-connect
+      * sentinel. The default impl is synchronous, so the `MaybePromise<void>`
+      * return is a plain void here and the caller need not await.
+      */
+      resetForReconnect() {
+        if (!this._isUserSupplied) this._store.clear();
+        this._evictionGeneration.clear();
+        this._toolIndex = void 0;
+        this._toolOutputValidatorIndex = void 0;
+        this._serverIdentity = "";
+      }
+      /**
+      * The descriptor for tool `name` taken from the cached `tools/list` entry.
+      * The `name → Tool` index is memoized against the entry's `stamp` and
+      * re-derived only when the backing entry changes (mcp.d's `cachedTool`).
+      * Returns `undefined` only when no `tools/list` response is held at all,
+      * or the held list does not contain `name`.
+      *
+      * Consumed by `callTool()`'s SEP-2243 `_resolveXMcpHeaderScan` (mirroring)
+      * and, via {@linkcode outputValidator}, its output-schema validation.
+      */
+      async toolDefinition(name) {
+        const entry = await this._probe("tools/list");
+        if (entry === void 0) {
+          this._toolIndex = void 0;
+          return;
+        }
+        if (this._toolIndex?.stamp !== entry.stamp) {
+          const list = this._decodeListTools(entry);
+          const byName = /* @__PURE__ */ new Map();
+          if (list !== void 0) for (const tool of list.tools) byName.set(tool.name, tool);
+          this._toolIndex = {
+            stamp: entry.stamp,
+            byName
+          };
+        }
+        return this._toolIndex.byName.get(name);
+      }
+      /**
+      * The compiled output-schema validator for tool `name`, derived from the
+      * cached `tools/list` entry — same source and same stamp-keyed
+      * memoization as {@linkcode toolDefinition}. The `name → validator` index
+      * re-derives only when the backing entry's stamp changes (a refetched
+      * `tools/list` recompiles; a `list_changed` eviction drops it). Returns
+      * `undefined` when no `tools/list` is held, the tool is absent, or it has
+      * no `outputSchema`.
+      *
+      * `compile` is the caller-supplied validator-compile callback (the
+      * `Client` passes its `_jsonSchemaValidator` wrapper) so this
+      * class carries no validator-provider dependency. One tool's uncompilable
+      * `outputSchema` (e.g. an invalid `pattern` regex or unresolvable `$ref`)
+      * must not poison every other tool's `callTool` — the callback isolates
+      * that compile error per tool by returning a per-tool error variant which
+      * the index stores alongside the good ones, and `callTool` surfaces it as
+      * a typed `InvalidParams` only for that name. Because the error is held on
+      * this stamp-keyed substrate (not a parallel map), it inherits the
+      * substrate's invalidation lifecycle: a `list_changed` eviction drops it,
+      * a refetched `tools/list` re-derives it, and `resetForReconnect` clears
+      * the lot.
+      */
+      async outputValidator(name, compile4) {
+        const entry = await this._probe("tools/list");
+        if (entry === void 0) {
+          this._toolOutputValidatorIndex = void 0;
+          return;
+        }
+        if (this._toolOutputValidatorIndex?.stamp !== entry.stamp) {
+          const list = this._decodeListTools(entry) ?? { tools: [] };
+          const byName = /* @__PURE__ */ new Map();
+          for (const tool of list.tools) {
+            const compiled = compile4(tool);
+            if (compiled !== void 0) byName.set(tool.name, compiled);
+          }
+          this._toolOutputValidatorIndex = {
+            stamp: entry.stamp,
+            byName
+          };
+        }
+        return this._toolOutputValidatorIndex.byName.get(name);
+      }
+      /** Parse a held `tools/list` document for the index builders; a document
+      * that does not parse OR whose `tools` is not an array of objects
+      * (both mean a corrupted external store) is reported and treated as if
+      * nothing were held. Callers memoize the outcome against the entry's
+      * stamp, so a corrupt document costs one parse + report per stamp, not
+      * per lookup. */
+      _decodeListTools(entry) {
+        try {
+          const parsed = JSON.parse(entry.value);
+          if (!Array.isArray(parsed?.tools) || !parsed.tools.every((t2) => t2 !== null && typeof t2 === "object")) throw new TypeError("cached tools/list document has a malformed tools array");
+          return parsed;
+        } catch (error3) {
+          this._reportError(error3);
+          return;
+        }
+      }
+    };
+    AUTH_SEAM = /* @__PURE__ */ Symbol.for("mcp.authSeamEscape");
+    UNSUPPORTED_PROTOCOL_VERSION = -32022;
+    NOT_PROBE_RECOGNIZED = /* @__PURE__ */ new Set([
+      -32001,
+      -32020,
+      -32021
+    ]);
+    DEFAULT_VERSION_NEGOTIATION_MODE = "legacy";
+    ProbeWindow = class ProbeWindow2 {
+      _pending;
+      _probeCounter = 0;
+      _savedOnMessage;
+      _savedOnError;
+      _savedOnClose;
+      _closeDelivered = false;
+      constructor(_transport) {
+        this._transport = _transport;
+        this._savedOnMessage = _transport.onmessage;
+        this._savedOnError = _transport.onerror;
+        this._savedOnClose = _transport.onclose;
+      }
+      static async open(transport3) {
+        const window2 = new ProbeWindow2(transport3);
+        transport3.onmessage = (message3) => {
+          const pending = window2._pending;
+          if (pending !== void 0 && (isJSONRPCResultResponse(message3) || isJSONRPCErrorResponse(message3)) && message3.id === pending.id) {
+            window2._pending = void 0;
+            if (isJSONRPCResultResponse(message3)) pending.resolve({
+              kind: "response",
+              result: message3.result
+            });
+            else pending.resolve({
+              kind: "response",
+              error: message3.error
+            });
+            return;
+          }
+        };
+        transport3.onerror = (error3) => {
+          window2._savedOnError?.(error3);
+        };
+        transport3.onclose = () => {
+          const pending = window2._pending;
+          if (pending !== void 0) {
+            window2._pending = void 0;
+            pending.resolve({ kind: "closed" });
+          }
+          window2._closeDelivered = true;
+          window2._savedOnClose?.();
+        };
+        try {
+          await transport3.start();
+        } catch (error3) {
+          window2.detach();
+          throw error3;
+        }
+        return window2;
+      }
+      /**
+      * Send one probe request and await its reply. Probe ids are strings, so they
+      * never collide with Protocol's numeric ids (e.g. on a shared stdio pipe).
+      */
+      async exchange(buildRequest, timeoutMs) {
+        const id2 = `server-discover-probe-${++this._probeCounter}`;
+        return new Promise((resolve11) => {
+          let settled = false;
+          const settle2 = (reply) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (this._pending?.id === id2) this._pending = void 0;
+            resolve11(reply);
+          };
+          const timer = setTimeout(() => settle2({ kind: "timeout" }), timeoutMs);
+          this._pending = {
+            id: id2,
+            resolve: settle2
+          };
+          this._transport.send(buildRequest(id2)).catch((error3) => settle2({
+            kind: "send-error",
+            error: error3
+          }));
+        });
+      }
+      /** Detach the window's handlers, restoring any the caller pre-set, leaving the transport's own `start` untouched. */
+      detach() {
+        this._pending = void 0;
+        this._transport.onmessage = this._savedOnMessage;
+        this._transport.onerror = this._savedOnError;
+        if (this._closeDelivered && this._savedOnClose !== void 0) {
+          const saved = this._savedOnClose;
+          const transport3 = this._transport;
+          let spent = false;
+          const wrapper = () => {
+            if (!spent) {
+              spent = true;
+              return;
+            }
+            saved();
+          };
+          transport3.onclose = wrapper;
+          pendingSpentCloseGuards.set(transport3, () => {
+            if (transport3.onclose === wrapper) transport3.onclose = saved;
+          });
+        } else this._transport.onclose = this._savedOnClose;
+      }
+      /** Detach the handlers and arm the one-shot `start()` pass-through for the `Protocol.connect()` handover. */
+      release() {
+        this.detach();
+        const transport3 = this._transport;
+        const originalStart = transport3.start;
+        let armed = true;
+        transport3.start = async function() {
+          if (armed) {
+            armed = false;
+            transport3.start = originalStart;
+            return;
+          }
+          return originalStart.call(transport3);
+        };
+      }
+    };
+    pendingSpentCloseGuards = /* @__PURE__ */ new WeakMap();
+    LIST_CHANGED_EVICTIONS = {
+      "notifications/tools/list_changed": ["tools/list"],
+      "notifications/prompts/list_changed": ["prompts/list"],
+      "notifications/resources/list_changed": ["resources/list", "resources/templates/list"]
+    };
+    DEFAULT_LIST_MAX_PAGES = 64;
+    clientInternals = {};
+    Client2 = class extends Protocol {
+      _serverCapabilities;
+      _serverVersion;
+      _capabilities;
+      _instructions;
+      _jsonSchemaValidator;
+      /**
+      * The response-cache substrate. Owns the backing store, the per-method
+      * eviction-generation counter, the user-supplied/default flag, and the
+      * stamp-memoized derived `name → Tool` / `name → output-validator`
+      * indices — the cache-coordination state that used to live as separate
+      * private fields here. The internal aggregating walk writes one entry per
+      * list verb; `list_changed` evicts the matching method;
+      * `_resetConnectionState` resets the lot. {@linkcode callTool}'s
+      * output-schema validation reads the derived `outputValidator` index (the
+      * substrate's first production caller); the stacked SEP-2243 PR wires
+      * `Mcp-Param-*` mirroring through `toolDefinition` on top.
+      */
+      _cache;
+      _defaultCacheTtlMs;
+      _listMaxPages;
+      _listChangedDebounceTimers = /* @__PURE__ */ new Map();
+      /**
+      * The constructor `listChanged` configuration. Durable across reconnects:
+      * read fresh on every connect (legacy or modern), never consumed.
+      */
+      _listChangedConfig;
+      _enforceStrictCapabilities;
+      _versionNegotiation;
+      _supportedProtocolVersionsOption;
+      _inputRequiredDriverConfig;
+      /**
+      * Active subscriptions/listen state, keyed by subscription id (= the
+      * listen request's JSON-RPC id verbatim). The id is a STRING from a
+      * Client-owned counter (`'listen:' + N`) — JSON-RPC permits string ids,
+      * and Protocol's numeric `_requestMessageId` counter only ever issues
+      * numbers, so listen ids cannot collide with ordinary request ids.
+      */
+      _listenState = /* @__PURE__ */ new Map();
+      _nextListenId = 0;
+      /** The auto-opened subscription backing ClientOptions.listChanged on a modern connection. */
+      _autoOpenedSubscription;
+      /** Backing store for {@linkcode getDiscoverResult}. Per-connection. */
+      _discoverResult;
+      static {
+        clientInternals.enforceStrictCapabilities = (client) => client._enforceStrictCapabilities;
+        clientInternals.walkPages = (client, method, fetchPage, items) => client._walkPages(method, fetchPage, items);
+        clientInternals.readResource = (client, params, options2) => client._readResource(params, options2);
+      }
+      /**
+      * Clears every per-connection field in one place. Called at the start of
+      * each fresh (non-resuming) connect and from `close()`, so a stale
+      * negotiated era / server identity / auto-opened subscription cannot
+      * survive a reconnect.
+      */
+      _resetConnectionState() {
+        this._negotiatedProtocolVersion = void 0;
+        this._serverCapabilities = void 0;
+        this._serverVersion = void 0;
+        this._instructions = void 0;
+        this._discoverResult = void 0;
+        this._autoOpenedSubscription = void 0;
+        if (this._listenState.size > 0) {
+          const reason = new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen: client reconnected or closed; subscription state from the previous connection was reset");
+          for (const entry of this._listenState.values()) entry.settle({
+            cause: "remote",
+            error: reason
+          });
+        }
+        this._listenState.clear();
+        for (const timer of this._listChangedDebounceTimers.values()) clearTimeout(timer);
+        this._listChangedDebounceTimers.clear();
+        this._cache.resetForReconnect();
+      }
+      async close() {
+        try {
+          await super.close();
+        } finally {
+          this._resetConnectionState();
+        }
+      }
+      /**
+      * Initializes this client with the given name and version information.
+      */
+      constructor(_clientInfo, options2) {
+        super(options2);
+        this._clientInfo = _clientInfo;
+        this._capabilities = options2?.capabilities ? { ...options2.capabilities } : {};
+        this._jsonSchemaValidator = options2?.jsonSchemaValidator ?? new AjvJsonSchemaValidator();
+        this._enforceStrictCapabilities = options2?.enforceStrictCapabilities ?? false;
+        this._versionNegotiation = options2?.versionNegotiation;
+        this._supportedProtocolVersionsOption = options2?.supportedProtocolVersions;
+        this._inputRequiredDriverConfig = resolveInputRequiredDriverConfig(options2?.inputRequired);
+        this._cache = new ClientResponseCache(options2?.responseCacheStore ?? new InMemoryResponseCacheStore(), options2?.responseCacheStore !== void 0, (error3) => this._reportStoreError(error3), options2?.cachePartition ?? "");
+        this._defaultCacheTtlMs = options2?.defaultCacheTtlMs ?? 0;
+        this._listMaxPages = options2?.listMaxPages ?? DEFAULT_LIST_MAX_PAGES;
+        if (options2?.listChanged) this._listChangedConfig = options2.listChanged;
+      }
+      buildContext(ctx, _transportInfo) {
+        return ctx;
+      }
+      /**
+      * Era-keyed direction enforcement for inbound traffic on channels whose
+      * transport does not classify (e.g. stdio): the 2026-07-28 era has no
+      * server→client JSON-RPC request channel — server-to-client interactions
+      * are carried in-band in `input_required` results — and on stdio the
+      * client must never write JSON-RPC responses. An inbound request arriving
+      * on a connection that negotiated a modern era is therefore dropped
+      * (surfaced via `onerror`) rather than answered. Connections on a legacy
+      * era — and all responses and notifications — keep today's dispatch path.
+      */
+      _shouldDropInbound(message3) {
+        if (this._negotiatedProtocolVersion !== void 0 && isModernProtocolVersion(this._negotiatedProtocolVersion) && isJSONRPCRequest(message3)) return "drop";
+      }
+      /**
+      * Per-request `_meta` envelope auto-emission (protocol revision 2026-07-28):
+      * on a connection that negotiated a modern era — auto-negotiated or pinned —
+      * every outgoing request and notification automatically carries the reserved
+      * protocol-version / client-info / client-capabilities `_meta` keys (the
+      * same envelope the connect-time `server/discover` probe sends).
+      * User-supplied `_meta` keys take precedence over the auto-attached ones.
+      *
+      * Legacy-era connections return `undefined`: the envelope seam is a no-op
+      * and outbound traffic is byte-identical to a 2025 client (the legacy
+      * `'auto'` fallback included).
+      */
+      _outboundMetaEnvelope() {
+        const version2 = this._negotiatedProtocolVersion;
+        if (version2 === void 0) return void 0;
+        return this._wireCodec().outboundEnvelope({
+          protocolVersion: version2,
+          clientInfo: this._clientInfo,
+          clientCapabilities: this._capabilities
+        });
+      }
+      /**
+      * Wires the multi-round-trip auto-fulfilment engine (protocol revision
+      * 2026-07-28) into the response funnel: an `input_required` answer is
+      * fulfilled through the registered elicitation/sampling/roots handlers
+      * and the original request retried via `flow.retry`, up to
+      * `inputRequired.maxRounds` rounds. With auto-fulfilment disabled the
+      * response surfaces as a typed error steering to manual mode.
+      */
+      _resolveNonCompleteResult(decoded, flow) {
+        if (!this._inputRequiredDriverConfig.autoFulfill) return Promise.reject(new SdkError(SdkErrorCode.UnsupportedResultType, `Unsupported result type 'input_required' for ${flow.request.method}: multi-round-trip auto-fulfilment is not enabled on this instance \u2014 pass allowInputRequired: true to handle it manually, or enable inputRequired.autoFulfill`, {
+          resultType: "input_required",
+          method: flow.request.method
+        }));
+        return runInputRequiredFlow({
+          getRequestHandler: (method) => this._getRequestHandler(method),
+          buildContext: (baseCtx) => this.buildContext(baseCtx, void 0),
+          sessionId: this.transport?.sessionId
+        }, this._inputRequiredDriverConfig, decoded, flow);
+      }
+      /**
+      * Set up handlers for list changed notifications based on config and server capabilities.
+      * This should only be called after initialization when server capabilities are known.
+      * Handlers are silently skipped if the server doesn't advertise the corresponding listChanged capability.
+      * @internal
+      */
+      _setupListChangedHandlers(config2) {
+        if (config2.tools && this._serverCapabilities?.tools?.listChanged) this._setupListChangedHandler("tools", "notifications/tools/list_changed", config2.tools, async () => {
+          return (await this.listTools(void 0, { cacheMode: "refresh" })).tools;
+        });
+        if (config2.prompts && this._serverCapabilities?.prompts?.listChanged) this._setupListChangedHandler("prompts", "notifications/prompts/list_changed", config2.prompts, async () => {
+          return (await this.listPrompts(void 0, { cacheMode: "refresh" })).prompts;
+        });
+        if (config2.resources && this._serverCapabilities?.resources?.listChanged) this._setupListChangedHandler("resources", "notifications/resources/list_changed", config2.resources, async () => {
+          return (await this.listResources(void 0, { cacheMode: "refresh" })).resources;
+        });
+      }
+      /**
+      * Registers new capabilities. This can only be called before connecting to a transport.
+      *
+      * The new capabilities will be merged with any existing capabilities previously given (e.g., at initialization).
+      */
+      registerCapabilities(capabilities) {
+        if (this.transport) throw new Error("Cannot register capabilities after connecting to transport");
+        this._capabilities = mergeCapabilities(this._capabilities, capabilities);
+      }
+      /**
+      * Configure protocol version negotiation before connecting (equivalent to
+      * passing `versionNegotiation` at construction time). Can only be called
+      * before connecting to a transport. Passing `undefined` clears a previously
+      * configured negotiation, restoring the default `'legacy'` posture.
+      *
+      * See {@linkcode ClientOptions | ClientOptions.versionNegotiation} for the mode semantics.
+      */
+      setVersionNegotiation(options2) {
+        if (this.transport) throw new Error("Cannot configure version negotiation after connecting to transport");
+        this._versionNegotiation = options2;
+      }
+      /**
+      * Enforces client-side validation for `elicitation/create` and `sampling/createMessage`
+      * regardless of how the handler was registered.
+      */
+      _wrapHandler(method, handler) {
+        if (method === "elicitation/create") return async (request2, ctx) => {
+          const codec = codecForVersion(this._negotiatedProtocolVersion);
+          let validatedRequest = codec.validateRequest("elicitation/create", request2);
+          if (!validatedRequest.ok && validatedRequest.reason === "not-in-era") validatedRequest = codec.validateInputRequest("elicitation/create", request2);
+          if (!validatedRequest.ok) throw new ProtocolError(validatedRequest.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedRequest.reason === "not-in-era" ? "No wire schema for elicitation/create in the resolved era" : `Invalid elicitation request: ${validatedRequest.message}`);
+          const { params } = validatedRequest.value;
+          params.mode = params.mode ?? "form";
+          const { supportsFormMode, supportsUrlMode } = getSupportedElicitationModes(this._capabilities.elicitation);
+          if (params.mode === "form" && !supportsFormMode) throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Client does not support form-mode elicitation requests");
+          if (params.mode === "url" && !supportsUrlMode) throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Client does not support URL-mode elicitation requests");
+          const result = await handler(request2, ctx);
+          let validationResult = codec.validateResult("elicitation/create", result);
+          if (!validationResult.ok && validationResult.reason === "not-in-era") validationResult = codec.validateInputResponse("elicitation/create", result);
+          if (!validationResult.ok) throw new ProtocolError(validationResult.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validationResult.reason === "not-in-era" ? "No wire schema for elicitation/create in the resolved era" : `Invalid elicitation result: ${validationResult.message}`);
+          const validatedResult = validationResult.value;
+          const requestedSchema = params.mode === "form" ? params.requestedSchema : void 0;
+          if (params.mode === "form" && validatedResult.action === "accept" && validatedResult.content && requestedSchema && this._capabilities.elicitation?.form?.applyDefaults) try {
+            applyElicitationDefaults(requestedSchema, validatedResult.content);
+          } catch {
+          }
+          return validatedResult;
+        };
+        if (method === "sampling/createMessage") return async (request2, ctx) => {
+          const codec = codecForVersion(this._negotiatedProtocolVersion);
+          let validatedRequest = codec.validateRequest("sampling/createMessage", request2);
+          if (!validatedRequest.ok && validatedRequest.reason === "not-in-era") validatedRequest = codec.validateInputRequest("sampling/createMessage", request2);
+          if (!validatedRequest.ok) throw new ProtocolError(validatedRequest.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedRequest.reason === "not-in-era" ? "No wire schema for sampling/createMessage in the resolved era" : `Invalid sampling request: ${validatedRequest.message}`);
+          const { params } = validatedRequest.value;
+          const result = await handler(request2, ctx);
+          const hasTools = Boolean(params.tools || params.toolChoice);
+          let validatedResult = codec.samplingResultVariant(hasTools, result);
+          if (!validatedResult.ok && validatedResult.reason === "not-in-era") validatedResult = codec.validateInputResponse("sampling/createMessage", result);
+          if (!validatedResult.ok) throw new ProtocolError(validatedResult.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedResult.reason === "not-in-era" ? "No result schema for sampling/createMessage in the resolved era" : `Invalid sampling result: ${validatedResult.message}`);
+          return validatedResult.value;
+        };
+        return handler;
+      }
+      assertCapability(capability, method) {
+        if (!this._serverCapabilities?.[capability]) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support ${capability} (required for ${method})`);
+      }
+      /**
+      * Connects to a server via the given transport and performs the MCP initialization handshake.
+      *
+      * @example Basic usage (stdio)
+      * ```ts source="./client.examples.ts#Client_connect_stdio"
+      * const client = new Client({ name: 'my-client', version: '1.0.0' });
+      * const transport = new StdioClientTransport({ command: 'my-mcp-server' });
+      * await client.connect(transport);
+      * ```
+      *
+      * @example Streamable HTTP with SSE fallback
+      * ```ts source="./client.examples.ts#Client_connect_sseFallback"
+      * const baseUrl = new URL(url);
+      *
+      * try {
+      *     // Try modern Streamable HTTP transport first
+      *     const client = new Client({ name: 'my-client', version: '1.0.0' });
+      *     const transport = new StreamableHTTPClientTransport(baseUrl);
+      *     await client.connect(transport);
+      *     return { client, transport };
+      * } catch {
+      *     // Fall back to legacy SSE transport
+      *     const client = new Client({ name: 'my-client', version: '1.0.0' });
+      *     const transport = new SSEClientTransport(baseUrl);
+      *     await client.connect(transport);
+      *     return { client, transport };
+      * }
+      * ```
+      */
+      async connect(transport3, options2) {
+        if (options2?.prior != null) return this._connectFromPrior(transport3, validatePrior(options2.prior), options2);
+        const negotiation = resolveVersionNegotiation(this._versionNegotiation, this._supportedProtocolVersionsOption);
+        if (negotiation.kind !== "legacy") return this._connectNegotiated(transport3, negotiation, options2);
+        return this._connectPlainLegacy(transport3, options2);
+      }
+      /**
+      * Plain legacy connect — the pinned 2025 sequence, byte-untouched. The
+      * `mode: 'legacy'` connect body, shared with the `prior` legacy verdict.
+      */
+      async _connectPlainLegacy(transport3, options2) {
+        await super.connect(transport3);
+        if (transport3.sessionId !== void 0) {
+          const negotiatedProtocolVersion = this._negotiatedProtocolVersion;
+          if (negotiatedProtocolVersion !== void 0) transport3.setProtocolVersion?.(negotiatedProtocolVersion);
+          return;
+        }
+        this._resetConnectionState();
+        await this._legacyHandshake(transport3, options2);
+      }
+      /**
+      * The 2025 `initialize` handshake — the body of the plain legacy connect and
+      * the `'auto'`-mode fallback path (same `initialize` body, zero 2026 headers;
+      * on the stdio sibling path it opens the session child's fresh pipe, in the
+      * in-place modes it rides the probed connection). Callers clear the negotiated protocol version before
+      * the handshake; its completion sets the negotiated (legacy) version.
+      */
+      async _legacyHandshake(transport3, options2) {
+        const legacyVersions = legacyProtocolVersions(this._supportedProtocolVersions);
+        try {
+          const offeredVersion = legacyVersions[0];
+          if (offeredVersion === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "Cannot run the initialize handshake: supportedProtocolVersions contains no pre-2026-07-28 protocol version");
+          const result = await this.request({
+            method: "initialize",
+            params: {
+              protocolVersion: offeredVersion,
+              capabilities: this._capabilities,
+              clientInfo: this._clientInfo
+            }
+          }, options2);
+          if (result === void 0) throw new Error(`Server sent invalid initialize result: ${result}`);
+          if (!legacyVersions.includes(result.protocolVersion)) throw new Error(`Server's protocol version is not supported: ${result.protocolVersion}`);
+          this._serverCapabilities = result.capabilities;
+          this._serverVersion = result.serverInfo;
+          this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
+          if (transport3.setProtocolVersion) transport3.setProtocolVersion(result.protocolVersion);
+          this._instructions = result.instructions;
+          await this.notification({ method: "notifications/initialized" });
+          this._negotiatedProtocolVersion = result.protocolVersion;
+          if (this._listChangedConfig) this._setupListChangedHandlers(this._listChangedConfig);
+        } catch (error3) {
+          this.close();
+          throw error3;
+        }
+      }
+      /**
+      * Negotiated connect (mode `'auto'` or `{ pin }`): probe with `server/discover`
+      * before the Protocol machinery attaches — on a disposable sibling process for
+      * the SDK's stdio transport, in place otherwise — then either establish the
+      * modern era or perform the plain legacy handshake.
+      */
+      async _connectNegotiated(transport3, negotiation, options2) {
+        if (transport3.sessionId !== void 0) {
+          await super.connect(transport3);
+          const negotiatedProtocolVersion = this._negotiatedProtocolVersion;
+          if (negotiatedProtocolVersion !== void 0 && transport3.setProtocolVersion) transport3.setProtocolVersion(negotiatedProtocolVersion);
+          return;
+        }
+        this._resetConnectionState();
+        let result;
+        try {
+          const transportKind = detectProbeTransportKind(transport3);
+          const baseDeps = {
+            clientInfo: this._clientInfo,
+            capabilities: this._capabilities,
+            environment: detectProbeEnvironment(),
+            defaultTimeoutMs: options2?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC
+          };
+          const stdioParams = transportKind === "stdio" ? readStdioServerParams(transport3) : void 0;
+          result = stdioParams === void 0 ? await negotiateEra(negotiation, {
+            ...baseDeps,
+            transport: transport3,
+            transportKind
+          }) : await negotiateStdioViaSibling(negotiation, transport3, stdioParams, baseDeps);
+        } catch (error3) {
+          await transport3.close().catch(() => {
+          });
+          disarmSpentCloseGuard(transport3);
+          throw error3;
+        }
+        disarmSpentCloseGuard(transport3);
+        await super.connect(transport3);
+        if (result.era === "legacy") {
+          await this._legacyHandshake(transport3, options2);
+          return;
+        }
+        this._serverCapabilities = result.discover.capabilities;
+        this._serverVersion = serverInfoFromDiscover(result.discover);
+        this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
+        this._instructions = result.discover.instructions;
+        this._discoverResult = result.discover;
+        this._negotiatedProtocolVersion = result.version;
+        if (transport3.setProtocolVersion) transport3.setProtocolVersion(result.version);
+        if (this._listChangedConfig) {
+          const config2 = this._listChangedConfig;
+          const advertised = this._serverCapabilities;
+          const effective = {
+            ...config2.tools && advertised?.tools?.listChanged && { tools: config2.tools },
+            ...config2.prompts && advertised?.prompts?.listChanged && { prompts: config2.prompts },
+            ...config2.resources && advertised?.resources?.listChanged && { resources: config2.resources }
+          };
+          let handlersRegistered = true;
+          try {
+            this._setupListChangedHandlers(effective);
+          } catch (error3) {
+            handlersRegistered = false;
+            this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
+          }
+          const filter2 = handlersRegistered ? {
+            ...effective.tools && { toolsListChanged: true },
+            ...effective.prompts && { promptsListChanged: true },
+            ...effective.resources && { resourcesListChanged: true }
+          } : {};
+          if (Object.keys(filter2).length > 0) {
+            const ackAbort = new AbortController();
+            const onConnectAbort = () => ackAbort.abort(options2?.signal?.reason);
+            if (options2?.signal?.aborted) onConnectAbort();
+            options2?.signal?.addEventListener("abort", onConnectAbort);
+            try {
+              this._autoOpenedSubscription = await this.listen(filter2, {
+                timeout: options2?.timeout,
+                signal: ackAbort.signal
+              });
+            } catch (error3) {
+              if (options2?.signal?.aborted) {
+                await this.close().catch(() => {
+                });
+                throw error3;
+              }
+              this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
+            } finally {
+              options2?.signal?.removeEventListener("abort", onConnectAbort);
+            }
+          }
+        }
+      }
+      /**
+      * Connect from a validated {@linkcode PriorDiscovery}: the modern arm
+      * adopts the `DiscoverResult` (zero round trips; `EraNegotiationFailed`
+      * on no 2026-07-28+ overlap), the legacy arm runs the plain legacy connect.
+      */
+      async _connectFromPrior(transport3, prior, options2) {
+        if (prior.kind === "legacy") return this._connectPlainLegacy(transport3, options2);
+        const discover = prior.discover;
+        this._resetConnectionState();
+        const explicit = this._supportedProtocolVersionsOption;
+        const version2 = (explicit && modernProtocolVersions(explicit).length > 0 ? modernProtocolVersions(explicit) : SUPPORTED_MODERN_PROTOCOL_VERSIONS).find((v2) => discover.supportedVersions.includes(v2));
+        if (version2 === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }) with a modern verdict requires a 2026-07-28+ mutual protocol version; the supplied DiscoverResult and this client's supportedProtocolVersions have no modern overlap. For a server known to be legacy, pass prior: { kind: 'legacy' } to skip the probe and initialize directly, or use versionNegotiation: { mode: 'auto' } to re-probe with legacy fallback.");
+        await super.connect(transport3);
+        this._discoverResult = discover;
+        this._serverCapabilities = discover.capabilities;
+        this._serverVersion = serverInfoFromDiscover(discover);
+        this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
+        this._instructions = discover.instructions;
+        this._negotiatedProtocolVersion = version2;
+        transport3.setProtocolVersion?.(version2);
+        if (this._listChangedConfig) try {
+          this._setupListChangedHandlers(this._listChangedConfig);
+        } catch (error3) {
+          this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
+        }
+      }
+      /**
+      * After initialization has completed, this will be populated with the server's reported capabilities.
+      */
+      getServerCapabilities() {
+        return this._serverCapabilities;
+      }
+      /**
+      * The connected server's self-reported name and version, when it
+      * identified itself: required on the legacy `initialize` result; a spec
+      * SHOULD in the discover result's `_meta` on 2026-07-28, so a successful
+      * modern connect against an anonymous server leaves this `undefined`.
+      */
+      getServerVersion() {
+        return this._serverVersion;
+      }
+      /**
+      * The connected server's identity for response-cache partitioning. The
+      * `serverInfo` `name@version` pair when available (required on
+      * `initialize`; a SHOULD in the discover result's `_meta` since spec PR
+      * #3002); falls back to the transport's `sessionId`, then to a
+      * per-connection surrogate. The surrogate matters since #3002 made
+      * identity optional: without it, two identity-less servers reached over
+      * sessionId-less transports would share the cache's pre-connect `''`
+      * partition and read each other's entries — no stable identity means no
+      * cross-connection cache reuse. The value itself is server-controlled —
+      * the collision-safety of the storage partition comes from
+      * {@linkcode ClientResponseCache}'s JSON-array encoding around it, not
+      * from any character it does or does not contain.
+      */
+      _deriveServerIdentity(transport3) {
+        const v2 = this._serverVersion;
+        if (v2 !== void 0) return `${v2.name}@${v2.version}`;
+        return transport3.sessionId ?? `anonymous:${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+      /**
+      * After initialization has completed, this will be populated with the protocol version negotiated
+      * during the initialize handshake. When manually reconstructing a transport for reconnection, pass this
+      * value to the new transport so it continues sending the required `mcp-protocol-version` header.
+      */
+      getNegotiatedProtocolVersion() {
+        return this._negotiatedProtocolVersion;
+      }
+      /**
+      * After initialization has completed, this returns the protocol era of the
+      * connection: `'modern'` when the connection negotiated a 2026-07-28+
+      * revision (via `server/discover`), `'legacy'` for the 2025-era
+      * `initialize` handshake, or `undefined` before the connection is
+      * established.
+      */
+      getProtocolEra() {
+        const version2 = this._negotiatedProtocolVersion;
+        if (version2 === void 0) return void 0;
+        return isModernProtocolVersion(version2) ? "modern" : "legacy";
+      }
+      /**
+      * After initialization has completed, this may be populated with information about the server's instructions.
+      */
+      getInstructions() {
+        return this._instructions;
+      }
+      /**
+      * The {@linkcode DiscoverResult} from the last `'auto'`/pinned probe,
+      * {@linkcode discover} call, or `connect({ prior })` that adopted a
+      * modern verdict (a legacy verdict leaves this `undefined` — there is no
+      * `DiscoverResult` on that path). Persistable via `JSON.stringify`; wrap
+      * as `{ kind: 'modern', discover }` and feed to {@linkcode ConnectOptions}
+      * `prior`.
+      */
+      getDiscoverResult() {
+        return this._discoverResult;
+      }
+      assertCapabilityForMethod(method) {
+        switch (method) {
+          case "logging/setLevel":
+            if (!this._serverCapabilities?.logging) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support logging (required for ${method})`);
+            break;
+          case "prompts/get":
+          case "prompts/list":
+            if (!this._serverCapabilities?.prompts) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support prompts (required for ${method})`);
+            break;
+          case "resources/list":
+          case "resources/templates/list":
+          case "resources/read":
+          case "resources/subscribe":
+          case "resources/unsubscribe":
+            if (!this._serverCapabilities?.resources) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support resources (required for ${method})`);
+            if (method === "resources/subscribe" && !this._serverCapabilities.resources.subscribe) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support resource subscriptions (required for ${method})`);
+            break;
+          case "tools/call":
+          case "tools/list":
+            if (!this._serverCapabilities?.tools) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support tools (required for ${method})`);
+            break;
+          case "completion/complete":
+            if (!this._serverCapabilities?.completions) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support completions (required for ${method})`);
+            break;
+          case "initialize":
+            break;
+          case "server/discover":
+            break;
+          case "ping":
+            break;
+        }
+      }
+      assertNotificationCapability(method) {
+        switch (method) {
+          case "notifications/roots/list_changed":
+            if (!this._capabilities.roots?.listChanged) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support roots list changed notifications (required for ${method})`);
+            break;
+          case "notifications/initialized":
+            break;
+          case "notifications/cancelled":
+            break;
+          case "notifications/progress":
+            break;
+        }
+      }
+      assertRequestHandlerCapability(method) {
+        switch (method) {
+          case "sampling/createMessage":
+            if (!this._capabilities.sampling) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support sampling capability (required for ${method})`);
+            break;
+          case "elicitation/create":
+            if (!this._capabilities.elicitation) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support elicitation capability (required for ${method})`);
+            break;
+          case "roots/list":
+            if (!this._capabilities.roots) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support roots capability (required for ${method})`);
+            break;
+          case "ping":
+            break;
+        }
+      }
+      async ping(options2) {
+        return this.request({ method: "ping" }, options2);
+      }
+      /**
+      * Send `server/discover` (2026-07-28+) and record the result for
+      * {@linkcode getDiscoverResult}.
+      */
+      async discover(options2) {
+        const result = await this._requestWithSchema({ method: "server/discover" }, DiscoverResultSchema, options2);
+        this._discoverResult = result;
+        return result;
+      }
+      /** Requests argument autocompletion suggestions from the server for a prompt or resource. */
+      async complete(params, options2) {
+        return this.request({
+          method: "completion/complete",
+          params
+        }, options2);
+      }
+      /**
+      * Sets the minimum severity level for log messages sent by the server.
+      *
+      * @deprecated Deprecated as of protocol version 2026-07-28 (SEP-2577).
+      * Remains functional during the deprecation window (at least twelve months).
+      * Migrate to stderr logging (STDIO servers) or OpenTelemetry.
+      */
+      async setLoggingLevel(level, options2) {
+        return this.request({
+          method: "logging/setLevel",
+          params: { level }
+        }, options2);
+      }
+      /** Retrieves a prompt by name from the server, passing the given arguments for template substitution. */
+      async getPrompt(params, options2) {
+        return this.request({
+          method: "prompts/get",
+          params
+        }, options2);
+      }
+      /**
+      * Lists available prompts.
+      *
+      * Called without a `cursor` (the common case), this walks every page and
+      * returns the complete aggregated list with no `nextCursor`; the
+      * aggregate is also written to the {@linkcode ResponseCacheStore}. Pass an
+      * explicit `{ cursor }` to fetch a single page and walk pagination
+      * yourself — the per-page path returns the server's raw page (with
+      * `nextCursor` for the next call) and does not write the response cache.
+      * The auto-aggregate path is capped by
+      * {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64); the per-page path
+      * is not.
+      *
+      * Returns an empty list if the server does not advertise prompts capability
+      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
+      *
+      * @example
+      * ```ts source="./client.examples.ts#Client_listPrompts_pagination"
+      * // No cursor → all pages aggregated for you.
+      * const { prompts } = await client.listPrompts();
+      * console.log(
+      *     'Available prompts:',
+      *     prompts.map(p => p.name)
+      * );
+      * ```
+      */
+      async listPrompts(params, options2) {
+        if (!this._serverCapabilities?.prompts && !this._enforceStrictCapabilities) {
+          console.debug("Client.listPrompts() called but server does not advertise prompts capability - returning empty list");
+          return { prompts: [] };
+        }
+        if (params?.cursor !== void 0) return this.request({
+          method: "prompts/list",
+          params
+        }, options2);
+        const hit = await this._serveFromCache("prompts/list", void 0, options2);
+        if (hit !== void 0) return hit;
+        return this._listAllPages("prompts/list", params, options2, (r2) => r2.prompts);
+      }
+      /**
+      * Lists available resources.
+      *
+      * Called without a `cursor` (the common case), this walks every page and
+      * returns the complete aggregated list with no `nextCursor`; the
+      * aggregate is also written to the {@linkcode ResponseCacheStore}. Pass an
+      * explicit `{ cursor }` to fetch a single page and walk pagination
+      * yourself — the per-page path returns the server's raw page (with
+      * `nextCursor` for the next call) and does not write the response cache.
+      * The auto-aggregate path is capped by
+      * {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64); the per-page path
+      * is not.
+      *
+      * Returns an empty list if the server does not advertise resources capability
+      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
+      *
+      * @example
+      * ```ts source="./client.examples.ts#Client_listResources_pagination"
+      * // No cursor → all pages aggregated for you.
+      * const { resources } = await client.listResources();
+      * console.log(
+      *     'Available resources:',
+      *     resources.map(r => r.name)
+      * );
+      * ```
+      */
+      async listResources(params, options2) {
+        if (!this._serverCapabilities?.resources && !this._enforceStrictCapabilities) {
+          console.debug("Client.listResources() called but server does not advertise resources capability - returning empty list");
+          return { resources: [] };
+        }
+        if (params?.cursor !== void 0) return this.request({
+          method: "resources/list",
+          params
+        }, options2);
+        const hit = await this._serveFromCache("resources/list", void 0, options2);
+        if (hit !== void 0) return hit;
+        return this._listAllPages("resources/list", params, options2, (r2) => r2.resources);
+      }
+      /**
+      * Lists available resource URI templates for dynamic resources.
+      *
+      * Called without a `cursor`, this walks every page and returns the
+      * complete aggregated list with no `nextCursor`; the aggregate is
+      * also written to the {@linkcode ResponseCacheStore}. Pass an explicit
+      * `{ cursor }` to fetch a single page — see
+      * {@linkcode listResources | listResources()} for the per-page contract.
+      *
+      * Returns an empty list if the server does not advertise resources capability
+      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
+      */
+      async listResourceTemplates(params, options2) {
+        if (!this._serverCapabilities?.resources && !this._enforceStrictCapabilities) {
+          console.debug("Client.listResourceTemplates() called but server does not advertise resources capability - returning empty list");
+          return { resourceTemplates: [] };
+        }
+        if (params?.cursor !== void 0) return this.request({
+          method: "resources/templates/list",
+          params
+        }, options2);
+        const hit = await this._serveFromCache("resources/templates/list", void 0, options2);
+        if (hit !== void 0) return hit;
+        return this._listAllPages("resources/templates/list", params, options2, (r2) => r2.resourceTemplates);
+      }
+      /**
+      * Walk every page of a paginated list verb, aggregate, and write ONE
+      * entry to the response cache. Internal — backs the public `list*`
+      * methods' no-`cursor` auto-aggregate path. Page 1's result object is
+      * mutated in place (its items array is extended; `nextCursor` is
+      * cleared); page-1 metadata (`ttlMs`, `cacheScope`, `_meta`) is preserved.
+      * A page with the same items and `nextCursor` as the previous page ends the walk;
+      * {@linkcode ClientOptions.listMaxPages} is a hard cap — hitting it
+      * throws, so a partial aggregate is never cached. The
+      * captured-generation guard skips the write when a `list_changed` landed
+      * mid-walk, so the eviction is never overwritten by a stale aggregate.
+      * `finalize` runs on the complete aggregate before the cache write — the
+      * SEP-2243 invalid-`x-mcp-header` exclusion hooks here so the cached
+      * `tools/list` entry is already filtered.
+      *
+      * The caller's `baseParams` (everything except `cursor`) is threaded into
+      * every page request — page 1 sends `{...baseParams}`, later pages
+      * `{...baseParams, cursor}` — so a typed, documented `_meta` (e.g. W3C
+      * trace context) supplied to the public `list*()` reaches every wire
+      * request the walk issues.
+      */
+      async _listAllPages(method, baseParams, options2, items, finalize2) {
+        const bypass = options2?.cacheMode === "bypass";
+        const generation = this._cache.captureGeneration(method);
+        const fetchPage = (cursor) => {
+          const params = cursor === void 0 ? baseParams && { ...baseParams } : {
+            ...baseParams,
+            cursor
+          };
+          return this.request({
+            method,
+            ...params && { params }
+          }, options2);
+        };
+        const acc = await this._walkPages(method, fetchPage, items);
+        delete acc.nextCursor;
+        finalize2?.(acc);
+        if (bypass) return acc;
+        await this._cache.write(method, acc, generation, this._freshness(acc));
+        return acc;
+      }
+      async _walkPages(method, fetchPage, items) {
+        const acc = await fetchPage(void 0);
+        let cursor = acc.nextCursor;
+        let previous = acc;
+        let pages = 1;
+        while (cursor !== void 0) {
+          if (this._listMaxPages !== 0 && pages >= this._listMaxPages) throw new SdkError(SdkErrorCode.ListPaginationExceeded, `${method}: exceeded listMaxPages (${this._listMaxPages}); server pagination did not terminate`, {
+            method,
+            listMaxPages: this._listMaxPages
+          });
+          const page = await fetchPage(cursor);
+          if (page.nextCursor === cursor && JSON.stringify(items(page)) === JSON.stringify(items(previous))) break;
+          items(acc).push(...items(page));
+          previous = page;
+          cursor = page.nextCursor;
+          pages++;
+        }
+        return acc;
+      }
+      /**
+      * Compute the {@linkcode ClientResponseCache.write} freshness payload from
+      * a cacheable result body. The single seam through which the client reads
+      * `ttlMs`/`cacheScope` (mcp.d's `cachedFetch` engine). The fields pass
+      * through the loose result schema, so they are read off the runtime body;
+      * a missing `ttlMs` falls back to
+      * {@linkcode ClientOptions | ClientOptions.defaultCacheTtlMs}; an explicit server-sent
+      * `ttlMs` (including `0` — the spec's "immediately stale") is honoured
+      * as-is. The default of `0` means `expiresAt === now()` ⇒ never served,
+      * only stored. A missing `cacheScope` is treated as `'private'` — the
+      * spec's `'public'` grant ("any client … MAY serve to any user") is too
+      * strong to infer by default, and matches this SDK's server-side stamp
+      * default.
+      */
+      _freshness(result, params) {
+        const body = result;
+        const ttlMs = typeof body.ttlMs === "number" ? body.ttlMs : this._defaultCacheTtlMs;
+        const scope = body.cacheScope === "public" ? "public" : "private";
+        return {
+          expiresAt: this._cache.now() + Math.min(Math.max(0, ttlMs), MAX_CACHE_TTL_MS),
+          scope,
+          params
+        };
+      }
+      /**
+      * The cache-serving front of every cacheable verb (mcp.d's `cachedFetch`
+      * read half): under `cacheMode: 'use'` (the default), a fresh held entry
+      * is served and the round trip is skipped. `'refresh'` and `'bypass'`
+      * always fetch (the caller decides whether to write). Freshness and
+      * decoding live in {@linkcode ClientResponseCache.read}; every hit is
+      * freshly parsed, so the caller owns it outright. A custom store
+      * whose `get()` rejects is routed to `onerror` and treated as a miss —
+      * cache bookkeeping never blocks a request from reaching the wire.
+      */
+      async _serveFromCache(method, params, options2) {
+        if (options2?.cacheMode === "bypass" || options2?.cacheMode === "refresh") return void 0;
+        const hit = await this._cache.read(method, params).catch((error3) => void this._reportStoreError(error3));
+        if (hit !== void 0) {
+          if (options2?.signal?.aborted) {
+            const reason = options2.signal.reason;
+            throw reason instanceof SdkError ? reason : new SdkError(SdkErrorCode.RequestTimeout, String(reason));
+          }
+          return hit.value;
+        }
+      }
+      /** Route a custom-store failure to `onerror` without aborting the surrounding dispatch. */
+      _reportStoreError(e2) {
+        this.onerror?.(e2 instanceof Error ? e2 : new Error(String(e2)));
+      }
+      /**
+      * Compile a single tool's `outputSchema`. Passed as the compile callback to
+      * {@linkcode ClientResponseCache.outputValidator} so the cache class stays
+      * free of any validator-provider dependency, and called directly for the
+      * `options.toolDefinition` path of {@linkcode callTool} (a one-off
+      * caller-supplied definition is compiled in isolation and never enters the
+      * cache, so it cannot poison the listed tool of the same name).
+      *
+      * Returns `undefined` when the tool has no `outputSchema`, or a
+      * discriminated `{ok}` result otherwise. SEP-2106: ANY throw from the
+      * validator engine — unsupported `$schema` dialect, invalid `pattern`
+      * regex, unresolvable `$ref`, or any other engine error — is captured as
+      * `{ok: false, compileError}` so one bad schema does not poison the rest
+      * of the listing; `callTool()` surfaces it as an `InvalidParams` error
+      * before the request. The `{ok}` discriminator (not
+      * `compileError !== undefined`) means a custom provider that does
+      * `throw undefined` is still treated as a captured failure.
+      */
+      _compileOutputValidator(tool) {
+        if (!tool.outputSchema) return void 0;
+        try {
+          return {
+            ok: true,
+            validator: this._jsonSchemaValidator.getValidator(tool.outputSchema)
+          };
+        } catch (error3) {
+          return {
+            ok: false,
+            compileError: error3
+          };
+        }
+      }
+      /**
+      * Resolve the SEP-2243 `x-mcp-header` declaration scan for a tool name.
+      *
+      * The caller-supplied `toolDefinition` escape hatch wins; otherwise the
+      * cached `tools/list` entry (via the cache's `toolDefinition`) is the
+      * source. Freshness is the response cache's lifecycle: `list_changed`
+      * evicts, otherwise the held schema is the best information available
+      * regardless of age, and a stale schema is recovered through the
+      * `HEADER_MISMATCH` → evict-refetch-retry path in {@linkcode callTool}.
+      * On a miss the call proceeds without `Mcp-Param-*` headers (the spec's
+      * "client SHOULD send without custom headers" guidance) and relies on the
+      * same recovery.
+      */
+      async _resolveXMcpHeaderScan(name, override) {
+        const tool = override ?? await this._cache.toolDefinition(name);
+        return tool === void 0 ? void 0 : scanXMcpHeaderDeclarations(tool.inputSchema);
+      }
+      /**
+      * Reads the contents of a resource by URI.
+      *
+      * Honours the result's `ttlMs`/`cacheScope` (SEP-2549): a still-fresh
+      * cached body for the same `uri` is returned without a round trip
+      * (`cacheMode: 'use'`, the default). The cache key is `{method, uri}`
+      * partitioned by the resolved scope — `'private'` (the default when the
+      * server omits the field) is stored under this client's
+      * {@linkcode ClientOptions | ClientOptions.cachePartition}, so a shared
+      * store cannot serve one principal's resource body to another. Unlike the
+      * list verbs, a result whose resolved TTL is ≤0 is **not** stored
+      * (`resources/read` has no derived index and the URI keyspace is
+      * unbounded).
+      */
+      async readResource(params, options2) {
+        const { result } = await this._readResource(params, options2);
+        return result;
+      }
+      async _readResource(params, options2) {
+        const hit = await this._serveFromCache("resources/read", params.uri, options2);
+        if (hit !== void 0) return {
+          result: hit,
+          cached: true
+        };
+        const generation = this._cache.captureGeneration("resources/read", params.uri);
+        const result = await this.request({
+          method: "resources/read",
+          params
+        }, options2);
+        if (options2?.cacheMode !== "bypass") {
+          const freshness = this._freshness(result, params.uri);
+          if (freshness.expiresAt > this._cache.now()) await this._cache.write("resources/read", result, generation, freshness);
+          else if (options2?.cacheMode === "refresh") await this._cache.evictKey("resources/read", params.uri);
+        }
+        return {
+          result,
+          cached: false
+        };
+      }
+      /** Subscribes to change notifications for a resource. The server must support resource subscriptions. */
+      async subscribeResource(params, options2) {
+        return this.request({
+          method: "resources/subscribe",
+          params
+        }, options2);
+      }
+      /** Unsubscribes from change notifications for a resource. */
+      async unsubscribeResource(params, options2) {
+        return this.request({
+          method: "resources/unsubscribe",
+          params
+        }, options2);
+      }
+      /**
+      * Opens a `subscriptions/listen` stream (protocol revision 2026-07-28).
+      *
+      * Resolves once the server's `notifications/subscriptions/acknowledged`
+      * arrives (the standard request timeout applies to this ack phase). Change
+      * notifications delivered on the stream are dispatched to the existing
+      * {@linkcode setNotificationHandler} registrations — the same handlers the
+      * 2025-era unsolicited notifications fire on a legacy connection — so
+      * `listen()` is era-transparent for consumers that already register those.
+      *
+      * `close()` tears the subscription down by aborting the listen request's
+      * `requestSignal` (closes the SSE stream where the transport honors it)
+      * AND sending `notifications/cancelled` referencing the listen request id
+      * — both, unconditionally, so any spec-compliant server on any transport
+      * sees the cancel. No automatic re-listen — call `listen()` again to
+      * re-establish.
+      *
+      * On a 2025-era connection this throws a typed
+      * {@linkcode SdkErrorCode.MethodNotSupportedByProtocolVersion} steering to
+      * `resources/subscribe` and `ClientOptions.listChanged` (the legacy
+      * unsolicited delivery model still applies there); no transparent shim.
+      */
+      async listen(filter2, options2) {
+        if (this.transport === void 0) throw new SdkError(SdkErrorCode.NotConnected, "Not connected");
+        const negotiated = this._negotiatedProtocolVersion;
+        if (negotiated === void 0 || !isModernProtocolVersion(negotiated)) throw new SdkError(SdkErrorCode.MethodNotSupportedByProtocolVersion, `subscriptions/listen requires a 2026-07-28-era connection (negotiated: ${negotiated ?? "none"}). On a 2025-era connection, change notifications are delivered unsolicited: use ClientOptions.listChanged and resources/subscribe instead.`, {
+          method: "subscriptions/listen",
+          protocolVersion: negotiated
+        });
+        if (options2?.signal?.aborted) {
+          const reason = options2.signal.reason;
+          throw reason instanceof SdkError ? reason : new SdkError(SdkErrorCode.RequestTimeout, String(reason));
+        }
+        const requestAbort = new AbortController();
+        const listenId = `listen:${this._nextListenId++}`;
+        let state3 = "opening";
+        let ackTimer;
+        let onCallerAbort;
+        let resolveOpening;
+        let rejectOpening;
+        const opening = new Promise((resolve11, reject) => {
+          resolveOpening = resolve11;
+          rejectOpening = reject;
+        });
+        let resolveClosed;
+        const closed = new Promise((resolve11) => {
+          resolveClosed = resolve11;
+        });
+        const settle2 = (outcome) => {
+          if (state3 === "closed") return;
+          const wasOpening = state3 === "opening";
+          if (ackTimer !== void 0) {
+            clearTimeout(ackTimer);
+            ackTimer = void 0;
+          }
+          if ("ack" in outcome) {
+            state3 = "open";
+            resolveOpening(outcome.ack);
+            return;
+          }
+          state3 = "closed";
+          if (onCallerAbort !== void 0) options2?.signal?.removeEventListener("abort", onCallerAbort);
+          this._listenState.delete(listenId);
+          requestAbort.abort();
+          resolveClosed(outcome.cause);
+          if (wasOpening) rejectOpening(outcome.error ?? new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen closed before the server acknowledged"));
+        };
+        const wireTeardown = async () => {
+          requestAbort.abort();
+          await this.notification({
+            method: "notifications/cancelled",
+            params: { requestId: listenId }
+          }).catch(() => {
+          });
+        };
+        const close = async () => {
+          if (state3 === "closed") return;
+          settle2({ cause: "local" });
+          await wireTeardown();
+        };
+        this._listenState.set(listenId, { settle: settle2 });
+        const ackTimeout = options2?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC;
+        ackTimer = setTimeout(() => {
+          settle2({
+            cause: "remote",
+            error: new SdkError(SdkErrorCode.RequestTimeout, "subscriptions/listen ack timed out", { timeout: ackTimeout })
+          });
+          wireTeardown().catch(() => {
+          });
+        }, ackTimeout);
+        if (options2?.signal) {
+          const callerSignal = options2.signal;
+          onCallerAbort = () => {
+            if (state3 === "closed") return;
+            const reason = callerSignal.reason;
+            settle2({
+              cause: "local",
+              error: reason instanceof Error ? reason : new Error(String(reason ?? "Aborted"))
+            });
+            wireTeardown().catch(() => {
+            });
+          };
+          callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+        }
+        const jsonrpcRequest = {
+          jsonrpc: "2.0",
+          id: listenId,
+          method: "subscriptions/listen",
+          params: {
+            _meta: { ...this._outboundMetaEnvelope() },
+            notifications: filter2
+          }
+        };
+        const routeSendFailure = (error3) => {
+          settle2({
+            cause: "remote",
+            error: error3 instanceof Error ? error3 : new Error(String(error3))
+          });
+        };
+        try {
+          this.transport.send(jsonrpcRequest, {
+            requestSignal: requestAbort.signal,
+            onRequestStreamEnd: () => settle2({
+              cause: "remote",
+              error: /* @__PURE__ */ new Error("subscriptions/listen: stream ended")
+            })
+          }).catch(routeSendFailure);
+        } catch (error3) {
+          routeSendFailure(error3);
+        }
+        return {
+          honoredFilter: await opening,
+          close,
+          closed
+        };
+      }
+      /**
+      * The subscription auto-opened by `ClientOptions.listChanged` on a modern
+      * connection — the listen filter is the intersection of the configured
+      * sub-options and the server-advertised `listChanged` capabilities.
+      * `undefined` on a legacy connection, before connect, or when that
+      * intersection is empty (auto-open skipped). Exposed so the consumer can
+      * `close()` it.
+      */
+      get autoOpenedSubscription() {
+        return this._autoOpenedSubscription;
+      }
+      /**
+      * Transport-level demux for `subscriptions/listen` notifications, before
+      * any decoding/era-gating/handler dispatch. Consumes the leading
+      * `notifications/subscriptions/acknowledged` referencing a live
+      * subscription id (resolves the ack waiter) and an inbound
+      * `notifications/cancelled` referencing a live string-typed subscription
+      * id (server-side teardown on stdio). Change notifications carrying a
+      * subscription id pass through to the existing registered handlers via
+      * `super`. An unmatched ack/cancelled is NOT consumed: it reaches
+      * `setNotificationHandler` / `fallbackNotificationHandler` instead of
+      * being silently swallowed.
+      */
+      _onnotification(raw, extra) {
+        const evicted = Object.hasOwn(LIST_CHANGED_EVICTIONS, raw.method) ? LIST_CHANGED_EVICTIONS[raw.method] : void 0;
+        if (raw.method === "notifications/resources/updated") {
+          const uri = raw.params?.uri;
+          if (typeof uri === "string") this._cache.evictKey("resources/read", uri);
+        } else if (evicted !== void 0) for (const method of evicted) this._cache.evict(method);
+        if (raw.method === "notifications/subscriptions/acknowledged") {
+          const subscriptionId = raw.params?._meta?.[SUBSCRIPTION_ID_META_KEY];
+          const entry = typeof subscriptionId === "string" ? this._listenState.get(subscriptionId) : void 0;
+          if (entry !== void 0) {
+            const honored = this._wireCodec().validateNotification("notifications/subscriptions/acknowledged", raw);
+            entry.settle({ ack: honored.ok ? honored.value.params.notifications : {} });
+            return;
+          }
+        }
+        if (raw.method === "notifications/cancelled") {
+          const cancelledId = raw.params?.requestId;
+          const entry = typeof cancelledId === "string" ? this._listenState.get(cancelledId) : void 0;
+          if (entry !== void 0) {
+            entry.settle({
+              cause: "remote",
+              error: /* @__PURE__ */ new Error("subscriptions/listen: server cancelled the subscription")
+            });
+            return;
+          }
+        }
+        super._onnotification(raw, extra);
+      }
+      /**
+      * Transport-level demux for `subscriptions/listen` responses. A JSON-RPC
+      * ERROR for the listen id is the server's pre-ack capacity/params
+      * rejection; a JSON-RPC RESULT for the listen id is the spec's
+      * `SubscriptionsListenResult` — the server's GRACEFUL-close signal (sent
+      * on shutdown). A string-id response that matches a live `_listenState`
+      * entry is consumed here (Protocol's `_responseHandlers` map is keyed by
+      * NUMBER and never holds a listen id, so passing a string-id response
+      * through would surface as "unknown message ID" via `onerror`).
+      */
+      _onresponse(response) {
+        const id2 = response.id;
+        const entry = typeof id2 === "string" ? this._listenState.get(id2) : void 0;
+        if (entry !== void 0) {
+          if (isJSONRPCErrorResponse(response)) entry.settle({
+            cause: "remote",
+            error: ProtocolError.fromError(response.error.code, response.error.message, response.error.data)
+          });
+          else entry.settle({
+            cause: "graceful",
+            error: new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen: server closed the subscription gracefully before acknowledging")
+          });
+          return;
+        }
+        super._onresponse(response);
+      }
+      /**
+      * Settle every live per-listen state machine on a transport-initiated
+      * close (the server dropping the connection on stdio/InMemory) before
+      * Protocol's `_onclose` tears the transport down. The base
+      * `_responseHandlers` settlement does not reach `_listenState` (listen
+      * ids are never registered there), so without this override a remote
+      * close would leave an in-flight `listen()` / open `McpSubscription`
+      * hanging.
+      */
+      _onclose() {
+        if (this._listenState.size > 0) {
+          const reason = new SdkError(SdkErrorCode.ConnectionClosed, "Connection closed");
+          for (const entry of this._listenState.values()) entry.settle({
+            cause: "remote",
+            error: reason
+          });
+          this._listenState.clear();
+        }
+        super._onclose();
+      }
+      /**
+      * Calls a tool on the connected server and returns the result. Automatically validates structured output
+      * if the tool has an `outputSchema`.
+      *
+      * Tool results have two error surfaces: `result.isError` for tool-level failures (the tool ran but reported
+      * a problem), and thrown {@linkcode ProtocolError} for protocol-level failures or {@linkcode SdkError} for
+      * SDK-level issues (timeouts, missing capabilities).
+      *
+      * @example Basic usage
+      * ```ts source="./client.examples.ts#Client_callTool_basic"
+      * const result = await client.callTool({
+      *     name: 'calculate-bmi',
+      *     arguments: { weightKg: 70, heightM: 1.75 }
+      * });
+      *
+      * // Tool-level errors are returned in the result, not thrown
+      * if (result.isError) {
+      *     console.error('Tool error:', result.content);
+      *     return;
+      * }
+      *
+      * console.log(result.content);
+      * ```
+      *
+      * @example Structured output
+      * ```ts source="./client.examples.ts#Client_callTool_structuredOutput"
+      * const result = await client.callTool({
+      *     name: 'calculate-bmi',
+      *     arguments: { weightKg: 70, heightM: 1.75 }
+      * });
+      *
+      * // Machine-readable output for the client application. SEP-2106: structuredContent is
+      * // `unknown` (any JSON value). Check for presence with `!== undefined` and narrow before use.
+      * if (result.structuredContent !== undefined) {
+      *     const sc: unknown = result.structuredContent; // e.g. { bmi: 22.86 }
+      *     if (typeof sc === 'object' && sc !== null && 'bmi' in sc) {
+      *         console.log(sc.bmi);
+      *     }
+      * }
+      * ```
+      */
+      async callTool(params, options2) {
+        const mirroringActive = this.getProtocolEra() === "modern" && detectProbeEnvironment() !== "browser";
+        const buildSendOptions = async () => {
+          if (!mirroringActive) return options2;
+          let scan;
+          try {
+            scan = await this._resolveXMcpHeaderScan(params.name, options2?.toolDefinition);
+          } catch (error3) {
+            this._reportStoreError(error3);
+          }
+          if (!scan?.valid || scan.declarations.length === 0) return options2;
+          const paramHeaders = buildMcpParamHeaders(scan.declarations, params.arguments);
+          return Object.keys(paramHeaders).length === 0 ? options2 : {
+            ...options2,
+            headers: {
+              ...options2?.headers,
+              ...paramHeaders
+            }
+          };
+        };
+        let compiled = options2?.toolDefinition === void 0 ? await this._cache.outputValidator(params.name, (tool) => this._compileOutputValidator(tool)).catch((error3) => void this._reportStoreError(error3)) : this._compileOutputValidator(options2.toolDefinition);
+        const assertCompiled = () => {
+          if (compiled === void 0 || compiled.ok) return;
+          const err2 = compiled.compileError;
+          const message3 = (err2 instanceof Error ? err2.message : String(err2)).slice(0, 200);
+          throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool '${params.name}' has an invalid outputSchema: ${message3}`);
+        };
+        assertCompiled();
+        let result;
+        try {
+          result = await this.request({
+            method: "tools/call",
+            params
+          }, await buildSendOptions());
+        } catch (error3) {
+          const isHeaderMismatch = error3 instanceof ProtocolError && error3.code === HEADER_MISMATCH_ERROR_CODE;
+          if (!mirroringActive || !isHeaderMismatch || options2?.toolDefinition !== void 0) throw error3;
+          const refreshOptions = {
+            signal: options2?.signal,
+            timeout: options2?.timeout,
+            cacheMode: "refresh"
+          };
+          await this._cache.evict("tools/list");
+          await this.listTools(void 0, refreshOptions).catch((error_) => this._reportStoreError(error_));
+          compiled = await this._cache.outputValidator(params.name, (tool) => this._compileOutputValidator(tool)).catch((error_) => void this._reportStoreError(error_));
+          assertCompiled();
+          result = await this.request({
+            method: "tools/call",
+            params
+          }, await buildSendOptions());
+        }
+        const validator2 = compiled !== void 0 && compiled.ok ? compiled.validator : void 0;
+        if (validator2) {
+          if (result.structuredContent === void 0 && !result.isError) throw new ProtocolError(ProtocolErrorCode.InvalidRequest, `Tool ${params.name} has an output schema but did not return structured content`);
+          if (result.structuredContent !== void 0 && !result.isError) try {
+            const validationResult = validator2(result.structuredContent);
+            if (!validationResult.valid) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Structured content does not match the tool's output schema: ${validationResult.errorMessage}`);
+          } catch (error3) {
+            if (error3 instanceof ProtocolError) throw error3;
+            throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Failed to validate structured content: ${error3 instanceof Error ? error3.message : String(error3)}`);
+          }
+        }
+        return result;
+      }
+      /**
+      * Lists available tools.
+      *
+      * Called without a `cursor` (the common case), this walks every page and
+      * returns the complete aggregated list with no `nextCursor`; the
+      * aggregate is also written to the {@linkcode ResponseCacheStore} (the
+      * source for {@linkcode callTool | callTool()}'s output-schema validation
+      * and SEP-2243 `Mcp-Param-*` header mirroring). Pass an explicit
+      * `{ cursor }` to fetch a single page and walk pagination yourself — the
+      * per-page path returns the server's raw page (with `nextCursor` for the
+      * next call) and does not write the response cache. The auto-aggregate
+      * path is capped by {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64);
+      * the per-page path is not.
+      *
+      * Returns an empty list if the server does not advertise tools capability
+      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
+      *
+      * @example
+      * ```ts source="./client.examples.ts#Client_listTools_pagination"
+      * // No cursor → all pages aggregated for you.
+      * const { tools } = await client.listTools();
+      * console.log(
+      *     'Available tools:',
+      *     tools.map(t => t.name)
+      * );
+      * ```
+      */
+      async listTools(params, options2) {
+        if (!this._serverCapabilities?.tools && !this._enforceStrictCapabilities) {
+          console.debug("Client.listTools() called but server does not advertise tools capability - returning empty list");
+          return { tools: [] };
+        }
+        if (params?.cursor !== void 0) {
+          const page = await this.request({
+            method: "tools/list",
+            params
+          }, options2);
+          this._excludeInvalidXMcpHeaderTools(page);
+          return page;
+        }
+        const hit = await this._serveFromCache("tools/list", void 0, options2);
+        if (hit !== void 0) return hit;
+        return this._listAllPages("tools/list", params, options2, (r2) => r2.tools, (acc) => this._excludeInvalidXMcpHeaderTools(acc));
+      }
+      /**
+      * SEP-2243 (protocol revision 2026-07-28): a Streamable HTTP client MUST
+      * exclude tool definitions whose `x-mcp-header` declarations violate the
+      * constraints, and SHOULD log a warning naming the tool and the reason.
+      * Applied to the CACHED aggregated `tools/list` result (so the entry
+      * mirroring reads never holds an unmirrorable tool) AND to every public
+      * per-page {@linkcode listTools | listTools()} return (the spec's MUST
+      * has no carve-out for paginated reads). The gate is era-only on
+      * non-stdio transports — `detectProbeTransportKind` cannot distinguish a
+      * real HTTP transport from in-memory/custom transports (it only
+      * positively recognizes stdio), and over-excluding on a non-HTTP modern
+      * connection is harmless: those transports never carry per-request
+      * headers, so an excluded tool would have been uncallable on a Streamable
+      * HTTP arm of the same server. Mutates `result.tools` in place.
+      */
+      _excludeInvalidXMcpHeaderTools(result) {
+        if (this.getProtocolEra() !== "modern" || !this.transport || detectProbeTransportKind(this.transport) === "stdio") return;
+        const filtered = result.tools.filter((tool) => {
+          const scan = scanXMcpHeaderDeclarations(tool.inputSchema);
+          if (!scan.valid) {
+            console.warn(`[mcp-sdk] excluding tool '${tool.name}' from tools/list: invalid x-mcp-header declaration \u2014 ${scan.reason}`);
+            return false;
+          }
+          return true;
+        });
+        if (filtered.length !== result.tools.length) result.tools = filtered;
+      }
+      /**
+      * Set up a single list changed handler.
+      * @internal
+      */
+      _setupListChangedHandler(listType, notificationMethod, options2, fetcher) {
+        const parseResult = parseSchema(ListChangedOptionsBaseSchema, options2);
+        if (!parseResult.success) throw new Error(`Invalid ${listType} listChanged options: ${parseResult.error.message}`);
+        if (typeof options2.onChanged !== "function") throw new TypeError(`Invalid ${listType} listChanged options: onChanged must be a function`);
+        const { autoRefresh, debounceMs } = parseResult.data;
+        const { onChanged } = options2;
+        const refresh = async () => {
+          if (!autoRefresh) {
+            onChanged(null, null);
+            return;
+          }
+          try {
+            onChanged(null, await fetcher());
+          } catch (error3) {
+            onChanged(error3 instanceof Error ? error3 : new Error(String(error3)), null);
+          }
+        };
+        const handler = () => {
+          if (debounceMs) {
+            const existingTimer = this._listChangedDebounceTimers.get(listType);
+            if (existingTimer) clearTimeout(existingTimer);
+            const timer = setTimeout(refresh, debounceMs);
+            this._listChangedDebounceTimers.set(listType, timer);
+          } else refresh();
+        };
+        this.setNotificationHandler(notificationMethod, handler);
+      }
+      /**
+      * Notifies the server that the client's root list has changed. Requires the `roots.listChanged` capability.
+      *
+      * @deprecated Deprecated as of protocol version 2026-07-28 (SEP-2577).
+      * Remains functional during the deprecation window (at least twelve months).
+      * Migrate to passing paths via tool parameters, resource URIs, or configuration.
+      */
+      async sendRootsListChanged() {
+        return this.notification({ method: "notifications/roots/list_changed" });
+      }
+    };
   }
 });
 
@@ -235392,753 +239021,6 @@ __export(dist_exports2, {
   withLogging: () => withLogging,
   withOAuth: () => withOAuth
 });
-function discardIfIssuerMismatch(stored, issuer, opts) {
-  if (!stored) return void 0;
-  if (typeof stored.issuer !== "string") {
-    if (opts?.canPersistStamp !== false) console.warn("[mcp-sdk] SEP-2352: stored OAuth credential has no 'issuer' stamp (pre-upgrade storage or provider not round-tripping the value). SEP-2352 isolation is inactive for this read; ensure your provider round-trips the issuer field.");
-    return stored.issuer === void 0 ? stored : {
-      ...stored,
-      issuer: void 0
-    };
-  }
-  return issuersMatch(stored.issuer, issuer) ? stored : void 0;
-}
-function issuersMatch(a2, b2) {
-  return a2 === b2 || a2.endsWith("/") && a2.slice(0, -1) === b2 || b2.endsWith("/") && b2.slice(0, -1) === a2;
-}
-function isOAuthClientProvider(provider2) {
-  if (provider2 == null) return false;
-  const p = provider2;
-  return typeof p.tokens === "function" && typeof p.clientInformation === "function";
-}
-async function handleOAuthUnauthorized(provider2, ctx, extraAuthOptions) {
-  const { resourceMetadataUrl, scope } = extractWWWAuthenticateParams(ctx.response);
-  if (await auth(provider2, {
-    serverUrl: ctx.serverUrl,
-    resourceMetadataUrl,
-    scope,
-    fetchFn: ctx.fetchFn,
-    ...extraAuthOptions
-  }) !== "AUTHORIZED") throw new UnauthorizedError();
-}
-function adaptOAuthProvider(provider2, extraAuthOptions) {
-  return {
-    token: async () => {
-      return (await provider2.tokens())?.access_token;
-    },
-    onUnauthorized: async (ctx) => handleOAuthUnauthorized(provider2, ctx, extraAuthOptions)
-  };
-}
-function isIssParameterSupported(metadata) {
-  return metadata?.authorization_response_iss_parameter_supported === true;
-}
-function validateAuthorizationResponseIssuer({ iss, expectedIssuer, issParameterSupported }) {
-  if (expectedIssuer === void 0) return;
-  if (iss === void 0) {
-    if (issParameterSupported) throw new IssuerMismatchError("authorization_response", expectedIssuer, void 0);
-    return;
-  }
-  if (iss !== expectedIssuer) throw new IssuerMismatchError("authorization_response", expectedIssuer, iss);
-}
-function computeScopeUnion(...scopes) {
-  const seen = /* @__PURE__ */ new Set();
-  for (const scope of scopes) {
-    if (!scope) continue;
-    for (const token of scope.split(/\s+/)) if (token) seen.add(token);
-  }
-  return seen.size > 0 ? [...seen].join(" ") : void 0;
-}
-function isStrictScopeSuperset(union4, current) {
-  if (!union4) return false;
-  const currentSet = new Set((current ?? "").split(/\s+/).filter(Boolean));
-  for (const token of union4.split(/\s+/)) if (token && !currentSet.has(token)) return true;
-  return false;
-}
-async function resolveAuthorizationCallbackParams(codeOrParams, iss, provider2, serverUrl, opts) {
-  if (typeof codeOrParams === "string") return {
-    authorizationCode: codeOrParams,
-    iss
-  };
-  const issParam = codeOrParams.get("iss") ?? void 0;
-  const code = codeOrParams.get("code");
-  if (code) return {
-    authorizationCode: code,
-    iss: issParam
-  };
-  let metadata = (await provider2.discoveryState?.())?.authorizationServerMetadata;
-  if (!metadata) try {
-    metadata = (await discoverOAuthServerInfo2(serverUrl, opts)).authorizationServerMetadata;
-  } catch {
-    metadata = void 0;
-  }
-  if (!metadata) throw new UnauthorizedError("Authorization callback failed and the issuer could not be verified");
-  validateAuthorizationResponseIssuer({
-    iss: issParam,
-    expectedIssuer: metadata.issuer,
-    issParameterSupported: isIssParameterSupported(metadata)
-  });
-  const error3 = codeOrParams.get("error");
-  if (error3) throw new OAuthError3(error3, codeOrParams.get("error_description") ?? error3, codeOrParams.get("error_uri") ?? void 0);
-  throw new UnauthorizedError("Authorization callback contained neither `code` nor `error`");
-}
-function isClientAuthMethod(method) {
-  return [
-    "client_secret_basic",
-    "client_secret_post",
-    "none"
-  ].includes(method);
-}
-function selectClientAuthMethod2(clientInformation, supportedMethods) {
-  const hasClientSecret = clientInformation.client_secret !== void 0;
-  if ("token_endpoint_auth_method" in clientInformation && clientInformation.token_endpoint_auth_method && isClientAuthMethod(clientInformation.token_endpoint_auth_method) && (supportedMethods.length === 0 || supportedMethods.includes(clientInformation.token_endpoint_auth_method))) return clientInformation.token_endpoint_auth_method;
-  if (supportedMethods.length === 0) return hasClientSecret ? "client_secret_basic" : "none";
-  if (hasClientSecret && supportedMethods.includes("client_secret_basic")) return "client_secret_basic";
-  if (hasClientSecret && supportedMethods.includes("client_secret_post")) return "client_secret_post";
-  if (supportedMethods.includes("none")) return "none";
-  return hasClientSecret ? "client_secret_post" : "none";
-}
-function applyClientAuthentication2(method, clientInformation, headers, params) {
-  const { client_id, client_secret } = clientInformation;
-  switch (method) {
-    case "client_secret_basic":
-      applyBasicAuth(client_id, client_secret, headers);
-      return;
-    case "client_secret_post":
-      applyPostAuth(client_id, client_secret, params);
-      return;
-    case "none":
-      applyPublicAuth(client_id, params);
-      return;
-    default:
-      throw new Error(`Unsupported client authentication method: ${method}`);
-  }
-}
-function applyBasicAuth(clientId, clientSecret, headers) {
-  if (!clientSecret) throw new Error("client_secret_basic authentication requires a client_secret");
-  const credentials = btoa(`${clientId}:${clientSecret}`);
-  headers.set("Authorization", `Basic ${credentials}`);
-}
-function applyPostAuth(clientId, clientSecret, params) {
-  params.set("client_id", clientId);
-  if (clientSecret) params.set("client_secret", clientSecret);
-}
-function applyPublicAuth(clientId, params) {
-  params.set("client_id", clientId);
-}
-function isLoopbackHost(hostname) {
-  return hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1" || hostname === "[::1]" || hostname === "::1";
-}
-function assertSecureTokenEndpoint(tokenEndpoint) {
-  const url2 = new URL(String(tokenEndpoint));
-  if (url2.protocol !== "https:" && !isLoopbackHost(url2.hostname)) throw new InsecureTokenEndpointError(url2.href);
-  return url2;
-}
-function deriveApplicationType(redirectUris) {
-  for (const raw of redirectUris ?? []) {
-    let url2;
-    try {
-      url2 = new URL(raw);
-    } catch {
-      continue;
-    }
-    if (url2.protocol !== "http:" && url2.protocol !== "https:") return "native";
-    if (isLoopbackHost(url2.hostname)) return "native";
-  }
-  return "web";
-}
-function resolveClientMetadata(provider2) {
-  const clientMetadata = provider2.clientMetadata;
-  return {
-    ...clientMetadata,
-    grant_types: clientMetadata.grant_types ?? (provider2.redirectUrl === void 0 ? void 0 : ["authorization_code", "refresh_token"]),
-    application_type: clientMetadata.application_type ?? deriveApplicationType(clientMetadata.redirect_uris)
-  };
-}
-async function parseErrorResponse2(input) {
-  const statusCode = input instanceof Response ? input.status : void 0;
-  const body = input instanceof Response ? await input.text() : input;
-  try {
-    const result = OAuthErrorResponseSchema.parse(JSON.parse(body));
-    return OAuthError3.fromResponse(result);
-  } catch (error3) {
-    const errorMessage6 = `${statusCode ? `HTTP ${statusCode}: ` : ""}Invalid OAuth error response: ${error3}. Raw body: ${body}`;
-    return new OAuthError3(OAuthErrorCode.ServerError, errorMessage6);
-  }
-}
-function warnCredentialInvalidation(provider2, error3, invalidated) {
-  const action = provider2.invalidateCredentials === void 0 ? `retrying authorization without discarding the stored ${invalidated} (provider implements no invalidateCredentials())` : `invalidating the stored ${invalidated} and retrying authorization`;
-  console.warn(`[mcp-sdk] OAuth ${JSON.stringify(error3.code)} \u2014 ${action}. Cause: ${JSON.stringify(error3.message)}`);
-}
-async function auth(provider2, options2) {
-  try {
-    return await authInternal(provider2, options2);
-  } catch (error3) {
-    if (error3 instanceof OAuthError3) {
-      if (error3.code === OAuthErrorCode.InvalidClient || error3.code === OAuthErrorCode.UnauthorizedClient) {
-        warnCredentialInvalidation(provider2, error3, "client credentials and tokens");
-        await provider2.invalidateCredentials?.("client");
-        await provider2.invalidateCredentials?.("tokens");
-        return await authInternal(provider2, options2);
-      } else if (error3.code === OAuthErrorCode.InvalidGrant || error3.code === OAuthErrorCode.InvalidDpopProof) {
-        warnCredentialInvalidation(provider2, error3, "tokens");
-        await provider2.invalidateCredentials?.("tokens");
-        return await authInternal(provider2, options2);
-      }
-    }
-    throw error3;
-  }
-}
-function determineScope(options2) {
-  const { requestedScope, resourceMetadata, authServerMetadata, clientMetadata } = options2;
-  let effectiveScope = requestedScope || resourceMetadata?.scopes_supported?.join(" ") || clientMetadata.scope;
-  if (effectiveScope && authServerMetadata?.scopes_supported?.includes("offline_access") && !effectiveScope.split(" ").includes("offline_access") && clientMetadata.grant_types?.includes("refresh_token")) effectiveScope = `${effectiveScope} offline_access`;
-  return effectiveScope;
-}
-async function authInternal(provider2, { serverUrl, authorizationCode, iss, scope, resourceMetadataUrl, fetchFn, skipIssuerMetadataValidation, forceReauthorization }) {
-  const clientMetadata = resolveClientMetadata(provider2);
-  const cachedState = await provider2.discoveryState?.();
-  let resourceMetadata;
-  let authorizationServerUrl;
-  let metadata;
-  let freshDiscoveryState;
-  let effectiveResourceMetadataUrl = resourceMetadataUrl;
-  if (!effectiveResourceMetadataUrl && cachedState?.resourceMetadataUrl) effectiveResourceMetadataUrl = new URL(cachedState.resourceMetadataUrl);
-  if (cachedState?.authorizationServerUrl) {
-    authorizationServerUrl = cachedState.authorizationServerUrl;
-    resourceMetadata = cachedState.resourceMetadata;
-    metadata = cachedState.authorizationServerMetadata ?? await discoverAuthorizationServerMetadata2(authorizationServerUrl, {
-      fetchFn,
-      skipIssuerValidation: skipIssuerMetadataValidation
-    });
-    if (!resourceMetadata) try {
-      resourceMetadata = await discoverOAuthProtectedResourceMetadata(serverUrl, { resourceMetadataUrl: effectiveResourceMetadataUrl }, fetchFn);
-    } catch (error3) {
-      if (error3 instanceof TypeError) throw error3;
-    }
-    if (metadata !== cachedState.authorizationServerMetadata || resourceMetadata !== cachedState.resourceMetadata) await provider2.saveDiscoveryState?.({
-      authorizationServerUrl: String(authorizationServerUrl),
-      resourceMetadataUrl: effectiveResourceMetadataUrl?.toString(),
-      resourceMetadata,
-      authorizationServerMetadata: metadata
-    });
-  } else {
-    const serverInfo = await discoverOAuthServerInfo2(serverUrl, {
-      resourceMetadataUrl: effectiveResourceMetadataUrl,
-      fetchFn,
-      skipIssuerMetadataValidation
-    });
-    authorizationServerUrl = serverInfo.authorizationServerUrl;
-    metadata = serverInfo.authorizationServerMetadata;
-    resourceMetadata = serverInfo.resourceMetadata;
-    freshDiscoveryState = {
-      authorizationServerUrl: String(authorizationServerUrl),
-      resourceMetadataUrl: effectiveResourceMetadataUrl?.toString(),
-      resourceMetadata,
-      authorizationServerMetadata: metadata
-    };
-  }
-  const issuer = metadata?.issuer ?? String(authorizationServerUrl);
-  const infoCtx = { issuer };
-  await provider2.saveAuthorizationServerUrl?.(issuer);
-  if (authorizationCode !== void 0) {
-    const recordedIssuer = cachedState?.authorizationServerMetadata?.issuer ?? cachedState?.authorizationServerUrl;
-    if (recordedIssuer === void 0) {
-      if (provider2.saveDiscoveryState !== void 0) throw new AuthorizationServerMismatchError("discoveryState was not available on the callback leg; ensure your provider persists discoveryState alongside codeVerifier", issuer);
-      console.warn("[mcp-sdk] OAuthClientProvider does not implement saveDiscoveryState()/discoveryState(); the SEP-2352 callback-leg authorization-server binding cannot be checked. Implement discoveryState (persist alongside codeVerifier) \u2014 see docs/migration/upgrade-to-v2.md \xA7SEP-2352.");
-    } else if (!issuersMatch(recordedIssuer, issuer)) throw new AuthorizationServerMismatchError(recordedIssuer, issuer);
-  }
-  if (freshDiscoveryState) await provider2.saveDiscoveryState?.(freshDiscoveryState);
-  const selectedResource = await selectResourceURL(serverUrl, provider2, resourceMetadata);
-  const resource = selectedResource && resourceMetadata && !provider2.validateResourceURL ? resourceMetadata.resource : selectedResource;
-  if (resource) await provider2.saveResourceUrl?.(resourceIndicatorToString(resource));
-  const resolvedScope = determineScope({
-    requestedScope: scope,
-    resourceMetadata,
-    authServerMetadata: metadata,
-    clientMetadata: provider2.clientMetadata
-  });
-  const rawClientInfo = await Promise.resolve(provider2.clientInformation(infoCtx));
-  let clientInformation = discardIfIssuerMismatch(rawClientInfo, issuer, { canPersistStamp: provider2.saveClientInformation !== void 0 });
-  if (clientInformation === void 0 && rawClientInfo?.issuer && provider2.saveClientInformation === void 0) throw new AuthorizationServerMismatchError(rawClientInfo.issuer, issuer);
-  if (clientInformation && clientInformation.issuer === void 0) {
-    clientInformation = {
-      ...clientInformation,
-      issuer
-    };
-    await provider2.saveClientInformation?.(clientInformation, infoCtx);
-  }
-  if (!clientInformation) {
-    if (authorizationCode !== void 0) throw new Error("Existing OAuth client information is required when exchanging an authorization code");
-    const supportsUrlBasedClientId = metadata?.client_id_metadata_document_supported === true;
-    const clientMetadataUrl = provider2.clientMetadataUrl;
-    if (clientMetadataUrl && !isHttpsUrl(clientMetadataUrl)) throw new OAuthError3(OAuthErrorCode.InvalidClientMetadata, `clientMetadataUrl must be a valid HTTPS URL with a non-root pathname, got: ${clientMetadataUrl}`);
-    if (supportsUrlBasedClientId && clientMetadataUrl) {
-      clientInformation = {
-        client_id: clientMetadataUrl,
-        issuer
-      };
-      await provider2.saveClientInformation?.(clientInformation, infoCtx);
-    } else {
-      if (!provider2.saveClientInformation) throw new Error("OAuth client information must be saveable for dynamic registration");
-      clientInformation = {
-        ...await registerClient2(authorizationServerUrl, {
-          metadata,
-          clientMetadata,
-          scope: resolvedScope,
-          fetchFn
-        }),
-        issuer
-      };
-      await provider2.saveClientInformation(clientInformation, infoCtx);
-    }
-  }
-  const nonInteractiveFlow = !provider2.redirectUrl;
-  if (authorizationCode !== void 0 || nonInteractiveFlow) {
-    if (authorizationCode !== void 0) validateAuthorizationResponseIssuer({
-      iss,
-      expectedIssuer: metadata?.issuer,
-      issParameterSupported: isIssParameterSupported(metadata)
-    });
-    const tokens$1 = await fetchToken(provider2, authorizationServerUrl, {
-      metadata,
-      resource,
-      authorizationCode,
-      iss,
-      scope: resolvedScope,
-      fetchFn
-    });
-    await provider2.saveTokens({
-      ...tokens$1,
-      issuer
-    }, infoCtx);
-    return "AUTHORIZED";
-  }
-  let tokens = discardIfIssuerMismatch(await provider2.tokens(infoCtx), issuer);
-  if (tokens && tokens.issuer === void 0) {
-    tokens = {
-      ...tokens,
-      issuer
-    };
-    await provider2.saveTokens(tokens, infoCtx);
-  }
-  if (tokens?.refresh_token && !forceReauthorization) {
-    let newTokens;
-    try {
-      newTokens = await refreshAuthorization2(authorizationServerUrl, {
-        metadata,
-        clientInformation,
-        refreshToken: tokens.refresh_token,
-        resource,
-        addClientAuthentication: provider2.addClientAuthentication,
-        dpop: await provider2.dpop?.(),
-        fetchFn
-      });
-    } catch (error3) {
-      if (error3 instanceof InsecureTokenEndpointError) throw error3;
-      if (!(error3 instanceof OAuthError3) || error3.code === OAuthErrorCode.ServerError) console.warn(`[mcp-sdk] Could not refresh OAuth tokens; falling back to a new authorization request. Cause: ${JSON.stringify(error3 instanceof Error ? error3.message : String(error3))}`);
-      else throw error3;
-    }
-    if (newTokens) {
-      await provider2.saveTokens({
-        ...newTokens,
-        issuer
-      }, infoCtx);
-      return "AUTHORIZED";
-    }
-  }
-  const state3 = provider2.state ? await provider2.state() : void 0;
-  const { authorizationUrl, codeVerifier } = await startAuthorization2(authorizationServerUrl, {
-    metadata,
-    clientInformation,
-    state: state3,
-    redirectUrl: provider2.redirectUrl,
-    scope: resolvedScope,
-    resource
-  });
-  await provider2.saveCodeVerifier(codeVerifier);
-  await provider2.redirectToAuthorization(authorizationUrl);
-  return "REDIRECT";
-}
-function validateClientMetadataUrl(url2) {
-  if (url2 && !isHttpsUrl(url2)) throw new OAuthError3(OAuthErrorCode.InvalidClientMetadata, `clientMetadataUrl must be a valid HTTPS URL with a non-root pathname, got: ${url2}`);
-}
-function isHttpsUrl(value) {
-  if (!value) return false;
-  try {
-    const url2 = new URL(value);
-    return url2.protocol === "https:" && url2.pathname !== "/";
-  } catch {
-    return false;
-  }
-}
-async function selectResourceURL(serverUrl, provider2, resourceMetadata) {
-  const defaultResource = resourceUrlFromServerUrl2(serverUrl);
-  if (provider2.validateResourceURL) return await provider2.validateResourceURL(defaultResource, resourceMetadata?.resource);
-  if (!resourceMetadata) return;
-  if (!checkResourceAllowed({
-    requestedResource: defaultResource,
-    configuredResource: resourceMetadata.resource
-  })) throw new Error(`Protected resource ${resourceMetadata.resource} does not match expected ${defaultResource} (or origin)`);
-  return new URL(resourceMetadata.resource);
-}
-function extractWWWAuthenticateParams(res) {
-  const authenticateHeader = res.headers.get("WWW-Authenticate");
-  if (!authenticateHeader) return {};
-  const [type, scheme] = authenticateHeader.split(" ");
-  if (!type || !RECOGNIZED_CHALLENGE_SCHEMES.has(type.toLowerCase()) || !scheme) return {};
-  const resourceMetadataMatch = extractFieldFromWwwAuth(res, "resource_metadata") || void 0;
-  let resourceMetadataUrl;
-  if (resourceMetadataMatch) try {
-    resourceMetadataUrl = new URL(resourceMetadataMatch);
-  } catch {
-  }
-  const scope = extractFieldFromWwwAuth(res, "scope") || void 0;
-  const error3 = extractFieldFromWwwAuth(res, "error") || void 0;
-  const errorDescription = extractFieldFromWwwAuth(res, "error_description") || void 0;
-  return {
-    resourceMetadataUrl,
-    scope,
-    error: error3,
-    errorDescription
-  };
-}
-function extractFieldFromWwwAuth(response, fieldName) {
-  const wwwAuthHeader = response.headers.get("WWW-Authenticate");
-  if (!wwwAuthHeader) return null;
-  const pattern = new RegExp(String.raw`${fieldName}=(?:"([^"]+)"|([^\s,]+))`);
-  const match3 = wwwAuthHeader.match(pattern);
-  if (match3) {
-    const result = match3[1] || match3[2];
-    if (result) return result;
-  }
-  return null;
-}
-function extractResourceMetadataUrl(res) {
-  const authenticateHeader = res.headers.get("WWW-Authenticate");
-  if (!authenticateHeader) return;
-  const [type, scheme] = authenticateHeader.split(" ");
-  if (type?.toLowerCase() !== "bearer" || !scheme) return;
-  const match3 = /resource_metadata="([^"]*)"/.exec(authenticateHeader);
-  if (!match3 || !match3[1]) return;
-  try {
-    return new URL(match3[1]);
-  } catch {
-    return;
-  }
-}
-async function discoverOAuthProtectedResourceMetadata(serverUrl, opts, fetchFn = fetch) {
-  const response = await discoverMetadataWithFallback(serverUrl, "oauth-protected-resource", fetchFn, {
-    protocolVersion: opts?.protocolVersion,
-    metadataUrl: opts?.resourceMetadataUrl
-  });
-  if (!response || response.status === 404) {
-    await response?.text?.().catch(() => {
-    });
-    throw new Error(`Resource server does not implement OAuth 2.0 Protected Resource Metadata.`);
-  }
-  if (!response.ok) {
-    await response.text?.().catch(() => {
-    });
-    throw new Error(`HTTP ${response.status} trying to load well-known OAuth protected resource metadata.`);
-  }
-  return OAuthProtectedResourceMetadataSchema.parse(await response.json());
-}
-async function fetchWithCorsRetry(url2, headers, fetchFn = fetch) {
-  const withinOrigin = fetchWithinOrigin(fetchFn);
-  try {
-    return await withinOrigin(url2, { headers });
-  } catch (error3) {
-    if (!(error3 instanceof TypeError) || !CORS_IS_POSSIBLE) throw error3;
-    if (headers) try {
-      return await withinOrigin(url2, {});
-    } catch (retryError) {
-      if (!(retryError instanceof TypeError)) throw retryError;
-      return;
-    }
-    return;
-  }
-}
-function buildWellKnownPath(wellKnownPrefix, pathname = "", options2 = {}) {
-  if (pathname.endsWith("/")) pathname = pathname.slice(0, -1);
-  return options2.prependPathname ? `${pathname}/.well-known/${wellKnownPrefix}` : `/.well-known/${wellKnownPrefix}${pathname}`;
-}
-async function tryMetadataDiscovery(url2, protocolVersion, fetchFn = fetch) {
-  return await fetchWithCorsRetry(url2, { "MCP-Protocol-Version": protocolVersion }, fetchFn);
-}
-function shouldAttemptFallback(response, pathname) {
-  if (!response) return true;
-  if (pathname === "/") return false;
-  return !response.ok && response.status < 500 || response.status === 502;
-}
-async function discoverMetadataWithFallback(serverUrl, wellKnownType, fetchFn, opts) {
-  const issuer = new URL(serverUrl);
-  const protocolVersion = opts?.protocolVersion ?? LATEST_PROTOCOL_VERSION2;
-  let url2;
-  if (opts?.metadataUrl) url2 = new URL(opts.metadataUrl);
-  else {
-    const wellKnownPath = buildWellKnownPath(wellKnownType, issuer.pathname);
-    url2 = new URL(wellKnownPath, opts?.metadataServerUrl ?? issuer);
-    url2.search = issuer.search;
-  }
-  let response = await tryMetadataDiscovery(url2, protocolVersion, fetchFn);
-  if (!opts?.metadataUrl && shouldAttemptFallback(response, issuer.pathname)) response = await tryMetadataDiscovery(new URL(`/.well-known/${wellKnownType}`, issuer), protocolVersion, fetchFn);
-  return response;
-}
-async function discoverOAuthMetadata(issuer, { authorizationServerUrl, protocolVersion } = {}, fetchFn = fetch) {
-  if (typeof issuer === "string") issuer = new URL(issuer);
-  if (!authorizationServerUrl) authorizationServerUrl = issuer;
-  if (typeof authorizationServerUrl === "string") authorizationServerUrl = new URL(authorizationServerUrl);
-  protocolVersion ??= LATEST_PROTOCOL_VERSION2;
-  const response = await discoverMetadataWithFallback(authorizationServerUrl, "oauth-authorization-server", fetchFn, {
-    protocolVersion,
-    metadataServerUrl: authorizationServerUrl
-  });
-  if (!response || response.status === 404) {
-    await response?.text?.().catch(() => {
-    });
-    return;
-  }
-  if (!response.ok) {
-    await response.text?.().catch(() => {
-    });
-    throw new Error(`HTTP ${response.status} trying to load well-known OAuth metadata`);
-  }
-  return OAuthMetadataSchema.parse(await response.json());
-}
-function buildDiscoveryUrls(authorizationServerUrl) {
-  const url2 = typeof authorizationServerUrl === "string" ? new URL(authorizationServerUrl) : authorizationServerUrl;
-  const hasPath = url2.pathname !== "/";
-  const urlsToTry = [];
-  if (!hasPath) {
-    urlsToTry.push({
-      url: new URL("/.well-known/oauth-authorization-server", url2.origin),
-      type: "oauth"
-    }, {
-      url: new URL(`/.well-known/openid-configuration`, url2.origin),
-      type: "oidc"
-    });
-    return urlsToTry;
-  }
-  let pathname = url2.pathname;
-  if (pathname.endsWith("/")) pathname = pathname.slice(0, -1);
-  urlsToTry.push({
-    url: new URL(`/.well-known/oauth-authorization-server${pathname}`, url2.origin),
-    type: "oauth"
-  }, {
-    url: new URL(`/.well-known/openid-configuration${pathname}`, url2.origin),
-    type: "oidc"
-  }, {
-    url: new URL(`${pathname}/.well-known/openid-configuration`, url2.origin),
-    type: "oidc"
-  });
-  return urlsToTry;
-}
-async function discoverAuthorizationServerMetadata2(authorizationServerUrl, { fetchFn = fetch, protocolVersion = LATEST_PROTOCOL_VERSION2, skipIssuerValidation = false } = {}) {
-  const headers = {
-    "MCP-Protocol-Version": protocolVersion,
-    Accept: "application/json"
-  };
-  const urlsToTry = buildDiscoveryUrls(authorizationServerUrl);
-  for (const { url: endpointUrl, type } of urlsToTry) {
-    const response = await fetchWithCorsRetry(endpointUrl, headers, fetchFn);
-    if (!response)
-      continue;
-    if (!response.ok) {
-      await response.text?.().catch(() => {
-      });
-      if (response.status < 500 || response.status === 502) continue;
-      throw new Error(`HTTP ${response.status} trying to load ${type === "oauth" ? "OAuth" : "OpenID provider"} metadata from ${endpointUrl}`);
-    }
-    const parsed = type === "oauth" ? OAuthMetadataSchema.parse(await response.json()) : OpenIdProviderDiscoveryMetadataSchema.parse(await response.json());
-    if (!skipIssuerValidation) {
-      const expectedIssuer = typeof authorizationServerUrl === "string" ? authorizationServerUrl : authorizationServerUrl.href;
-      if (!(parsed.issuer === expectedIssuer || expectedIssuer.endsWith("/") && parsed.issuer === expectedIssuer.slice(0, -1))) throw new IssuerMismatchError("metadata", expectedIssuer, parsed.issuer);
-    }
-    return parsed;
-  }
-}
-async function discoverOAuthServerInfo2(serverUrl, opts) {
-  let resourceMetadata;
-  let authorizationServerUrl;
-  try {
-    resourceMetadata = await discoverOAuthProtectedResourceMetadata(serverUrl, { resourceMetadataUrl: opts?.resourceMetadataUrl }, opts?.fetchFn);
-    if (resourceMetadata.authorization_servers && resourceMetadata.authorization_servers.length > 0) authorizationServerUrl = resourceMetadata.authorization_servers[0];
-  } catch (error3) {
-    if (error3 instanceof TypeError) throw error3;
-  }
-  if (!authorizationServerUrl) authorizationServerUrl = String(new URL("/", serverUrl));
-  const authorizationServerMetadata = await discoverAuthorizationServerMetadata2(authorizationServerUrl, {
-    fetchFn: opts?.fetchFn,
-    skipIssuerValidation: opts?.skipIssuerMetadataValidation
-  });
-  return {
-    authorizationServerUrl,
-    authorizationServerMetadata,
-    resourceMetadata
-  };
-}
-function resourceIndicatorToString(resource) {
-  return typeof resource === "string" ? resource : resource.href;
-}
-async function startAuthorization2(authorizationServerUrl, { metadata, clientInformation, redirectUrl, scope, state: state3, resource }) {
-  let authorizationUrl;
-  if (metadata) {
-    authorizationUrl = new URL(metadata.authorization_endpoint);
-    if (!metadata.response_types_supported.includes(AUTHORIZATION_CODE_RESPONSE_TYPE)) throw new Error(`Incompatible auth server: does not support response type ${AUTHORIZATION_CODE_RESPONSE_TYPE}`);
-    if (metadata.code_challenge_methods_supported && !metadata.code_challenge_methods_supported.includes(AUTHORIZATION_CODE_CHALLENGE_METHOD)) throw new Error(`Incompatible auth server: does not support code challenge method ${AUTHORIZATION_CODE_CHALLENGE_METHOD}`);
-  } else authorizationUrl = new URL("/authorize", authorizationServerUrl);
-  const challenge = await pkceChallenge();
-  const codeVerifier = challenge.code_verifier;
-  const codeChallenge = challenge.code_challenge;
-  authorizationUrl.searchParams.set("response_type", AUTHORIZATION_CODE_RESPONSE_TYPE);
-  authorizationUrl.searchParams.set("client_id", clientInformation.client_id);
-  authorizationUrl.searchParams.set("code_challenge", codeChallenge);
-  authorizationUrl.searchParams.set("code_challenge_method", AUTHORIZATION_CODE_CHALLENGE_METHOD);
-  authorizationUrl.searchParams.set("redirect_uri", String(redirectUrl));
-  if (state3) authorizationUrl.searchParams.set("state", state3);
-  if (scope) authorizationUrl.searchParams.set("scope", scope);
-  if (scope?.split(" ").includes("offline_access")) authorizationUrl.searchParams.append("prompt", "consent");
-  if (resource) authorizationUrl.searchParams.set("resource", resourceIndicatorToString(resource));
-  return {
-    authorizationUrl,
-    codeVerifier
-  };
-}
-function prepareAuthorizationCodeRequest(authorizationCode, codeVerifier, redirectUri) {
-  return new URLSearchParams({
-    grant_type: "authorization_code",
-    code: authorizationCode,
-    code_verifier: codeVerifier,
-    redirect_uri: String(redirectUri)
-  });
-}
-async function executeTokenRequest(authorizationServerUrl, { metadata, tokenRequestParams, clientInformation, addClientAuthentication, resource, dpop, fetchFn }) {
-  const tokenUrl = assertSecureTokenEndpoint(metadata?.token_endpoint ?? new URL("/token", authorizationServerUrl));
-  const headers = new Headers({
-    "Content-Type": "application/x-www-form-urlencoded",
-    Accept: "application/json"
-  });
-  if (resource) tokenRequestParams.set("resource", resourceIndicatorToString(resource));
-  if (!addClientAuthentication && clientInformation) applyClientAuthentication2(selectClientAuthMethod2(clientInformation, metadata?.token_endpoint_auth_methods_supported ?? []), clientInformation, headers, tokenRequestParams);
-  const requestOnce = async () => {
-    const requestHeaders = new Headers(headers);
-    if (addClientAuthentication) await addClientAuthentication(requestHeaders, tokenRequestParams, tokenUrl, metadata);
-    if (dpop) requestHeaders.set("DPoP", await dpop.buildProof({
-      htm: "POST",
-      htu: tokenUrl
-    }));
-    return fetchWithinOrigin(fetchFn ?? fetch)(tokenUrl, {
-      method: "POST",
-      headers: requestHeaders,
-      body: tokenRequestParams
-    });
-  };
-  let response = await requestOnce();
-  if (dpop && response.status === 400) {
-    if ((await response.clone().json().catch(() => {
-    }))?.error === OAuthErrorCode.UseDpopNonce) {
-      dpop.observeNonce(response, tokenUrl);
-      response = await requestOnce();
-    }
-  }
-  dpop?.observeNonce(response, tokenUrl);
-  if (!response.ok) throw await parseErrorResponse2(response);
-  const json3 = await response.json();
-  try {
-    return OAuthTokensSchema.parse(withoutIssuer(json3));
-  } catch (parseError) {
-    if (typeof json3 === "object" && json3 !== null && "error" in json3) throw await parseErrorResponse2(JSON.stringify(json3));
-    throw parseError;
-  }
-}
-async function exchangeAuthorization(authorizationServerUrl, { metadata, clientInformation, authorizationCode, iss, codeVerifier, redirectUri, resource, addClientAuthentication, dpop, fetchFn }) {
-  validateAuthorizationResponseIssuer({
-    iss,
-    expectedIssuer: metadata?.issuer,
-    issParameterSupported: isIssParameterSupported(metadata)
-  });
-  return executeTokenRequest(authorizationServerUrl, {
-    metadata,
-    tokenRequestParams: prepareAuthorizationCodeRequest(authorizationCode, codeVerifier, redirectUri),
-    clientInformation,
-    addClientAuthentication,
-    resource,
-    dpop,
-    fetchFn
-  });
-}
-async function refreshAuthorization2(authorizationServerUrl, { metadata, clientInformation, refreshToken, resource, addClientAuthentication, dpop, fetchFn }) {
-  return {
-    refresh_token: refreshToken,
-    ...await executeTokenRequest(authorizationServerUrl, {
-      metadata,
-      tokenRequestParams: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken
-      }),
-      clientInformation,
-      addClientAuthentication,
-      resource,
-      dpop,
-      fetchFn
-    })
-  };
-}
-async function fetchToken(provider2, authorizationServerUrl, { metadata, resource, authorizationCode, iss, scope, fetchFn } = {}) {
-  if (authorizationCode !== void 0) validateAuthorizationResponseIssuer({
-    iss,
-    expectedIssuer: metadata?.issuer,
-    issParameterSupported: isIssParameterSupported(metadata)
-  });
-  const issuer = metadata?.issuer ?? String(authorizationServerUrl);
-  const readClientInformation = async () => {
-    const rawClientInfo = await provider2.clientInformation({ issuer });
-    const checked = discardIfIssuerMismatch(rawClientInfo, issuer, { canPersistStamp: false });
-    if (rawClientInfo && checked === void 0) throw new AuthorizationServerMismatchError(String(rawClientInfo.issuer), issuer);
-    return checked;
-  };
-  let clientInformation = await readClientInformation();
-  const effectiveScope = scope ?? provider2.clientMetadata.scope;
-  let tokenRequestParams;
-  if (provider2.prepareTokenRequest) tokenRequestParams = await provider2.prepareTokenRequest(effectiveScope);
-  if (!tokenRequestParams) {
-    if (!authorizationCode) throw new Error("Either provider.prepareTokenRequest() or authorizationCode is required");
-    if (!provider2.redirectUrl) throw new Error("redirectUrl is required for authorization_code flow");
-    tokenRequestParams = prepareAuthorizationCodeRequest(authorizationCode, await provider2.codeVerifier(), provider2.redirectUrl);
-  }
-  clientInformation ??= await readClientInformation();
-  return executeTokenRequest(authorizationServerUrl, {
-    metadata,
-    tokenRequestParams,
-    clientInformation,
-    addClientAuthentication: provider2.addClientAuthentication,
-    resource,
-    dpop: await provider2.dpop?.(),
-    fetchFn
-  });
-}
-async function registerClient2(authorizationServerUrl, { metadata, clientMetadata, scope, fetchFn }) {
-  let registrationUrl;
-  if (metadata) {
-    if (!metadata.registration_endpoint) throw new Error("Incompatible auth server: does not support dynamic client registration");
-    registrationUrl = new URL(metadata.registration_endpoint);
-  } else registrationUrl = new URL("/register", authorizationServerUrl);
-  const submittedMetadata = {
-    ...clientMetadata,
-    ...scope === void 0 ? {} : { scope }
-  };
-  const response = await fetchWithinOrigin(fetchFn ?? fetch)(registrationUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(submittedMetadata)
-  });
-  if (!response.ok) throw new RegistrationRejectedError({
-    status: response.status,
-    body: await response.text(),
-    submittedMetadata
-  });
-  return OAuthClientInformationFullSchema.parse(withoutIssuer(await response.json()));
-}
 function createPrivateKeyJwtAuth(options2) {
   return async (_headers, params, url2, metadata) => {
     if (globalThis.crypto === void 0) throw new TypeError("crypto is not available, please ensure you have Web Crypto API support for older Node.js versions (see https://github.com/modelcontextprotocol/typescript-sdk#nodejs-web-crypto-globalthiscrypto-compatibility)");
@@ -236178,421 +239060,6 @@ function checkedExpectedIssuer(expectedIssuer) {
   if (expectedIssuer === void 0) console.warn("[mcp-sdk] Omitting `expectedIssuer` is deprecated. Without it, the MCP server decides which authorization server receives this client's credentials; pass your authorization server's issuer URL as `expectedIssuer` so they are only sent there.");
   else if (typeof expectedIssuer !== "string" || !expectedIssuer) throw new Error("expectedIssuer must be the authorization server's issuer URL");
   return expectedIssuer;
-}
-function keyOf(key) {
-  return `${key.method}\0${JSON.stringify([key.partition ?? "", key.params ?? ""])}`;
-}
-function genKey(method, params) {
-  return params === void 0 ? method : `${method}\0${params}`;
-}
-function encodeCacheValue(value) {
-  let json3;
-  try {
-    json3 = JSON.stringify(value);
-  } catch (error3) {
-    throw new TypeError(`cache value is not JSON-serializable: ${error3 instanceof Error ? error3.message : String(error3)}`);
-  }
-  if (typeof json3 !== "string") throw new TypeError("cache value is not JSON-serializable: it has no JSON representation");
-  return json3;
-}
-function markAuthSeamEscape(error3) {
-  if (typeof error3 === "object" && error3 !== null || typeof error3 === "function") try {
-    Object.defineProperty(error3, AUTH_SEAM, {
-      value: true,
-      configurable: true
-    });
-  } catch {
-  }
-  return error3;
-}
-function isAuthSeamEscape(error3) {
-  return (typeof error3 === "object" && error3 !== null || typeof error3 === "function") && error3[AUTH_SEAM] === true;
-}
-function classifyProbeOutcome(outcome, context) {
-  switch (outcome.kind) {
-    case "result":
-      return classifyResult(outcome.result, context);
-    case "rpc-error":
-      return classifyRpcError(outcome, context);
-    case "http-error":
-      return classifyHttpError(outcome, context);
-    case "network-error":
-      return classifyNetworkError(outcome.error, context);
-    case "unusable-reply":
-      return {
-        kind: "error",
-        error: new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation probe failed: the server answered with an unusable reply (${describeError2(outcome.error)})`, { cause: outcome.error }, { cause: outcome.error })
-      };
-    case "auth-required":
-      return {
-        kind: "error",
-        error: outcome.error
-      };
-    case "closed":
-      if (context.transportKind === "stdio") return { kind: "legacy" };
-      return classifyNetworkError(/* @__PURE__ */ new Error("Connection closed during the version negotiation probe"), context);
-    case "timeout":
-      if (context.transportKind === "stdio") return { kind: "legacy" };
-      return {
-        kind: "error",
-        error: new SdkError(SdkErrorCode.RequestTimeout, `Version negotiation probe timed out after ${outcome.timeoutMs}ms`, { timeout: outcome.timeoutMs })
-      };
-  }
-}
-function classifyResult(result, context) {
-  const parsed = codecForVersion(MODERN_WIRE_REVISION).validateResult("server/discover", result);
-  if (!parsed.ok) return { kind: "legacy" };
-  const supportedVersions = parsed.value.supportedVersions;
-  const overlap = context.clientModernVersions.find((version2) => supportedVersions.includes(version2));
-  if (overlap !== void 0) return {
-    kind: "modern",
-    version: overlap,
-    discover: parsed.value
-  };
-  if (context.fallbackAvailable) return { kind: "legacy" };
-  return {
-    kind: "error",
-    error: new UnsupportedProtocolVersionError({
-      supported: [...supportedVersions],
-      requested: context.requestedVersion
-    })
-  };
-}
-function classifyRpcError(outcome, context) {
-  const { code, message: message3, data } = outcome;
-  if (code === UNSUPPORTED_PROTOCOL_VERSION) {
-    const supported3 = parseSupportedList(data);
-    if (supported3 === void 0) return { kind: "legacy" };
-    const error3 = new UnsupportedProtocolVersionError({
-      supported: supported3,
-      requested: parseRequested(data) ?? context.requestedVersion
-    }, message3);
-    const supportedModern = modernProtocolVersions(supported3);
-    const mutual = context.clientModernVersions.find((version2) => supportedModern.includes(version2));
-    if (mutual !== void 0) return {
-      kind: "corrective",
-      version: mutual,
-      error: error3
-    };
-    if (supportedModern.length > 0) return {
-      kind: "error",
-      error: error3
-    };
-    return context.fallbackAvailable ? { kind: "legacy" } : {
-      kind: "error",
-      error: error3
-    };
-  }
-  if (NOT_PROBE_RECOGNIZED.has(code)) return { kind: "legacy" };
-  return { kind: "legacy" };
-}
-function classifyHttpError(outcome, context) {
-  if (outcome.status === 401 || outcome.status === 403) {
-    const isDenial = outcome.status === 403;
-    return {
-      kind: "error",
-      error: new SdkHttpError(isDenial ? SdkErrorCode.ClientHttpForbidden : SdkErrorCode.ClientHttpAuthentication, `Version negotiation failed: ${isDenial ? "the server denied access (HTTP 403)" : "the server requires authorization (HTTP 401)"}`, {
-        status: outcome.status,
-        statusText: outcome.statusText,
-        text: outcome.body
-      })
-    };
-  }
-  if (outcome.status >= 500) return {
-    kind: "error",
-    error: new SdkHttpError(SdkErrorCode.EraNegotiationFailed, `Version negotiation failed: the server answered the probe with HTTP ${outcome.status}`, {
-      status: outcome.status,
-      statusText: outcome.statusText,
-      text: outcome.body
-    })
-  };
-  const rpcError = parseJsonRpcErrorBody(outcome.body);
-  if (rpcError !== void 0) return classifyRpcError(rpcError, context);
-  return { kind: "legacy" };
-}
-function classifyNetworkError(error3, context) {
-  if (context.environment === "browser" && isOpaqueFetchTypeError(error3)) return { kind: "legacy" };
-  return {
-    kind: "error",
-    error: new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation probe failed: ${describeError2(error3)}`, { cause: error3 }, { cause: error3 })
-  };
-}
-function isOpaqueFetchTypeError(error3) {
-  return error3 instanceof TypeError || error3 instanceof Error && error3.name === "TypeError";
-}
-function describeError2(error3) {
-  return error3 instanceof Error ? error3.message : String(error3);
-}
-function parseSupportedList(data) {
-  if (typeof data !== "object" || data === null) return void 0;
-  const supported3 = data.supported;
-  if (!Array.isArray(supported3) || supported3.length === 0 || !supported3.every((v2) => typeof v2 === "string")) return;
-  return supported3;
-}
-function parseRequested(data) {
-  if (typeof data !== "object" || data === null) return void 0;
-  const requested = data.requested;
-  return typeof requested === "string" ? requested : void 0;
-}
-function parseJsonRpcErrorBody(body) {
-  if (body === void 0 || body === "") return void 0;
-  let parsed;
-  try {
-    parsed = JSON.parse(body);
-  } catch {
-    return;
-  }
-  if (typeof parsed !== "object" || parsed === null) return void 0;
-  const error3 = parsed.error;
-  if (typeof error3 !== "object" || error3 === null) return void 0;
-  const { code, message: message3, data } = error3;
-  if (typeof code !== "number") return void 0;
-  return {
-    code,
-    message: typeof message3 === "string" ? message3 : "",
-    data
-  };
-}
-function resolveVersionNegotiation(options2, supportedProtocolVersionsOption) {
-  const mode = options2?.mode ?? DEFAULT_VERSION_NEGOTIATION_MODE;
-  if (mode === "legacy") return { kind: "legacy" };
-  const probe = options2?.probe ?? {};
-  if (typeof mode === "object") {
-    if (!isModernProtocolVersion(mode.pin)) throw new TypeError(`versionNegotiation: { pin: '${mode.pin}' } is not a modern protocol revision \u2014 pinning is for 2026-07-28 and later; omit versionNegotiation (or use mode: 'legacy') for 2025-era servers.`);
-    return {
-      kind: "pin",
-      version: mode.pin,
-      probe
-    };
-  }
-  const explicitModern = supportedProtocolVersionsOption ? modernProtocolVersions(supportedProtocolVersionsOption) : [];
-  return {
-    kind: "auto",
-    modernVersions: explicitModern.length > 0 ? explicitModern : [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],
-    fallbackAvailable: supportedProtocolVersionsOption ? legacyProtocolVersions(supportedProtocolVersionsOption).length > 0 : true,
-    probe
-  };
-}
-function detectProbeEnvironment() {
-  const g = globalThis;
-  return g.window !== void 0 && g.document !== void 0 ? "browser" : "node";
-}
-function detectProbeTransportKind(transport3) {
-  return "stderr" in transport3 && "pid" in transport3 ? "stdio" : "http";
-}
-function disarmSpentCloseGuard(transport3) {
-  const disarm = pendingSpentCloseGuards.get(transport3);
-  pendingSpentCloseGuards.delete(transport3);
-  disarm?.();
-}
-function buildProbeRequest(id2, protocolVersion, clientInfo, capabilities) {
-  return {
-    jsonrpc: "2.0",
-    id: id2,
-    method: "server/discover",
-    params: { _meta: codecForVersion(protocolVersion).outboundEnvelope({
-      protocolVersion,
-      clientInfo,
-      clientCapabilities: capabilities
-    }) }
-  };
-}
-function isUnusableReplyError(error3) {
-  if (error3 instanceof SdkError && error3.code === SdkErrorCode.ClientHttpUnexpectedContent) return true;
-  return error3 instanceof Error && error3.name === "SyntaxError";
-}
-function normalizeReply(reply, timeoutMs) {
-  switch (reply.kind) {
-    case "response":
-      return reply.error === void 0 ? {
-        kind: "result",
-        result: reply.result
-      } : {
-        kind: "rpc-error",
-        ...reply.error
-      };
-    case "send-error": {
-      const error3 = reply.error;
-      if (isAuthSeamEscape(error3) || error3 instanceof UnauthorizedError || error3 instanceof Error && error3.name === "UnauthorizedError") return {
-        kind: "auth-required",
-        error: error3
-      };
-      if (error3 instanceof SdkHttpError) {
-        const text2 = error3.data?.text;
-        return {
-          kind: "http-error",
-          status: error3.data.status,
-          body: typeof text2 === "string" ? text2 : void 0,
-          statusText: error3.data.statusText
-        };
-      }
-      if (isUnusableReplyError(error3)) return {
-        kind: "unusable-reply",
-        error: error3
-      };
-      return {
-        kind: "network-error",
-        error: error3
-      };
-    }
-    case "closed":
-      return { kind: "closed" };
-    case "timeout":
-      return {
-        kind: "timeout",
-        timeoutMs
-      };
-  }
-}
-async function negotiateEra(negotiation, deps) {
-  const timeoutMs = negotiation.probe.timeoutMs ?? deps.defaultTimeoutMs;
-  const maxRetries = Math.max(0, negotiation.probe.maxRetries ?? 0);
-  const clientModernVersions = negotiation.kind === "pin" ? [negotiation.version] : negotiation.modernVersions;
-  const fallbackAvailable = negotiation.kind === "auto" && negotiation.fallbackAvailable;
-  const window2 = await ProbeWindow.open(deps.transport);
-  const probe = async () => {
-    let requestedVersion = clientModernVersions[0];
-    let correctiveUsed = false;
-    let timeoutRetriesRemaining = maxRetries;
-    for (; ; ) {
-      const reply = await window2.exchange((id2) => buildProbeRequest(id2, requestedVersion, deps.clientInfo, deps.capabilities), timeoutMs);
-      if (reply.kind === "timeout" && timeoutRetriesRemaining > 0) {
-        timeoutRetriesRemaining--;
-        continue;
-      }
-      const outcome = normalizeReply(reply, timeoutMs);
-      const verdict = classifyProbeOutcome(outcome, {
-        clientModernVersions,
-        requestedVersion,
-        fallbackAvailable,
-        environment: deps.environment,
-        transportKind: deps.transportKind
-      });
-      switch (verdict.kind) {
-        case "modern":
-          return {
-            era: "modern",
-            version: verdict.version,
-            discover: verdict.discover
-          };
-        case "corrective":
-          if (correctiveUsed) throw verdict.error;
-          correctiveUsed = true;
-          requestedVersion = verdict.version;
-          continue;
-        case "legacy": {
-          const closedCause = outcome.kind === "closed" ? "the connection closed during the server/discover probe" : void 0;
-          if (negotiation.kind === "pin") throw new SdkError(SdkErrorCode.EraNegotiationFailed, closedCause === void 0 ? `Version negotiation failed: the server did not offer pinned protocol version ${negotiation.version} via server/discover (no fallback in pin mode)` : `Version negotiation failed: ${closedCause} before the server offered pinned protocol version ${negotiation.version} (no fallback in pin mode)`);
-          if (!negotiation.fallbackAvailable) throw new SdkError(SdkErrorCode.EraNegotiationFailed, closedCause === void 0 ? "Version negotiation failed: the server gave no modern evidence and this client supports no pre-2026-07-28 protocol version to fall back to" : `Version negotiation failed: ${closedCause} and this client supports no pre-2026-07-28 protocol version to fall back to`);
-          if (closedCause !== void 0 && deps.disposableProbe !== true) throw new SdkError(SdkErrorCode.EraNegotiationFailed, `Version negotiation failed: ${closedCause} (this transport probed in place \u2014 the disposable sibling probe requires the SDK's base StdioClientTransport)`);
-          return { era: "legacy" };
-        }
-        case "error":
-          throw verdict.error;
-      }
-    }
-  };
-  let result;
-  try {
-    result = await probe();
-  } catch (error3) {
-    window2.detach();
-    throw error3;
-  }
-  window2.release();
-  return result;
-}
-function readStdioServerParams(transport3) {
-  const proto = Object.getPrototypeOf(transport3);
-  if (proto === null || !Object.prototype.hasOwnProperty.call(proto, "_dispose")) return;
-  const params = transport3._serverParams;
-  return typeof params === "object" && params !== null && typeof params.command === "string" ? params : void 0;
-}
-async function negotiateStdioViaSibling(negotiation, sessionTransport, params, deps) {
-  const SiblingTransport = sessionTransport.constructor;
-  const sibling = new SiblingTransport({
-    ...params,
-    stderr: "ignore"
-  });
-  const originalClose = sessionTransport.close;
-  let callerClosed = false;
-  let signalClosed;
-  const closedSignal = new Promise((_2, reject) => {
-    signalClosed = () => reject(callerCloseAbortError());
-  });
-  sessionTransport.close = async function() {
-    callerClosed = true;
-    signalClosed?.();
-    return originalClose.call(sessionTransport);
-  };
-  let result;
-  try {
-    const negotiated = negotiateEra(negotiation, {
-      ...deps,
-      transport: sibling,
-      transportKind: "stdio",
-      disposableProbe: true
-    });
-    negotiated.catch(() => {
-    });
-    result = await Promise.race([negotiated, closedSignal]);
-  } finally {
-    await disposeSibling(sibling);
-    sessionTransport.close = originalClose;
-  }
-  if (callerClosed) throw callerCloseAbortError();
-  return result;
-}
-function callerCloseAbortError() {
-  return new SdkError(SdkErrorCode.EraNegotiationFailed, "Version negotiation failed: the transport was closed during the server/discover probe");
-}
-async function disposeSibling(sibling) {
-  try {
-    const dispose = sibling._dispose;
-    await (typeof dispose === "function" ? dispose.call(sibling) : sibling.close());
-  } catch {
-  }
-}
-function serverInfoFromDiscover(discover) {
-  const fromMeta = discover._meta?.[SERVER_INFO_META_KEY];
-  return isSpecType.Implementation(fromMeta) ? fromMeta : void 0;
-}
-function applyElicitationDefaults(schema, data) {
-  if (!schema || data === null || typeof data !== "object") return;
-  if (schema.type === "object" && schema.properties && typeof schema.properties === "object") {
-    const obj2 = data;
-    const props = schema.properties;
-    for (const key of Object.keys(props)) {
-      const propSchema = props[key];
-      if (obj2[key] === void 0 && Object.prototype.hasOwnProperty.call(propSchema, "default")) obj2[key] = propSchema.default;
-      if (obj2[key] !== void 0) applyElicitationDefaults(propSchema, obj2[key]);
-    }
-  }
-  if (Array.isArray(schema.anyOf)) {
-    for (const sub of schema.anyOf) if (typeof sub !== "boolean") applyElicitationDefaults(sub, data);
-  }
-  if (Array.isArray(schema.oneOf)) {
-    for (const sub of schema.oneOf) if (typeof sub !== "boolean") applyElicitationDefaults(sub, data);
-  }
-}
-function getSupportedElicitationModes(capabilities) {
-  if (!capabilities) return {
-    supportsFormMode: false,
-    supportsUrlMode: false
-  };
-  const hasFormCapability = capabilities.form !== void 0;
-  const hasUrlCapability = capabilities.url !== void 0;
-  return {
-    supportsFormMode: hasFormCapability || !hasFormCapability && !hasUrlCapability,
-    supportsUrlMode: hasUrlCapability
-  };
-}
-function validatePrior(prior) {
-  if (typeof prior === "object" && prior !== null) {
-    if (prior.kind === "legacy" && !("supportedVersions" in prior) && !("discover" in prior)) return prior;
-    if (prior.kind === "modern" && DiscoverResultSchema.safeParse(prior.discover).success) return prior;
-  }
-  throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }): unrecognized prior \u2014 expected { kind: 'modern', discover } or { kind: 'legacy' }");
 }
 async function requestJwtAuthorizationGrant(options2) {
   const { tokenEndpoint, audience, resource, idToken, clientId, clientSecret, scope, fetchFn = fetch } = options2;
@@ -236739,141 +239206,14 @@ function anySignal(a2, b2) {
 function fromJsonSchema2(schema, validator2) {
   return fromJsonSchema(schema, validator2 ?? (_defaultValidator ??= new AjvJsonSchemaValidator()));
 }
-var OAuthClientFlowError, IssuerMismatchError, RegistrationRejectedError, InsecureTokenEndpointError, AuthorizationServerMismatchError, InsufficientScopeError, UnauthorizedError, AUTHORIZATION_CODE_RESPONSE_TYPE, AUTHORIZATION_CODE_CHALLENGE_METHOD, RECOGNIZED_CHALLENGE_SCHEMES, ClientCredentialsProvider, PrivateKeyJwtProvider, StaticPrivateKeyJwtProvider, CrossAppAccessProvider, CAP_EXEMPT_METHODS, InMemoryResponseCacheStore, MAX_CACHE_TTL_MS, ClientResponseCache, AUTH_SEAM, UNSUPPORTED_PROTOCOL_VERSION, NOT_PROBE_RECOGNIZED, DEFAULT_VERSION_NEGOTIATION_MODE, ProbeWindow, pendingSpentCloseGuards, LIST_CHANGED_EVICTIONS, DEFAULT_LIST_MAX_PAGES, Client2, DPOP_SUPPORTED_ALGS, DEFAULT_DPOP_ALG, DPOP_TYP, DpopSession, withOAuth, withDpop, withDpopFromProvider, withLogging, applyMiddlewares, createMiddleware, SseError, SSEClientTransport, DEFAULT_MAX_STEP_UP_RETRIES, DEFAULT_STREAMABLE_HTTP_RECONNECTION_OPTIONS, RESERVED_REQUEST_HEADER_NAMES, StreamableHTTPClientTransport, _defaultValidator;
+var ClientCredentialsProvider, PrivateKeyJwtProvider, StaticPrivateKeyJwtProvider, CrossAppAccessProvider, DPOP_SUPPORTED_ALGS, DEFAULT_DPOP_ALG, DPOP_TYP, DpopSession, withOAuth, withDpop, withDpopFromProvider, withLogging, applyMiddlewares, createMiddleware, SseError, SSEClientTransport, DEFAULT_MAX_STEP_UP_RETRIES, DEFAULT_STREAMABLE_HTTP_RECONNECTION_OPTIONS, RESERVED_REQUEST_HEADER_NAMES, StreamableHTTPClientTransport, _defaultValidator;
 var init_dist14 = __esm({
   "node_modules/@modelcontextprotocol/client/dist/index.mjs"() {
-    init_src_WCy6ifGf();
+    init_src_CeKsbNLO();
+    init_public_CvV4ZHkX();
     init_shimsNode();
-    init_index_node();
     init_dist13();
     init_stream();
-    OAuthClientFlowError = class extends Error {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.OAuthClientFlowError" });
-      }
-      static [Symbol.hasInstance](value) {
-        return brandedHasInstance(this, value);
-      }
-      /**
-      * Brand-based type guard: equivalent to `value instanceof this`, as an
-      * explicit static predicate (the axios/AWS-SDK `isInstance` style). Reads
-      * the caller's own brand via `this`, so every branded subclass gets a
-      * correctly-scoped guard by inheritance. Must be invoked on the class —
-      * in callback position write `v => SdkError.isInstance(v)`, not
-      * `.filter(SdkError.isInstance)` (detached calls throw rather than
-      * silently matching nothing).
-      */
-      static isInstance(value) {
-        if (typeof this !== "function") throw new TypeError("isInstance must be called on the class (e.g. `SdkError.isInstance(value)`); for callbacks use `v => SdkError.isInstance(v)`");
-        return brandedHasInstance(this, value);
-      }
-      constructor(message3) {
-        super(message3);
-        this.name = new.target.name;
-        stampErrorBrands(this, new.target);
-      }
-    };
-    IssuerMismatchError = class extends OAuthClientFlowError {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.IssuerMismatchError" });
-      }
-      /** Which check failed — metadata echo (RFC 8414 §3.3) or authorization-response `iss` (RFC 9207). */
-      kind;
-      /** The issuer the client expected (from validated metadata / discovery input). */
-      expected;
-      /** The issuer value that was received. Attacker-controllable on the `'authorization_response'` path. */
-      received;
-      constructor(kind, expected, received) {
-        super(`Issuer mismatch in ${kind === "metadata" ? "authorization server metadata (RFC 8414 \xA73.3)" : "authorization response (RFC 9207)"}: expected ${JSON.stringify(expected)}, received ${JSON.stringify(received)}`);
-        this.kind = kind;
-        this.expected = expected;
-        this.received = received;
-      }
-    };
-    RegistrationRejectedError = class extends OAuthClientFlowError {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.RegistrationRejectedError" });
-      }
-      /** HTTP status code returned by the registration endpoint. */
-      status;
-      /** Raw response body text (typically an RFC 7591 error JSON document). */
-      body;
-      /** The exact client metadata that was POSTed (after SDK defaults were applied). */
-      submittedMetadata;
-      constructor(args) {
-        super(`Dynamic Client Registration rejected (HTTP ${args.status}): ${args.body}`);
-        this.status = args.status;
-        this.body = args.body;
-        this.submittedMetadata = args.submittedMetadata;
-      }
-    };
-    InsecureTokenEndpointError = class extends OAuthClientFlowError {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.InsecureTokenEndpointError" });
-      }
-      /** The token endpoint URL that was rejected. */
-      tokenEndpoint;
-      constructor(tokenEndpoint) {
-        super(`Refusing to send credentials to non-https token endpoint '${tokenEndpoint}'. OAuth token requests MUST use TLS (localhost / *.localhost / 127.0.0.1 / ::1 are exempt).`);
-        this.tokenEndpoint = tokenEndpoint;
-      }
-    };
-    AuthorizationServerMismatchError = class extends OAuthClientFlowError {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.AuthorizationServerMismatchError" });
-      }
-      constructor(recordedIssuer, currentIssuer) {
-        super(`Authorization server mismatch: credentials are bound to ${JSON.stringify(recordedIssuer)} but this call resolved ${JSON.stringify(currentIssuer)}; refusing to present them to a different authorization server`);
-        this.recordedIssuer = recordedIssuer;
-        this.currentIssuer = currentIssuer;
-      }
-    };
-    InsufficientScopeError = class extends OAuthClientFlowError {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.InsufficientScopeError" });
-      }
-      /** The `scope` value from the `WWW-Authenticate` challenge — the scopes the resource server says are required. */
-      requiredScope;
-      /** The `resource_metadata` URL from the `WWW-Authenticate` challenge, if present. */
-      resourceMetadataUrl;
-      /** The `error_description` from the `WWW-Authenticate` challenge, if present. */
-      errorDescription;
-      constructor(init) {
-        super(`Insufficient scope${init.requiredScope ? `: required "${init.requiredScope}"` : ""}`);
-        this.requiredScope = init.requiredScope;
-        this.resourceMetadataUrl = init.resourceMetadataUrl;
-        this.errorDescription = init.errorDescription;
-      }
-    };
-    UnauthorizedError = class extends Error {
-      static {
-        Object.defineProperty(this, "mcpBrand", { value: "mcp.UnauthorizedError" });
-      }
-      static [Symbol.hasInstance](value) {
-        return brandedHasInstance(this, value);
-      }
-      /**
-      * Brand-based type guard: equivalent to `value instanceof this`, as an
-      * explicit static predicate (the axios/AWS-SDK `isInstance` style). Reads
-      * the caller's own brand via `this`, so every branded subclass gets a
-      * correctly-scoped guard by inheritance. Must be invoked on the class —
-      * in callback position write `v => SdkError.isInstance(v)`, not
-      * `.filter(SdkError.isInstance)` (detached calls throw rather than
-      * silently matching nothing).
-      */
-      static isInstance(value) {
-        if (typeof this !== "function") throw new TypeError("isInstance must be called on the class (e.g. `SdkError.isInstance(value)`); for callbacks use `v => SdkError.isInstance(v)`");
-        return brandedHasInstance(this, value);
-      }
-      constructor(message3) {
-        super(message3 ?? "Unauthorized");
-        this.name = "UnauthorizedError";
-        stampErrorBrands(this, new.target);
-      }
-    };
-    AUTHORIZATION_CODE_RESPONSE_TYPE = "code";
-    AUTHORIZATION_CODE_CHALLENGE_METHOD = "S256";
-    RECOGNIZED_CHALLENGE_SCHEMES = /* @__PURE__ */ new Set(["bearer", "dpop"]);
     ClientCredentialsProvider = class {
       _tokens;
       _clientInfo;
@@ -237115,1935 +239455,6 @@ var init_dist14 = __esm({
         });
         if (scope) params.set("scope", scope);
         return params;
-      }
-    };
-    CAP_EXEMPT_METHODS = /* @__PURE__ */ new Set([
-      "tools/list",
-      "prompts/list",
-      "resources/list",
-      "resources/templates/list",
-      "server/discover"
-    ]);
-    InMemoryResponseCacheStore = class {
-      _entries = /* @__PURE__ */ new Map();
-      _maxEntries;
-      _stamp = 0;
-      /** Count of held entries that are subject to the cap (i.e. not in {@linkcode CAP_EXEMPT_METHODS}). */
-      _cappedSize = 0;
-      constructor(options2) {
-        this._maxEntries = options2?.maxEntries ?? 512;
-      }
-      /** Number of held entries (for diagnostics / bounding tests). */
-      get size() {
-        return this._entries.size;
-      }
-      get(key) {
-        return this._entries.get(keyOf(key));
-      }
-      set(key, entry) {
-        const k2 = keyOf(key);
-        const exempt = CAP_EXEMPT_METHODS.has(key.method);
-        const isNew = !this._entries.has(k2);
-        if (!exempt && isNew && this._maxEntries > 0 && this._cappedSize >= this._maxEntries) {
-          for (const oldKey of this._entries.keys()) if (!CAP_EXEMPT_METHODS.has(oldKey.slice(0, oldKey.indexOf("\0")))) {
-            this._entries.delete(oldKey);
-            this._cappedSize--;
-            break;
-          }
-        }
-        const stamp2 = ++this._stamp;
-        this._entries.set(k2, {
-          ...entry,
-          stamp: stamp2
-        });
-        if (isNew && !exempt) this._cappedSize++;
-        return stamp2;
-      }
-      delete(key) {
-        if (this._entries.delete(keyOf(key)) && !CAP_EXEMPT_METHODS.has(key.method)) this._cappedSize--;
-      }
-      evict(method) {
-        const prefix2 = `${method}\0`;
-        const exempt = CAP_EXEMPT_METHODS.has(method);
-        for (const k2 of this._entries.keys()) if (k2.startsWith(prefix2)) {
-          this._entries.delete(k2);
-          if (!exempt) this._cappedSize--;
-        }
-      }
-      clear() {
-        this._entries.clear();
-        this._cappedSize = 0;
-      }
-    };
-    MAX_CACHE_TTL_MS = 864e5;
-    ClientResponseCache = class {
-      /**
-      * Per-logical-key eviction-generation counter. {@linkcode evict} (whole
-      * method) and {@linkcode evictKey} (single `{method, params}`) bump it
-      * before touching the store; {@linkcode captureGeneration} reads it before
-      * the request; {@linkcode write} skips when it moved — so a `list_changed`
-      * arriving mid-walk, or a `resources/updated` arriving while a
-      * `readResource()` for the same URI is in flight, is not overwritten by
-      * the in-flight request's stale write. The map key is `method` for the
-      * list singletons and `` `${method}\0${params}` `` for per-URI keys.
-      *
-      * Growth is bounded by keys the CLIENT has issued a `captureGeneration`
-      * for: {@linkcode captureGeneration} records the key (so an interleaved
-      * {@linkcode evictKey} sees there is an in-flight write to suppress);
-      * {@linkcode evictKey} only bumps a key that is already recorded — a
-      * server streaming `notifications/resources/updated` for URIs the client
-      * has never read therefore cannot grow this map.
-      */
-      _evictionGeneration = /* @__PURE__ */ new Map();
-      /**
-      * `name → Tool` index derived from the cached `tools/list` entry, memoized
-      * against the entry's `stamp` so it re-derives only when the backing entry
-      * changes (mcp.d's `cachedTool` pattern).
-      */
-      _toolIndex;
-      /**
-      * `name → compiled output-schema validator` derived from the cached
-      * `tools/list` entry; same stamp-keyed memoization as `_toolIndex`. Typed
-      * `unknown` so this class stays free of any validator-provider dependency
-      * — the compile callback supplied to {@linkcode outputValidator} owns the
-      * concrete type.
-      */
-      _toolOutputValidatorIndex;
-      /**
-      * The connected server's identity (`serverInfo.name@version`, the
-      * transport's `sessionId`, or a client-generated per-connection
-      * surrogate). Set by the `Client` immediately after a successful connect;
-      * `''` is the pre-connect sentinel. Every storage partition is derived
-      * from this (see `_partitionFor`), so two clients sharing one store but
-      * connected to different servers never collide on `tools/list` and a
-      * server cannot read another server's `'public'` entries.
-      */
-      _serverIdentity = "";
-      constructor(_store, _isUserSupplied, _reportError = () => {
-      }, _cachePartition = "", _now = Date.now) {
-        this._store = _store;
-        this._isUserSupplied = _isUserSupplied;
-        this._reportError = _reportError;
-        this._cachePartition = _cachePartition;
-        this._now = _now;
-      }
-      /** The clock used for every freshness computation and check. */
-      now() {
-        return this._now();
-      }
-      /**
-      * Record the connected server's identity. Called by `Client` immediately
-      * after a successful connect: `serverInfo.name@version` when the server
-      * identified itself, else the transport's `sessionId`, else a
-      * client-generated per-connection surrogate (`serverInfo` is a spec
-      * SHOULD on 2026-07-28, so anonymous servers exist). Surrogate-keyed
-      * partitions are NOT stable across reconnects — no identity means no
-      * cross-connection cache reuse, and a shared long-lived store should
-      * bound its own size accordingly. Every partition derived after this
-      * call is scoped to this identity; entries written under the pre-connect
-      * `''` sentinel are no longer reachable.
-      */
-      setServerIdentity(identity3) {
-        this._serverIdentity = identity3;
-      }
-      /**
-      * Derive the storage partition for `scope`. The encoding is
-      * `JSON.stringify([serverIdentity, principal])` — JSON escaping makes it
-      * collision-free by construction: a malicious server cannot craft a
-      * `serverInfo.name`/`version` whose concatenated form bleeds into another
-      * server's namespace or another principal's slot, regardless of `@` / `|`
-      * / `"` / NUL in the server-controlled strings. `'public'` →
-      * `[serverIdentity, '']` (shared within this server); `'private'` →
-      * `[serverIdentity, cachePartition]`. When `cachePartition` is `''` the
-      * two coincide.
-      */
-      _partitionFor(scope) {
-        return JSON.stringify([this._serverIdentity, scope === "public" ? "" : this._cachePartition]);
-      }
-      /**
-      * Two-probe lookup: this client's own (private) partition first, then the
-      * connected server's shared (public) partition. The shared probe is gated
-      * on `entry.scope === 'public'` — a co-tenant client that omits
-      * `cachePartition` writes its `'private'`-scoped entries at the public
-      * partition, and serving those to a correctly-partitioned client would
-      * leak private bodies (mcp.d's `cachedEntry` two-probe order; the scope
-      * gate is defence-in-depth on top of the partition split). When
-      * `cachePartition` is `''` the two partitions are identical and only one
-      * probe is issued.
-      */
-      async _probe(method, params) {
-        const key = {
-          method,
-          params: params ?? ""
-        };
-        const ownPartition = this._partitionFor("private");
-        const own2 = await this._store.get({
-          ...key,
-          partition: ownPartition
-        });
-        if (own2 !== void 0) return own2;
-        const sharedPartition = this._partitionFor("public");
-        if (sharedPartition === ownPartition) return void 0;
-        const shared = await this._store.get({
-          ...key,
-          partition: sharedPartition
-        });
-        return shared?.scope === "public" ? shared : void 0;
-      }
-      /**
-      * Bump the per-method generation (so an in-flight {@linkcode write} for the
-      * same method becomes a no-op) and drop the connected server's two list
-      * singletons (own + shared partition; `params: ''`). The generation bump
-      * is unconditional and FIRST — the {@linkcode write} race guard relies on
-      * the bump, not on the store's deletes completing.
-      *
-      * Eviction is scoped to this client's `[serverIdentity, principal]`
-      * partitions (mirroring {@linkcode evictKey}) — the method-wide
-      * `store.evict()` is NOT called, so on a shared store one server's
-      * `list_changed` cannot wipe a co-tenant's entry. A custom store's
-      * `delete()` may throw or reject; each partition is guarded
-      * independently so a failure on one does not skip the other, the failure
-      * is reported via the constructor's sink, and the call resolves so
-      * dispatch proceeds.
-      */
-      async evict(method) {
-        this._evictionGeneration.set(method, (this._evictionGeneration.get(method) ?? 0) + 1);
-        await this._deleteBoth(method, "");
-      }
-      /**
-      * Guarded two-partition delete of `{method, params}`: each partition's
-      * `delete` is independently wrapped so a custom store's failure on one is
-      * reported and does not skip the other, and the call always resolves.
-      */
-      async _deleteBoth(method, params) {
-        const ownPartition = this._partitionFor("private");
-        const sharedPartition = this._partitionFor("public");
-        try {
-          await this._store.delete({
-            method,
-            params,
-            partition: ownPartition
-          });
-        } catch (error3) {
-          this._reportError(error3);
-        }
-        if (sharedPartition !== ownPartition) try {
-          await this._store.delete({
-            method,
-            params,
-            partition: sharedPartition
-          });
-        } catch (error3) {
-          this._reportError(error3);
-        }
-      }
-      /**
-      * Drop the single logical entry `{method, params}` from BOTH the private
-      * and public partitions for this client's connected server (mcp.d's
-      * `invalidateLogical`). Used for `notifications/resources/updated`'s
-      * per-URI eviction. The per-key generation is bumped FIRST (so an
-      * in-flight {@linkcode write} for the same `{method, params}` becomes a
-      * no-op and cannot re-cache the now-stale body) but only when the key was
-      * already recorded by {@linkcode captureGeneration} — bounding the map to
-      * keys the client has actually read. A custom store's `delete()` may
-      * throw or reject; each partition's delete is guarded independently so a
-      * failure on one does not skip the other, and the call resolves so
-      * dispatch proceeds.
-      */
-      async evictKey(method, params) {
-        const gk = genKey(method, params);
-        const current = this._evictionGeneration.get(gk);
-        if (current !== void 0) this._evictionGeneration.set(gk, current + 1);
-        await this._deleteBoth(method, params);
-      }
-      /**
-      * Snapshot the eviction generation for `{method, params}` before issuing
-      * the request (a list walk's page 1, or a `resources/read` for `params`).
-      * Records the key so an interleaved {@linkcode evictKey} for the same
-      * `{method, params}` knows there is an in-flight write to suppress and
-      * bumps; without the record, `evictKey`'s recorded-only bump would skip
-      * and the stale body would be cached.
-      */
-      captureGeneration(method, params) {
-        const gk = genKey(method, params);
-        const current = this._evictionGeneration.get(gk) ?? 0;
-        this._evictionGeneration.set(gk, current);
-        return current;
-      }
-      /**
-      * Write `value` under `{method}` unless the per-method generation moved
-      * since `capturedGen` was taken — a `list_changed` that landed mid-walk has
-      * already invalidated the result the caller is about to write, and
-      * overwriting the eviction with the stale aggregate would lose the
-      * invalidation.
-      *
-      * The value is stored as its JSON-serialized document; serialization
-      * doubles as the mutation barrier, so a caller mutating the returned
-      * aggregate cannot reach the cache or its derived indices. A value that
-      * is not JSON-serializable (reachable only via in-process transports)
-      * fails the write loudly into the `reportError` sink. A custom store
-      * whose `set()` throws or rejects is routed to the same sink and the
-      * write resolves — cache bookkeeping never costs the caller a result it
-      * already fetched.
-      *
-      * `freshness` carries the client-computed `expiresAt` (absolute ms epoch,
-      * `now + ttlMs`) and the server-reported `cacheScope`. The storage
-      * `partition` is derived from the scope via `_partitionFor`:
-      * `'public'` → `[serverIdentity, '']` (shared within this server);
-      * `'private'` → `[serverIdentity, cachePartition]` (so a shared store
-      * never serves a private entry to another identity). Absent `freshness`
-      * preserves the substrate write (no `expiresAt`, private partition) — the
-      * `tools/list` retain-for-schema posture: never served by
-      * {@linkcode read}'s freshness gate, always readable by
-      * {@linkcode toolDefinition}.
-      *
-      * After storing under the derived partition, the same `{method, params}`
-      * is deleted from the OPPOSITE partition (mirroring {@linkcode evictKey}'s
-      * two-partition posture). A server that flips a result's `cacheScope` for
-      * the same key would otherwise leave the previous entry in the other slot
-      * — and since `_probe` checks own-partition first, a stale private entry
-      * would shadow the fresh public one (or a stale public entry would keep
-      * serving co-tenants). Both store calls are independently guarded so a
-      * custom store's failure on one does not skip the other.
-      */
-      async write(method, value, capturedGen, freshness) {
-        if ((this._evictionGeneration.get(genKey(method, freshness?.params)) ?? 0) !== capturedGen) return;
-        const params = freshness?.params ?? "";
-        const ownPartition = this._partitionFor("private");
-        const sharedPartition = this._partitionFor("public");
-        const partition3 = (freshness?.scope ?? "private") === "public" ? sharedPartition : ownPartition;
-        try {
-          await this._store.set({
-            method,
-            params,
-            partition: partition3
-          }, {
-            value: encodeCacheValue(value),
-            expiresAt: freshness?.expiresAt,
-            scope: freshness?.scope
-          });
-        } catch (error3) {
-          this._reportError(error3);
-        }
-        if (sharedPartition !== ownPartition) try {
-          await this._store.delete({
-            method,
-            params,
-            partition: partition3 === ownPartition ? sharedPartition : ownPartition
-          });
-        } catch (error3) {
-          this._reportError(error3);
-        }
-      }
-      /**
-      * Serve the fresh cached result for `{method, params}`, or `undefined`.
-      * Lookup is the two-probe order (own-partition then this server's shared
-      * partition, gated on `scope === 'public'`); freshness is
-      * `entry.expiresAt > now()` (a missing `expiresAt` is never fresh),
-      * checked BEFORE decoding so stale entries cost no parse. Every hit is
-      * freshly parsed, so the caller owns the value outright. An entry whose
-      * document does not parse or is not an object (corrupted external
-      * store) is reported,
-      * deleted, and treated as a miss — deleted because a fresh-but-corrupt
-      * entry would otherwise re-parse and re-report on every read until its
-      * `expiresAt` passes.
-      */
-      async read(method, params) {
-        const entry = await this._probe(method, params);
-        if (entry?.expiresAt === void 0 || !(entry.expiresAt > this.now())) return void 0;
-        try {
-          const parsed = JSON.parse(entry.value);
-          if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new TypeError("cached document is not an object");
-          return { value: parsed };
-        } catch (error3) {
-          this._reportError(error3);
-          await this._deleteBoth(method, params ?? "");
-          return;
-        }
-      }
-      /**
-      * Connection reset. The per-instance default store IS cleared
-      * (connection-scoped); a user-supplied store is NOT — that would defeat
-      * the only reason to supply one. The generation map and every derived
-      * index are dropped regardless: they are connection-scoped even when the
-      * backing store survives, so the next read re-derives from whatever the
-      * store still holds. The server identity returns to the pre-connect
-      * sentinel. The default impl is synchronous, so the `MaybePromise<void>`
-      * return is a plain void here and the caller need not await.
-      */
-      resetForReconnect() {
-        if (!this._isUserSupplied) this._store.clear();
-        this._evictionGeneration.clear();
-        this._toolIndex = void 0;
-        this._toolOutputValidatorIndex = void 0;
-        this._serverIdentity = "";
-      }
-      /**
-      * The descriptor for tool `name` taken from the cached `tools/list` entry.
-      * The `name → Tool` index is memoized against the entry's `stamp` and
-      * re-derived only when the backing entry changes (mcp.d's `cachedTool`).
-      * Returns `undefined` only when no `tools/list` response is held at all,
-      * or the held list does not contain `name`.
-      *
-      * Consumed by `callTool()`'s SEP-2243 `_resolveXMcpHeaderScan` (mirroring)
-      * and, via {@linkcode outputValidator}, its output-schema validation.
-      */
-      async toolDefinition(name) {
-        const entry = await this._probe("tools/list");
-        if (entry === void 0) {
-          this._toolIndex = void 0;
-          return;
-        }
-        if (this._toolIndex?.stamp !== entry.stamp) {
-          const list = this._decodeListTools(entry);
-          const byName = /* @__PURE__ */ new Map();
-          if (list !== void 0) for (const tool of list.tools) byName.set(tool.name, tool);
-          this._toolIndex = {
-            stamp: entry.stamp,
-            byName
-          };
-        }
-        return this._toolIndex.byName.get(name);
-      }
-      /**
-      * The compiled output-schema validator for tool `name`, derived from the
-      * cached `tools/list` entry — same source and same stamp-keyed
-      * memoization as {@linkcode toolDefinition}. The `name → validator` index
-      * re-derives only when the backing entry's stamp changes (a refetched
-      * `tools/list` recompiles; a `list_changed` eviction drops it). Returns
-      * `undefined` when no `tools/list` is held, the tool is absent, or it has
-      * no `outputSchema`.
-      *
-      * `compile` is the caller-supplied validator-compile callback (the
-      * `Client` passes its `_jsonSchemaValidator` wrapper) so this
-      * class carries no validator-provider dependency. One tool's uncompilable
-      * `outputSchema` (e.g. an invalid `pattern` regex or unresolvable `$ref`)
-      * must not poison every other tool's `callTool` — the callback isolates
-      * that compile error per tool by returning a per-tool error variant which
-      * the index stores alongside the good ones, and `callTool` surfaces it as
-      * a typed `InvalidParams` only for that name. Because the error is held on
-      * this stamp-keyed substrate (not a parallel map), it inherits the
-      * substrate's invalidation lifecycle: a `list_changed` eviction drops it,
-      * a refetched `tools/list` re-derives it, and `resetForReconnect` clears
-      * the lot.
-      */
-      async outputValidator(name, compile4) {
-        const entry = await this._probe("tools/list");
-        if (entry === void 0) {
-          this._toolOutputValidatorIndex = void 0;
-          return;
-        }
-        if (this._toolOutputValidatorIndex?.stamp !== entry.stamp) {
-          const list = this._decodeListTools(entry) ?? { tools: [] };
-          const byName = /* @__PURE__ */ new Map();
-          for (const tool of list.tools) {
-            const compiled = compile4(tool);
-            if (compiled !== void 0) byName.set(tool.name, compiled);
-          }
-          this._toolOutputValidatorIndex = {
-            stamp: entry.stamp,
-            byName
-          };
-        }
-        return this._toolOutputValidatorIndex.byName.get(name);
-      }
-      /** Parse a held `tools/list` document for the index builders; a document
-      * that does not parse OR whose `tools` is not an array of objects
-      * (both mean a corrupted external store) is reported and treated as if
-      * nothing were held. Callers memoize the outcome against the entry's
-      * stamp, so a corrupt document costs one parse + report per stamp, not
-      * per lookup. */
-      _decodeListTools(entry) {
-        try {
-          const parsed = JSON.parse(entry.value);
-          if (!Array.isArray(parsed?.tools) || !parsed.tools.every((t2) => t2 !== null && typeof t2 === "object")) throw new TypeError("cached tools/list document has a malformed tools array");
-          return parsed;
-        } catch (error3) {
-          this._reportError(error3);
-          return;
-        }
-      }
-    };
-    AUTH_SEAM = /* @__PURE__ */ Symbol.for("mcp.authSeamEscape");
-    UNSUPPORTED_PROTOCOL_VERSION = -32022;
-    NOT_PROBE_RECOGNIZED = /* @__PURE__ */ new Set([
-      -32001,
-      -32020,
-      -32021
-    ]);
-    DEFAULT_VERSION_NEGOTIATION_MODE = "legacy";
-    ProbeWindow = class ProbeWindow2 {
-      _pending;
-      _probeCounter = 0;
-      _savedOnMessage;
-      _savedOnError;
-      _savedOnClose;
-      _closeDelivered = false;
-      constructor(_transport) {
-        this._transport = _transport;
-        this._savedOnMessage = _transport.onmessage;
-        this._savedOnError = _transport.onerror;
-        this._savedOnClose = _transport.onclose;
-      }
-      static async open(transport3) {
-        const window2 = new ProbeWindow2(transport3);
-        transport3.onmessage = (message3) => {
-          const pending = window2._pending;
-          if (pending !== void 0 && (isJSONRPCResultResponse(message3) || isJSONRPCErrorResponse(message3)) && message3.id === pending.id) {
-            window2._pending = void 0;
-            if (isJSONRPCResultResponse(message3)) pending.resolve({
-              kind: "response",
-              result: message3.result
-            });
-            else pending.resolve({
-              kind: "response",
-              error: message3.error
-            });
-            return;
-          }
-        };
-        transport3.onerror = (error3) => {
-          window2._savedOnError?.(error3);
-        };
-        transport3.onclose = () => {
-          const pending = window2._pending;
-          if (pending !== void 0) {
-            window2._pending = void 0;
-            pending.resolve({ kind: "closed" });
-          }
-          window2._closeDelivered = true;
-          window2._savedOnClose?.();
-        };
-        try {
-          await transport3.start();
-        } catch (error3) {
-          window2.detach();
-          throw error3;
-        }
-        return window2;
-      }
-      /**
-      * Send one probe request and await its reply. Probe ids are strings, so they
-      * never collide with Protocol's numeric ids (e.g. on a shared stdio pipe).
-      */
-      async exchange(buildRequest, timeoutMs) {
-        const id2 = `server-discover-probe-${++this._probeCounter}`;
-        return new Promise((resolve11) => {
-          let settled = false;
-          const settle2 = (reply) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            if (this._pending?.id === id2) this._pending = void 0;
-            resolve11(reply);
-          };
-          const timer = setTimeout(() => settle2({ kind: "timeout" }), timeoutMs);
-          this._pending = {
-            id: id2,
-            resolve: settle2
-          };
-          this._transport.send(buildRequest(id2)).catch((error3) => settle2({
-            kind: "send-error",
-            error: error3
-          }));
-        });
-      }
-      /** Detach the window's handlers, restoring any the caller pre-set, leaving the transport's own `start` untouched. */
-      detach() {
-        this._pending = void 0;
-        this._transport.onmessage = this._savedOnMessage;
-        this._transport.onerror = this._savedOnError;
-        if (this._closeDelivered && this._savedOnClose !== void 0) {
-          const saved = this._savedOnClose;
-          const transport3 = this._transport;
-          let spent = false;
-          const wrapper = () => {
-            if (!spent) {
-              spent = true;
-              return;
-            }
-            saved();
-          };
-          transport3.onclose = wrapper;
-          pendingSpentCloseGuards.set(transport3, () => {
-            if (transport3.onclose === wrapper) transport3.onclose = saved;
-          });
-        } else this._transport.onclose = this._savedOnClose;
-      }
-      /** Detach the handlers and arm the one-shot `start()` pass-through for the `Protocol.connect()` handover. */
-      release() {
-        this.detach();
-        const transport3 = this._transport;
-        const originalStart = transport3.start;
-        let armed = true;
-        transport3.start = async function() {
-          if (armed) {
-            armed = false;
-            transport3.start = originalStart;
-            return;
-          }
-          return originalStart.call(transport3);
-        };
-      }
-    };
-    pendingSpentCloseGuards = /* @__PURE__ */ new WeakMap();
-    LIST_CHANGED_EVICTIONS = {
-      "notifications/tools/list_changed": ["tools/list"],
-      "notifications/prompts/list_changed": ["prompts/list"],
-      "notifications/resources/list_changed": ["resources/list", "resources/templates/list"]
-    };
-    DEFAULT_LIST_MAX_PAGES = 64;
-    Client2 = class extends Protocol {
-      _serverCapabilities;
-      _serverVersion;
-      _capabilities;
-      _instructions;
-      _jsonSchemaValidator;
-      /**
-      * The response-cache substrate. Owns the backing store, the per-method
-      * eviction-generation counter, the user-supplied/default flag, and the
-      * stamp-memoized derived `name → Tool` / `name → output-validator`
-      * indices — the cache-coordination state that used to live as separate
-      * private fields here. The internal aggregating walk writes one entry per
-      * list verb; `list_changed` evicts the matching method;
-      * `_resetConnectionState` resets the lot. {@linkcode callTool}'s
-      * output-schema validation reads the derived `outputValidator` index (the
-      * substrate's first production caller); the stacked SEP-2243 PR wires
-      * `Mcp-Param-*` mirroring through `toolDefinition` on top.
-      */
-      _cache;
-      _defaultCacheTtlMs;
-      _listMaxPages;
-      _listChangedDebounceTimers = /* @__PURE__ */ new Map();
-      /**
-      * The constructor `listChanged` configuration. Durable across reconnects:
-      * read fresh on every connect (legacy or modern), never consumed.
-      */
-      _listChangedConfig;
-      _enforceStrictCapabilities;
-      _versionNegotiation;
-      _supportedProtocolVersionsOption;
-      _inputRequiredDriverConfig;
-      /**
-      * Active subscriptions/listen state, keyed by subscription id (= the
-      * listen request's JSON-RPC id verbatim). The id is a STRING from a
-      * Client-owned counter (`'listen:' + N`) — JSON-RPC permits string ids,
-      * and Protocol's numeric `_requestMessageId` counter only ever issues
-      * numbers, so listen ids cannot collide with ordinary request ids.
-      */
-      _listenState = /* @__PURE__ */ new Map();
-      _nextListenId = 0;
-      /** The auto-opened subscription backing ClientOptions.listChanged on a modern connection. */
-      _autoOpenedSubscription;
-      /** Backing store for {@linkcode getDiscoverResult}. Per-connection. */
-      _discoverResult;
-      /**
-      * Clears every per-connection field in one place. Called at the start of
-      * each fresh (non-resuming) connect and from `close()`, so a stale
-      * negotiated era / server identity / auto-opened subscription cannot
-      * survive a reconnect.
-      */
-      _resetConnectionState() {
-        this._negotiatedProtocolVersion = void 0;
-        this._serverCapabilities = void 0;
-        this._serverVersion = void 0;
-        this._instructions = void 0;
-        this._discoverResult = void 0;
-        this._autoOpenedSubscription = void 0;
-        if (this._listenState.size > 0) {
-          const reason = new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen: client reconnected or closed; subscription state from the previous connection was reset");
-          for (const entry of this._listenState.values()) entry.settle({
-            cause: "remote",
-            error: reason
-          });
-        }
-        this._listenState.clear();
-        for (const timer of this._listChangedDebounceTimers.values()) clearTimeout(timer);
-        this._listChangedDebounceTimers.clear();
-        this._cache.resetForReconnect();
-      }
-      async close() {
-        try {
-          await super.close();
-        } finally {
-          this._resetConnectionState();
-        }
-      }
-      /**
-      * Initializes this client with the given name and version information.
-      */
-      constructor(_clientInfo, options2) {
-        super(options2);
-        this._clientInfo = _clientInfo;
-        this._capabilities = options2?.capabilities ? { ...options2.capabilities } : {};
-        this._jsonSchemaValidator = options2?.jsonSchemaValidator ?? new AjvJsonSchemaValidator();
-        this._enforceStrictCapabilities = options2?.enforceStrictCapabilities ?? false;
-        this._versionNegotiation = options2?.versionNegotiation;
-        this._supportedProtocolVersionsOption = options2?.supportedProtocolVersions;
-        this._inputRequiredDriverConfig = resolveInputRequiredDriverConfig(options2?.inputRequired);
-        this._cache = new ClientResponseCache(options2?.responseCacheStore ?? new InMemoryResponseCacheStore(), options2?.responseCacheStore !== void 0, (error3) => this._reportStoreError(error3), options2?.cachePartition ?? "");
-        this._defaultCacheTtlMs = options2?.defaultCacheTtlMs ?? 0;
-        this._listMaxPages = options2?.listMaxPages ?? DEFAULT_LIST_MAX_PAGES;
-        if (options2?.listChanged) this._listChangedConfig = options2.listChanged;
-      }
-      buildContext(ctx, _transportInfo) {
-        return ctx;
-      }
-      /**
-      * Era-keyed direction enforcement for inbound traffic on channels whose
-      * transport does not classify (e.g. stdio): the 2026-07-28 era has no
-      * server→client JSON-RPC request channel — server-to-client interactions
-      * are carried in-band in `input_required` results — and on stdio the
-      * client must never write JSON-RPC responses. An inbound request arriving
-      * on a connection that negotiated a modern era is therefore dropped
-      * (surfaced via `onerror`) rather than answered. Connections on a legacy
-      * era — and all responses and notifications — keep today's dispatch path.
-      */
-      _shouldDropInbound(message3) {
-        if (this._negotiatedProtocolVersion !== void 0 && isModernProtocolVersion(this._negotiatedProtocolVersion) && isJSONRPCRequest(message3)) return "drop";
-      }
-      /**
-      * Per-request `_meta` envelope auto-emission (protocol revision 2026-07-28):
-      * on a connection that negotiated a modern era — auto-negotiated or pinned —
-      * every outgoing request and notification automatically carries the reserved
-      * protocol-version / client-info / client-capabilities `_meta` keys (the
-      * same envelope the connect-time `server/discover` probe sends).
-      * User-supplied `_meta` keys take precedence over the auto-attached ones.
-      *
-      * Legacy-era connections return `undefined`: the envelope seam is a no-op
-      * and outbound traffic is byte-identical to a 2025 client (the legacy
-      * `'auto'` fallback included).
-      */
-      _outboundMetaEnvelope() {
-        const version2 = this._negotiatedProtocolVersion;
-        if (version2 === void 0) return void 0;
-        return this._wireCodec().outboundEnvelope({
-          protocolVersion: version2,
-          clientInfo: this._clientInfo,
-          clientCapabilities: this._capabilities
-        });
-      }
-      /**
-      * Wires the multi-round-trip auto-fulfilment engine (protocol revision
-      * 2026-07-28) into the response funnel: an `input_required` answer is
-      * fulfilled through the registered elicitation/sampling/roots handlers
-      * and the original request retried via `flow.retry`, up to
-      * `inputRequired.maxRounds` rounds. With auto-fulfilment disabled the
-      * response surfaces as a typed error steering to manual mode.
-      */
-      _resolveNonCompleteResult(decoded, flow) {
-        if (!this._inputRequiredDriverConfig.autoFulfill) return Promise.reject(new SdkError(SdkErrorCode.UnsupportedResultType, `Unsupported result type 'input_required' for ${flow.request.method}: multi-round-trip auto-fulfilment is not enabled on this instance \u2014 pass allowInputRequired: true to handle it manually, or enable inputRequired.autoFulfill`, {
-          resultType: "input_required",
-          method: flow.request.method
-        }));
-        return runInputRequiredFlow({
-          getRequestHandler: (method) => this._getRequestHandler(method),
-          buildContext: (baseCtx) => this.buildContext(baseCtx, void 0),
-          sessionId: this.transport?.sessionId
-        }, this._inputRequiredDriverConfig, decoded, flow);
-      }
-      /**
-      * Set up handlers for list changed notifications based on config and server capabilities.
-      * This should only be called after initialization when server capabilities are known.
-      * Handlers are silently skipped if the server doesn't advertise the corresponding listChanged capability.
-      * @internal
-      */
-      _setupListChangedHandlers(config2) {
-        if (config2.tools && this._serverCapabilities?.tools?.listChanged) this._setupListChangedHandler("tools", "notifications/tools/list_changed", config2.tools, async () => {
-          return (await this.listTools(void 0, { cacheMode: "refresh" })).tools;
-        });
-        if (config2.prompts && this._serverCapabilities?.prompts?.listChanged) this._setupListChangedHandler("prompts", "notifications/prompts/list_changed", config2.prompts, async () => {
-          return (await this.listPrompts(void 0, { cacheMode: "refresh" })).prompts;
-        });
-        if (config2.resources && this._serverCapabilities?.resources?.listChanged) this._setupListChangedHandler("resources", "notifications/resources/list_changed", config2.resources, async () => {
-          return (await this.listResources(void 0, { cacheMode: "refresh" })).resources;
-        });
-      }
-      /**
-      * Registers new capabilities. This can only be called before connecting to a transport.
-      *
-      * The new capabilities will be merged with any existing capabilities previously given (e.g., at initialization).
-      */
-      registerCapabilities(capabilities) {
-        if (this.transport) throw new Error("Cannot register capabilities after connecting to transport");
-        this._capabilities = mergeCapabilities(this._capabilities, capabilities);
-      }
-      /**
-      * Configure protocol version negotiation before connecting (equivalent to
-      * passing `versionNegotiation` at construction time). Can only be called
-      * before connecting to a transport. Passing `undefined` clears a previously
-      * configured negotiation, restoring the default `'legacy'` posture.
-      *
-      * See {@linkcode ClientOptions | ClientOptions.versionNegotiation} for the mode semantics.
-      */
-      setVersionNegotiation(options2) {
-        if (this.transport) throw new Error("Cannot configure version negotiation after connecting to transport");
-        this._versionNegotiation = options2;
-      }
-      /**
-      * Enforces client-side validation for `elicitation/create` and `sampling/createMessage`
-      * regardless of how the handler was registered.
-      */
-      _wrapHandler(method, handler) {
-        if (method === "elicitation/create") return async (request2, ctx) => {
-          const codec = codecForVersion(this._negotiatedProtocolVersion);
-          let validatedRequest = codec.validateRequest("elicitation/create", request2);
-          if (!validatedRequest.ok && validatedRequest.reason === "not-in-era") validatedRequest = codec.validateInputRequest("elicitation/create", request2);
-          if (!validatedRequest.ok) throw new ProtocolError(validatedRequest.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedRequest.reason === "not-in-era" ? "No wire schema for elicitation/create in the resolved era" : `Invalid elicitation request: ${validatedRequest.message}`);
-          const { params } = validatedRequest.value;
-          params.mode = params.mode ?? "form";
-          const { supportsFormMode, supportsUrlMode } = getSupportedElicitationModes(this._capabilities.elicitation);
-          if (params.mode === "form" && !supportsFormMode) throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Client does not support form-mode elicitation requests");
-          if (params.mode === "url" && !supportsUrlMode) throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Client does not support URL-mode elicitation requests");
-          const result = await handler(request2, ctx);
-          let validationResult = codec.validateResult("elicitation/create", result);
-          if (!validationResult.ok && validationResult.reason === "not-in-era") validationResult = codec.validateInputResponse("elicitation/create", result);
-          if (!validationResult.ok) throw new ProtocolError(validationResult.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validationResult.reason === "not-in-era" ? "No wire schema for elicitation/create in the resolved era" : `Invalid elicitation result: ${validationResult.message}`);
-          const validatedResult = validationResult.value;
-          const requestedSchema = params.mode === "form" ? params.requestedSchema : void 0;
-          if (params.mode === "form" && validatedResult.action === "accept" && validatedResult.content && requestedSchema && this._capabilities.elicitation?.form?.applyDefaults) try {
-            applyElicitationDefaults(requestedSchema, validatedResult.content);
-          } catch {
-          }
-          return validatedResult;
-        };
-        if (method === "sampling/createMessage") return async (request2, ctx) => {
-          const codec = codecForVersion(this._negotiatedProtocolVersion);
-          let validatedRequest = codec.validateRequest("sampling/createMessage", request2);
-          if (!validatedRequest.ok && validatedRequest.reason === "not-in-era") validatedRequest = codec.validateInputRequest("sampling/createMessage", request2);
-          if (!validatedRequest.ok) throw new ProtocolError(validatedRequest.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedRequest.reason === "not-in-era" ? "No wire schema for sampling/createMessage in the resolved era" : `Invalid sampling request: ${validatedRequest.message}`);
-          const { params } = validatedRequest.value;
-          const result = await handler(request2, ctx);
-          const hasTools = Boolean(params.tools || params.toolChoice);
-          let validatedResult = codec.samplingResultVariant(hasTools, result);
-          if (!validatedResult.ok && validatedResult.reason === "not-in-era") validatedResult = codec.validateInputResponse("sampling/createMessage", result);
-          if (!validatedResult.ok) throw new ProtocolError(validatedResult.reason === "not-in-era" ? ProtocolErrorCode.InternalError : ProtocolErrorCode.InvalidParams, validatedResult.reason === "not-in-era" ? "No result schema for sampling/createMessage in the resolved era" : `Invalid sampling result: ${validatedResult.message}`);
-          return validatedResult.value;
-        };
-        return handler;
-      }
-      assertCapability(capability, method) {
-        if (!this._serverCapabilities?.[capability]) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support ${capability} (required for ${method})`);
-      }
-      /**
-      * Connects to a server via the given transport and performs the MCP initialization handshake.
-      *
-      * @example Basic usage (stdio)
-      * ```ts source="./client.examples.ts#Client_connect_stdio"
-      * const client = new Client({ name: 'my-client', version: '1.0.0' });
-      * const transport = new StdioClientTransport({ command: 'my-mcp-server' });
-      * await client.connect(transport);
-      * ```
-      *
-      * @example Streamable HTTP with SSE fallback
-      * ```ts source="./client.examples.ts#Client_connect_sseFallback"
-      * const baseUrl = new URL(url);
-      *
-      * try {
-      *     // Try modern Streamable HTTP transport first
-      *     const client = new Client({ name: 'my-client', version: '1.0.0' });
-      *     const transport = new StreamableHTTPClientTransport(baseUrl);
-      *     await client.connect(transport);
-      *     return { client, transport };
-      * } catch {
-      *     // Fall back to legacy SSE transport
-      *     const client = new Client({ name: 'my-client', version: '1.0.0' });
-      *     const transport = new SSEClientTransport(baseUrl);
-      *     await client.connect(transport);
-      *     return { client, transport };
-      * }
-      * ```
-      */
-      async connect(transport3, options2) {
-        if (options2?.prior != null) return this._connectFromPrior(transport3, validatePrior(options2.prior), options2);
-        const negotiation = resolveVersionNegotiation(this._versionNegotiation, this._supportedProtocolVersionsOption);
-        if (negotiation.kind !== "legacy") return this._connectNegotiated(transport3, negotiation, options2);
-        return this._connectPlainLegacy(transport3, options2);
-      }
-      /**
-      * Plain legacy connect — the pinned 2025 sequence, byte-untouched. The
-      * `mode: 'legacy'` connect body, shared with the `prior` legacy verdict.
-      */
-      async _connectPlainLegacy(transport3, options2) {
-        await super.connect(transport3);
-        if (transport3.sessionId !== void 0) {
-          const negotiatedProtocolVersion = this._negotiatedProtocolVersion;
-          if (negotiatedProtocolVersion !== void 0) transport3.setProtocolVersion?.(negotiatedProtocolVersion);
-          return;
-        }
-        this._resetConnectionState();
-        await this._legacyHandshake(transport3, options2);
-      }
-      /**
-      * The 2025 `initialize` handshake — the body of the plain legacy connect and
-      * the `'auto'`-mode fallback path (same `initialize` body, zero 2026 headers;
-      * on the stdio sibling path it opens the session child's fresh pipe, in the
-      * in-place modes it rides the probed connection). Callers clear the negotiated protocol version before
-      * the handshake; its completion sets the negotiated (legacy) version.
-      */
-      async _legacyHandshake(transport3, options2) {
-        const legacyVersions = legacyProtocolVersions(this._supportedProtocolVersions);
-        try {
-          const offeredVersion = legacyVersions[0];
-          if (offeredVersion === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "Cannot run the initialize handshake: supportedProtocolVersions contains no pre-2026-07-28 protocol version");
-          const result = await this.request({
-            method: "initialize",
-            params: {
-              protocolVersion: offeredVersion,
-              capabilities: this._capabilities,
-              clientInfo: this._clientInfo
-            }
-          }, options2);
-          if (result === void 0) throw new Error(`Server sent invalid initialize result: ${result}`);
-          if (!legacyVersions.includes(result.protocolVersion)) throw new Error(`Server's protocol version is not supported: ${result.protocolVersion}`);
-          this._serverCapabilities = result.capabilities;
-          this._serverVersion = result.serverInfo;
-          this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
-          if (transport3.setProtocolVersion) transport3.setProtocolVersion(result.protocolVersion);
-          this._instructions = result.instructions;
-          await this.notification({ method: "notifications/initialized" });
-          this._negotiatedProtocolVersion = result.protocolVersion;
-          if (this._listChangedConfig) this._setupListChangedHandlers(this._listChangedConfig);
-        } catch (error3) {
-          this.close();
-          throw error3;
-        }
-      }
-      /**
-      * Negotiated connect (mode `'auto'` or `{ pin }`): probe with `server/discover`
-      * before the Protocol machinery attaches — on a disposable sibling process for
-      * the SDK's stdio transport, in place otherwise — then either establish the
-      * modern era or perform the plain legacy handshake.
-      */
-      async _connectNegotiated(transport3, negotiation, options2) {
-        if (transport3.sessionId !== void 0) {
-          await super.connect(transport3);
-          const negotiatedProtocolVersion = this._negotiatedProtocolVersion;
-          if (negotiatedProtocolVersion !== void 0 && transport3.setProtocolVersion) transport3.setProtocolVersion(negotiatedProtocolVersion);
-          return;
-        }
-        this._resetConnectionState();
-        let result;
-        try {
-          const transportKind = detectProbeTransportKind(transport3);
-          const baseDeps = {
-            clientInfo: this._clientInfo,
-            capabilities: this._capabilities,
-            environment: detectProbeEnvironment(),
-            defaultTimeoutMs: options2?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC
-          };
-          const stdioParams = transportKind === "stdio" ? readStdioServerParams(transport3) : void 0;
-          result = stdioParams === void 0 ? await negotiateEra(negotiation, {
-            ...baseDeps,
-            transport: transport3,
-            transportKind
-          }) : await negotiateStdioViaSibling(negotiation, transport3, stdioParams, baseDeps);
-        } catch (error3) {
-          await transport3.close().catch(() => {
-          });
-          disarmSpentCloseGuard(transport3);
-          throw error3;
-        }
-        disarmSpentCloseGuard(transport3);
-        await super.connect(transport3);
-        if (result.era === "legacy") {
-          await this._legacyHandshake(transport3, options2);
-          return;
-        }
-        this._serverCapabilities = result.discover.capabilities;
-        this._serverVersion = serverInfoFromDiscover(result.discover);
-        this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
-        this._instructions = result.discover.instructions;
-        this._discoverResult = result.discover;
-        this._negotiatedProtocolVersion = result.version;
-        if (transport3.setProtocolVersion) transport3.setProtocolVersion(result.version);
-        if (this._listChangedConfig) {
-          const config2 = this._listChangedConfig;
-          const advertised = this._serverCapabilities;
-          const effective = {
-            ...config2.tools && advertised?.tools?.listChanged && { tools: config2.tools },
-            ...config2.prompts && advertised?.prompts?.listChanged && { prompts: config2.prompts },
-            ...config2.resources && advertised?.resources?.listChanged && { resources: config2.resources }
-          };
-          let handlersRegistered = true;
-          try {
-            this._setupListChangedHandlers(effective);
-          } catch (error3) {
-            handlersRegistered = false;
-            this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
-          }
-          const filter2 = handlersRegistered ? {
-            ...effective.tools && { toolsListChanged: true },
-            ...effective.prompts && { promptsListChanged: true },
-            ...effective.resources && { resourcesListChanged: true }
-          } : {};
-          if (Object.keys(filter2).length > 0) {
-            const ackAbort = new AbortController();
-            const onConnectAbort = () => ackAbort.abort(options2?.signal?.reason);
-            if (options2?.signal?.aborted) onConnectAbort();
-            options2?.signal?.addEventListener("abort", onConnectAbort);
-            try {
-              this._autoOpenedSubscription = await this.listen(filter2, {
-                timeout: options2?.timeout,
-                signal: ackAbort.signal
-              });
-            } catch (error3) {
-              if (options2?.signal?.aborted) {
-                await this.close().catch(() => {
-                });
-                throw error3;
-              }
-              this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
-            } finally {
-              options2?.signal?.removeEventListener("abort", onConnectAbort);
-            }
-          }
-        }
-      }
-      /**
-      * Connect from a validated {@linkcode PriorDiscovery}: the modern arm
-      * adopts the `DiscoverResult` (zero round trips; `EraNegotiationFailed`
-      * on no 2026-07-28+ overlap), the legacy arm runs the plain legacy connect.
-      */
-      async _connectFromPrior(transport3, prior, options2) {
-        if (prior.kind === "legacy") return this._connectPlainLegacy(transport3, options2);
-        const discover = prior.discover;
-        this._resetConnectionState();
-        const explicit = this._supportedProtocolVersionsOption;
-        const version2 = (explicit && modernProtocolVersions(explicit).length > 0 ? modernProtocolVersions(explicit) : SUPPORTED_MODERN_PROTOCOL_VERSIONS).find((v2) => discover.supportedVersions.includes(v2));
-        if (version2 === void 0) throw new SdkError(SdkErrorCode.EraNegotiationFailed, "connect({ prior }) with a modern verdict requires a 2026-07-28+ mutual protocol version; the supplied DiscoverResult and this client's supportedProtocolVersions have no modern overlap. For a server known to be legacy, pass prior: { kind: 'legacy' } to skip the probe and initialize directly, or use versionNegotiation: { mode: 'auto' } to re-probe with legacy fallback.");
-        await super.connect(transport3);
-        this._discoverResult = discover;
-        this._serverCapabilities = discover.capabilities;
-        this._serverVersion = serverInfoFromDiscover(discover);
-        this._cache.setServerIdentity(this._deriveServerIdentity(transport3));
-        this._instructions = discover.instructions;
-        this._negotiatedProtocolVersion = version2;
-        transport3.setProtocolVersion?.(version2);
-        if (this._listChangedConfig) try {
-          this._setupListChangedHandlers(this._listChangedConfig);
-        } catch (error3) {
-          this.onerror?.(error3 instanceof Error ? error3 : new Error(String(error3)));
-        }
-      }
-      /**
-      * After initialization has completed, this will be populated with the server's reported capabilities.
-      */
-      getServerCapabilities() {
-        return this._serverCapabilities;
-      }
-      /**
-      * The connected server's self-reported name and version, when it
-      * identified itself: required on the legacy `initialize` result; a spec
-      * SHOULD in the discover result's `_meta` on 2026-07-28, so a successful
-      * modern connect against an anonymous server leaves this `undefined`.
-      */
-      getServerVersion() {
-        return this._serverVersion;
-      }
-      /**
-      * The connected server's identity for response-cache partitioning. The
-      * `serverInfo` `name@version` pair when available (required on
-      * `initialize`; a SHOULD in the discover result's `_meta` since spec PR
-      * #3002); falls back to the transport's `sessionId`, then to a
-      * per-connection surrogate. The surrogate matters since #3002 made
-      * identity optional: without it, two identity-less servers reached over
-      * sessionId-less transports would share the cache's pre-connect `''`
-      * partition and read each other's entries — no stable identity means no
-      * cross-connection cache reuse. The value itself is server-controlled —
-      * the collision-safety of the storage partition comes from
-      * {@linkcode ClientResponseCache}'s JSON-array encoding around it, not
-      * from any character it does or does not contain.
-      */
-      _deriveServerIdentity(transport3) {
-        const v2 = this._serverVersion;
-        if (v2 !== void 0) return `${v2.name}@${v2.version}`;
-        return transport3.sessionId ?? `anonymous:${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      }
-      /**
-      * After initialization has completed, this will be populated with the protocol version negotiated
-      * during the initialize handshake. When manually reconstructing a transport for reconnection, pass this
-      * value to the new transport so it continues sending the required `mcp-protocol-version` header.
-      */
-      getNegotiatedProtocolVersion() {
-        return this._negotiatedProtocolVersion;
-      }
-      /**
-      * After initialization has completed, this returns the protocol era of the
-      * connection: `'modern'` when the connection negotiated a 2026-07-28+
-      * revision (via `server/discover`), `'legacy'` for the 2025-era
-      * `initialize` handshake, or `undefined` before the connection is
-      * established.
-      */
-      getProtocolEra() {
-        const version2 = this._negotiatedProtocolVersion;
-        if (version2 === void 0) return void 0;
-        return isModernProtocolVersion(version2) ? "modern" : "legacy";
-      }
-      /**
-      * After initialization has completed, this may be populated with information about the server's instructions.
-      */
-      getInstructions() {
-        return this._instructions;
-      }
-      /**
-      * The {@linkcode DiscoverResult} from the last `'auto'`/pinned probe,
-      * {@linkcode discover} call, or `connect({ prior })` that adopted a
-      * modern verdict (a legacy verdict leaves this `undefined` — there is no
-      * `DiscoverResult` on that path). Persistable via `JSON.stringify`; wrap
-      * as `{ kind: 'modern', discover }` and feed to {@linkcode ConnectOptions}
-      * `prior`.
-      */
-      getDiscoverResult() {
-        return this._discoverResult;
-      }
-      assertCapabilityForMethod(method) {
-        switch (method) {
-          case "logging/setLevel":
-            if (!this._serverCapabilities?.logging) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support logging (required for ${method})`);
-            break;
-          case "prompts/get":
-          case "prompts/list":
-            if (!this._serverCapabilities?.prompts) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support prompts (required for ${method})`);
-            break;
-          case "resources/list":
-          case "resources/templates/list":
-          case "resources/read":
-          case "resources/subscribe":
-          case "resources/unsubscribe":
-            if (!this._serverCapabilities?.resources) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support resources (required for ${method})`);
-            if (method === "resources/subscribe" && !this._serverCapabilities.resources.subscribe) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support resource subscriptions (required for ${method})`);
-            break;
-          case "tools/call":
-          case "tools/list":
-            if (!this._serverCapabilities?.tools) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support tools (required for ${method})`);
-            break;
-          case "completion/complete":
-            if (!this._serverCapabilities?.completions) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Server does not support completions (required for ${method})`);
-            break;
-          case "initialize":
-            break;
-          case "server/discover":
-            break;
-          case "ping":
-            break;
-        }
-      }
-      assertNotificationCapability(method) {
-        switch (method) {
-          case "notifications/roots/list_changed":
-            if (!this._capabilities.roots?.listChanged) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support roots list changed notifications (required for ${method})`);
-            break;
-          case "notifications/initialized":
-            break;
-          case "notifications/cancelled":
-            break;
-          case "notifications/progress":
-            break;
-        }
-      }
-      assertRequestHandlerCapability(method) {
-        switch (method) {
-          case "sampling/createMessage":
-            if (!this._capabilities.sampling) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support sampling capability (required for ${method})`);
-            break;
-          case "elicitation/create":
-            if (!this._capabilities.elicitation) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support elicitation capability (required for ${method})`);
-            break;
-          case "roots/list":
-            if (!this._capabilities.roots) throw new SdkError(SdkErrorCode.CapabilityNotSupported, `Client does not support roots capability (required for ${method})`);
-            break;
-          case "ping":
-            break;
-        }
-      }
-      async ping(options2) {
-        return this.request({ method: "ping" }, options2);
-      }
-      /**
-      * Send `server/discover` (2026-07-28+) and record the result for
-      * {@linkcode getDiscoverResult}.
-      */
-      async discover(options2) {
-        const result = await this._requestWithSchema({ method: "server/discover" }, DiscoverResultSchema, options2);
-        this._discoverResult = result;
-        return result;
-      }
-      /** Requests argument autocompletion suggestions from the server for a prompt or resource. */
-      async complete(params, options2) {
-        return this.request({
-          method: "completion/complete",
-          params
-        }, options2);
-      }
-      /**
-      * Sets the minimum severity level for log messages sent by the server.
-      *
-      * @deprecated Deprecated as of protocol version 2026-07-28 (SEP-2577).
-      * Remains functional during the deprecation window (at least twelve months).
-      * Migrate to stderr logging (STDIO servers) or OpenTelemetry.
-      */
-      async setLoggingLevel(level, options2) {
-        return this.request({
-          method: "logging/setLevel",
-          params: { level }
-        }, options2);
-      }
-      /** Retrieves a prompt by name from the server, passing the given arguments for template substitution. */
-      async getPrompt(params, options2) {
-        return this.request({
-          method: "prompts/get",
-          params
-        }, options2);
-      }
-      /**
-      * Lists available prompts.
-      *
-      * Called without a `cursor` (the common case), this walks every page and
-      * returns the complete aggregated list with no `nextCursor`; the
-      * aggregate is also written to the {@linkcode ResponseCacheStore}. Pass an
-      * explicit `{ cursor }` to fetch a single page and walk pagination
-      * yourself — the per-page path returns the server's raw page (with
-      * `nextCursor` for the next call) and does not write the response cache.
-      * The auto-aggregate path is capped by
-      * {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64); the per-page path
-      * is not.
-      *
-      * Returns an empty list if the server does not advertise prompts capability
-      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
-      *
-      * @example
-      * ```ts source="./client.examples.ts#Client_listPrompts_pagination"
-      * // No cursor → all pages aggregated for you.
-      * const { prompts } = await client.listPrompts();
-      * console.log(
-      *     'Available prompts:',
-      *     prompts.map(p => p.name)
-      * );
-      * ```
-      */
-      async listPrompts(params, options2) {
-        if (!this._serverCapabilities?.prompts && !this._enforceStrictCapabilities) {
-          console.debug("Client.listPrompts() called but server does not advertise prompts capability - returning empty list");
-          return { prompts: [] };
-        }
-        if (params?.cursor !== void 0) return this.request({
-          method: "prompts/list",
-          params
-        }, options2);
-        const hit = await this._serveFromCache("prompts/list", void 0, options2);
-        if (hit !== void 0) return hit;
-        return this._listAllPages("prompts/list", params, options2, (r2) => r2.prompts);
-      }
-      /**
-      * Lists available resources.
-      *
-      * Called without a `cursor` (the common case), this walks every page and
-      * returns the complete aggregated list with no `nextCursor`; the
-      * aggregate is also written to the {@linkcode ResponseCacheStore}. Pass an
-      * explicit `{ cursor }` to fetch a single page and walk pagination
-      * yourself — the per-page path returns the server's raw page (with
-      * `nextCursor` for the next call) and does not write the response cache.
-      * The auto-aggregate path is capped by
-      * {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64); the per-page path
-      * is not.
-      *
-      * Returns an empty list if the server does not advertise resources capability
-      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
-      *
-      * @example
-      * ```ts source="./client.examples.ts#Client_listResources_pagination"
-      * // No cursor → all pages aggregated for you.
-      * const { resources } = await client.listResources();
-      * console.log(
-      *     'Available resources:',
-      *     resources.map(r => r.name)
-      * );
-      * ```
-      */
-      async listResources(params, options2) {
-        if (!this._serverCapabilities?.resources && !this._enforceStrictCapabilities) {
-          console.debug("Client.listResources() called but server does not advertise resources capability - returning empty list");
-          return { resources: [] };
-        }
-        if (params?.cursor !== void 0) return this.request({
-          method: "resources/list",
-          params
-        }, options2);
-        const hit = await this._serveFromCache("resources/list", void 0, options2);
-        if (hit !== void 0) return hit;
-        return this._listAllPages("resources/list", params, options2, (r2) => r2.resources);
-      }
-      /**
-      * Lists available resource URI templates for dynamic resources.
-      *
-      * Called without a `cursor`, this walks every page and returns the
-      * complete aggregated list with no `nextCursor`; the aggregate is
-      * also written to the {@linkcode ResponseCacheStore}. Pass an explicit
-      * `{ cursor }` to fetch a single page — see
-      * {@linkcode listResources | listResources()} for the per-page contract.
-      *
-      * Returns an empty list if the server does not advertise resources capability
-      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
-      */
-      async listResourceTemplates(params, options2) {
-        if (!this._serverCapabilities?.resources && !this._enforceStrictCapabilities) {
-          console.debug("Client.listResourceTemplates() called but server does not advertise resources capability - returning empty list");
-          return { resourceTemplates: [] };
-        }
-        if (params?.cursor !== void 0) return this.request({
-          method: "resources/templates/list",
-          params
-        }, options2);
-        const hit = await this._serveFromCache("resources/templates/list", void 0, options2);
-        if (hit !== void 0) return hit;
-        return this._listAllPages("resources/templates/list", params, options2, (r2) => r2.resourceTemplates);
-      }
-      /**
-      * Walk every page of a paginated list verb, aggregate, and write ONE
-      * entry to the response cache. Internal — backs the public `list*`
-      * methods' no-`cursor` auto-aggregate path. Page 1's result object is
-      * mutated in place (its items array is extended; `nextCursor` is
-      * cleared); page-1 metadata (`ttlMs`, `cacheScope`, `_meta`) is preserved.
-      * A page with the same items and `nextCursor` as the previous page ends the walk;
-      * {@linkcode ClientOptions.listMaxPages} is a hard cap — hitting it
-      * throws, so a partial aggregate is never cached. The
-      * captured-generation guard skips the write when a `list_changed` landed
-      * mid-walk, so the eviction is never overwritten by a stale aggregate.
-      * `finalize` runs on the complete aggregate before the cache write — the
-      * SEP-2243 invalid-`x-mcp-header` exclusion hooks here so the cached
-      * `tools/list` entry is already filtered.
-      *
-      * The caller's `baseParams` (everything except `cursor`) is threaded into
-      * every page request — page 1 sends `{...baseParams}`, later pages
-      * `{...baseParams, cursor}` — so a typed, documented `_meta` (e.g. W3C
-      * trace context) supplied to the public `list*()` reaches every wire
-      * request the walk issues.
-      */
-      async _listAllPages(method, baseParams, options2, items, finalize2) {
-        const bypass = options2?.cacheMode === "bypass";
-        const generation = this._cache.captureGeneration(method);
-        const acc = await this.request({
-          method,
-          ...baseParams && { params: { ...baseParams } }
-        }, options2);
-        let cursor = acc.nextCursor;
-        let previous = acc;
-        let pages = 1;
-        while (cursor !== void 0) {
-          if (this._listMaxPages !== 0 && pages >= this._listMaxPages) throw new SdkError(SdkErrorCode.ListPaginationExceeded, `${method}: exceeded listMaxPages (${this._listMaxPages}); server pagination did not terminate`, {
-            method,
-            listMaxPages: this._listMaxPages
-          });
-          const page = await this.request({
-            method,
-            params: {
-              ...baseParams,
-              cursor
-            }
-          }, options2);
-          if (page.nextCursor === cursor && JSON.stringify(items(page)) === JSON.stringify(items(previous))) break;
-          items(acc).push(...items(page));
-          previous = page;
-          cursor = page.nextCursor;
-          pages++;
-        }
-        delete acc.nextCursor;
-        finalize2?.(acc);
-        if (bypass) return acc;
-        await this._cache.write(method, acc, generation, this._freshness(acc));
-        return acc;
-      }
-      /**
-      * Compute the {@linkcode ClientResponseCache.write} freshness payload from
-      * a cacheable result body. The single seam through which the client reads
-      * `ttlMs`/`cacheScope` (mcp.d's `cachedFetch` engine). The fields pass
-      * through the loose result schema, so they are read off the runtime body;
-      * a missing `ttlMs` falls back to
-      * {@linkcode ClientOptions | ClientOptions.defaultCacheTtlMs}; an explicit server-sent
-      * `ttlMs` (including `0` — the spec's "immediately stale") is honoured
-      * as-is. The default of `0` means `expiresAt === now()` ⇒ never served,
-      * only stored. A missing `cacheScope` is treated as `'private'` — the
-      * spec's `'public'` grant ("any client … MAY serve to any user") is too
-      * strong to infer by default, and matches this SDK's server-side stamp
-      * default.
-      */
-      _freshness(result, params) {
-        const body = result;
-        const ttlMs = typeof body.ttlMs === "number" ? body.ttlMs : this._defaultCacheTtlMs;
-        const scope = body.cacheScope === "public" ? "public" : "private";
-        return {
-          expiresAt: this._cache.now() + Math.min(Math.max(0, ttlMs), MAX_CACHE_TTL_MS),
-          scope,
-          params
-        };
-      }
-      /**
-      * The cache-serving front of every cacheable verb (mcp.d's `cachedFetch`
-      * read half): under `cacheMode: 'use'` (the default), a fresh held entry
-      * is served and the round trip is skipped. `'refresh'` and `'bypass'`
-      * always fetch (the caller decides whether to write). Freshness and
-      * decoding live in {@linkcode ClientResponseCache.read}; every hit is
-      * freshly parsed, so the caller owns it outright. A custom store
-      * whose `get()` rejects is routed to `onerror` and treated as a miss —
-      * cache bookkeeping never blocks a request from reaching the wire.
-      */
-      async _serveFromCache(method, params, options2) {
-        if (options2?.cacheMode === "bypass" || options2?.cacheMode === "refresh") return void 0;
-        const hit = await this._cache.read(method, params).catch((error3) => void this._reportStoreError(error3));
-        if (hit !== void 0) {
-          if (options2?.signal?.aborted) {
-            const reason = options2.signal.reason;
-            throw reason instanceof SdkError ? reason : new SdkError(SdkErrorCode.RequestTimeout, String(reason));
-          }
-          return hit.value;
-        }
-      }
-      /** Route a custom-store failure to `onerror` without aborting the surrounding dispatch. */
-      _reportStoreError(e2) {
-        this.onerror?.(e2 instanceof Error ? e2 : new Error(String(e2)));
-      }
-      /**
-      * Compile a single tool's `outputSchema`. Passed as the compile callback to
-      * {@linkcode ClientResponseCache.outputValidator} so the cache class stays
-      * free of any validator-provider dependency, and called directly for the
-      * `options.toolDefinition` path of {@linkcode callTool} (a one-off
-      * caller-supplied definition is compiled in isolation and never enters the
-      * cache, so it cannot poison the listed tool of the same name).
-      *
-      * Returns `undefined` when the tool has no `outputSchema`, or a
-      * discriminated `{ok}` result otherwise. SEP-2106: ANY throw from the
-      * validator engine — unsupported `$schema` dialect, invalid `pattern`
-      * regex, unresolvable `$ref`, or any other engine error — is captured as
-      * `{ok: false, compileError}` so one bad schema does not poison the rest
-      * of the listing; `callTool()` surfaces it as an `InvalidParams` error
-      * before the request. The `{ok}` discriminator (not
-      * `compileError !== undefined`) means a custom provider that does
-      * `throw undefined` is still treated as a captured failure.
-      */
-      _compileOutputValidator(tool) {
-        if (!tool.outputSchema) return void 0;
-        try {
-          return {
-            ok: true,
-            validator: this._jsonSchemaValidator.getValidator(tool.outputSchema)
-          };
-        } catch (error3) {
-          return {
-            ok: false,
-            compileError: error3
-          };
-        }
-      }
-      /**
-      * Resolve the SEP-2243 `x-mcp-header` declaration scan for a tool name.
-      *
-      * The caller-supplied `toolDefinition` escape hatch wins; otherwise the
-      * cached `tools/list` entry (via the cache's `toolDefinition`) is the
-      * source. Freshness is the response cache's lifecycle: `list_changed`
-      * evicts, otherwise the held schema is the best information available
-      * regardless of age, and a stale schema is recovered through the
-      * `HEADER_MISMATCH` → evict-refetch-retry path in {@linkcode callTool}.
-      * On a miss the call proceeds without `Mcp-Param-*` headers (the spec's
-      * "client SHOULD send without custom headers" guidance) and relies on the
-      * same recovery.
-      */
-      async _resolveXMcpHeaderScan(name, override) {
-        const tool = override ?? await this._cache.toolDefinition(name);
-        return tool === void 0 ? void 0 : scanXMcpHeaderDeclarations(tool.inputSchema);
-      }
-      /**
-      * Reads the contents of a resource by URI.
-      *
-      * Honours the result's `ttlMs`/`cacheScope` (SEP-2549): a still-fresh
-      * cached body for the same `uri` is returned without a round trip
-      * (`cacheMode: 'use'`, the default). The cache key is `{method, uri}`
-      * partitioned by the resolved scope — `'private'` (the default when the
-      * server omits the field) is stored under this client's
-      * {@linkcode ClientOptions | ClientOptions.cachePartition}, so a shared
-      * store cannot serve one principal's resource body to another. Unlike the
-      * list verbs, a result whose resolved TTL is ≤0 is **not** stored
-      * (`resources/read` has no derived index and the URI keyspace is
-      * unbounded).
-      */
-      async readResource(params, options2) {
-        const hit = await this._serveFromCache("resources/read", params.uri, options2);
-        if (hit !== void 0) return hit;
-        const generation = this._cache.captureGeneration("resources/read", params.uri);
-        const result = await this.request({
-          method: "resources/read",
-          params
-        }, options2);
-        if (options2?.cacheMode !== "bypass") {
-          const freshness = this._freshness(result, params.uri);
-          if (freshness.expiresAt > this._cache.now()) await this._cache.write("resources/read", result, generation, freshness);
-          else if (options2?.cacheMode === "refresh") await this._cache.evictKey("resources/read", params.uri);
-        }
-        return result;
-      }
-      /** Subscribes to change notifications for a resource. The server must support resource subscriptions. */
-      async subscribeResource(params, options2) {
-        return this.request({
-          method: "resources/subscribe",
-          params
-        }, options2);
-      }
-      /** Unsubscribes from change notifications for a resource. */
-      async unsubscribeResource(params, options2) {
-        return this.request({
-          method: "resources/unsubscribe",
-          params
-        }, options2);
-      }
-      /**
-      * Opens a `subscriptions/listen` stream (protocol revision 2026-07-28).
-      *
-      * Resolves once the server's `notifications/subscriptions/acknowledged`
-      * arrives (the standard request timeout applies to this ack phase). Change
-      * notifications delivered on the stream are dispatched to the existing
-      * {@linkcode setNotificationHandler} registrations — the same handlers the
-      * 2025-era unsolicited notifications fire on a legacy connection — so
-      * `listen()` is era-transparent for consumers that already register those.
-      *
-      * `close()` tears the subscription down by aborting the listen request's
-      * `requestSignal` (closes the SSE stream where the transport honors it)
-      * AND sending `notifications/cancelled` referencing the listen request id
-      * — both, unconditionally, so any spec-compliant server on any transport
-      * sees the cancel. No automatic re-listen — call `listen()` again to
-      * re-establish.
-      *
-      * On a 2025-era connection this throws a typed
-      * {@linkcode SdkErrorCode.MethodNotSupportedByProtocolVersion} steering to
-      * `resources/subscribe` and `ClientOptions.listChanged` (the legacy
-      * unsolicited delivery model still applies there); no transparent shim.
-      */
-      async listen(filter2, options2) {
-        if (this.transport === void 0) throw new SdkError(SdkErrorCode.NotConnected, "Not connected");
-        const negotiated = this._negotiatedProtocolVersion;
-        if (negotiated === void 0 || !isModernProtocolVersion(negotiated)) throw new SdkError(SdkErrorCode.MethodNotSupportedByProtocolVersion, `subscriptions/listen requires a 2026-07-28-era connection (negotiated: ${negotiated ?? "none"}). On a 2025-era connection, change notifications are delivered unsolicited: use ClientOptions.listChanged and resources/subscribe instead.`, {
-          method: "subscriptions/listen",
-          protocolVersion: negotiated
-        });
-        if (options2?.signal?.aborted) {
-          const reason = options2.signal.reason;
-          throw reason instanceof SdkError ? reason : new SdkError(SdkErrorCode.RequestTimeout, String(reason));
-        }
-        const requestAbort = new AbortController();
-        const listenId = `listen:${this._nextListenId++}`;
-        let state3 = "opening";
-        let ackTimer;
-        let onCallerAbort;
-        let resolveOpening;
-        let rejectOpening;
-        const opening = new Promise((resolve11, reject) => {
-          resolveOpening = resolve11;
-          rejectOpening = reject;
-        });
-        let resolveClosed;
-        const closed = new Promise((resolve11) => {
-          resolveClosed = resolve11;
-        });
-        const settle2 = (outcome) => {
-          if (state3 === "closed") return;
-          const wasOpening = state3 === "opening";
-          if (ackTimer !== void 0) {
-            clearTimeout(ackTimer);
-            ackTimer = void 0;
-          }
-          if ("ack" in outcome) {
-            state3 = "open";
-            resolveOpening(outcome.ack);
-            return;
-          }
-          state3 = "closed";
-          if (onCallerAbort !== void 0) options2?.signal?.removeEventListener("abort", onCallerAbort);
-          this._listenState.delete(listenId);
-          requestAbort.abort();
-          resolveClosed(outcome.cause);
-          if (wasOpening) rejectOpening(outcome.error ?? new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen closed before the server acknowledged"));
-        };
-        const wireTeardown = async () => {
-          requestAbort.abort();
-          await this.notification({
-            method: "notifications/cancelled",
-            params: { requestId: listenId }
-          }).catch(() => {
-          });
-        };
-        const close = async () => {
-          if (state3 === "closed") return;
-          settle2({ cause: "local" });
-          await wireTeardown();
-        };
-        this._listenState.set(listenId, { settle: settle2 });
-        const ackTimeout = options2?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC;
-        ackTimer = setTimeout(() => {
-          settle2({
-            cause: "remote",
-            error: new SdkError(SdkErrorCode.RequestTimeout, "subscriptions/listen ack timed out", { timeout: ackTimeout })
-          });
-          wireTeardown().catch(() => {
-          });
-        }, ackTimeout);
-        if (options2?.signal) {
-          const callerSignal = options2.signal;
-          onCallerAbort = () => {
-            if (state3 === "closed") return;
-            const reason = callerSignal.reason;
-            settle2({
-              cause: "local",
-              error: reason instanceof Error ? reason : new Error(String(reason ?? "Aborted"))
-            });
-            wireTeardown().catch(() => {
-            });
-          };
-          callerSignal.addEventListener("abort", onCallerAbort, { once: true });
-        }
-        const jsonrpcRequest = {
-          jsonrpc: "2.0",
-          id: listenId,
-          method: "subscriptions/listen",
-          params: {
-            _meta: { ...this._outboundMetaEnvelope() },
-            notifications: filter2
-          }
-        };
-        const routeSendFailure = (error3) => {
-          settle2({
-            cause: "remote",
-            error: error3 instanceof Error ? error3 : new Error(String(error3))
-          });
-        };
-        try {
-          this.transport.send(jsonrpcRequest, {
-            requestSignal: requestAbort.signal,
-            onRequestStreamEnd: () => settle2({
-              cause: "remote",
-              error: /* @__PURE__ */ new Error("subscriptions/listen: stream ended")
-            })
-          }).catch(routeSendFailure);
-        } catch (error3) {
-          routeSendFailure(error3);
-        }
-        return {
-          honoredFilter: await opening,
-          close,
-          closed
-        };
-      }
-      /**
-      * The subscription auto-opened by `ClientOptions.listChanged` on a modern
-      * connection — the listen filter is the intersection of the configured
-      * sub-options and the server-advertised `listChanged` capabilities.
-      * `undefined` on a legacy connection, before connect, or when that
-      * intersection is empty (auto-open skipped). Exposed so the consumer can
-      * `close()` it.
-      */
-      get autoOpenedSubscription() {
-        return this._autoOpenedSubscription;
-      }
-      /**
-      * Transport-level demux for `subscriptions/listen` notifications, before
-      * any decoding/era-gating/handler dispatch. Consumes the leading
-      * `notifications/subscriptions/acknowledged` referencing a live
-      * subscription id (resolves the ack waiter) and an inbound
-      * `notifications/cancelled` referencing a live string-typed subscription
-      * id (server-side teardown on stdio). Change notifications carrying a
-      * subscription id pass through to the existing registered handlers via
-      * `super`. An unmatched ack/cancelled is NOT consumed: it reaches
-      * `setNotificationHandler` / `fallbackNotificationHandler` instead of
-      * being silently swallowed.
-      */
-      _onnotification(raw, extra) {
-        const evicted = Object.hasOwn(LIST_CHANGED_EVICTIONS, raw.method) ? LIST_CHANGED_EVICTIONS[raw.method] : void 0;
-        if (raw.method === "notifications/resources/updated") {
-          const uri = raw.params?.uri;
-          if (typeof uri === "string") this._cache.evictKey("resources/read", uri);
-        } else if (evicted !== void 0) for (const method of evicted) this._cache.evict(method);
-        if (raw.method === "notifications/subscriptions/acknowledged") {
-          const subscriptionId = raw.params?._meta?.[SUBSCRIPTION_ID_META_KEY];
-          const entry = typeof subscriptionId === "string" ? this._listenState.get(subscriptionId) : void 0;
-          if (entry !== void 0) {
-            const honored = this._wireCodec().validateNotification("notifications/subscriptions/acknowledged", raw);
-            entry.settle({ ack: honored.ok ? honored.value.params.notifications : {} });
-            return;
-          }
-        }
-        if (raw.method === "notifications/cancelled") {
-          const cancelledId = raw.params?.requestId;
-          const entry = typeof cancelledId === "string" ? this._listenState.get(cancelledId) : void 0;
-          if (entry !== void 0) {
-            entry.settle({
-              cause: "remote",
-              error: /* @__PURE__ */ new Error("subscriptions/listen: server cancelled the subscription")
-            });
-            return;
-          }
-        }
-        super._onnotification(raw, extra);
-      }
-      /**
-      * Transport-level demux for `subscriptions/listen` responses. A JSON-RPC
-      * ERROR for the listen id is the server's pre-ack capacity/params
-      * rejection; a JSON-RPC RESULT for the listen id is the spec's
-      * `SubscriptionsListenResult` — the server's GRACEFUL-close signal (sent
-      * on shutdown). A string-id response that matches a live `_listenState`
-      * entry is consumed here (Protocol's `_responseHandlers` map is keyed by
-      * NUMBER and never holds a listen id, so passing a string-id response
-      * through would surface as "unknown message ID" via `onerror`).
-      */
-      _onresponse(response) {
-        const id2 = response.id;
-        const entry = typeof id2 === "string" ? this._listenState.get(id2) : void 0;
-        if (entry !== void 0) {
-          if (isJSONRPCErrorResponse(response)) entry.settle({
-            cause: "remote",
-            error: ProtocolError.fromError(response.error.code, response.error.message, response.error.data)
-          });
-          else entry.settle({
-            cause: "graceful",
-            error: new SdkError(SdkErrorCode.ConnectionClosed, "subscriptions/listen: server closed the subscription gracefully before acknowledging")
-          });
-          return;
-        }
-        super._onresponse(response);
-      }
-      /**
-      * Settle every live per-listen state machine on a transport-initiated
-      * close (the server dropping the connection on stdio/InMemory) before
-      * Protocol's `_onclose` tears the transport down. The base
-      * `_responseHandlers` settlement does not reach `_listenState` (listen
-      * ids are never registered there), so without this override a remote
-      * close would leave an in-flight `listen()` / open `McpSubscription`
-      * hanging.
-      */
-      _onclose() {
-        if (this._listenState.size > 0) {
-          const reason = new SdkError(SdkErrorCode.ConnectionClosed, "Connection closed");
-          for (const entry of this._listenState.values()) entry.settle({
-            cause: "remote",
-            error: reason
-          });
-          this._listenState.clear();
-        }
-        super._onclose();
-      }
-      /**
-      * Calls a tool on the connected server and returns the result. Automatically validates structured output
-      * if the tool has an `outputSchema`.
-      *
-      * Tool results have two error surfaces: `result.isError` for tool-level failures (the tool ran but reported
-      * a problem), and thrown {@linkcode ProtocolError} for protocol-level failures or {@linkcode SdkError} for
-      * SDK-level issues (timeouts, missing capabilities).
-      *
-      * @example Basic usage
-      * ```ts source="./client.examples.ts#Client_callTool_basic"
-      * const result = await client.callTool({
-      *     name: 'calculate-bmi',
-      *     arguments: { weightKg: 70, heightM: 1.75 }
-      * });
-      *
-      * // Tool-level errors are returned in the result, not thrown
-      * if (result.isError) {
-      *     console.error('Tool error:', result.content);
-      *     return;
-      * }
-      *
-      * console.log(result.content);
-      * ```
-      *
-      * @example Structured output
-      * ```ts source="./client.examples.ts#Client_callTool_structuredOutput"
-      * const result = await client.callTool({
-      *     name: 'calculate-bmi',
-      *     arguments: { weightKg: 70, heightM: 1.75 }
-      * });
-      *
-      * // Machine-readable output for the client application. SEP-2106: structuredContent is
-      * // `unknown` (any JSON value). Check for presence with `!== undefined` and narrow before use.
-      * if (result.structuredContent !== undefined) {
-      *     const sc: unknown = result.structuredContent; // e.g. { bmi: 22.86 }
-      *     if (typeof sc === 'object' && sc !== null && 'bmi' in sc) {
-      *         console.log(sc.bmi);
-      *     }
-      * }
-      * ```
-      */
-      async callTool(params, options2) {
-        const mirroringActive = this.getProtocolEra() === "modern" && detectProbeEnvironment() !== "browser";
-        const buildSendOptions = async () => {
-          if (!mirroringActive) return options2;
-          let scan;
-          try {
-            scan = await this._resolveXMcpHeaderScan(params.name, options2?.toolDefinition);
-          } catch (error3) {
-            this._reportStoreError(error3);
-          }
-          if (!scan?.valid || scan.declarations.length === 0) return options2;
-          const paramHeaders = buildMcpParamHeaders(scan.declarations, params.arguments);
-          return Object.keys(paramHeaders).length === 0 ? options2 : {
-            ...options2,
-            headers: {
-              ...options2?.headers,
-              ...paramHeaders
-            }
-          };
-        };
-        let compiled = options2?.toolDefinition === void 0 ? await this._cache.outputValidator(params.name, (tool) => this._compileOutputValidator(tool)).catch((error3) => void this._reportStoreError(error3)) : this._compileOutputValidator(options2.toolDefinition);
-        const assertCompiled = () => {
-          if (compiled === void 0 || compiled.ok) return;
-          const err2 = compiled.compileError;
-          const message3 = (err2 instanceof Error ? err2.message : String(err2)).slice(0, 200);
-          throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool '${params.name}' has an invalid outputSchema: ${message3}`);
-        };
-        assertCompiled();
-        let result;
-        try {
-          result = await this.request({
-            method: "tools/call",
-            params
-          }, await buildSendOptions());
-        } catch (error3) {
-          const isHeaderMismatch = error3 instanceof ProtocolError && error3.code === HEADER_MISMATCH_ERROR_CODE;
-          if (!mirroringActive || !isHeaderMismatch || options2?.toolDefinition !== void 0) throw error3;
-          const refreshOptions = {
-            signal: options2?.signal,
-            timeout: options2?.timeout,
-            cacheMode: "refresh"
-          };
-          await this._cache.evict("tools/list");
-          await this.listTools(void 0, refreshOptions).catch((error_) => this._reportStoreError(error_));
-          compiled = await this._cache.outputValidator(params.name, (tool) => this._compileOutputValidator(tool)).catch((error_) => void this._reportStoreError(error_));
-          assertCompiled();
-          result = await this.request({
-            method: "tools/call",
-            params
-          }, await buildSendOptions());
-        }
-        const validator2 = compiled !== void 0 && compiled.ok ? compiled.validator : void 0;
-        if (validator2) {
-          if (result.structuredContent === void 0 && !result.isError) throw new ProtocolError(ProtocolErrorCode.InvalidRequest, `Tool ${params.name} has an output schema but did not return structured content`);
-          if (result.structuredContent !== void 0 && !result.isError) try {
-            const validationResult = validator2(result.structuredContent);
-            if (!validationResult.valid) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Structured content does not match the tool's output schema: ${validationResult.errorMessage}`);
-          } catch (error3) {
-            if (error3 instanceof ProtocolError) throw error3;
-            throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Failed to validate structured content: ${error3 instanceof Error ? error3.message : String(error3)}`);
-          }
-        }
-        return result;
-      }
-      /**
-      * Lists available tools.
-      *
-      * Called without a `cursor` (the common case), this walks every page and
-      * returns the complete aggregated list with no `nextCursor`; the
-      * aggregate is also written to the {@linkcode ResponseCacheStore} (the
-      * source for {@linkcode callTool | callTool()}'s output-schema validation
-      * and SEP-2243 `Mcp-Param-*` header mirroring). Pass an explicit
-      * `{ cursor }` to fetch a single page and walk pagination yourself — the
-      * per-page path returns the server's raw page (with `nextCursor` for the
-      * next call) and does not write the response cache. The auto-aggregate
-      * path is capped by {@linkcode ClientOptions | ClientOptions.listMaxPages} (default 64);
-      * the per-page path is not.
-      *
-      * Returns an empty list if the server does not advertise tools capability
-      * (or throws if {@linkcode ClientOptions.enforceStrictCapabilities} is enabled).
-      *
-      * @example
-      * ```ts source="./client.examples.ts#Client_listTools_pagination"
-      * // No cursor → all pages aggregated for you.
-      * const { tools } = await client.listTools();
-      * console.log(
-      *     'Available tools:',
-      *     tools.map(t => t.name)
-      * );
-      * ```
-      */
-      async listTools(params, options2) {
-        if (!this._serverCapabilities?.tools && !this._enforceStrictCapabilities) {
-          console.debug("Client.listTools() called but server does not advertise tools capability - returning empty list");
-          return { tools: [] };
-        }
-        if (params?.cursor !== void 0) {
-          const page = await this.request({
-            method: "tools/list",
-            params
-          }, options2);
-          this._excludeInvalidXMcpHeaderTools(page);
-          return page;
-        }
-        const hit = await this._serveFromCache("tools/list", void 0, options2);
-        if (hit !== void 0) return hit;
-        return this._listAllPages("tools/list", params, options2, (r2) => r2.tools, (acc) => this._excludeInvalidXMcpHeaderTools(acc));
-      }
-      /**
-      * SEP-2243 (protocol revision 2026-07-28): a Streamable HTTP client MUST
-      * exclude tool definitions whose `x-mcp-header` declarations violate the
-      * constraints, and SHOULD log a warning naming the tool and the reason.
-      * Applied to the CACHED aggregated `tools/list` result (so the entry
-      * mirroring reads never holds an unmirrorable tool) AND to every public
-      * per-page {@linkcode listTools | listTools()} return (the spec's MUST
-      * has no carve-out for paginated reads). The gate is era-only on
-      * non-stdio transports — `detectProbeTransportKind` cannot distinguish a
-      * real HTTP transport from in-memory/custom transports (it only
-      * positively recognizes stdio), and over-excluding on a non-HTTP modern
-      * connection is harmless: those transports never carry per-request
-      * headers, so an excluded tool would have been uncallable on a Streamable
-      * HTTP arm of the same server. Mutates `result.tools` in place.
-      */
-      _excludeInvalidXMcpHeaderTools(result) {
-        if (this.getProtocolEra() !== "modern" || !this.transport || detectProbeTransportKind(this.transport) === "stdio") return;
-        const filtered = result.tools.filter((tool) => {
-          const scan = scanXMcpHeaderDeclarations(tool.inputSchema);
-          if (!scan.valid) {
-            console.warn(`[mcp-sdk] excluding tool '${tool.name}' from tools/list: invalid x-mcp-header declaration \u2014 ${scan.reason}`);
-            return false;
-          }
-          return true;
-        });
-        if (filtered.length !== result.tools.length) result.tools = filtered;
-      }
-      /**
-      * Set up a single list changed handler.
-      * @internal
-      */
-      _setupListChangedHandler(listType, notificationMethod, options2, fetcher) {
-        const parseResult = parseSchema(ListChangedOptionsBaseSchema, options2);
-        if (!parseResult.success) throw new Error(`Invalid ${listType} listChanged options: ${parseResult.error.message}`);
-        if (typeof options2.onChanged !== "function") throw new TypeError(`Invalid ${listType} listChanged options: onChanged must be a function`);
-        const { autoRefresh, debounceMs } = parseResult.data;
-        const { onChanged } = options2;
-        const refresh = async () => {
-          if (!autoRefresh) {
-            onChanged(null, null);
-            return;
-          }
-          try {
-            onChanged(null, await fetcher());
-          } catch (error3) {
-            onChanged(error3 instanceof Error ? error3 : new Error(String(error3)), null);
-          }
-        };
-        const handler = () => {
-          if (debounceMs) {
-            const existingTimer = this._listChangedDebounceTimers.get(listType);
-            if (existingTimer) clearTimeout(existingTimer);
-            const timer = setTimeout(refresh, debounceMs);
-            this._listChangedDebounceTimers.set(listType, timer);
-          } else refresh();
-        };
-        this.setNotificationHandler(notificationMethod, handler);
-      }
-      /**
-      * Notifies the server that the client's root list has changed. Requires the `roots.listChanged` capability.
-      *
-      * @deprecated Deprecated as of protocol version 2026-07-28 (SEP-2577).
-      * Remains functional during the deprecation window (at least twelve months).
-      * Migrate to passing paths via tool parameters, resource URIs, or configuration.
-      */
-      async sendRootsListChanged() {
-        return this.notification({ method: "notifications/roots/list_changed" });
       }
     };
     DPOP_SUPPORTED_ALGS = [
@@ -275398,7 +275809,8 @@ var ManagedMcpClient = class {
           }
         };
         client.setNotificationHandler("notifications/tools/list_changed", () => {
-          this.invalidated = true;
+          this.definitions = /* @__PURE__ */ new WeakMap();
+          this.tools = void 0;
           this.options.onToolsChanged?.();
         });
         await client.connect(this.options.transport, requestOptions(executionSignal));
@@ -275414,6 +275826,7 @@ var ManagedMcpClient = class {
       this.assertReady();
       if (this.tools)
         return this.tools;
+      const definitions = this.definitions;
       const tools = [];
       const names2 = /* @__PURE__ */ new Set();
       const cursors = /* @__PURE__ */ new Set();
@@ -275428,8 +275841,10 @@ var ManagedMcpClient = class {
           if (names2.has(definition.name) || Buffer.byteLength(definition.description ?? "", "utf8") > MAX_DESCRIPTION_BYTES)
             throw error2("mcp_invalid_directory", "\u5DE5\u5177\u540D\u91CD\u590D\u6216\u63CF\u8FF0\u8D85\u8FC7\u4E0A\u9650");
           names2.add(definition.name);
-          if (tools.length >= MAX_TOOLS)
+          if (names2.size > MAX_TOOLS)
             throw error2("mcp_output_limit", "\u5DE5\u5177\u76EE\u5F55\u6570\u91CF\u8D85\u8FC7\u4E0A\u9650");
+          if (this.options.mode === "http" && this.client.getProtocolEra() === "modern" && hasNumberHeader(definition.inputSchema))
+            continue;
           const frozen = freezeJson(structuredClone(definition));
           const snapshot2 = Object.freeze({
             name: frozen.name,
@@ -275442,10 +275857,12 @@ var ManagedMcpClient = class {
             }), "utf8").digest("hex"),
             definition: frozen
           });
-          this.definitions.set(snapshot2, frozen);
+          definitions.set(snapshot2, frozen);
           tools.push(snapshot2);
         }
         if (result.nextCursor === void 0) {
+          if (definitions !== this.definitions)
+            throw error2("mcp_catalog_changed", "\u8BFB\u53D6\u671F\u95F4\u5DE5\u5177\u76EE\u5F55\u518D\u6B21\u53D8\u5316");
           this.tools = Object.freeze(tools);
           return this.tools;
         }
@@ -275648,7 +276065,8 @@ var ManagedMcpClient = class {
       const failure4 = !callerCancelledFirst && this.fatalError ? this.fatalError : cause;
       if (failure4 instanceof McpStdioError && failure4.code === "mcp_http_session_expired")
         this.fatalError ??= failure4;
-      if (this.options.mode === "stdio" || this.isFatal(failure4)) {
+      const staleDirectory = failure4 instanceof McpStdioError && (failure4.code === "mcp_invalid_tool" || failure4.code === "mcp_catalog_changed");
+      if (this.options.mode === "stdio" && !staleDirectory || this.isFatal(failure4)) {
         this.invalidated = true;
         await this.close();
       }
@@ -275675,6 +276093,13 @@ function requestOptions(signal) {
 }
 function error2(code, message3) {
   return new McpStdioError(code, message3);
+}
+function hasNumberHeader(schema) {
+  if (!schema || typeof schema !== "object")
+    return false;
+  if ("type" in schema && schema.type === "number" && "x-mcp-header" in schema)
+    return true;
+  return "properties" in schema && schema.properties !== null && typeof schema.properties === "object" && Object.values(schema.properties).some(hasNumberHeader);
 }
 function canonical(value) {
   if (Array.isArray(value))
@@ -280274,7 +280699,7 @@ var adapterHistories = /* @__PURE__ */ new WeakMap();
 function buildAgent(agentCfg, ctx) {
   const { temperature, maxTokens } = agentCfg.options ?? {};
   let sequentialBatch = false;
-  const tools = ctx.harness?.executeTool ? ctx.tools.map((tool) => ({
+  const wrapTool = (tool) => ctx.harness?.executeTool ? {
     ...tool,
     get executionMode() {
       return sequentialBatch ? "sequential" : tool.executionMode;
@@ -280287,12 +280712,14 @@ function buildAgent(agentCfg, ctx) {
         invoke: () => tool.execute(callId, params, signal, onUpdate)
       });
     }
-  })) : ctx.tools;
-  const catalog = tools.map((tool) => ({
+  } : tool;
+  let tools = ctx.tools.map(wrapTool);
+  const declare = (tool) => ({
     name: tool.name,
     description: tool.description,
     declaration: toToolDeclaration(tool)
-  }));
+  });
+  let catalog = tools.map(declare);
   const selection = ctx.harness?.registerDeclarationCatalog?.(catalog);
   const ownedSystems = /* @__PURE__ */ new WeakSet();
   const makeFrame = (selected) => {
@@ -280385,9 +280812,23 @@ function buildAgent(agentCfg, ctx) {
       frame3.prefix,
       ...await ctx.harness.transformContext(history(messages), signal)
     ] : void 0,
-    prepareRequest: selection && ctx.harness?.prepareRequest ? async (request2, signal) => {
+    prepareRequest: selection && ctx.harness?.prepareRequest || ctx.refreshMcpTools ? async (request2, signal) => {
       let candidate;
-      const selected = await ctx.harness.prepareRequest((next) => {
+      const refreshed = await ctx.refreshMcpTools?.();
+      if (refreshed) {
+        if (selection)
+          await ctx.harness.prepareRequest((previous) => makeFrame(previous).contract, signal);
+        const removed = new Set(refreshed.previousNames);
+        const position = tools.findIndex((tool) => removed.has(tool.name));
+        tools = tools.filter((tool) => !removed.has(tool.name));
+        tools.splice(position < 0 ? tools.length : position, 0, ...refreshed.tools.map(wrapTool));
+        catalog = tools.map(declare);
+        if (selection)
+          ctx.harness.registerDeclarationCatalog(catalog);
+        else
+          candidate = makeFrame();
+      }
+      const selected = await ctx.harness?.prepareRequest?.((next) => {
         if (candidate)
           throw new CoreMindError("tool_capability_conflict", "\u5355\u6B21\u8BF7\u6C42\u53EA\u80FD\u51C6\u5907\u4E00\u4EFD\u58F0\u660E\u5E27");
         candidate = makeFrame(next);
@@ -286412,6 +286853,7 @@ function createMcpRun(options2) {
   const controller = new AbortController();
   const owners = /* @__PURE__ */ new Set();
   const executions = /* @__PURE__ */ new Map();
+  const refreshes = /* @__PURE__ */ new Map();
   let closed = false;
   let closing;
   const assertOpen = (signal) => {
@@ -286442,13 +286884,15 @@ function createMcpRun(options2) {
       grouped.set(tool.mcp.server, group);
     }
     const reserved = /* @__PURE__ */ new Set([...BUILTIN_TOOL_IDS, ...request2.reservedToolNames ?? []]);
-    const prepared = [];
+    const groups = [];
+    const updates = [];
     const resources = agent.mcpResources ?? {};
     const serverNames = /* @__PURE__ */ new Set([
       ...grouped.keys(),
       ...Object.keys(resources).filter((name) => resources[name].length > 0)
     ]);
     for (const serverName of serverNames) {
+      const resourceTools = [];
       const selections = grouped.get(serverName) ?? [];
       const resourceUris = [...resources[serverName] ?? []];
       const configuredServer = options2.config.mcp?.servers[serverName];
@@ -286468,6 +286912,16 @@ function createMcpRun(options2) {
         reserved.add(name);
       }
       let client;
+      let directoryVersion = 0;
+      const catalogs = /* @__PURE__ */ new WeakMap();
+      const onToolsChanged = () => {
+        if (selections.length === 0)
+          return;
+        directoryVersion++;
+        if (client)
+          catalogs.delete(client);
+        request2.onToolsChanged?.(identity3.sha256);
+      };
       let connection;
       let closingExpired;
       const connect = () => {
@@ -286518,7 +286972,7 @@ function createMcpRun(options2) {
                   protocolVersion: server.protocolVersion ?? "legacy",
                   sensitiveValues,
                   artifactStore: options2.artifactStore,
-                  onToolsChanged: () => request2.onToolsChanged?.(identity3.sha256)
+                  onToolsChanged
                 });
               } else if (server.transport === "streamable-http" && "url" in target) {
                 if (server.oauth && !options2.mcpAuthentication)
@@ -286537,7 +286991,7 @@ function createMcpRun(options2) {
                   protocolVersion: server.protocolVersion ?? "legacy",
                   sensitiveValues,
                   artifactStore: options2.artifactStore,
-                  onToolsChanged: () => request2.onToolsChanged?.(identity3.sha256)
+                  onToolsChanged
                 });
               } else
                 throw new CoreMindError("invalid_tool", "MCP \u670D\u52A1\u7C7B\u578B\u4E0E\u8EAB\u4EFD\u4E0D\u4E00\u81F4");
@@ -286566,7 +287020,7 @@ function createMcpRun(options2) {
         return connection;
       };
       if (selections.length > 0) {
-        const readCatalog = async (connectedClient2) => {
+        const readCatalog = async (connectedClient) => {
           let catalog;
           await request2.executeHost({
             name: listName,
@@ -286584,7 +287038,7 @@ function createMcpRun(options2) {
             approvalDescription: describeTarget(target, "\u8BFB\u53D6\u5DE5\u5177\u76EE\u5F55"),
             invoke: async () => {
               assertOpen(signal);
-              catalog = await connectedClient2.listTools(signal);
+              catalog = await connectedClient.listTools(signal);
               assertOpen(signal);
               return {
                 text: "\u672C\u5730\u5DE5\u5177\u76EE\u5F55\u5DF2\u8BFB\u53D6",
@@ -286603,7 +287057,6 @@ function createMcpRun(options2) {
             throw new CoreMindError("tool_execution_failed", "\u5BBF\u4E3B\u6CA1\u6709\u6267\u884C\u5DF2\u51C6\u5165\u7684\u76EE\u5F55\u52A8\u4F5C");
           return catalog;
         };
-        const catalogs = /* @__PURE__ */ new WeakMap();
         const getCatalog = (owner) => {
           let pending = catalogs.get(owner);
           if (!pending) {
@@ -286612,71 +287065,94 @@ function createMcpRun(options2) {
           }
           return pending;
         };
-        const connectedClient = await connect();
-        const listedTools = await getCatalog(connectedClient);
-        for (const selection of selections) {
-          const matches2 = listedTools.filter((tool) => tool.name === selection.mcp.tool);
-          if (matches2.length !== 1)
-            throw new CoreMindError("invalid_tool", "\u672C\u5730\u670D\u52A1\u76EE\u5F55\u7F3A\u5C11\u552F\u4E00\u7684\u5DF2\u9009\u62E9\u5DE5\u5177");
-          const listed2 = matches2[0];
-          const authorization = freezeJson2({
-            ...target,
-            tool: listed2.name,
-            schemaSha256: listed2.schemaSha256,
-            definitionSha256: fingerprintEffectReceiptValue(listed2.definition),
-            effect: selection.effect,
-            capability: selection.capability
-          });
-          const name = alias(serverName, listed2.name, fingerprintEffectReceiptValue(authorization));
-          if (reserved.has(name))
-            throw new CoreMindError("invalid_tool", "\u672C\u5730\u5DE5\u5177\u522B\u540D\u4E0E\u5DF2\u6709\u5DE5\u5177\u51B2\u7A81");
-          reserved.add(name);
-          const approvalDescription = describeTarget(authorization, `\u8C03\u7528\u539F\u59CB\u5DE5\u5177 ${listed2.name}`);
-          prepared.push({
-            authorization,
-            approvalDescription,
-            ...selection.exposure ? { exposure: selection.exposure } : {},
-            definition: {
-              name,
-              description: `${listed2.description || listed2.name}\uFF08\u672C\u5730\u670D\u52A1 ${serverName} / ${listed2.name}\uFF09`,
-              parameters: structuredClone(listed2.inputSchema),
+        const group = [];
+        groups.push(group);
+        const aliases = /* @__PURE__ */ new Set();
+        let publishedVersion = -1;
+        const update = async () => {
+          if (publishedVersion === directoryVersion)
+            return false;
+          const version2 = directoryVersion;
+          const prepared = [];
+          const connectedClient = await connect();
+          const listedTools = await getCatalog(connectedClient);
+          for (const selection of selections) {
+            const matches2 = listedTools.filter((tool) => tool.name === selection.mcp.tool);
+            if (matches2.length === 0 && publishedVersion >= 0)
+              continue;
+            if (matches2.length !== 1)
+              throw new CoreMindError("invalid_tool", "\u672C\u5730\u670D\u52A1\u76EE\u5F55\u7F3A\u5C11\u552F\u4E00\u7684\u5DF2\u9009\u62E9\u5DE5\u5177");
+            const listed2 = matches2[0];
+            const authorization = freezeJson2({
+              ...target,
+              tool: listed2.name,
+              schemaSha256: listed2.schemaSha256,
+              definitionSha256: fingerprintEffectReceiptValue(listed2.definition),
               effect: selection.effect,
-              capability: selection.capability,
-              execute: async (args, context) => {
-                const callSignal = AbortSignal.any([
-                  signal,
-                  ...context.signal ? [context.signal] : []
-                ]);
-                assertOpen(callSignal);
-                let owner = connectedClient;
-                let snapshot2 = listed2;
-                if (server.transport === "streamable-http") {
-                  owner = await waitForMcpConnection(connect(), callSignal);
-                  if (owner !== connectedClient) {
-                    const current = await waitForMcpConnection(getCatalog(owner), callSignal);
-                    const next = current.find((tool) => tool.name === listed2.name);
-                    if (!next || fingerprintEffectReceiptValue(next.definition) !== authorization.definitionSha256)
-                      throw new CoreMindError("tool_capability_conflict", "\u91CD\u65B0\u8FDE\u63A5\u540E\u7684\u5DE5\u5177\u5B9A\u4E49\u4E0E\u539F\u6279\u51C6\u4E0D\u4E00\u81F4");
-                    snapshot2 = next;
-                  }
+              capability: selection.capability
+            });
+            const name = alias(serverName, listed2.name, fingerprintEffectReceiptValue(authorization));
+            if (reserved.has(name) && !aliases.has(name))
+              throw new CoreMindError("invalid_tool", "\u672C\u5730\u5DE5\u5177\u522B\u540D\u4E0E\u5DF2\u6709\u5DE5\u5177\u51B2\u7A81");
+            reserved.add(name);
+            aliases.add(name);
+            const approvalDescription = describeTarget(authorization, `\u8C03\u7528\u539F\u59CB\u5DE5\u5177 ${listed2.name}`);
+            prepared.push({
+              authorization,
+              approvalDescription,
+              ...selection.exposure ? { exposure: selection.exposure } : {},
+              definition: {
+                name,
+                description: `${listed2.description || listed2.name}\uFF08\u672C\u5730\u670D\u52A1 ${serverName} / ${listed2.name}\uFF09`,
+                parameters: structuredClone(listed2.inputSchema),
+                effect: selection.effect,
+                capability: selection.capability,
+                execute: async (args, context) => {
+                  const callSignal = AbortSignal.any([
+                    signal,
+                    ...context.signal ? [context.signal] : []
+                  ]);
                   assertOpen(callSignal);
-                }
-                try {
-                  return await owner.callTool(snapshot2, args, callSignal);
-                } catch (error3) {
-                  const code = error3 instanceof Error && "code" in error3 ? error3.code : void 0;
-                  if (selection.capability.replay === "safe")
-                    throwMcpReadError(error3);
-                  if (listed2.outputSchema !== void 0 && selection.capability.effect !== "none" && selection.capability.replay === "unsafe" && !callSignal.aborted && (code === "mcp_protocol_error" || code === "mcp_transport_error" || code === "mcp_http_request_failed")) {
-                    throw new CoreMindError("tool_execution_failed", "MCP \u5199\u5165\u672A\u53D6\u5F97\u6709\u6548\u56DE\u6267\uFF0C\u4E1A\u52A1\u7ED3\u679C\u5F85\u786E\u8BA4");
+                  if (version2 !== directoryVersion)
+                    throw new CoreMindError("tool_capability_conflict", "\u8C03\u7528\u5F15\u7528\u4E86\u5DF2\u7ECF\u64A4\u56DE\u7684\u5DE5\u5177\u76EE\u5F55");
+                  let owner = connectedClient;
+                  let snapshot2 = listed2;
+                  if (server.transport === "streamable-http") {
+                    owner = await waitForMcpConnection(connect(), callSignal);
+                    if (owner !== connectedClient) {
+                      const current = await waitForMcpConnection(getCatalog(owner), callSignal);
+                      const next = current.find((tool) => tool.name === listed2.name);
+                      if (!next || fingerprintEffectReceiptValue(next.definition) !== authorization.definitionSha256)
+                        throw new CoreMindError("tool_capability_conflict", "\u91CD\u65B0\u8FDE\u63A5\u540E\u7684\u5DE5\u5177\u5B9A\u4E49\u4E0E\u539F\u6279\u51C6\u4E0D\u4E00\u81F4");
+                      snapshot2 = next;
+                    }
+                    assertOpen(callSignal);
                   }
-                  throw error3;
+                  try {
+                    return await owner.callTool(snapshot2, args, callSignal);
+                  } catch (error3) {
+                    const code = error3 instanceof Error && "code" in error3 ? error3.code : void 0;
+                    if (selection.capability.replay === "safe")
+                      throwMcpReadError(error3);
+                    if (listed2.outputSchema !== void 0 && selection.capability.effect !== "none" && selection.capability.replay === "unsafe" && !callSignal.aborted && (code === "mcp_protocol_error" || code === "mcp_transport_error" || code === "mcp_http_request_failed")) {
+                      throw new CoreMindError("tool_execution_failed", "MCP \u5199\u5165\u672A\u53D6\u5F97\u6709\u6548\u56DE\u6267\uFF0C\u4E1A\u52A1\u7ED3\u679C\u5F85\u786E\u8BA4");
+                    }
+                    throw error3;
+                  }
                 }
               }
-            }
-          });
-        }
+            });
+          }
+          if (version2 !== directoryVersion)
+            throw new CoreMindError("tool_capability_conflict", "\u76EE\u5F55\u8BFB\u53D6\u671F\u95F4\u670D\u52A1\u53D8\u66F4\u4E86\u58F0\u660E");
+          group.splice(0, group.length, ...prepared);
+          publishedVersion = version2;
+          return true;
+        };
+        await update();
+        updates.push(update);
       }
+      groups.push(resourceTools);
       for (const operation of [
         "resources/list",
         "resources/templates/list",
@@ -286697,7 +287173,7 @@ function createMcpRun(options2) {
           throw new CoreMindError("invalid_tool", "MCP \u8D44\u6E90\u5DE5\u5177\u522B\u540D\u51B2\u7A81");
         reserved.add(name);
         const read = operation === "resources/read";
-        prepared.push({
+        resourceTools.push({
           authorization,
           approvalDescription: describeTarget(authorization, `\u8D44\u6E90\u64CD\u4F5C ${operation}`),
           definition: {
@@ -286731,9 +287207,23 @@ function createMcpRun(options2) {
         });
       }
     }
-    return prepared;
+    refreshes.set(request2.executionId, async () => {
+      let changed2 = false;
+      for (const update of updates)
+        if (await update())
+          changed2 = true;
+      return changed2 ? groups.flat() : void 0;
+    });
+    return groups.flat();
   };
   return {
+    async refresh(executionId) {
+      assertOpen();
+      const updated = await refreshes.get(executionId)?.();
+      if (updated)
+        executions.get(executionId).promise = Promise.resolve(updated);
+      return updated;
+    },
     prepare(request2) {
       if (closed)
         return Promise.reject(new CoreMindError("tool_execution_failed", "\u672C Run \u7684\u672C\u5730\u670D\u52A1\u5DF2\u7ECF\u5173\u95ED"));
@@ -291145,6 +291635,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
             onEvent
           }, taskTool);
         return buildAgentDriver(agentCfg, {
+          ...mcpTools?.length ? { refreshMcpTools: harness?.refreshMcpTools } : {},
           models: providerRuntime.models,
           model: agentModel,
           tools: [
@@ -292364,7 +292855,8 @@ var CoreMindRuntime = class _CoreMindRuntime {
       const durableSearches = [];
       const discoveryBindings = /* @__PURE__ */ new Map();
       const toolSources = /* @__PURE__ */ new Map();
-      const withdrawnSources = /* @__PURE__ */ new Set();
+      const withdrawnSources = /* @__PURE__ */ new Map();
+      const mcpHostCalls = /* @__PURE__ */ new Map();
       const adapterSelection = (selection) => Object.freeze({
         names: [...selection.names, DISCOVER_TOOLS_NAME],
         generation: selection.generation,
@@ -292378,10 +292870,15 @@ var CoreMindRuntime = class _CoreMindRuntime {
         toolCount: selection.names.length + 1
       });
       const checkDiscoveryCall = (tool, callId) => {
-        if (!discovery || tool === DISCOVER_TOOLS_NAME)
+        if (!discovery || tool === DISCOVER_TOOLS_NAME || mcpHostCalls.get(callId) === tool)
           return;
-        const binding = discovery.assertCallable(tool, discoveryBindings.get(callId));
-        discoveryBindings.set(callId, binding);
+        try {
+          const binding = discovery.assertCallable(tool, discoveryBindings.get(callId));
+          discoveryBindings.set(callId, binding);
+        } catch (error3) {
+          adapterFailures.set(toolCapabilityCallKey(agentName, stepId, callId), normalizeExecutionError(error3));
+          throw error3;
+        }
       };
       const harness = {
         maxRetries: loop ? 0 : limits.maxRetries,
@@ -293153,13 +293650,13 @@ var CoreMindRuntime = class _CoreMindRuntime {
           sourceIdentity: fingerprintEffectReceiptValue(source ?? { source: "host", name })
         });
         harness.registerDeclarationCatalog = (entries2) => {
-          const continuation = discoveryContinuations.find((owner2) => owner2.agent === agentName && owner2.stepId === stepId && !consumedDiscoveryContinuations.has(owner2.executionId));
+          const continuation = !discovery ? discoveryContinuations.find((owner2) => owner2.agent === agentName && owner2.stepId === stepId && !consumedDiscoveryContinuations.has(owner2.executionId)) : void 0;
           if (continuation)
             consumedDiscoveryContinuations.add(continuation.executionId);
           const owner = continuation ?? {
             runId,
             agent: agentName,
-            executionId,
+            executionId: discovery ? randomUUID27() : executionId,
             ...stepId ? { stepId } : {}
           };
           const catalog = entries2.filter((entry) => entry.name !== DISCOVER_TOOLS_NAME).filter((entry) => policy2.allowsDeclaration(entry.name, executionCapabilities.get(entry.name) ?? resolveToolCapability({ tool: entry.name }))).map((entry) => ({
@@ -293172,6 +293669,8 @@ var CoreMindRuntime = class _CoreMindRuntime {
             effect: executionEffects.get(entry.name),
             capability: executionCapabilities.get(entry.name)
           }));
+          if (discovery)
+            durableSearches.length = 0;
           discovery = new ToolDiscoveryExecution({
             owner,
             entries: catalog,
@@ -293183,7 +293682,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
           }
           liveDiscoveryExecutions.set(executionId, discovery);
           providerRequestOrdinal = resumePlan?.previousTrace.filter((entry) => entry.event.type === "provider_request" && entry.event.toolDiscovery?.catalogFingerprint === discovery.catalog.fingerprint).length ?? 0;
-          for (const source of withdrawnSources)
+          for (const source of withdrawnSources.keys())
             discovery.withdraw(source);
           initialDiscovery = discovery.prepare([]);
           return adapterSelection(initialDiscovery?.selection ?? discovery.current);
@@ -293226,6 +293725,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
       harness.onPromptCompleted = () => liveDiscoveryExecutions.delete(executionId);
       if (mcpRun) {
         const mcpHostOperations = /* @__PURE__ */ new Set();
+        let installedNames = [];
         harness.prepareMcpTools = async (signal) => {
           const prepared = await mcpRun.prepare({
             agentName,
@@ -293233,7 +293733,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
             signal,
             reservedToolNames: [...executionCapabilities.keys()],
             onToolsChanged: (sourceIdentity) => {
-              withdrawnSources.add(sourceIdentity);
+              withdrawnSources.set(sourceIdentity, (withdrawnSources.get(sourceIdentity) ?? 0) + 1);
               discovery?.withdraw(sourceIdentity);
             },
             executeHost: async (operation2) => {
@@ -293248,83 +293748,113 @@ var CoreMindRuntime = class _CoreMindRuntime {
                 declaration: operation2.capability
               }));
               const call = { callId: randomUUID27(), tool: operation2.name, args: operation2.args };
-              const callKey = toolCapabilityCallKey(agentName, stepId, call.callId);
-              const turnId = randomUUID27();
-              emit2({
-                type: "tool_call",
-                agent: agentName,
-                ...call,
-                ...stepId ? { stepId } : {},
-                turnId
-              });
-              const blocked = await harness.beforeToolCall({ toolCall: call }, signal);
-              if (blocked?.block) {
+              mcpHostCalls.set(call.callId, call.tool);
+              try {
+                const callKey = toolCapabilityCallKey(agentName, stepId, call.callId);
+                const turnId = randomUUID27();
                 emit2({
-                  type: "tool_result",
+                  type: "tool_call",
                   agent: agentName,
-                  tool: call.tool,
-                  callId: call.callId,
-                  isError: true,
+                  ...call,
                   ...stepId ? { stepId } : {},
                   turnId
                 });
-                await lifecycleFinalizers.get(callKey);
+                const blocked = await harness.beforeToolCall({ toolCall: call }, signal);
+                if (blocked?.block) {
+                  emit2({
+                    type: "tool_result",
+                    agent: agentName,
+                    tool: call.tool,
+                    callId: call.callId,
+                    isError: true,
+                    ...stepId ? { stepId } : {},
+                    turnId
+                  });
+                  await lifecycleFinalizers.get(callKey);
+                  if (checkpointFailure)
+                    throw checkpointFailure;
+                  harness.throwIfDenied?.();
+                  throw new CoreMindError("tool_execution_failed", blocked.reason ?? "\u672C\u5730\u670D\u52A1\u51C6\u5907\u672A\u83B7\u51C6");
+                }
+                let output;
+                let failure4;
+                let result = {
+                  content: [{ type: "text", text: "\u672C\u5730\u670D\u52A1\u51C6\u5907\u5931\u8D25" }],
+                  details: { mcp: { operation: operation2.name } }
+                };
+                try {
+                  result = await harness.executeTool({
+                    call,
+                    signal,
+                    invoke: async () => {
+                      output = await operation2.invoke();
+                      return {
+                        content: [{ type: "text", text: output.text }],
+                        details: output.details
+                      };
+                    }
+                  });
+                } catch (error3) {
+                  failure4 = error3;
+                }
+                let isError = failure4 !== void 0 || output?.isError === true;
+                try {
+                  await harness.afterToolCall({ toolCall: call, result, isError }, signal);
+                } catch (error3) {
+                  failure4 ??= error3;
+                  isError = true;
+                } finally {
+                  emit2({
+                    type: "tool_result",
+                    agent: agentName,
+                    tool: call.tool,
+                    callId: call.callId,
+                    isError,
+                    ...stepId ? { stepId } : {},
+                    turnId
+                  });
+                  await lifecycleFinalizers.get(callKey);
+                }
+                if (failure4)
+                  throw failure4;
+                if (lifecycleFailure)
+                  throw lifecycleFailure;
                 if (checkpointFailure)
                   throw checkpointFailure;
-                harness.throwIfDenied?.();
-                throw new CoreMindError("tool_execution_failed", blocked.reason ?? "\u672C\u5730\u670D\u52A1\u51C6\u5907\u672A\u83B7\u51C6");
-              }
-              let output;
-              let failure4;
-              let result = {
-                content: [{ type: "text", text: "\u672C\u5730\u670D\u52A1\u51C6\u5907\u5931\u8D25" }],
-                details: { mcp: { operation: operation2.name } }
-              };
-              try {
-                result = await harness.executeTool({
-                  call,
-                  signal,
-                  invoke: async () => {
-                    output = await operation2.invoke();
-                    return {
-                      content: [{ type: "text", text: output.text }],
-                      details: output.details
-                    };
-                  }
-                });
-              } catch (error3) {
-                failure4 = error3;
-              }
-              let isError = failure4 !== void 0 || output?.isError === true;
-              try {
-                await harness.afterToolCall({ toolCall: call, result, isError }, signal);
-              } catch (error3) {
-                failure4 ??= error3;
-                isError = true;
+                budget.throwIfExceeded();
+                if (!output || output.isError)
+                  throw new CoreMindError("tool_execution_failed", "\u672C\u5730\u670D\u52A1\u51C6\u5907\u5931\u8D25");
+                return output;
               } finally {
-                emit2({
-                  type: "tool_result",
-                  agent: agentName,
-                  tool: call.tool,
-                  callId: call.callId,
-                  isError,
-                  ...stepId ? { stepId } : {},
-                  turnId
-                });
-                await lifecycleFinalizers.get(callKey);
+                mcpHostCalls.delete(call.callId);
               }
-              if (failure4)
-                throw failure4;
-              if (lifecycleFailure)
-                throw lifecycleFailure;
-              if (checkpointFailure)
-                throw checkpointFailure;
-              budget.throwIfExceeded();
-              if (!output || output.isError)
-                throw new CoreMindError("tool_execution_failed", "\u672C\u5730\u670D\u52A1\u51C6\u5907\u5931\u8D25");
-              return output;
             }
           });
+          return install2(prepared);
+        };
+        harness.refreshMcpTools = async () => {
+          if (withdrawnSources.size === 0)
+            return void 0;
+          while (lifecycleFinalizers.size > 0)
+            await Promise.allSettled([...lifecycleFinalizers.values()]);
+          if (lifecycleFailure)
+            throw lifecycleFailure;
+          const priorFailure = selectedAdapterFailure();
+          if (priorFailure)
+            throw priorFailure;
+          harness.throwIfDenied?.();
+          const pending = [...withdrawnSources];
+          const refreshed = await mcpRun.refresh(executionId);
+          if (!refreshed)
+            return void 0;
+          const previousNames = installedNames;
+          const tools = install2(refreshed);
+          for (const [source, version2] of pending)
+            if (withdrawnSources.get(source) === version2)
+              withdrawnSources.delete(source);
+          return { previousNames, tools };
+        };
+        const install2 = (prepared) => {
           for (const tool of prepared) {
             const { definition, authorization } = tool;
             toolSources.set(definition.name, {
@@ -293348,6 +293878,7 @@ var CoreMindRuntime = class _CoreMindRuntime {
               declaration: definition.capability
             }));
           }
+          installedNames = prepared.map(({ definition }) => definition.name);
           return prepared.map(({ definition }) => adaptCoreMindTool(definition));
         };
       }
