@@ -967,20 +967,33 @@ describe("四入口请求等价（门 A-2）", () => {
 });
 
 describe("外部配置目录的标准技能", () => {
-  it("四入口运行同一套共享周报、交付前检查和普通摘要", async () => {
-    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-    const script = path.join(root, "examples/modules/package-agent-skills/acceptance.mjs");
-    const result = await spawnAndWait(process.execPath, [script], { cwd: root });
-    expect(result.code, result.stderr).toBe(0);
-    const evidence = result.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line));
-    expect(evidence).toHaveLength(20);
-    expect(
-      evidence.filter((item) => item.case === "ordinary-summary").map((item) => item.calls),
-    ).toEqual([[], [], [], []]);
-  }, 90_000);
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const example = path.join(root, "examples/modules/package-agent-skills");
+  const script = path.join(example, "acceptance.mjs");
+  const scenarios = JSON.parse(readFileSync(path.join(example, "cases.json"), "utf8")) as {
+    id: string;
+  }[];
+  it.each(scenarios.map(({ id }) => id))(
+    "四入口运行技能场景 %s",
+    async (caseId) => {
+      const result = await spawnAndWait(process.execPath, [script, example, caseId], { cwd: root });
+      expect(result.code, result.stderr).toBe(0);
+      const evidence = result.stdout
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(evidence.map((item) => item.entry)).toEqual([
+        "CLI + YAML",
+        "TypeScript SDK",
+        "Python SDK",
+        "Python Async SDK",
+      ]);
+      expect(evidence.every((item) => item.case === caseId)).toBe(true);
+      if (caseId === "ordinary-summary")
+        expect(evidence.map((item) => item.calls)).toEqual([[], [], [], []]);
+    },
+    90_000,
+  );
 
   it.each(["typescript", "cli", "python-v1", "python-v2"])(
     "%s 使用同一冻结正文完成索引、加载和重复引用",
