@@ -21,7 +21,7 @@
     }
   },
   "build": {
-    "esbuild": "0.28.1",
+    "esbuild": "0.28.2",
     "entry": "export { wrapCommandWithSandboxLinux, checkLinuxDependencies, cleanupBwrapMountPoints } from \"./dist/sandbox/linux-sandbox-utils.js\";\nexport { getDefaultWritePaths } from \"./dist/sandbox/sandbox-utils.js\";\nimport { whichSync } from \"./dist/utils/which.js\";\nexport const hasRipgrepSync = () => whichSync(\"rg\") !== null;",
     "network": "denied",
     "proxies": false,

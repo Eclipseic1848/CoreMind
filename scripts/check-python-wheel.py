@@ -98,6 +98,7 @@ def main() -> int:
         else:
             blockers.extend(check_worker_bundle(archive.read(worker_name).decode("utf-8")))
         blockers.extend(check_bundled_worker_identity(archive))
+        blockers.extend(check_pi_image_assets(archive))
         blockers.extend(check_linux_sandbox_assets(archive))
         blockers.extend(check_mcp_license_assets(archive))
         blockers.extend(check_windows_mcp_assets(archive))
@@ -135,6 +136,36 @@ RUNTIME_DEPENDENCY_NAMES = (
     "@earendil-works/pi-mcp", "@earendil-works/pi-schema",
     "@earendil-works/pi-telemetry", "@earendil-works/pi-tui",
 )
+
+
+def check_pi_image_assets(archive: zipfile.ZipFile) -> list[str]:
+    root = Path(__file__).resolve().parents[1]
+    prefix = "coremind/_worker/"
+    vendor = prefix + "vendor/pi-tools/"
+    try:
+        assets = json.loads(archive.read(vendor + "manifest.json").decode("utf-8"))
+        source = json.loads((root / "packages/coremind-tools/dist/vendor/pi-tools/manifest.json").read_text(encoding="utf-8"))
+        if assets["upstream"] != {key: source[key] for key in ("name", "version", "integrity", "license", "sourceFiles")}:
+            return ["wheel 内 Pi 七工具与 npm 制品记录的来源不一致"]
+        for filename in ("image-resize-worker.js", "image-resize-worker.mjs"):
+            worker = archive.read(prefix + filename)
+            if hashlib.sha256(worker).hexdigest() != assets["workers"][filename] or worker != (root / "python/src/coremind/_worker" / filename).read_bytes():
+                return [f"wheel 的图像缩放线程与构建输出不一致：{filename}"]
+        photon = assets["photon"]
+        locked = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+        directory = next(root / entry for entry, record in locked.items()
+                         if entry.endswith("node_modules/@silvia-odwyer/photon-node")
+                         and all(record.get(key) == photon[key] for key in ("version", "integrity", "license")))
+        files = {"photon.cjs": "photon_rs.js", "photon_rs_bg.wasm": "photon_rs_bg.wasm", "photon-LICENSE.md": "LICENSE.md"}
+        if photon["name"] != "@silvia-odwyer/photon-node" or set(photon["artifacts"]) != set(files):
+            return ["wheel 缺少 Photon 的完整制品记录"]
+        for filename, original in files.items():
+            data = archive.read(vendor + filename)
+            if data != (directory / original).read_bytes() or hashlib.sha256(data).hexdigest() != photon["artifacts"][filename]:
+                return [f"wheel 的 Photon 资源与官方 npm 包不一致：{filename}"]
+    except (KeyError, OSError, TypeError, ValueError, StopIteration):
+        return ["wheel 缺少有效的 Pi 工具或 Photon 资源"]
+    return []
 
 
 def check_bundled_worker_identity(archive: zipfile.ZipFile, repository_root: Path | None = None) -> list[str]:

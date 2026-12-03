@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { type BashOperations, createBashTool } from "@earendil-works/pi-coding-agent";
+import { type BashOperations, createBashTool } from "#pi-tools";
 import { type ExecutionEnvironment, resolveExecutionEnvironment } from "./execution-environment.js";
 import {
   cleanupLinuxSandboxCommand,
@@ -13,6 +13,7 @@ import {
 } from "./linux-sandbox-backend.js";
 import { createSupervisedProcessRunner, ProcessRunnerError } from "./process-runner.js";
 import { commandExecutionError } from "./tool-error.js";
+import type { BashTool } from "./vendor/pi-tools/index.js";
 
 export interface LinuxSandboxedBashOptions {
   cwd: string;
@@ -20,16 +21,14 @@ export interface LinuxSandboxedBashOptions {
 }
 
 /** Linux bash 使用真实 OS 隔离；初始化或依赖缺失时失败关闭，不回退到宿主 shell。 */
-export function createLinuxSandboxedBashTool(
-  options: LinuxSandboxedBashOptions,
-): ReturnType<typeof createBashTool> {
+export function createLinuxSandboxedBashTool(options: LinuxSandboxedBashOptions): BashTool {
   return createLinuxSandboxedBashToolForEnvironment(options);
 }
 
 export function createLinuxSandboxedBashToolForEnvironment(
   options: LinuxSandboxedBashOptions,
   executionEnvironment?: ExecutionEnvironment,
-): ReturnType<typeof createBashTool> {
+): BashTool {
   const env = options.env ?? process.env;
   const operations: BashOperations = {
     exec: async (command, cwd, execution) => {

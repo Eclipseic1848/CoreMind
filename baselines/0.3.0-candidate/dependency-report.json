@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-27",
+  "generatedAt": "2026-12-03",
   "summary": {
     "lockstep": true,
     "version": "1.7.0",
@@ -78,7 +78,9 @@
     },
     {
       "name": "@earendil-works/pi-tui",
-      "declaredVersions": [],
+      "declaredVersions": [
+        "1.7.0"
+      ],
       "installedVersions": [
         "1.7.0"
       ],

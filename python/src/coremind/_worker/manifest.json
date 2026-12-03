@@ -4,7 +4,7 @@
   "protocolVersion": "1.0",
   "protocolV2Version": "2.0",
   "protocolV2SchemaFingerprint": "sha256:504fe67db0592654150ff3f48663257e7aab510ab8fab2d550937be7c53b1a69",
-  "bundleSha256": "0996352a8f886f033d8436fff0a06f71b6247c8e7288305e144b6d58ee6b1e2e",
+  "bundleSha256": "1dbcdb40800d61a7fa80f381ee45c11b6d86b02a558b0b569dd43351b370fa96",
   "runtimeDependencies": {
     "@earendil-works/pi-agent-core": {
       "version": "1.7.0",
@@ -24,12 +24,12 @@
     "@earendil-works/pi-codemode": {
       "version": "1.7.0",
       "integrity": "sha512-fhCoh8TLxhdRTOWSEplwp39Uv+JTsu9pCqtgu9gorO8zcaw92vsbVI/G89yFs92csTo2+yB7EsJq/+725Vj+eA==",
-      "bundled": true
+      "bundled": false
     },
     "@earendil-works/pi-mcp": {
       "version": "1.7.0",
       "integrity": "sha512-ScsDjuFXjT9eKioD5oyZqofDXtaWCMhCBa+1aDSh7WmRACLsohfGQJtAX1rv5OmEbaerrRPgyD5jgwJFBjTFNw==",
-      "bundled": true
+      "bundled": false
     },
     "@earendil-works/pi-schema": {
       "version": "1.7.0",

@@ -17,7 +17,9 @@ export const DEPENDENCY_FAMILY = Object.freeze([
 
 export function declaredFamilyVersion(manifests) {
   const declarations = DIRECT_MEMBERS.flatMap((name) => {
-    const versions = manifests.map((manifest) => manifest.dependencies?.[name]).filter(Boolean);
+    const versions = manifests.flatMap((manifest) =>
+      [manifest.dependencies?.[name], manifest.devDependencies?.[name]].filter(Boolean),
+    );
     if (!versions.length) throw new Error(`缺少直接依赖声明：${name}`);
     return versions;
   });
@@ -27,7 +29,7 @@ export function declaredFamilyVersion(manifests) {
   return versions[0];
 }
 
-export function assertNpmDependencyFamily(graph, expectedVersion) {
+export function assertNpmDependencyFamily(graph, expectedVersion, { packagedTools = false } = {}) {
   if (!graph || typeof graph !== "object" || Array.isArray(graph) || graph.error)
     throw new Error("npm 安装图无效");
   const versions = new Map(DEPENDENCY_FAMILY.map((name) => [name, new Set()]));
@@ -49,7 +51,13 @@ export function assertNpmDependencyFamily(graph, expectedVersion) {
     }
     for (const entry of Object.entries(node.dependencies ?? {})) pending.push(entry);
   }
-  const family = DEPENDENCY_FAMILY.map((name) => ({
+  // 只有实际分发七工具时才允许这三项离开 npm 图；原版 tarball 仍应具有八个成员。
+  const buildOnly = packagedTools
+    ? ["@earendil-works/pi-coding-agent", "@earendil-works/pi-codemode", "@earendil-works/pi-mcp"]
+    : [];
+  if (buildOnly.some((name) => versions.get(name).size))
+    throw new Error("消费者重新引入了完整 Pi 工具宿主");
+  const family = DEPENDENCY_FAMILY.filter((name) => !buildOnly.includes(name)).map((name) => ({
     name,
     versions: [...versions.get(name)].sort(),
   }));

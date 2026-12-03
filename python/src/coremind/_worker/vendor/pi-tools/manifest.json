@@ -1,0 +1,72 @@
+{
+  "upstream": {
+    "name": "@earendil-works/pi-coding-agent",
+    "version": "1.7.0",
+    "integrity": "sha512-opRelA1oqV/o+cByICMYU87oiHuICeCkghHMqsZsDwDz9F6qo8HFhoH4J/wZkr6tBeFor7ryOSwEmpZsusYrbA==",
+    "license": "MIT",
+    "sourceFiles": {
+      "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
+      "dist/core/tools/bash.js": "2f371da85487d37e198e432f0fef000fffd7815ebf50044a54e1febb157a8109",
+      "dist/core/tools/edit-diff.js": "d1a87b8fc68ae65843352f30ee8430a649177d47fb5a04480200620d7cc9cdfc",
+      "dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
+      "dist/core/tools/file-mutation-queue.js": "cd300f1ecae2b8d45a7c69011221f4f2e4e289865bf879df537c859889f26e5b",
+      "dist/core/tools/find.js": "97dd507d15d0cb6b789ff1edfa792a672213015af3ebf56b9e7cc6fc39571190",
+      "dist/core/tools/grep.js": "99187a58f9aeae86c70889f7beeb0e8a516d831c87fe7068def84dc068ead922",
+      "dist/core/tools/ls.js": "77ea89d293116dd791d3f7e7259dd6c4e2f75aef05060a3eba96f3e1d6a8ef5a",
+      "dist/core/tools/output-accumulator.js": "c0a41d07ce6aa75d2459b853cb77b450852763ad478f471dc3178bba71e45215",
+      "dist/core/tools/path-utils.js": "76acb2622a7f4f54c871a553501340829580f0f9caad627e7dafb8aee8b449af",
+      "dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+      "dist/core/tools/render-utils.js": "5e75cc6fe1282f49964ca226427ddece50804240fd694d4b80cc613269c004d9",
+      "dist/core/tools/renderers/bash.js": "28e16746801950e666095a637be24c94efb0233649176cb1435a069c061c2448",
+      "dist/core/tools/renderers/edit.js": "90ca50520751322cbfb72c43e2fd728ca01205858d6444d6abf4601ba31e51ba",
+      "dist/core/tools/renderers/find.js": "19287d358bae49a8f1c72eab080c43668a83d808050bff36aa57af5d6b4f6497",
+      "dist/core/tools/renderers/grep.js": "aa76091451d7643727ae633741f9b1b6cbac648c244ac8f14ec0b2dc8fa1ffd3",
+      "dist/core/tools/renderers/ls.js": "581ec2783a2bf806ee84e983f54451c162a580767b8fd8a30ac3cf7f9b41dcca",
+      "dist/core/tools/renderers/read.js": "96212bc17d5c7a5688e08e9b6210d4b1fb49e8418072b848962f9d07f707002d",
+      "dist/core/tools/renderers/write.js": "9881da7a47054144870a1ae91137225c47c11146ff12a10822486bd4b7b64ac8",
+      "dist/core/tools/tool-definition-wrapper.js": "02fe785c52294d14216605d40d5592ac2accd1a3125891523e2a6c87feb5810c",
+      "dist/core/tools/truncate.js": "544b9c46a87e0bc2751919ce6ef37a47038cdbee5655b3723e7c24fe7a4db5ae",
+      "dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+      "dist/modes/interactive/components/diff.js": "22df9374a924040b64d11537c7ecb4707252cdbd6d9a3a798a02e35e8c8e6c16",
+      "dist/modes/interactive/components/keybinding-hints.js": "8f9fa24a06f2cb234d5a91967129c2a415b17a2c42229afe6f24b1b75ba7dd56",
+      "dist/modes/interactive/components/visual-truncate.js": "280fdcf2d05589fd3eba7a69b6d11f3fca310237ad5646833984303dae13ae29",
+      "dist/modes/interactive/theme/system-theme.js": "da08e8d7d95fad032e08de47a2848c497a0d9c90a00955142936ba30f09d69e8",
+      "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
+      "dist/modes/interactive/theme/theme.js": "7bd38c95978644387b95cb864e7d4826a3f7e8e7ba0f7c3dc6917a54c5f55497",
+      "dist/utils/ansi.js": "8218ad7cca4e4dbb0ac13f8b4decc78626ed87dc35cf7841ba34dbffd9db68b7",
+      "dist/utils/child-process.js": "cfc7b3361e42b61ee75aecc2b436ff7462f7e4431b4b646da7166f3c5706c9b8",
+      "dist/utils/exif-orientation.js": "56b7a7f9f9e6e357fd0d93f3245382e1a0fce795bda3aa8af94448182f09d475",
+      "dist/utils/html.js": "c66d54969546b4e1d67ecf074a2fbd6ef89c7c3b9bb81c8037e5785694ae844f",
+      "dist/utils/image-convert.js": "12387e0f5d6575e8037556b9703cdac7eee61584d7e1788bc6e24310612b8799",
+      "dist/utils/image-process.js": "275b252679b76476d7f83042a9771c77d46321b9d7a3e20e1f8365b2eff2254e",
+      "dist/utils/image-resize-core.js": "3eac5f498141a6256aab4c318761edb95352f77602e7a89e26eaaff4d48789d6",
+      "dist/utils/image-resize-worker.js": "7c1ba9a50b0631bfc382ae3a705bba112350aedfbcf0a7e6becc4d57ca2e0768",
+      "dist/utils/image-resize.js": "aac2288b292c9c036c23b898d194291b7bc14cc3c296da5df1c929aaf4e1f348",
+      "dist/utils/management-http.js": "7c25b3d8d0f6069cfa9324bc9937a43849821dc4ab45e97c2988d85118832726",
+      "dist/utils/mime.js": "36bdb72fc40d809ab5f69e80ecd54651d4131661e92cf7dcec7b719f139badcf",
+      "dist/utils/output-files.js": "96ec855bc21e3008b5c7f8ba37636a3f6c5e7bed262671f1cb8d0b90a5385a7c",
+      "dist/utils/paths.js": "1ec599ce7dc000d4684d66dfe0a1a17159fd8fcf04261a1c8aab5c33cb856043",
+      "dist/utils/photon.js": "37ec7989cc2a54a8498099c6b20c10c29c5455129b92222f492472c42e612406",
+      "dist/utils/pi-user-agent.js": "75f80240d4a3c63d4ac37e4a6cdef16d4d384667fcfb769897ad4359003f404f",
+      "dist/utils/shell.js": "ff3e3a45757a600e2409ac222fffdba483d09b53a514907dd0c391fde46bae96",
+      "dist/utils/syntax-highlight.js": "e940f704f8527a3ed8f32f7c0882b6c86fefc1d47815c1104841eb9943df6ca4",
+      "dist/utils/text.js": "e5520be5740ddb7d67ebd09ef33ea2aee2e360925593ad3a7842b6534304a0f3",
+      "dist/utils/tools-manager.js": "82530942dd291633d3c1afe0f09c2deff746582c8e2d665a75c6e11dd4e70eaf"
+    }
+  },
+  "photon": {
+    "name": "@silvia-odwyer/photon-node",
+    "version": "0.3.4",
+    "integrity": "sha512-bnly4BKB3KDTFxrUIcgCLbaeVVS8lrAkri1pEzskpmxu9MdfGQTy8b8EgcD83ywD3RPMsIulY8xJH5Awa+t9fA==",
+    "license": "Apache-2.0",
+    "artifacts": {
+      "photon.cjs": "d60656705f0d59baa79e36b0381eb023f1864eeb57e92956cf21dcd9fb8f879f",
+      "photon_rs_bg.wasm": "10468181565c56004c867f3a4af96f89a0ef5a63a72f2b5fb12c1f1992a3615c",
+      "photon-LICENSE.md": "c984c291167af70cc5fb7c7f4cec9b4560565110b766a718b3e12aba650327a7"
+    }
+  },
+  "workers": {
+    "image-resize-worker.js": "c697a802f347c7bffff98b85f7f10e6dacd5ea7ded9f98a85466875ce3fc2a4d",
+    "image-resize-worker.mjs": "63dcd29951e693dc6092809f1e733130d5595681cd247dbb04eba0ac875f4fe5"
+  }
+}

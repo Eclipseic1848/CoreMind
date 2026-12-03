@@ -4,13 +4,13 @@ CoreMind 基于以下开源项目构建，特此声明其版权与许可归属�
 
 ## 上游智能体运行时框架（MIT License）
 
-CoreMind 的运行时底座直接依赖以下三类 npm 包：
+CoreMind 的运行时底座通过 npm 使用模型接入、运行时核心和终端渲染包。构建还从固定的上游工具源码提取 `read`、`bash`、`edit`、`write`、`grep`、`find`、`ls` 七个内置工具实现。
 
 - **模型接入包**（统一多模型 API，含 35+ 内置模型提供商）
 - **运行时核心包**（headless Agent 运行时，工具调用、事件流、会话持久化）
-- **工具工厂来源包**（read/bash/edit/write/grep/find/ls 等内置工具实现）
+- **终端渲染包**（内置工具的交互输出）
 
-上游 1.7.0 源码以 MIT 许可发布，版权为 Copyright (c) 2026 Earendil Inc.。三个直接依赖的 npm 发布包均未附独立 LICENSE。CoreMind 在源码中保留上游许可原文，Python wheel 的内置 Worker 也嵌入该原文。[上游运行时许可](packages/coremind-worker/LICENSE.runtime)
+上游 1.7.0 源码以 MIT 许可发布，版权为 Copyright (c) 2026 Earendil Inc.。CoreMind 在 npm 制品的内置工具目录保留工具源码来源、摘要及许可证。Python wheel 的内置 Worker 同样保留该许可证，并记录内置图像处理资源的来源和摘要。[上游运行时许可](packages/coremind-worker/LICENSE.runtime)
 
 历史会话兼容代码保留引入时的 MIT 许可与 Copyright (c) 2025 Mario Zechner 声明。
 
@@ -23,7 +23,8 @@ CoreMind 的运行时底座直接依赖以下三类 npm 包：
 | xstate 5.33.4 | 显式 Loop 的内部状态迁移与快照适配；公共合同仍由 CoreMind 定义 | MIT |
 | execa 10.2.1 | 跨平台子进程执行、超时、中止与流式输出适配 | MIT |
 | diff 9.0.0 | 受限统一差异生成 | BSD-3-Clause |
-| fast-check 4.9.0 | 路径、权限、终态、中止与重复动作属性测试（仅开发依赖） | MIT |
+| fast-check 4.11.0 | 路径、权限、终态、中止与重复动作属性测试（仅开发依赖） | MIT |
+| @silvia-odwyer/photon-node 0.3.4 | 读取大图时在独立线程缩放，Python wheel 随附 WASM 和许可 | Apache-2.0 |
 | fflate 0.8.3 | 发布门禁中的跨平台源码 ZIP 读取与安全解压（仅开发依赖） | MIT |
 | typebox | 配置 schema 校验 | MIT |
 | yaml | YAML 配置解析 | ISC |
