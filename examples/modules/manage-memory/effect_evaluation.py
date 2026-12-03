@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from hindsight_client_api.models.memory_unit_response import MemoryUnitResponse
 from starlette.testclient import TestClient
 
 from hindsight_backend import HindsightBackend
@@ -41,7 +42,7 @@ class HindsightReplay:
         return SimpleNamespace(success=True)
 
     async def get_memory(self, _bank, memory_id):
-        return self.rows[memory_id]
+        return MemoryUnitResponse(id=memory_id, **self.rows[memory_id])
 
     async def areflect(self, _bank, _query, **_options):
         reply = self.reflect_reply
