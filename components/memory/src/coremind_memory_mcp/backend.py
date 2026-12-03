@@ -213,7 +213,7 @@ class HindsightBackend:
                 native = await self._client.memory.get_memory(bank_id, citation.id)
             except NotFoundException:
                 return {}
-            item = _fact(native)
+            item = _fact(native.model_dump(mode="json", by_alias=True, exclude_unset=True))
             if (
                 not item
                 or item["documentId"] not in allowed

@@ -33,13 +33,15 @@
 
 ## 验收独立部署与升级
 
-1. 在专用 Python 3.12 环境运行 `python -m pip install coremind-memory-mcp==0.1.2`，再运行 `coremind-memory-mcp --version` 确认为 0.1.2。兼容基线为 Hindsight API/客户端 1.2.3、PostgreSQL 18.1。其他版本由部署方复验。在另一个空白项目仅使用读令牌和标准 MCP 客户端，确认 `tools/list` 只列出 `recall_memory`。由宿主写入一条事实，再经 MCP 核对记忆库、文档 ID、版本、正文和来源。`/health` 只检查网关进程。
+1. 按[部署示例](../../../examples/modules/manage-memory/deployment/README.zh-CN.md)构建并安装本地 wheel，确认 `coremind-memory-mcp --version`。宿主使用配对的 Hindsight API/客户端 1.3.1、PostgreSQL 18.7 和 pgvector 0.8.7。在另一个空白项目仅使用读令牌和标准 MCP 客户端，确认 `tools/list` 只列出 `recall_memory`。由宿主写入一条事实，再经 MCP 核对记忆库、文档 ID、版本、正文和来源。`/health` 只检查网关进程。
 2. 逐项执行 M01–M07。无有效读令牌返回 HTTP 401，有效管理员访问未获授权的库返回 403。使用公开安装的 CLI、TypeScript、Python 同步和异步入口。Python 沿用 wheel 内置 Worker，四个调用端均从空白项目解析本地依赖。使用 `acceptance.mjs` 对照四份结果的记忆库、文档 ID、版本、正文和来源。
 3. 记录网关源码发布版、Hindsight 客户端/API 版本、PostgreSQL 版本、绑定及回执路径。0.1.0 沿用 2.0.0 的回执 JSON，每个文件由一个网关进程独占。升级前暂停写入并备份 PostgreSQL 和最新回执。在隔离副本验证已生效事实、已遗忘事实、重放遗忘、旧版本更正冲突及相同读者重启后的召回。回滚时恢复上一版本程序和一致的状态，保留并重放升级后新增的遗忘回执。从 2.0.0 切换到 0.1.0 时使用原 `--state` 和宿主绑定，恢复旧 PostgreSQL 后先读最新回执、重放遗忘再对业务开放。停用时从业务配置移除读工具、撤销读令牌并停止网关，按宿主保留策略保管数据库和回执。
 
 ## 原生部署与恢复演练
 
 在新的目录运行[独立部署演练](../../../examples/modules/manage-memory/deployment/README.zh-CN.md)。依次确认 PostgreSQL、Hindsight 就绪及真实 MCP 召回。暂停写入后备份数据库及同一时点的回执。恢复到空库并加载最近回执，先检查遮蔽，再重放遗忘并核对原生文档及其派生记忆已清理。网关回退和重新升级前后复查对照事实。保留备份摘要、耗时及具体环境。
+
+2026-12-03 在 PostgreSQL 18.7 / pgvector 0.8.7 的独立测试库上，1.2.3 与 1.3.1 两套 Hindsight API/客户端均通过相同的 12 项检查。仓库外 Python 项目分别经标准 MCP 和 CoreMind SDK 2.4.0 召回合成事实。Reflect 用本地确定性模型和真实后端，按原生记忆 ID 核对引用来源并保留待确认状态。更正、版本冲突、读权限、重启、单条遗忘及整库遗忘均通过。另一次备份恢复演练将 1.2.3 的 3 条文档、3 条记忆和 112 个索引恢复到新库，经 1.3.1 启动并核对后，切回 1.2.3 的原库；16 项检查通过。
 
 ## 独立网关 0.1.0 验证记录
 
