@@ -2,6 +2,7 @@ import { appendFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { schemaContractTools } from "./mcp-schema-tools.mjs";
 
 /** 仅用于真实本地传输验收；既可导入，也可由独立 Worker 的宿主启动。 */
 export async function startMcpHttpServer({
@@ -179,6 +180,9 @@ export async function startMcpHttpServer({
         id: message.id,
         peerPort: request.socket.remotePort,
         sessionId: request.headers["mcp-session-id"],
+        ...(current === "schema-contract"
+          ? { countHeader: request.headers["mcp-param-count"] }
+          : {}),
       });
       if (
         sessionCreated &&
@@ -219,7 +223,10 @@ export async function startMcpHttpServer({
         });
       } else if (message.method === "tools/list") {
         reply(response, message.id, {
-          tools: [{ name: "echo", description: "受控 HTTP 回显", inputSchema: schema }],
+          tools:
+            current === "schema-contract"
+              ? schemaContractTools(schema)
+              : [{ name: "echo", description: "受控 HTTP 回显", inputSchema: schema }],
           ...(modern ? { ttlMs: 0, cacheScope: "private" } : {}),
         });
       } else if (message.method === "tools/call") {
@@ -241,7 +248,14 @@ export async function startMcpHttpServer({
         const value = message.params.arguments.value;
         reply(response, message.id, {
           content: [{ type: "text", text: JSON.stringify(value) }],
-          structuredContent: modern ? value : { result: value },
+          structuredContent:
+            modern ||
+            (current === "schema-contract" &&
+              value !== null &&
+              typeof value === "object" &&
+              !Array.isArray(value))
+              ? value
+              : { result: value },
         });
       } else if (message.method === "resources/list") {
         if (current === "slow-resource-list") {

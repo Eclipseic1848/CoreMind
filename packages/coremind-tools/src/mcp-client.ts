@@ -57,7 +57,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
 
 /** 两种传输共用协议、快照和结果边界；仅传输拥有实际连接资源。 */
 export class ManagedMcpClient<Summary> implements McpClient<Summary> {
-  private readonly definitions = new WeakMap<McpListedTool, Tool>();
+  private definitions = new WeakMap<McpListedTool, Tool>();
   private readonly secrets: readonly string[];
   private client?: Client;
   private connected?: Promise<void>;
@@ -134,7 +134,8 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
             }
           };
           client.setNotificationHandler("notifications/tools/list_changed", () => {
-            this.invalidated = true;
+            this.definitions = new WeakMap();
+            this.tools = undefined;
             this.options.onToolsChanged?.();
           });
           await client.connect(this.options.transport, requestOptions(executionSignal));
@@ -151,6 +152,7 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
     return this.perform(signal, async (executionSignal) => {
       this.assertReady();
       if (this.tools) return this.tools;
+      const definitions = this.definitions;
       const tools: McpListedTool[] = [];
       const names = new Set<string>();
       const cursors = new Set<string>();
@@ -171,7 +173,14 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
           )
             throw error("mcp_invalid_directory", "工具名重复或描述超过上限");
           names.add(definition.name);
-          if (tools.length >= MAX_TOOLS) throw error("mcp_output_limit", "工具目录数量超过上限");
+          if (names.size > MAX_TOOLS) throw error("mcp_output_limit", "工具目录数量超过上限");
+          // 自行逐页读取以保留目录限额，现代 HTTP 同步遵守 SDK 对 number 标头参数的限制。
+          if (
+            this.options.mode === "http" &&
+            this.client!.getProtocolEra() === "modern" &&
+            hasNumberHeader(definition.inputSchema)
+          )
+            continue;
           const frozen = freezeJson(structuredClone(definition));
           const snapshot: McpListedTool = Object.freeze({
             name: frozen.name,
@@ -191,10 +200,12 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
               .digest("hex"),
             definition: frozen,
           });
-          this.definitions.set(snapshot, frozen);
+          definitions.set(snapshot, frozen);
           tools.push(snapshot);
         }
         if (result.nextCursor === undefined) {
+          if (definitions !== this.definitions)
+            throw error("mcp_catalog_changed", "读取期间工具目录再次变化");
           this.tools = Object.freeze(tools);
           return this.tools;
         }
@@ -450,7 +461,10 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
       const failure = !callerCancelledFirst && this.fatalError ? this.fatalError : cause;
       if (failure instanceof McpStdioError && failure.code === "mcp_http_session_expired")
         this.fatalError ??= failure;
-      if (this.options.mode === "stdio" || this.isFatal(failure)) {
+      const staleDirectory =
+        failure instanceof McpStdioError &&
+        (failure.code === "mcp_invalid_tool" || failure.code === "mcp_catalog_changed");
+      if ((this.options.mode === "stdio" && !staleDirectory) || this.isFatal(failure)) {
         this.invalidated = true;
         await this.close();
       }
@@ -477,6 +491,17 @@ function requestOptions(signal: AbortSignal) {
 
 function error(code: string, message: string): McpStdioError {
   return new McpStdioError(code, message);
+}
+
+function hasNumberHeader(schema: unknown): boolean {
+  if (!schema || typeof schema !== "object") return false;
+  if ("type" in schema && schema.type === "number" && "x-mcp-header" in schema) return true;
+  return (
+    "properties" in schema &&
+    schema.properties !== null &&
+    typeof schema.properties === "object" &&
+    Object.values(schema.properties).some(hasNumberHeader)
+  );
 }
 
 function canonical(value: unknown): string {

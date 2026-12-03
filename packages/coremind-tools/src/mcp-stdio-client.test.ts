@@ -82,6 +82,35 @@ it("默认 legacy 保留合法 envelope，不擅自解包 result 字段", async 
   });
 });
 
+it.each([false, true])(
+  "stdio 保留带标头注解的数字工具并检验输出 Schema（现代协议 %s）",
+  async (modern) => {
+    await withClient(
+      "schema-contract",
+      async (client, directory) => {
+        await client.connect();
+        const tools = await client.listTools();
+        expect(tools.map((tool) => tool.name)).toEqual([
+          "header_integer",
+          "header_number",
+          "echo",
+          "invalid_uri",
+        ]);
+        const value = { result: "业务字段", count: 0 };
+        const echoed = await client.callTool(tools[2]!, { value });
+        expect(echoed.details).toMatchObject({ mcp: { structuredContent: value } });
+        await expect(client.callTool(tools[3]!, { value })).rejects.toMatchObject({
+          code: "mcp_protocol_error",
+        });
+        expect(
+          (await records(directory)).filter((event) => event.method === "tools/call"),
+        ).toHaveLength(1);
+      },
+      modern,
+    );
+  },
+);
+
 it("大结果只由本地 import 产生 Artifact，JSON 字节与摘要可回读", async () => {
   await withClient("normal", async (client, directory) => {
     await client.connect();
@@ -197,11 +226,17 @@ it("目录变化停止旧快照 dispatch，不后台 list 或误用旧批准", a
     const tool = (await client.listTools())[0]!;
     await client.callTool(tool, { value: "第一次" });
     await expect(client.callTool(tool, { value: "不得再次发送" })).rejects.toMatchObject({
-      code: "mcp_connection_unavailable",
+      code: "mcp_invalid_tool",
     });
     const log = await records(directory);
     expect(log.filter((record) => record.method === "tools/list")).toHaveLength(2);
     expect(log.filter((record) => record.method === "tools/call")).toHaveLength(1);
+    const current = (await client.listTools()).find((entry) => entry.name === tool.name)!;
+    expect(current).not.toBe(tool);
+    await client.callTool(current, { value: "新目录" });
+    expect(
+      (await records(directory)).filter((record) => record.method === "tools/call"),
+    ).toHaveLength(2);
   });
 });
 

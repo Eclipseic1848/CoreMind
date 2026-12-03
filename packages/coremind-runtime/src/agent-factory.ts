@@ -38,6 +38,7 @@ export interface AgentBuildContext {
   models: Models;
   model: Model<any>;
   tools: AgentTool[];
+  refreshMcpTools?: () => Promise<{ previousNames: string[]; tools: AgentTool[] } | undefined>;
   /** agent 名（注入归一化事件） */
   agentName: string;
   /** 事件转发 */
@@ -65,28 +66,31 @@ export interface AgentBuildContext {
 export function buildAgent(agentCfg: AgentConfig, ctx: AgentBuildContext): Agent {
   const { temperature, maxTokens } = agentCfg.options ?? {};
   let sequentialBatch = false;
-  const tools = ctx.harness?.executeTool
-    ? ctx.tools.map((tool) => ({
-        ...tool,
-        get executionMode() {
-          return sequentialBatch ? ("sequential" as const) : tool.executionMode;
-        },
-        execute: async (...args: Parameters<AgentTool["execute"]>) => {
-          const [callId, params, signal, onUpdate] = args;
-          return (await ctx.harness!.executeTool!({
-            call: { callId, tool: tool.name, args: params },
-            signal,
-            invoke: () =>
-              tool.execute(callId, params, signal, onUpdate) as ReturnType<AgentTool["execute"]>,
-          })) as Awaited<ReturnType<AgentTool["execute"]>>;
-        },
-      }))
-    : ctx.tools;
-  const catalog = tools.map((tool) => ({
+  const wrapTool = (tool: AgentTool): AgentTool =>
+    ctx.harness?.executeTool
+      ? {
+          ...tool,
+          get executionMode() {
+            return sequentialBatch ? ("sequential" as const) : tool.executionMode;
+          },
+          execute: async (...args: Parameters<AgentTool["execute"]>) => {
+            const [callId, params, signal, onUpdate] = args;
+            return (await ctx.harness!.executeTool!({
+              call: { callId, tool: tool.name, args: params },
+              signal,
+              invoke: () =>
+                tool.execute(callId, params, signal, onUpdate) as ReturnType<AgentTool["execute"]>,
+            })) as Awaited<ReturnType<AgentTool["execute"]>>;
+          },
+        }
+      : tool;
+  let tools = ctx.tools.map(wrapTool);
+  const declare = (tool: AgentTool) => ({
     name: tool.name,
     description: tool.description,
     declaration: toToolDeclaration(tool),
-  }));
+  });
+  let catalog = tools.map(declare);
   const selection = ctx.harness?.registerDeclarationCatalog?.(catalog);
   const ownedSystems = new WeakSet<object>();
   const makeFrame = (selected?: AgentDriverDeclarationSelection) => {
@@ -196,10 +200,30 @@ export function buildAgent(agentCfg: AgentConfig, ctx: AgentBuildContext): Agent
         ]
       : undefined,
     prepareRequest:
-      selection && ctx.harness?.prepareRequest
+      (selection && ctx.harness?.prepareRequest) || ctx.refreshMcpTools
         ? async (request, signal) => {
             let candidate: ReturnType<typeof makeFrame> | undefined;
-            const selected = await ctx.harness!.prepareRequest!((next) => {
+            const refreshed = await ctx.refreshMcpTools?.();
+            if (refreshed) {
+              // 先持久化旧目录的撤回，再为新目录分配单独的发现身份。
+              if (selection)
+                await ctx.harness!.prepareRequest!(
+                  (previous) => makeFrame(previous).contract,
+                  signal,
+                );
+              const removed = new Set(refreshed.previousNames);
+              const position = tools.findIndex((tool) => removed.has(tool.name));
+              tools = tools.filter((tool) => !removed.has(tool.name));
+              tools.splice(
+                position < 0 ? tools.length : position,
+                0,
+                ...refreshed.tools.map(wrapTool),
+              );
+              catalog = tools.map(declare);
+              if (selection) ctx.harness!.registerDeclarationCatalog!(catalog);
+              else candidate = makeFrame();
+            }
+            const selected = await ctx.harness?.prepareRequest?.((next) => {
               if (candidate)
                 throw new CoreMindError("tool_capability_conflict", "单次请求只能准备一份声明帧");
               candidate = makeFrame(next);

@@ -11,7 +11,11 @@ import type { CoreMindEvent } from "./events.js";
 import { ProjectionEngine } from "./projection.js";
 import { FileRunStore, type FileRunStoreOptions } from "./run-state.js";
 import { CoreMindRuntime, type RunResult } from "./runtime.js";
-import { ToolDiscoveryExecution } from "./tool-discovery.js";
+import {
+  restoreToolDiscovery,
+  ToolDiscoveryExecution,
+  type ToolDiscoveryOwner,
+} from "./tool-discovery.js";
 import type { ToolApprovalRequest } from "./tool-policy.js";
 
 interface Request {
@@ -61,21 +65,35 @@ it("真实目录通知先撤回未安装来源，后续搜索和声明都不复�
     expect(lastSearch(project.requests[1]!)).toMatchObject({ matches: [], truncated: false });
     expect(methods(project, "tools/call")).toEqual([]);
     const selections = await selectionFacts(project, result.runId);
-    expect(selections.map((selection) => selection.generation)).toEqual([0, 1]);
+    expect(selections.map((selection) => selection.generation)).toEqual([0, 1, 0]);
     expect(selections[1]!.withdrawnSources).toHaveLength(1);
     expect(selections[1]!.names).toEqual([]);
+    expect(selections[2]!.owner.executionId).not.toBe(selections[0]!.owner.executionId);
+    expect(methods(project, "tools/list")).toHaveLength(2);
   });
 });
 
-it("已安装工具收到真实通知后先同步失效，下一请求持久去声明", async () => {
+it("变更通知同步撤回旧声明，重新搜索和审批新签名后继续调用", async () => {
   await scenario(async (project) => {
     let alias = "";
+    let replacement = "";
+    project.config.permissions!.network = "ask";
     project.reply = async (request, ordinal) => {
       if (ordinal === 1) return [{ name: "discover_tools", args: { query: "回显" } }];
       if (ordinal === 2) {
         alias = businessName(request);
+        project.service.changeSchema({
+          type: "object",
+          properties: { value: { type: "string" } },
+          required: ["value"],
+        });
         await project.withdraw();
         return [{ name: "discover_tools", args: { query: alias } }];
+      }
+      if (ordinal === 3) return [{ name: "discover_tools", args: { query: "回显" } }];
+      if (ordinal === 4) {
+        replacement = businessName(request);
+        return [{ name: replacement, args }];
       }
       return "完成";
     };
@@ -84,11 +102,30 @@ it("已安装工具收到真实通知后先同步失效，下一请求持久去�
     expect(names(project.requests[1]!)).toContain(alias);
     expect(names(project.requests[2]!)).toEqual(["discover_tools"]);
     expect(lastSearch(project.requests[2]!)).toMatchObject({ matches: [], truncated: false });
-    expect(methods(project, "tools/call")).toEqual([]);
+    expect(replacement).not.toBe(alias);
+    expect(
+      project.requests[3]!.tools!.find((tool) => tool.function.name === replacement)?.function
+        .parameters,
+    ).toMatchObject({ properties: { value: { type: "string" } } });
+    expect(
+      project.approvals
+        .filter((approval) => isBusiness(approval.tool))
+        .map((approval) => approval.tool),
+    ).toEqual([replacement]);
+    expect(methods(project, "tools/call").map((call) => call.params)).toEqual([
+      { name: "echo", arguments: args },
+    ]);
     const selections = await selectionFacts(project, result.runId);
-    expect(selections.map((selection) => selection.generation)).toEqual([0, 1, 2]);
+    expect(selections.map((selection) => selection.generation)).toEqual([0, 1, 2, 0, 1]);
     expect(selections[2]!.names).toEqual([]);
     expect(selections[2]!.withdrawnSources).toHaveLength(1);
+    expect(selections[3]!.owner.executionId).not.toBe(selections[2]!.owner.executionId);
+    expect(selections[4]!.names).toEqual([replacement]);
+    const records = await new FileRunStore(project.storeDirectory).read(result.runId);
+    for (const index of [2, 4]) {
+      const last = selections[index]!;
+      expect(restoreToolDiscovery(records, last.owner)?.selections.at(-1)).toEqual(last);
+    }
   });
 });
 
@@ -341,6 +378,7 @@ async function selectionFacts(project: Project, runId: string) {
     const selection = (
       record.payload as {
         toolDiscoverySelection?: {
+          owner: ToolDiscoveryOwner;
           generation: number;
           names: string[];
           withdrawnSources: string[];
