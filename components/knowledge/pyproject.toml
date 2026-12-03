@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-documents = ["docling[rapidocr]==2.151.1"]
+documents = ["docling[rapidocr]==2.156.0"]
 
 [project.scripts]
 coremind-knowledge-mcp = "coremind_knowledge_mcp.server:main"

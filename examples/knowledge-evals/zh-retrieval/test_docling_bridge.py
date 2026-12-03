@@ -1,4 +1,4 @@
-"""核对三个真实文档的中文内容、表格关联和引用位置。"""
+"""核对真实文档的中文内容、表格行列和引用位置。"""
 
 import json
 from pathlib import Path
@@ -31,6 +31,16 @@ class DoclingBridgeTest(unittest.TestCase):
         rows = [[cell.strip() for cell in row.strip("|").split("|")] for row in table.splitlines()]
         self.assertIn(["物件", "窗口"], rows)
         self.assertIn(["松纹卡", "银杏台"], rows)
+
+    def test_pdf_table(self):
+        parts = self.parse("窗口时刻.pdf")
+        table = next(row["text"] for row in parts if row["locator"] == "page:1" and "NT-17" in row["text"])
+        rows = [[cell.strip() for cell in row.strip("|").split("|")] for row in table.splitlines()]
+        self.assertEqual([rows[0], *rows[2:]], [
+            ["Counter", "Code", "Time"],
+            ["North desk", "NT-17", "09:30"],
+            ["South desk", "ST-29", "15:45"],
+        ])
 
     def test_markdown_heading(self):
         self.assertIn(
