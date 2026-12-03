@@ -85,6 +85,10 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
     return this.options.transport.environmentSummary;
   }
 
+  get sessionExpired(): boolean {
+    return this.fatalError?.code === "mcp_http_session_expired";
+  }
+
   connect(signal?: AbortSignal): Promise<void> {
     if (this.options.mode === "http" && signal?.aborted)
       return Promise.reject(error("mcp_request_cancelled", "工具连接等待已取消"));
@@ -444,6 +448,8 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
     } catch (cause) {
       // 致命检查主动关闭连接产生的取消不能覆盖原错误；用户先取消时仍保留取消语义。
       const failure = !callerCancelledFirst && this.fatalError ? this.fatalError : cause;
+      if (failure instanceof McpStdioError && failure.code === "mcp_http_session_expired")
+        this.fatalError ??= failure;
       if (this.options.mode === "stdio" || this.isFatal(failure)) {
         this.invalidated = true;
         await this.close();

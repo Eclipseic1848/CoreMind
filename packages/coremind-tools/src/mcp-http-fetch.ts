@@ -305,6 +305,13 @@ export class McpHttpFetchOwner {
       }
       if (!response.ok) {
         await response.body?.cancel();
+        if (
+          response.status === 404 &&
+          headers.has("mcp-session-id") &&
+          headers.get("mcp-protocol-version") !== "2026-07-28" &&
+          !signal.aborted
+        )
+          throw new McpStdioError("mcp_http_session_expired", "远程服务已结束当前会话");
         throw new McpStdioError(
           response.status === 401 || response.status === 403
             ? this.options.authentication
@@ -522,6 +529,7 @@ export function isMcpHttpFatalError(error: unknown): boolean {
     [
       "mcp_http_policy_denied",
       "mcp_http_limit_exceeded",
+      "mcp_http_session_expired",
       "mcp_secret_blocked",
       "mcp_protocol_error",
       "mcp_cleanup_failed",

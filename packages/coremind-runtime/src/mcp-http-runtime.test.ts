@@ -105,6 +105,63 @@ describe("HTTP MCP 的执行身份与惰性资源", () => {
       await run.close();
     },
   );
+  it.each(["目录拒绝", "定义改变"])("到期后先关闭旧连接；%s 时不调用新工具", async (reason) => {
+    const fixture = setup();
+    const old = Object.assign(fixture.client, { sessionExpired: false });
+    const next = {
+      ...old,
+      sessionExpired: false,
+      close: vi.fn(async () => {}),
+      listTools: vi.fn(async () => [
+        {
+          ...fixture.listed,
+          definition: { ...fixture.listed.definition, description: "新的业务含义" },
+        },
+      ]),
+      callTool: vi.fn(),
+    };
+    let finishClose!: () => void;
+    old.close.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishClose = resolve;
+        }),
+    );
+    httpFactory.mockReset().mockReturnValueOnce(old).mockReturnValueOnce(next);
+    const operations: string[] = [];
+    const run = createMcpRun({
+      ...fixture.options,
+      secretResolver: { resolve: () => "private-header-value" },
+    });
+    try {
+      const [tool] = await run.prepare({
+        agentName: "writer",
+        executionId: "expires",
+        executeHost: async (operation) => {
+          operations.push(String(operation.args.operation));
+          if (reason === "目录拒绝" && operations.length === 4) throw new Error("目录拒绝");
+          return operation.invoke();
+        },
+      });
+      old.sessionExpired = true;
+      const later = tool!.definition.execute({}, { callId: "independent" });
+      const rejected = expect(later).rejects.toThrow(
+        reason === "目录拒绝" ? reason : "原批准不一致",
+      );
+      expect(old.close).toHaveBeenCalledOnce();
+      expect(httpFactory).toHaveBeenCalledTimes(1);
+      expect(operations).toEqual(["connect", "list"]);
+      finishClose();
+      await rejected;
+      expect(operations).toEqual(["connect", "list", "connect", "list"]);
+      expect(next.listTools).toHaveBeenCalledTimes(reason === "目录拒绝" ? 0 : 1);
+      expect(next.callTool).not.toHaveBeenCalled();
+    } finally {
+      finishClose?.();
+      await run.close();
+    }
+  });
+
   it("仅资源授权在准备时不连接、解析凭据或读取任何目录", async () => {
     const fixture = setup();
     const executeHost = vi.fn(invoke);
@@ -187,6 +244,47 @@ describe("HTTP MCP 的执行身份与惰性资源", () => {
     );
     await run.close();
     expect(fixture.client.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("仅资源执行在到期后继续校验 URI，只为新的合法读取申请连接", async () => {
+    const fixture = setup();
+    const old = Object.assign(fixture.client, { sessionExpired: false });
+    const next = {
+      ...fixture.client,
+      sessionExpired: false,
+      readResource: vi.fn(async () => ({ text: "新会话", details: {} })),
+    };
+    httpFactory.mockReset().mockReturnValueOnce(old).mockReturnValueOnce(next);
+    const operations: string[] = [];
+    const run = createMcpRun({
+      ...fixture.options,
+      secretResolver: { resolve: () => "private-header-value" },
+    });
+    try {
+      const prepared = await run.prepare({
+        agentName: "reader",
+        executionId: "resource-expires",
+        executeHost: async (operation) => {
+          operations.push(String(operation.args.operation));
+          return operation.invoke();
+        },
+      });
+      const read = prepared.find(
+        (tool) => tool.authorization.operation === "resources/read",
+      )!.definition;
+      await read.execute({ uri: "note://allowed" }, { callId: "first" });
+      old.sessionExpired = true;
+      await expect(read.execute({ uri: "note://other" }, { callId: "denied" })).rejects.toThrow();
+      expect(operations).toEqual(["connect"]);
+      await expect(
+        read.execute({ uri: "note://allowed" }, { callId: "next" }),
+      ).resolves.toMatchObject({ text: "新会话" });
+      expect(operations).toEqual(["connect", "connect"]);
+      expect(next.listTools).not.toHaveBeenCalled();
+      expect(next.readResource).toHaveBeenCalledOnce();
+    } finally {
+      await run.close();
+    }
   });
 
   it("只选择工具不隐式获得资源，HTTP 控制操作使用真实网络能力", async () => {

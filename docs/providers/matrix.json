@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedAt": "2026-11-27",
   "targetVersion": "2.4.0",
-  "targetRuntimeDigest": "sha256:83b54f44edfbe720f493ba72826d8de02d38b06a1d2a6b81f4012b5a455ac3fa",
+  "targetRuntimeDigest": "sha256:cdbb83a2f266619cf9788d585a460919c5c96a903108350c09b362aa72f0b7bd",
   "summary": {
     "supported": 44,
     "certified": 0,

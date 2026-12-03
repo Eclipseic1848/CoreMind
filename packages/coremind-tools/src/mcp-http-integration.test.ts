@@ -15,6 +15,20 @@ import { createMcpHttpFetch } from "./mcp-http-fetch.js";
 const secret = "integration-http-private-836172";
 const uris = ["fixture://first", "fixture://first/item"];
 
+it.each([
+  ["legacy", "unauthorized", "mcp_http_auth_required"],
+  ["legacy", "forbidden", "mcp_http_auth_required"],
+  ["2026-07-28", "status-404", "mcp_http_status_error"],
+] as const)("%s 已连接后的 %s 保留原错误", async (version, mode, code) => {
+  await withClient("normal", version, async ({ client, service }) => {
+    await client.connect();
+    await client.listTools();
+    service.setMode(mode);
+    await expect(client.readResource(uris[0]!)).rejects.toMatchObject({ code });
+    expect(client.sessionExpired).toBe(false);
+  });
+});
+
 it.each(["legacy", "2026-07-28"] as const)(
   "%s 的真实 HTTP 连接按需完成资源两页、模板两页与精确读取",
   async (protocolVersion) => {

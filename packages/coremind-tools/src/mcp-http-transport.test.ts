@@ -370,6 +370,7 @@ it.each([
   "unauthorized",
   "forbidden",
   "error-secret",
+  "status-404",
   "status-408",
   "status-421",
   "status-429",

@@ -17,6 +17,7 @@ export interface McpHttpClientOptions extends McpHttpTransportOptions {
 }
 
 export interface McpHttpClient extends McpClient<McpHttpDomainSummary> {
+  readonly sessionExpired: boolean;
   listResources(signal?: AbortSignal): Promise<McpToolResult>;
   listResourceTemplates(signal?: AbortSignal): Promise<McpToolResult>;
   readResource(uri: string, signal?: AbortSignal): Promise<McpToolResult>;

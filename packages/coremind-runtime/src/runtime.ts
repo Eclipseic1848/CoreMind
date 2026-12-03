@@ -3606,6 +3606,7 @@ export class CoreMindRuntime {
       }
       harness.onPromptCompleted = () => liveDiscoveryExecutions.delete(executionId!);
       if (mcpRun) {
+        const mcpHostOperations = new Set<string>();
         harness.prepareMcpTools = async (signal) => {
           const prepared = await mcpRun.prepare({
             agentName,
@@ -3617,9 +3618,13 @@ export class CoreMindRuntime {
               discovery?.withdraw(sourceIdentity);
             },
             executeHost: async (operation: McpHostOperation) => {
-              if (executionCapabilities.has(operation.name)) {
+              if (
+                executionCapabilities.has(operation.name) &&
+                !mcpHostOperations.has(operation.name)
+              ) {
                 throw new CoreMindError("invalid_tool", "本地服务准备操作与已有工具重名");
               }
+              mcpHostOperations.add(operation.name);
               executionEffects.set(operation.name, operation.effect);
               executionCapabilities.set(
                 operation.name,
