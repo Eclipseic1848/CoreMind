@@ -4,6 +4,8 @@
 
 当前源码固定 `hindsight-client==1.3.1`。在仓库根目录构建 wheel，安装到新的 Python 3.12 环境。已发布的 PyPI 网关 0.1.2 配对使用 Hindsight 1.2.3。
 
+源码网关使用 MCP 2.3.0，接受 1.30.0 和 2.3.0 客户端。网关经回环 HTTP 连接单独安装的 Hindsight 原生后端。Install the MCP 2.3.0 gateway and the native Hindsight API in separate environments. [部署示例 / Deployment](https://github.com/Eclipseic1848/CoreMind/tree/main/examples/modules/manage-memory/deployment)
+
 ```sh
 python -m pip wheel --no-deps ./components/memory --wheel-dir dist
 python -m pip install ./dist/coremind_memory_mcp-0.1.2-py3-none-any.whl

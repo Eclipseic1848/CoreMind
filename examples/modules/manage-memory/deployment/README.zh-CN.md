@@ -4,14 +4,18 @@
 
 ## 启动顺序与持久目录
 
-准备 Python 3.12、带 pgvector 的 PostgreSQL 二进制，并将其命令目录加入 PATH。在仓库根目录运行 `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`，将 wheel、本目录的依赖清单和绑定样例复制到仓库外的宿主目录，在新的虚拟环境一起安装。PowerShell 7 命令如下。
+准备 Python 3.12、带 pgvector 的 PostgreSQL 二进制，并将其命令目录加入 PATH。在仓库根目录运行 `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`，将 wheel、本目录的依赖清单和绑定样例复制到仓库外的宿主目录，分别建立原生后端和网关环境。Hindsight 1.3.1 的原生服务依赖 MCP 1.x，CoreMind 网关使用 MCP 2.3.0；两个进程通过回环 HTTP 通信。PowerShell 7 命令如下。
 
 ```powershell
-python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl -r requirements.txt
-python -m pip check
+python -m venv .venv-native
+python -m venv .venv-gateway
+.venv-native/Scripts/python -m pip install -r requirements.txt
+.venv-gateway/Scripts/python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl
+.venv-native/Scripts/python -m pip check
+.venv-gateway/Scripts/python -m pip check
 Copy-Item bindings.example.json bindings.json
 New-Item -ItemType Directory -Path state,backup
-coremind-memory-mcp --version
+.venv-gateway/Scripts/coremind-memory-mcp --version
 postgres --version
 ```
 
@@ -42,7 +46,7 @@ $env:HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS = '1024'
 $env:HINDSIGHT_API_RERANKER_PROVIDER = 'rrf'
 $env:HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION = 'false'
 $env:HINDSIGHT_API_RETAIN_EXTRACTION_MODE = 'chunks'
-hindsight-api --host 127.0.0.1 --port 8780
+.venv-native/Scripts/hindsight-api --host 127.0.0.1 --port 8780
 ```
 
 确认 Hindsight 的 `/health/ready` 返回成功，再在另一终端启动网关。为绑定文件引用的三个变量注入彼此不同的完整 Bearer 令牌，实际令牌部分至少 24 个字符。业务项目只持其读令牌。
@@ -50,7 +54,7 @@ hindsight-api --host 127.0.0.1 --port 8780
 ```powershell
 $env:NO_PROXY = '127.0.0.1,localhost'
 Invoke-RestMethod 'http://127.0.0.1:8780/health/ready'
-coremind-memory-mcp --hindsight-url http://127.0.0.1:8780 --config bindings.json --state state/receipts.json --port 8769
+.venv-gateway/Scripts/coremind-memory-mcp --hindsight-url http://127.0.0.1:8780 --config bindings.json --state state/receipts.json --port 8769
 ```
 
 由宿主调用管理接口写入一条合成事实，然后用[空白 Python 客户端](../README.zh-CN.md#从空白-python-项目直接召回)直接召回。使用另一个已授权读者查询同一问题，应得到空记忆列表。用 `pg_isready` 验证数据库，用 `/health/ready` 验证 Hindsight，再验证网关认证、工具发现和真实召回。网关 `/health` 只说明网关进程就绪。
@@ -111,10 +115,10 @@ Invoke-RestMethod 'http://127.0.0.1:8769/admin/retain' -Method Post -Headers $ho
 
 可在下面的命令中加 `--previous-python '<1.2.3 环境的解释器>' --restore-port <独立目标端口>`，依次验证旧宿主写入、新宿主迁移存量数据以及原宿主回退。旧环境使用已发布的 `coremind-memory-mcp==0.1.2`、`hindsight-api-slim[local-onnx]==1.2.3` 和 `hindsight-client==1.2.3`。若旧宿主启用 OpenAI 兼容的模型端点，本次演练固定 `openai==2.54.0`；1.2.3 向新版 OpenAI SDK 传入不兼容的超时类型。新宿主可以使用 3.63.0。[Hindsight 1.3.1](https://github.com/hindsightai/hindsight/releases/tag/v1.3.1)
 
-从仓库根目录运行。脚本自建回环 PostgreSQL、真实 Hindsight 和网关，使用合成事实，退出时关停本次服务。若有已验签的 [2.0.0 源码包](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0)，可追加 `--previous-source` 与该包的 `examples/modules/manage-memory` 绝对路径，演练 0.1.0 回退旧入口及重新升级。
+在仓库根目录使用网关环境的 Python 运行。将 `--native-python` 指向宿主 `.venv-native` 的解释器。脚本自建回环 PostgreSQL、真实 Hindsight 和网关，使用合成事实，退出时关停本次服务。若有已验签的 [2.0.0 源码包](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0)，可追加 `--previous-source` 与该包的 `examples/modules/manage-memory` 绝对路径，演练 0.1.0 回退旧入口及重新升级。
 
 ```powershell
-python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<PostgreSQL bin>' --model-dir '<固定模型目录>' --work-dir '<尚不存在的演练目录>'
+python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --native-python '<原生后端解释器>' --pg-bin '<PostgreSQL bin>' --model-dir '<固定模型目录>' --work-dir '<尚不存在的演练目录>'
 ```
 
 安装当前源码构建的候选 wheel 后，在同一命令加 `--experience-review`。演练在备份前确认一条引用两份依据的经验，遗忘一份依据后检查待复核状态，再恢复旧数据库并沿用最新回执。追加 `--previous-source` 可验证旧网关只读期间经验继续隐藏。回到候选网关后，由宿主用仍有效的依据更正经验，再核对新版本和复核清单。
@@ -132,7 +136,7 @@ $target = docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_USER=hindsight -e PO
 if ($LASTEXITCODE -ne 0) { throw '创建目标库失败' }
 try {
     $restorePort = ((docker port $target 5432/tcp) -split ':')[-1]
-    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<18.1 bin>' --model-dir '<固定模型目录>' --experience-review --restore-port $restorePort
+    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --native-python '<原生后端解释器>' --pg-bin '<18.1 bin>' --model-dir '<固定模型目录>' --experience-review --restore-port $restorePort
     if ($LASTEXITCODE -ne 0) { throw '数据库补丁演练失败' }
 } finally {
     docker stop $target

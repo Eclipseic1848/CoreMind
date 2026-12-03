@@ -17,7 +17,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/parameters.js": {
-      "bytes": 1464,
+      "bytes": 1799,
       "imports": [
         {
           "path": "node_modules/is-plain-obj/index.js",
@@ -32,8 +32,24 @@
       ],
       "format": "esm"
     },
+    "node_modules/execa/lib/arguments/escape.js": {
+      "bytes": 3919,
+      "imports": [
+        {
+          "path": "node:process",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/execa/lib/utils/uint-array.js": {
-      "bytes": 2308,
+      "bytes": 2277,
       "imports": [
         {
           "path": "node:string_decoder",
@@ -43,8 +59,18 @@
       ],
       "format": "esm"
     },
+    "node_modules/execa/lib/return/final-error.js": {
+      "bytes": 1925,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/execa/lib/utils/type-name.js": {
+      "bytes": 188,
+      "imports": [],
+      "format": "esm"
+    },
     "node_modules/execa/lib/methods/template.js": {
-      "bytes": 5002,
+      "bytes": 6782,
       "imports": [
         {
           "path": "node:child_process",
@@ -57,15 +83,30 @@
           "original": "is-plain-obj"
         },
         {
+          "path": "node_modules/execa/lib/arguments/escape.js",
+          "kind": "import-statement",
+          "original": "../arguments/escape.js"
+        },
+        {
           "path": "node_modules/execa/lib/utils/uint-array.js",
           "kind": "import-statement",
           "original": "../utils/uint-array.js"
+        },
+        {
+          "path": "node_modules/execa/lib/return/final-error.js",
+          "kind": "import-statement",
+          "original": "../return/final-error.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/type-name.js",
+          "kind": "import-statement",
+          "original": "../utils/type-name.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/utils/standard-stream.js": {
-      "bytes": 367,
+      "bytes": 752,
       "imports": [
         {
           "path": "node:process",
@@ -75,8 +116,13 @@
       ],
       "format": "esm"
     },
+    "node_modules/execa/lib/utils/options.js": {
+      "bytes": 629,
+      "imports": [],
+      "format": "esm"
+    },
     "node_modules/execa/lib/arguments/specific.js": {
-      "bytes": 3865,
+      "bytes": 4863,
       "imports": [
         {
           "path": "node:util",
@@ -92,6 +138,11 @@
           "path": "node_modules/execa/lib/utils/standard-stream.js",
           "kind": "import-statement",
           "original": "../utils/standard-stream.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         }
       ],
       "format": "esm"
@@ -103,22 +154,6 @@
           "path": "node_modules/execa/lib/arguments/specific.js",
           "kind": "import-statement",
           "original": "../arguments/specific.js"
-        }
-      ],
-      "format": "esm"
-    },
-    "node_modules/execa/lib/arguments/escape.js": {
-      "bytes": 3728,
-      "imports": [
-        {
-          "path": "node:process",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "node:util",
-          "kind": "import-statement",
-          "external": true
         }
       ],
       "format": "esm"
@@ -173,8 +208,13 @@
       "format": "esm"
     },
     "node_modules/execa/lib/verbose/default.js": {
-      "bytes": 1406,
+      "bytes": 2068,
       "imports": [
+        {
+          "path": "node:process",
+          "kind": "import-statement",
+          "external": true
+        },
         {
           "path": "node_modules/figures/index.js",
           "kind": "import-statement",
@@ -200,7 +240,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/verbose/log.js": {
-      "bytes": 2093,
+      "bytes": 2034,
       "imports": [
         {
           "path": "node:util",
@@ -264,7 +304,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/command.js": {
-      "bytes": 777,
+      "bytes": 966,
       "imports": [
         {
           "path": "node_modules/execa/lib/verbose/start.js",
@@ -361,11 +401,6 @@
       ],
       "format": "esm"
     },
-    "node_modules/execa/lib/return/final-error.js": {
-      "bytes": 1758,
-      "imports": [],
-      "format": "esm"
-    },
     "node_modules/human-signals/build/src/realtime.js": {
       "bytes": 352,
       "imports": [],
@@ -434,8 +469,29 @@
       ],
       "format": "esm"
     },
+    "node_modules/execa/lib/terminate/timeout.js": {
+      "bytes": 1259,
+      "imports": [
+        {
+          "path": "node:timers/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/return/final-error.js",
+          "kind": "import-statement",
+          "original": "../return/final-error.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/type-name.js",
+          "kind": "import-statement",
+          "original": "../utils/type-name.js"
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/execa/lib/terminate/kill.js": {
-      "bytes": 2922,
+      "bytes": 2786,
       "imports": [
         {
           "path": "node:timers/promises",
@@ -451,12 +507,17 @@
           "path": "node_modules/execa/lib/terminate/signal.js",
           "kind": "import-statement",
           "original": "./signal.js"
+        },
+        {
+          "path": "node_modules/execa/lib/terminate/timeout.js",
+          "kind": "import-statement",
+          "original": "./timeout.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/utils/abort-signal.js": {
-      "bytes": 303,
+      "bytes": 708,
       "imports": [
         {
           "path": "node:events",
@@ -467,7 +528,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/terminate/cancel.js": {
-      "bytes": 883,
+      "bytes": 1139,
       "imports": [
         {
           "path": "node_modules/execa/lib/utils/abort-signal.js",
@@ -478,8 +539,14 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/validation.js": {
-      "bytes": 5710,
-      "imports": [],
+      "bytes": 5984,
+      "imports": [
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
       "format": "esm"
     },
     "node_modules/execa/lib/utils/deferred.js": {
@@ -504,7 +571,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/incoming.js": {
-      "bytes": 3544,
+      "bytes": 4158,
       "imports": [
         {
           "path": "node:events",
@@ -540,7 +607,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/forward.js": {
-      "bytes": 1963,
+      "bytes": 2182,
       "imports": [
         {
           "path": "node:events",
@@ -561,7 +628,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/strict.js": {
-      "bytes": 3318,
+      "bytes": 4381,
       "imports": [
         {
           "path": "node:events",
@@ -623,12 +690,17 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/send.js": {
-      "bytes": 2379,
+      "bytes": 2655,
       "imports": [
         {
           "path": "node:util",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         },
         {
           "path": "node_modules/execa/lib/ipc/validation.js",
@@ -649,7 +721,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/graceful.js": {
-      "bytes": 1938,
+      "bytes": 2160,
       "imports": [
         {
           "path": "node:timers/promises",
@@ -695,24 +767,8 @@
       ],
       "format": "esm"
     },
-    "node_modules/execa/lib/terminate/timeout.js": {
-      "bytes": 819,
-      "imports": [
-        {
-          "path": "node:timers/promises",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "node_modules/execa/lib/return/final-error.js",
-          "kind": "import-statement",
-          "original": "../return/final-error.js"
-        }
-      ],
-      "format": "esm"
-    },
     "node_modules/execa/lib/methods/node.js": {
-      "bytes": 1836,
+      "bytes": 3182,
       "imports": [
         {
           "path": "node:process",
@@ -733,7 +789,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/ipc-input.js": {
-      "bytes": 1207,
+      "bytes": 1567,
       "imports": [
         {
           "path": "node:v8",
@@ -749,7 +805,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/encoding-option.js": {
-      "bytes": 1481,
+      "bytes": 2399,
       "imports": [],
       "format": "esm"
     },
@@ -780,7 +836,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/command-file.js": {
-      "bytes": 8838,
+      "bytes": 11892,
       "imports": [
         {
           "path": "node:fs",
@@ -811,7 +867,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/cwd.js": {
-      "bytes": 1012,
+      "bytes": 1247,
       "imports": [
         {
           "path": "node:fs",
@@ -837,7 +893,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/options.js": {
-      "bytes": 3484,
+      "bytes": 5027,
       "imports": [
         {
           "path": "node:path",
@@ -890,6 +946,11 @@
           "original": "../ipc/ipc-input.js"
         },
         {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
+        },
+        {
           "path": "node_modules/execa/lib/arguments/encoding-option.js",
           "kind": "import-statement",
           "original": "./encoding-option.js"
@@ -922,9 +983,57 @@
       "imports": [],
       "format": "esm"
     },
+    "node_modules/execa/lib/transform/split.js": {
+      "bytes": 4216,
+      "imports": [
+        {
+          "path": "node_modules/execa/lib/arguments/encoding-option.js",
+          "kind": "import-statement",
+          "original": "../arguments/encoding-option.js"
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/strip-final-newline/index.js": {
       "bytes": 681,
       "imports": [],
+      "format": "esm"
+    },
+    "node_modules/execa/lib/io/strip-newline.js": {
+      "bytes": 935,
+      "imports": [
+        {
+          "path": "node_modules/strip-final-newline/index.js",
+          "kind": "import-statement",
+          "original": "strip-final-newline"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/execa/lib/resolve/all-sync.js": {
+      "bytes": 2679,
+      "imports": [
+        {
+          "path": "node:buffer",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/utils/uint-array.js",
+          "kind": "import-statement",
+          "original": "../utils/uint-array.js"
+        },
+        {
+          "path": "node_modules/execa/lib/transform/split.js",
+          "kind": "import-statement",
+          "original": "../transform/split.js"
+        },
+        {
+          "path": "node_modules/execa/lib/io/strip-newline.js",
+          "kind": "import-statement",
+          "original": "../io/strip-newline.js"
+        }
+      ],
       "format": "esm"
     },
     "node_modules/is-stream/index.js": {
@@ -1107,7 +1216,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/io/max-buffer.js": {
-      "bytes": 2894,
+      "bytes": 4631,
       "imports": [
         {
           "path": "node_modules/get-stream/source/index.js",
@@ -1128,7 +1237,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/return/message.js": {
-      "bytes": 4238,
+      "bytes": 4762,
       "imports": [
         {
           "path": "node:util",
@@ -1174,12 +1283,17 @@
       "format": "esm"
     },
     "node_modules/execa/lib/return/result.js": {
-      "bytes": 3690,
+      "bytes": 4544,
       "imports": [
         {
           "path": "node_modules/execa/lib/terminate/signal.js",
           "kind": "import-statement",
           "original": "../terminate/signal.js"
+        },
+        {
+          "path": "node_modules/execa/lib/resolve/all-sync.js",
+          "kind": "import-statement",
+          "original": "../resolve/all-sync.js"
         },
         {
           "path": "node_modules/execa/lib/return/duration.js",
@@ -1205,7 +1319,7 @@
       "format": "esm"
     },
     "node_modules/pretty-ms/index.js": {
-      "bytes": 4471,
+      "bytes": 4608,
       "imports": [
         {
           "path": "node_modules/parse-ms/index.js",
@@ -1264,7 +1378,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/type.js": {
-      "bytes": 6754,
+      "bytes": 6575,
       "imports": [
         {
           "path": "node_modules/is-stream/index.js",
@@ -1280,6 +1394,11 @@
           "path": "node_modules/execa/lib/utils/uint-array.js",
           "kind": "import-statement",
           "original": "../utils/uint-array.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         }
       ],
       "format": "esm"
@@ -1322,7 +1441,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/direction.js": {
-      "bytes": 3671,
+      "bytes": 5238,
       "imports": [
         {
           "path": "node:process",
@@ -1348,7 +1467,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/stdio-option.js": {
-      "bytes": 3649,
+      "bytes": 4269,
       "imports": [
         {
           "path": "node_modules/execa/lib/utils/standard-stream.js",
@@ -1366,6 +1485,11 @@
           "original": "../verbose/values.js"
         },
         {
+          "path": "node_modules/execa/lib/utils/type-name.js",
+          "kind": "import-statement",
+          "original": "../utils/type-name.js"
+        },
+        {
           "path": "node_modules/execa/lib/stdio/type.js",
           "kind": "import-statement",
           "original": "./type.js"
@@ -1374,7 +1498,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/arguments/fd-options.js": {
-      "bytes": 4071,
+      "bytes": 4053,
       "imports": [
         {
           "path": "node_modules/execa/lib/arguments/specific.js",
@@ -1385,7 +1509,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/native.js": {
-      "bytes": 3771,
+      "bytes": 3924,
       "imports": [
         {
           "path": "node:fs",
@@ -1442,8 +1566,18 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/duplicate.js": {
-      "bytes": 4150,
+      "bytes": 5284,
       "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:url",
+          "kind": "import-statement",
+          "external": true
+        },
         {
           "path": "node_modules/execa/lib/stdio/type.js",
           "kind": "import-statement",
@@ -1453,12 +1587,22 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/handle.js": {
-      "bytes": 8249,
+      "bytes": 11106,
       "imports": [
+        {
+          "path": "node_modules/is-stream/index.js",
+          "kind": "import-statement",
+          "original": "is-stream"
+        },
         {
           "path": "node_modules/execa/lib/utils/standard-stream.js",
           "kind": "import-statement",
           "original": "../utils/standard-stream.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         },
         {
           "path": "node_modules/execa/lib/transform/normalize.js",
@@ -1504,7 +1648,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/handle-sync.js": {
-      "bytes": 2503,
+      "bytes": 3165,
       "imports": [
         {
           "path": "node:fs",
@@ -1529,22 +1673,6 @@
       ],
       "format": "esm"
     },
-    "node_modules/execa/lib/io/strip-newline.js": {
-      "bytes": 708,
-      "imports": [
-        {
-          "path": "node_modules/strip-final-newline/index.js",
-          "kind": "import-statement",
-          "original": "strip-final-newline"
-        }
-      ],
-      "format": "esm"
-    },
-    "node_modules/execa/lib/transform/split.js": {
-      "bytes": 3324,
-      "imports": [],
-      "format": "esm"
-    },
     "node_modules/execa/lib/transform/validate.js": {
       "bytes": 1711,
       "imports": [
@@ -1562,7 +1690,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/transform/encoding-transform.js": {
-      "bytes": 1624,
+      "bytes": 2893,
       "imports": [
         {
           "path": "node:buffer",
@@ -1573,6 +1701,11 @@
           "path": "node:string_decoder",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/arguments/encoding-option.js",
+          "kind": "import-statement",
+          "original": "../arguments/encoding-option.js"
         },
         {
           "path": "node_modules/execa/lib/utils/uint-array.js",
@@ -1594,17 +1727,27 @@
       "format": "esm"
     },
     "node_modules/execa/lib/transform/run-sync.js": {
-      "bytes": 1355,
+      "bytes": 1753,
       "imports": [],
       "format": "esm"
     },
     "node_modules/execa/lib/transform/generator.js": {
-      "bytes": 3752,
+      "bytes": 4516,
       "imports": [
         {
           "path": "node:stream",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node:buffer",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/arguments/encoding-option.js",
+          "kind": "import-statement",
+          "original": "../arguments/encoding-option.js"
         },
         {
           "path": "node_modules/execa/lib/stdio/type.js",
@@ -1640,7 +1783,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/io/input-sync.js": {
-      "bytes": 1948,
+      "bytes": 3183,
       "imports": [
         {
           "path": "node_modules/execa/lib/transform/generator.js",
@@ -1656,12 +1799,17 @@
           "path": "node_modules/execa/lib/stdio/type.js",
           "kind": "import-statement",
           "original": "../stdio/type.js"
+        },
+        {
+          "path": "node_modules/execa/lib/arguments/encoding-option.js",
+          "kind": "import-statement",
+          "original": "../arguments/encoding-option.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/verbose/output.js": {
-      "bytes": 2721,
+      "bytes": 2984,
       "imports": [
         {
           "path": "node_modules/execa/lib/arguments/encoding-option.js",
@@ -1672,6 +1820,11 @@
           "path": "node_modules/execa/lib/stdio/type.js",
           "kind": "import-statement",
           "original": "../stdio/type.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/standard-stream.js",
+          "kind": "import-statement",
+          "original": "../utils/standard-stream.js"
         },
         {
           "path": "node_modules/execa/lib/verbose/log.js",
@@ -1687,7 +1840,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/io/output-sync.js": {
-      "bytes": 3930,
+      "bytes": 5840,
       "imports": [
         {
           "path": "node:fs",
@@ -1720,25 +1873,14 @@
           "original": "../stdio/type.js"
         },
         {
+          "path": "node_modules/execa/lib/stdio/duplicate.js",
+          "kind": "import-statement",
+          "original": "../stdio/duplicate.js"
+        },
+        {
           "path": "node_modules/execa/lib/io/max-buffer.js",
           "kind": "import-statement",
           "original": "./max-buffer.js"
-        }
-      ],
-      "format": "esm"
-    },
-    "node_modules/execa/lib/resolve/all-sync.js": {
-      "bytes": 751,
-      "imports": [
-        {
-          "path": "node_modules/execa/lib/utils/uint-array.js",
-          "kind": "import-statement",
-          "original": "../utils/uint-array.js"
-        },
-        {
-          "path": "node_modules/execa/lib/io/strip-newline.js",
-          "kind": "import-statement",
-          "original": "../io/strip-newline.js"
         }
       ],
       "format": "esm"
@@ -1760,7 +1902,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/resolve/exit-sync.js": {
-      "bytes": 796,
+      "bytes": 1096,
       "imports": [
         {
           "path": "node_modules/execa/lib/return/final-error.js",
@@ -1781,7 +1923,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/main-sync.js": {
-      "bytes": 4799,
+      "bytes": 5201,
       "imports": [
         {
           "path": "node:child_process",
@@ -1852,12 +1994,17 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/get-one.js": {
-      "bytes": 2416,
+      "bytes": 2671,
       "imports": [
         {
           "path": "node:events",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         },
         {
           "path": "node_modules/execa/lib/ipc/validation.js",
@@ -1878,12 +2025,17 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/get-each.js": {
-      "bytes": 3028,
+      "bytes": 3300,
       "imports": [
         {
           "path": "node:events",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         },
         {
           "path": "node_modules/execa/lib/ipc/validation.js",
@@ -1935,10 +2087,15 @@
       "format": "esm"
     },
     "node_modules/execa/lib/return/early-error.js": {
-      "bytes": 2134,
+      "bytes": 3598,
       "imports": [
         {
           "path": "node:child_process",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
           "kind": "import-statement",
           "external": true
         },
@@ -1966,7 +2123,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/stdio/handle-async.js": {
-      "bytes": 2228,
+      "bytes": 4295,
       "imports": [
         {
           "path": "node:fs",
@@ -1987,6 +2144,16 @@
           "path": "node_modules/execa/lib/transform/generator.js",
           "kind": "import-statement",
           "original": "../transform/generator.js"
+        },
+        {
+          "path": "node_modules/execa/lib/arguments/encoding-option.js",
+          "kind": "import-statement",
+          "original": "../arguments/encoding-option.js"
+        },
+        {
+          "path": "node_modules/execa/lib/io/input-sync.js",
+          "kind": "import-statement",
+          "original": "../io/input-sync.js"
         },
         {
           "path": "node_modules/execa/lib/stdio/handle.js",
@@ -2023,7 +2190,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/io/pipeline.js": {
-      "bytes": 1319,
+      "bytes": 1529,
       "imports": [
         {
           "path": "node:stream/promises",
@@ -2070,7 +2237,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/terminate/kill-descendants.js": {
-      "bytes": 3094,
+      "bytes": 4909,
       "imports": [
         {
           "path": "node:process",
@@ -2165,7 +2332,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/convert/iterable.js": {
-      "bytes": 951,
+      "bytes": 1152,
       "imports": [
         {
           "path": "node_modules/execa/lib/arguments/encoding-option.js",
@@ -2181,12 +2348,17 @@
           "path": "node_modules/execa/lib/io/iterate.js",
           "kind": "import-statement",
           "original": "../io/iterate.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/resolve/wait-stream.js": {
-      "bytes": 5109,
+      "bytes": 6466,
       "imports": [
         {
           "path": "node:stream/promises",
@@ -2197,7 +2369,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/convert/shared.js": {
-      "bytes": 1201,
+      "bytes": 1288,
       "imports": [
         {
           "path": "node:stream/promises",
@@ -2213,7 +2385,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/convert/readable.js": {
-      "bytes": 4237,
+      "bytes": 4472,
       "imports": [
         {
           "path": "node:stream",
@@ -2246,6 +2418,11 @@
           "original": "../utils/deferred.js"
         },
         {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
+        },
+        {
           "path": "node_modules/execa/lib/convert/concurrent.js",
           "kind": "import-statement",
           "original": "./concurrent.js"
@@ -2270,7 +2447,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/pipe-arguments.js": {
-      "bytes": 3317,
+      "bytes": 4697,
       "imports": [
         {
           "path": "node_modules/execa/lib/methods/parameters.js",
@@ -2291,12 +2468,22 @@
           "path": "node_modules/execa/lib/arguments/file-url.js",
           "kind": "import-statement",
           "original": "../arguments/file-url.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/abort-signal.js",
+          "kind": "import-statement",
+          "original": "../utils/abort-signal.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/throw.js": {
-      "bytes": 1504,
+      "bytes": 1513,
       "imports": [
         {
           "path": "node_modules/execa/lib/return/result.js",
@@ -2312,12 +2499,12 @@
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/sequence.js": {
-      "bytes": 950,
+      "bytes": 1027,
       "imports": [],
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/streaming.js": {
-      "bytes": 2410,
+      "bytes": 4153,
       "imports": [
         {
           "path": "node:stream/promises",
@@ -2343,7 +2530,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/abort.js": {
-      "bytes": 746,
+      "bytes": 818,
       "imports": [
         {
           "path": "node:util",
@@ -2354,12 +2541,17 @@
           "path": "node_modules/execa/lib/pipe/throw.js",
           "kind": "import-statement",
           "original": "./throw.js"
+        },
+        {
+          "path": "node_modules/execa/lib/pipe/streaming.js",
+          "kind": "import-statement",
+          "original": "./streaming.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/execa/lib/pipe/setup.js": {
-      "bytes": 7961,
+      "bytes": 8683,
       "imports": [
         {
           "path": "node_modules/is-plain-obj/index.js",
@@ -2430,7 +2622,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/io/contents.js": {
-      "bytes": 3244,
+      "bytes": 3355,
       "imports": [
         {
           "path": "node:timers/promises",
@@ -2471,7 +2663,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/resolve/stdio.js": {
-      "bytes": 1279,
+      "bytes": 1298,
       "imports": [
         {
           "path": "node_modules/execa/lib/io/contents.js",
@@ -2487,12 +2679,22 @@
       "format": "esm"
     },
     "node_modules/execa/lib/resolve/all-async.js": {
-      "bytes": 1728,
+      "bytes": 3082,
       "imports": [
         {
           "path": "node_modules/@sindresorhus/merge-streams/index.js",
           "kind": "import-statement",
           "original": "@sindresorhus/merge-streams"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/standard-stream.js",
+          "kind": "import-statement",
+          "original": "../utils/standard-stream.js"
+        },
+        {
+          "path": "node_modules/execa/lib/io/contents.js",
+          "kind": "import-statement",
+          "original": "../io/contents.js"
         },
         {
           "path": "node_modules/execa/lib/resolve/stdio.js",
@@ -2519,7 +2721,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/ipc/buffer-messages.js": {
-      "bytes": 1147,
+      "bytes": 1370,
       "imports": [
         {
           "path": "node_modules/execa/lib/io/max-buffer.js",
@@ -2545,7 +2747,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/resolve/wait-subprocess.js": {
-      "bytes": 4317,
+      "bytes": 4744,
       "imports": [
         {
           "path": "node:events",
@@ -2556,6 +2758,11 @@
           "path": "node_modules/is-stream/index.js",
           "kind": "import-statement",
           "original": "is-stream"
+        },
+        {
+          "path": "node_modules/get-stream/source/index.js",
+          "kind": "import-statement",
+          "original": "get-stream"
         },
         {
           "path": "node_modules/execa/lib/terminate/timeout.js",
@@ -2621,7 +2828,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/convert/writable.js": {
-      "bytes": 4043,
+      "bytes": 4475,
       "imports": [
         {
           "path": "node:stream",
@@ -2644,6 +2851,11 @@
           "original": "../resolve/wait-stream.js"
         },
         {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
+        },
+        {
           "path": "node_modules/execa/lib/convert/concurrent.js",
           "kind": "import-statement",
           "original": "./concurrent.js"
@@ -2657,7 +2869,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/convert/duplex.js": {
-      "bytes": 2274,
+      "bytes": 2835,
       "imports": [
         {
           "path": "node:stream",
@@ -2673,6 +2885,21 @@
           "path": "node_modules/execa/lib/arguments/encoding-option.js",
           "kind": "import-statement",
           "original": "../arguments/encoding-option.js"
+        },
+        {
+          "path": "node_modules/execa/lib/arguments/fd-options.js",
+          "kind": "import-statement",
+          "original": "../arguments/fd-options.js"
+        },
+        {
+          "path": "node_modules/execa/lib/utils/options.js",
+          "kind": "import-statement",
+          "original": "../utils/options.js"
+        },
+        {
+          "path": "node_modules/execa/lib/convert/concurrent.js",
+          "kind": "import-statement",
+          "original": "./concurrent.js"
         },
         {
           "path": "node_modules/execa/lib/convert/readable.js",
@@ -2729,7 +2956,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/main-async.js": {
-      "bytes": 7036,
+      "bytes": 7716,
       "imports": [
         {
           "path": "node:events",
@@ -2855,7 +3082,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/bind.js": {
-      "bytes": 964,
+      "bytes": 950,
       "imports": [
         {
           "path": "node_modules/is-plain-obj/index.js",
@@ -2871,7 +3098,7 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/create.js": {
-      "bytes": 2371,
+      "bytes": 2852,
       "imports": [
         {
           "path": "node_modules/is-plain-obj/index.js",
@@ -2907,12 +3134,12 @@
       "format": "esm"
     },
     "node_modules/execa/lib/methods/script.js": {
-      "bytes": 1015,
+      "bytes": 1040,
       "imports": [],
       "format": "esm"
     },
     "node_modules/execa/lib/methods/command.js": {
-      "bytes": 813,
+      "bytes": 775,
       "imports": [],
       "format": "esm"
     },
@@ -3018,6 +3245,16 @@
           "external": true
         },
         {
+          "path": "node:process",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
           "path": "node:string_decoder",
           "kind": "import-statement",
           "external": true
@@ -3044,11 +3281,6 @@
         },
         {
           "path": "node:process",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "node:util",
           "kind": "import-statement",
           "external": true
         },
@@ -3128,12 +3360,22 @@
           "external": true
         },
         {
+          "path": "node:timers/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
           "path": "node:events",
           "kind": "import-statement",
           "external": true
         },
         {
           "path": "node:timers/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
           "kind": "import-statement",
           "external": true
         },
@@ -3159,11 +3401,6 @@
         },
         {
           "path": "node:events",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "node:timers/promises",
           "kind": "import-statement",
           "external": true
         },
@@ -3238,6 +3475,11 @@
           "external": true
         },
         {
+          "path": "node:buffer",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
           "path": "node:util",
           "kind": "import-statement",
           "external": true
@@ -3273,7 +3515,22 @@
           "external": true
         },
         {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:url",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
           "path": "node:stream",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:buffer",
           "kind": "import-statement",
           "external": true
         },
@@ -3334,6 +3591,11 @@
         },
         {
           "path": "node:child_process",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
           "kind": "import-statement",
           "external": true
         },
@@ -3477,7 +3739,7 @@
       "entryPoint": "packages/coremind-tools/src/windows-mcp-service.mts",
       "inputs": {
         "packages/coremind-tools/src/windows-mcp-service.mts": {
-          "bytesInOutput": 3338
+          "bytesInOutput": 3340
         },
         "node_modules/is-plain-obj/index.js": {
           "bytesInOutput": 334
@@ -3486,31 +3748,43 @@
           "bytesInOutput": 593
         },
         "node_modules/execa/lib/methods/parameters.js": {
-          "bytesInOutput": 1146
+          "bytesInOutput": 1484
         },
         "node_modules/execa/lib/methods/template.js": {
-          "bytesInOutput": 4120
+          "bytesInOutput": 4892
+        },
+        "node_modules/execa/lib/arguments/escape.js": {
+          "bytesInOutput": 1729
         },
         "node_modules/execa/lib/utils/uint-array.js": {
-          "bytesInOutput": 2229
+          "bytesInOutput": 2194
+        },
+        "node_modules/execa/lib/return/final-error.js": {
+          "bytesInOutput": 1079
+        },
+        "node_modules/execa/lib/utils/type-name.js": {
+          "bytesInOutput": 69
         },
         "node_modules/execa/lib/methods/main-sync.js": {
-          "bytesInOutput": 3923
+          "bytesInOutput": 4053
         },
         "node_modules/execa/lib/arguments/specific.js": {
-          "bytesInOutput": 3190
+          "bytesInOutput": 3902
         },
         "node_modules/execa/lib/utils/standard-stream.js": {
-          "bytesInOutput": 338
+          "bytesInOutput": 552
+        },
+        "node_modules/execa/lib/utils/options.js": {
+          "bytesInOutput": 374
         },
         "node_modules/execa/lib/verbose/values.js": {
           "bytesInOutput": 789
         },
         "node_modules/execa/lib/verbose/log.js": {
-          "bytesInOutput": 1318
+          "bytesInOutput": 1215
         },
-        "node_modules/execa/lib/arguments/escape.js": {
-          "bytesInOutput": 1679
+        "node_modules/execa/lib/verbose/default.js": {
+          "bytesInOutput": 1545
         },
         "node_modules/is-unicode-supported/index.js": {
           "bytesInOutput": 547
@@ -3520,9 +3794,6 @@
         },
         "node_modules/yoctocolors/base.js": {
           "bytesInOutput": 3035
-        },
-        "node_modules/execa/lib/verbose/default.js": {
-          "bytesInOutput": 1219
         },
         "node_modules/execa/lib/verbose/custom.js": {
           "bytesInOutput": 757
@@ -3537,10 +3808,10 @@
           "bytesInOutput": 159
         },
         "node_modules/execa/lib/arguments/command.js": {
-          "bytesInOutput": 449
+          "bytesInOutput": 504
         },
         "node_modules/execa/lib/arguments/options.js": {
-          "bytesInOutput": 2377
+          "bytesInOutput": 3078
         },
         "node_modules/npm-run-path/index.js": {
           "bytesInOutput": 1375
@@ -3552,10 +3823,7 @@
           "bytesInOutput": 779
         },
         "node_modules/execa/lib/terminate/kill.js": {
-          "bytesInOutput": 2435
-        },
-        "node_modules/execa/lib/return/final-error.js": {
-          "bytesInOutput": 1053
+          "bytesInOutput": 2269
         },
         "node_modules/execa/lib/terminate/signal.js": {
           "bytesInOutput": 2320
@@ -3572,35 +3840,38 @@
         "node_modules/human-signals/build/src/core.js": {
           "bytesInOutput": 5233
         },
+        "node_modules/execa/lib/terminate/timeout.js": {
+          "bytesInOutput": 837
+        },
         "node_modules/execa/lib/utils/abort-signal.js": {
-          "bytesInOutput": 191
+          "bytesInOutput": 446
         },
         "node_modules/execa/lib/terminate/cancel.js": {
-          "bytesInOutput": 670
+          "bytesInOutput": 689
         },
         "node_modules/execa/lib/ipc/graceful.js": {
-          "bytesInOutput": 1326
+          "bytesInOutput": 1331
         },
         "node_modules/execa/lib/ipc/send.js": {
-          "bytesInOutput": 1835
+          "bytesInOutput": 2047
         },
         "node_modules/execa/lib/ipc/validation.js": {
-          "bytesInOutput": 4043
+          "bytesInOutput": 4240
         },
         "node_modules/execa/lib/utils/deferred.js": {
           "bytesInOutput": 204
         },
         "node_modules/execa/lib/ipc/strict.js": {
-          "bytesInOutput": 2564
+          "bytesInOutput": 2901
         },
         "node_modules/execa/lib/utils/max-listeners.js": {
           "bytesInOutput": 459
         },
         "node_modules/execa/lib/ipc/forward.js": {
-          "bytesInOutput": 1109
+          "bytesInOutput": 1142
         },
         "node_modules/execa/lib/ipc/incoming.js": {
-          "bytesInOutput": 1456
+          "bytesInOutput": 1517
         },
         "node_modules/execa/lib/ipc/reference.js": {
           "bytesInOutput": 669
@@ -3611,35 +3882,41 @@
         "node_modules/execa/lib/terminate/graceful.js": {
           "bytesInOutput": 1542
         },
-        "node_modules/execa/lib/terminate/timeout.js": {
-          "bytesInOutput": 684
-        },
         "node_modules/execa/lib/methods/node.js": {
-          "bytesInOutput": 1434
+          "bytesInOutput": 2338
         },
         "node_modules/execa/lib/ipc/ipc-input.js": {
-          "bytesInOutput": 1052
+          "bytesInOutput": 1167
         },
         "node_modules/execa/lib/arguments/encoding-option.js": {
-          "bytesInOutput": 1486
+          "bytesInOutput": 1699
         },
         "node_modules/execa/lib/arguments/command-file.js": {
-          "bytesInOutput": 5670
+          "bytesInOutput": 5996
         },
         "node_modules/which-command/index.js": {
           "bytesInOutput": 2804
         },
         "node_modules/execa/lib/arguments/cwd.js": {
-          "bytesInOutput": 859
+          "bytesInOutput": 919
         },
         "node_modules/execa/lib/arguments/shell.js": {
           "bytesInOutput": 197
         },
-        "node_modules/execa/lib/return/message.js": {
-          "bytesInOutput": 3824
+        "node_modules/execa/lib/resolve/all-sync.js": {
+          "bytesInOutput": 1422
+        },
+        "node_modules/execa/lib/transform/split.js": {
+          "bytesInOutput": 3348
         },
         "node_modules/strip-final-newline/index.js": {
           "bytesInOutput": 652
+        },
+        "node_modules/execa/lib/io/strip-newline.js": {
+          "bytesInOutput": 403
+        },
+        "node_modules/execa/lib/return/message.js": {
+          "bytesInOutput": 4010
         },
         "node_modules/get-stream/source/index.js": {
           "bytesInOutput": 129
@@ -3672,16 +3949,16 @@
           "bytesInOutput": 1043
         },
         "node_modules/execa/lib/io/max-buffer.js": {
-          "bytesInOutput": 2031
+          "bytesInOutput": 2727
         },
         "node_modules/execa/lib/return/result.js": {
-          "bytesInOutput": 3376
+          "bytesInOutput": 4051
         },
         "node_modules/parse-ms/index.js": {
           "bytesInOutput": 1155
         },
         "node_modules/pretty-ms/index.js": {
-          "bytesInOutput": 4403
+          "bytesInOutput": 4541
         },
         "node_modules/execa/lib/verbose/error.js": {
           "bytesInOutput": 193
@@ -3693,10 +3970,10 @@
           "bytesInOutput": 167
         },
         "node_modules/execa/lib/stdio/handle-sync.js": {
-          "bytesInOutput": 1974
+          "bytesInOutput": 2534
         },
         "node_modules/execa/lib/stdio/type.js": {
-          "bytesInOutput": 6001
+          "bytesInOutput": 5769
         },
         "node_modules/execa/lib/transform/object-mode.js": {
           "bytesInOutput": 1148
@@ -3705,97 +3982,88 @@
           "bytesInOutput": 3082
         },
         "node_modules/execa/lib/stdio/direction.js": {
-          "bytesInOutput": 2156
+          "bytesInOutput": 3123
         },
         "node_modules/execa/lib/ipc/array.js": {
           "bytesInOutput": 93
         },
         "node_modules/execa/lib/stdio/stdio-option.js": {
-          "bytesInOutput": 2921
+          "bytesInOutput": 2979
         },
         "node_modules/execa/lib/stdio/native.js": {
-          "bytesInOutput": 2497
+          "bytesInOutput": 2487
         },
         "node_modules/execa/lib/arguments/fd-options.js": {
-          "bytesInOutput": 3892
+          "bytesInOutput": 3871
         },
         "node_modules/execa/lib/stdio/input-option.js": {
           "bytesInOutput": 1079
         },
         "node_modules/execa/lib/stdio/duplicate.js": {
-          "bytesInOutput": 2923
+          "bytesInOutput": 3299
         },
         "node_modules/execa/lib/stdio/handle.js": {
-          "bytesInOutput": 6062
-        },
-        "node_modules/execa/lib/io/strip-newline.js": {
-          "bytesInOutput": 376
+          "bytesInOutput": 7509
         },
         "node_modules/execa/lib/transform/generator.js": {
-          "bytesInOutput": 2329
-        },
-        "node_modules/execa/lib/transform/split.js": {
-          "bytesInOutput": 2981
+          "bytesInOutput": 2937
         },
         "node_modules/execa/lib/transform/validate.js": {
           "bytesInOutput": 1495
         },
         "node_modules/execa/lib/transform/encoding-transform.js": {
-          "bytesInOutput": 1065
+          "bytesInOutput": 1428
         },
         "node_modules/execa/lib/transform/run-async.js": {
           "bytesInOutput": 1413
         },
         "node_modules/execa/lib/transform/run-sync.js": {
-          "bytesInOutput": 1226
+          "bytesInOutput": 1526
         },
         "node_modules/execa/lib/io/input-sync.js": {
-          "bytesInOutput": 1661
+          "bytesInOutput": 2010
         },
         "node_modules/execa/lib/io/output-sync.js": {
-          "bytesInOutput": 3371
+          "bytesInOutput": 3931
         },
         "node_modules/execa/lib/verbose/output.js": {
-          "bytesInOutput": 1115
-        },
-        "node_modules/execa/lib/resolve/all-sync.js": {
-          "bytesInOutput": 573
+          "bytesInOutput": 1163
         },
         "node_modules/execa/lib/resolve/exit-async.js": {
           "bytesInOutput": 1177
         },
         "node_modules/execa/lib/resolve/exit-sync.js": {
-          "bytesInOutput": 560
+          "bytesInOutput": 700
         },
         "node_modules/execa/lib/methods/main-async.js": {
-          "bytesInOutput": 5599
+          "bytesInOutput": 5803
         },
         "node_modules/execa/lib/ipc/methods.js": {
           "bytesInOutput": 1008
         },
         "node_modules/execa/lib/ipc/get-one.js": {
-          "bytesInOutput": 2224
+          "bytesInOutput": 2301
         },
         "node_modules/execa/lib/ipc/get-each.js": {
-          "bytesInOutput": 2642
+          "bytesInOutput": 2723
         },
         "node_modules/execa/lib/return/early-error.js": {
-          "bytesInOutput": 1947
+          "bytesInOutput": 2790
         },
         "node_modules/execa/lib/stdio/handle-async.js": {
-          "bytesInOutput": 1951
+          "bytesInOutput": 3220
         },
         "node_modules/@sindresorhus/merge-streams/index.js": {
           "bytesInOutput": 6613
         },
         "node_modules/execa/lib/io/pipeline.js": {
-          "bytesInOutput": 985
+          "bytesInOutput": 1110
         },
         "node_modules/execa/lib/io/output-async.js": {
           "bytesInOutput": 2046
         },
         "node_modules/execa/lib/terminate/kill-descendants.js": {
-          "bytesInOutput": 1611
+          "bytesInOutput": 1908
         },
         "node_modules/execa/lib/terminate/cleanup.js": {
           "bytesInOutput": 313
@@ -3813,61 +4081,61 @@
           "bytesInOutput": 2934
         },
         "node_modules/execa/lib/convert/iterable.js": {
-          "bytesInOutput": 736
+          "bytesInOutput": 871
         },
         "node_modules/execa/lib/convert/readable.js": {
-          "bytesInOutput": 3510
+          "bytesInOutput": 3420
         },
         "node_modules/execa/lib/convert/shared.js": {
-          "bytesInOutput": 1039
+          "bytesInOutput": 1001
         },
         "node_modules/execa/lib/resolve/wait-stream.js": {
-          "bytesInOutput": 2096
+          "bytesInOutput": 2605
         },
         "node_modules/execa/lib/convert/web.js": {
           "bytesInOutput": 433
         },
         "node_modules/execa/lib/pipe/pipe-arguments.js": {
-          "bytesInOutput": 2746
+          "bytesInOutput": 3451
         },
         "node_modules/execa/lib/pipe/throw.js": {
-          "bytesInOutput": 1166
+          "bytesInOutput": 1174
         },
         "node_modules/execa/lib/pipe/sequence.js": {
-          "bytesInOutput": 587
+          "bytesInOutput": 668
         },
         "node_modules/execa/lib/pipe/streaming.js": {
-          "bytesInOutput": 1407
+          "bytesInOutput": 2517
         },
         "node_modules/execa/lib/pipe/abort.js": {
-          "bytesInOutput": 564
+          "bytesInOutput": 581
         },
         "node_modules/execa/lib/pipe/setup.js": {
-          "bytesInOutput": 6007
+          "bytesInOutput": 6155
         },
         "node_modules/execa/lib/io/contents.js": {
-          "bytesInOutput": 2461
+          "bytesInOutput": 2433
         },
         "node_modules/execa/lib/resolve/stdio.js": {
-          "bytesInOutput": 1113
+          "bytesInOutput": 1135
         },
         "node_modules/execa/lib/resolve/all-async.js": {
-          "bytesInOutput": 1061
+          "bytesInOutput": 2128
         },
         "node_modules/execa/lib/resolve/wait-subprocess.js": {
-          "bytesInOutput": 3323
+          "bytesInOutput": 3615
         },
         "node_modules/execa/lib/verbose/ipc.js": {
           "bytesInOutput": 275
         },
         "node_modules/execa/lib/ipc/buffer-messages.js": {
-          "bytesInOutput": 892
+          "bytesInOutput": 1039
         },
         "node_modules/execa/lib/convert/writable.js": {
-          "bytesInOutput": 3034
+          "bytesInOutput": 3104
         },
         "node_modules/execa/lib/convert/duplex.js": {
-          "bytesInOutput": 1983
+          "bytesInOutput": 2226
         },
         "node_modules/execa/lib/convert/add.js": {
           "bytesInOutput": 800
@@ -3876,19 +4144,19 @@
           "bytesInOutput": 80
         },
         "node_modules/execa/lib/methods/bind.js": {
-          "bytesInOutput": 694
+          "bytesInOutput": 676
         },
         "node_modules/execa/lib/methods/create.js": {
-          "bytesInOutput": 1750
+          "bytesInOutput": 1952
         },
         "node_modules/execa/lib/methods/script.js": {
-          "bytesInOutput": 616
+          "bytesInOutput": 641
         },
         "node_modules/execa/index.js": {
           "bytesInOutput": 364
         }
       },
-      "bytes": 252863
+      "bytes": 275355
     }
   }
 }

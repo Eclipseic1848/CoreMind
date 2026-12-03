@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 
 import uvicorn
 from . import __version__
-from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
@@ -300,7 +300,7 @@ def make_app(service, bindings):
         token = request.headers.get("authorization", "").encode("utf-8")
         return next((banks for key, banks in grants.items() if hmac.compare_digest(token, key)), ())
 
-    mcp = FastMCP("CoreMind Hindsight Memory", stateless_http=True, json_response=True)
+    mcp = MCPServer("CoreMind Hindsight Memory")
 
     @mcp.tool(structured_output=False)
     async def recall_memory(query: Query, ctx: Context) -> str:
@@ -338,7 +338,7 @@ def make_app(service, bindings):
         except Exception:
             return JSONResponse({"error": "hindsight_unavailable"}, status_code=502)
 
-    app = mcp.streamable_http_app()
+    app = mcp.streamable_http_app(stateless_http=True, json_response=True)
 
     async def authorized(scope, receive, send):
         if scope["type"] == "http":

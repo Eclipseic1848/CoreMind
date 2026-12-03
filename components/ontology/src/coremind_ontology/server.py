@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import uvicorn
-from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import CallToolResult, TextContent
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
@@ -40,7 +40,7 @@ def make_app(project, read_token, action_token=None, *, reconcile_token=None):
         for token in (read_token, action_token)
     ):
         raise ValueError("本体对账须使用独立的宿主令牌")
-    mcp = FastMCP("CoreMind Ontology", stateless_http=True, json_response=True)
+    mcp = MCPServer("CoreMind Ontology")
 
     async def invoke(method, *args):
         result = {"status": "unavailable", "reason": "ontology_unavailable"}
@@ -80,7 +80,7 @@ def make_app(project, read_token, action_token=None, *, reconcile_token=None):
             result = await invoke("perform_action", action, resource, request_id)
         return CallToolResult(
             content=[TextContent(type="text", text=json.dumps(result, ensure_ascii=False))],
-            isError=result["status"] == "unknown",
+            is_error=result["status"] == "unknown",
         )
 
     @mcp.custom_route("/health", methods=["GET"])
@@ -105,7 +105,7 @@ def make_app(project, read_token, action_token=None, *, reconcile_token=None):
             return JSONResponse(result, status_code=404 if result["reason"] == "request_not_found" else 409)
         return JSONResponse(result)
 
-    app = mcp.streamable_http_app()
+    app = mcp.streamable_http_app(stateless_http=True, json_response=True)
     reconcile_route = next(route for route in app.routes if route.path == RECONCILE_PATH)
 
     async def authorized(scope, receive, send):

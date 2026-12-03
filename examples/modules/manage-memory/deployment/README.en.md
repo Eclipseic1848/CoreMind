@@ -4,14 +4,18 @@ This example qualifies PostgreSQL 18.7 with pgvector 0.8.7 and includes a logica
 
 ## Start in dependency order
 
-Prepare Python 3.12 and PostgreSQL binaries with pgvector on PATH. From the repository root run `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`. Copy the wheel, requirements and binding sample into an external host directory. Install them together in a new virtual environment. These commands use PowerShell 7.
+Prepare Python 3.12 and PostgreSQL binaries with pgvector on PATH. From the repository root run `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`. Copy the wheel, requirements and binding sample into an external host directory. Create separate environments for the native backend and the gateway. The Hindsight 1.3.1 native service depends on MCP 1.x, and the CoreMind gateway uses MCP 2.3.0. They communicate over loopback HTTP. These commands use PowerShell 7.
 
 ```powershell
-python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl -r requirements.txt
-python -m pip check
+python -m venv .venv-native
+python -m venv .venv-gateway
+.venv-native/Scripts/python -m pip install -r requirements.txt
+.venv-gateway/Scripts/python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl
+.venv-native/Scripts/python -m pip check
+.venv-gateway/Scripts/python -m pip check
 Copy-Item bindings.example.json bindings.json
 New-Item -ItemType Directory -Path state,backup
-coremind-memory-mcp --version
+.venv-gateway/Scripts/coremind-memory-mcp --version
 postgres --version
 ```
 
@@ -42,7 +46,7 @@ $env:HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS = '1024'
 $env:HINDSIGHT_API_RERANKER_PROVIDER = 'rrf'
 $env:HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION = 'false'
 $env:HINDSIGHT_API_RETAIN_EXTRACTION_MODE = 'chunks'
-hindsight-api --host 127.0.0.1 --port 8780
+.venv-native/Scripts/hindsight-api --host 127.0.0.1 --port 8780
 ```
 
 Check Hindsight readiness and start the gateway in a separate terminal. Inject three distinct complete Bearer values into the variables referenced by the bindings file. Each token value after the prefix needs at least 24 characters. Give the application only its reader token.
@@ -50,7 +54,7 @@ Check Hindsight readiness and start the gateway in a separate terminal. Inject t
 ```powershell
 $env:NO_PROXY = '127.0.0.1,localhost'
 Invoke-RestMethod 'http://127.0.0.1:8780/health/ready'
-coremind-memory-mcp --hindsight-url http://127.0.0.1:8780 --config bindings.json --state state/receipts.json --port 8769
+.venv-gateway/Scripts/coremind-memory-mcp --hindsight-url http://127.0.0.1:8780 --config bindings.json --state state/receipts.json --port 8769
 ```
 
 Retain one synthetic fact as the host, then recall it with the [blank Python client](../README.en.md#recall-directly-from-an-empty-python-project). The other authorized reader should receive an empty list for the same query. Check PostgreSQL with `pg_isready`, Hindsight with `/health/ready`, and the gateway with authenticated discovery and actual recall. The gateway's `/health` covers its own process.
@@ -111,10 +115,10 @@ To upgrade from Hindsight 1.2.3, retain the original host environment, pause gat
 
 Add `--previous-python '<1.2.3 environment interpreter>' --restore-port <isolated target port>` to the command below to check writes on the old host, migration of existing data on the new host and rollback to the old host. The old environment uses the published `coremind-memory-mcp==0.1.2`, `hindsight-api-slim[local-onnx]==1.2.3` and `hindsight-client==1.2.3`. For an OpenAI-compatible model endpoint, the 1.2.3 exercise pins `openai==2.54.0`. The older Hindsight provider passes a timeout type incompatible with the latest OpenAI SDK. The new host supports 3.63.0. [Hindsight 1.3.1](https://github.com/hindsightai/hindsight/releases/tag/v1.3.1)
 
-Run this command from the repository root. The script creates a fresh loopback PostgreSQL cluster and starts real Hindsight and MCP processes for synthetic data. It stops those processes at exit. With a verified [2.0.0 source archive](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0), add `--previous-source` followed by the absolute path to its `examples/modules/manage-memory` directory to rehearse gateway rollback and re-upgrade.
+Run this command from the repository root with the gateway interpreter. Pass the native host `.venv-native` interpreter to `--native-python`. The script creates a fresh loopback PostgreSQL cluster and starts real Hindsight and MCP processes for synthetic data. It stops those processes at exit. With a verified [2.0.0 source archive](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0), add `--previous-source` followed by the absolute path to its `examples/modules/manage-memory` directory to rehearse gateway rollback and re-upgrade.
 
 ```powershell
-python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<PostgreSQL bin>' --model-dir '<pinned model directory>' --work-dir '<new rehearsal directory>'
+python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --native-python '<native host interpreter>' --pg-bin '<PostgreSQL bin>' --model-dir '<pinned model directory>' --work-dir '<new rehearsal directory>'
 ```
 
 Install a candidate wheel built from the current source and add `--experience-review` to the same command. The rehearsal confirms an experience with two sources before backup, forgets one source, and verifies that the experience stays pending after restoring the old database with the latest receipts. With `--previous-source`, it verifies that the experience stays hidden while the old gateway serves reads. After returning to the candidate gateway, the host issues a correction with current evidence and verifies the new version and review list.
@@ -132,7 +136,7 @@ $target = docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_USER=hindsight -e PO
 if ($LASTEXITCODE -ne 0) { throw 'Could not start the restore target' }
 try {
     $restorePort = ((docker port $target 5432/tcp) -split ':')[-1]
-    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<18.1 bin>' --model-dir '<pinned model directory>' --experience-review --restore-port $restorePort
+    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --native-python '<native host interpreter>' --pg-bin '<18.1 bin>' --model-dir '<pinned model directory>' --experience-review --restore-port $restorePort
     if ($LASTEXITCODE -ne 0) { throw 'Database patch rehearsal failed' }
 } finally {
     docker stop $target

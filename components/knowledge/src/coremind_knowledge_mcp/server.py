@@ -10,7 +10,7 @@ from typing import Annotated
 
 import uvicorn
 from markdown_it import MarkdownIt
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
@@ -96,7 +96,7 @@ def load_corpus(manifest_path):
 
 
 def make_app(catalog, scope, as_of, token):
-    mcp = FastMCP("CoreMind Knowledge", stateless_http=True, json_response=True)
+    mcp = MCPServer("CoreMind Knowledge")
 
     @mcp.tool(structured_output=False)
     async def search_knowledge(query: Annotated[str, Field(min_length=1, max_length=500)]) -> str:
@@ -131,7 +131,7 @@ def make_app(catalog, scope, as_of, token):
     async def health(_request):
         return JSONResponse({"status": "ready"})
 
-    app = mcp.streamable_http_app()
+    app = mcp.streamable_http_app(stateless_http=True, json_response=True)
 
     async def authorized(asgi_scope, receive, send):
         if asgi_scope["type"] == "http":

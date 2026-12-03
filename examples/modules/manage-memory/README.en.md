@@ -53,7 +53,7 @@ Expect `active` and version `1`.
 
 ### Recall directly from an empty Python project
 
-Copy [direct-project](direct-project/requirements.txt) to an empty application directory outside the checkout, create a separate Python 3.12 environment and run `python -m pip install -r requirements.txt` in that directory. For direct recall alone, install `mcp==1.30.0`.
+Copy [direct-project](direct-project/requirements.txt) to an empty application directory outside the checkout, create a separate Python 3.12 environment and run `python -m pip install -r requirements.txt` in that directory. For direct recall alone, install `mcp==2.3.0`.
 
 In the application terminal, use `COREMIND_MEMORY_AUTHORIZATION` for the full reader token. Keep administrator credentials on the host. The example uses loopback, with `COREMIND_MEMORY_MCP_URL` defaulting to `http://127.0.0.1:8769/mcp`. Adjust the port to match the gateway. For the Agent, configure the application's OpenAI-compatible model with `COREMIND_MODEL_BASE_URL`, `COREMIND_MODEL_NAME` and `COREMIND_MODEL_API_KEY`.
 

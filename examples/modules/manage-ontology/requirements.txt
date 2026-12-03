@@ -1,4 +1,7 @@
 rdflib==7.6.0
 pyshacl==0.40.2
-mcp==1.30.0
-uvicorn==0.54.0
+mcp==2.3.0
+pydantic>=2,<3
+starlette<2
+uvicorn==0.54.0; python_version < '3.11'
+uvicorn==0.55.0; python_version >= '3.11'

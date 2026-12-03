@@ -53,7 +53,7 @@ Invoke-RestMethod -Method Post -Uri "$memoryUrl/retain" -Headers $memoryHeaders 
 
 ### 从空白 Python 项目直接召回
 
-将 [direct-project](direct-project/requirements.txt) 目录复制到仓库外的空白业务项目，准备独立 Python 3.12 环境，在该目录运行 `python -m pip install -r requirements.txt`。只用直调时，安装 `mcp==1.30.0` 即可。
+将 [direct-project](direct-project/requirements.txt) 目录复制到仓库外的空白业务项目，准备独立 Python 3.12 环境，在该目录运行 `python -m pip install -r requirements.txt`。只用直调时，安装 `mcp==2.3.0` 即可。
 
 业务终端以 `COREMIND_MEMORY_AUTHORIZATION` 提供完整读令牌。宿主管理凭据保留在宿主侧。示例使用回环地址，`COREMIND_MEMORY_MCP_URL` 默认是 `http://127.0.0.1:8769/mcp`，端口可按实际服务调整。运行 Agent 时，用 `COREMIND_MODEL_BASE_URL`、`COREMIND_MODEL_NAME` 和 `COREMIND_MODEL_API_KEY` 配置应用自己的 OpenAI 兼容模型。
 

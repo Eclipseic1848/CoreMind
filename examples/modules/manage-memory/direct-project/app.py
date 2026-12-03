@@ -29,19 +29,19 @@ def reader_authorization():
 
 
 async def recall(query):
-    import httpx
+    import httpx2
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
     from mcp.types import TextContent
 
     headers = {"Authorization": reader_authorization()}
-    async with httpx.AsyncClient(headers=headers, trust_env=False, timeout=10) as http:
-        async with streamable_http_client(memory_url(), http_client=http) as (reader, writer, _):
+    async with httpx2.AsyncClient(headers=headers, trust_env=False, timeout=10) as http:
+        async with streamable_http_client(memory_url(), http_client=http) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()
                 reply = await session.call_tool("recall_memory", {"query": query})
                 if (
-                    reply.isError
+                    reply.is_error
                     or len(reply.content) != 1
                     or not isinstance(reply.content[0], TextContent)
                 ):
