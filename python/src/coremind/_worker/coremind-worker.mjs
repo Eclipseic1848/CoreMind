@@ -353,8 +353,8 @@ var require_directives = __commonJS({
               if (parts.length < 2)
                 return false;
             }
-            const [handle, prefix] = parts;
-            this.tags[handle] = prefix;
+            const [handle, prefix2] = parts;
+            this.tags[handle] = prefix2;
             return true;
           }
           case "%YAML": {
@@ -404,10 +404,10 @@ var require_directives = __commonJS({
         const [, handle, suffix] = source.match(/^(.*!)([^!]*)$/s);
         if (!suffix)
           onError(`The ${source} tag has no suffix`);
-        const prefix = this.tags[handle];
-        if (prefix) {
+        const prefix2 = this.tags[handle];
+        if (prefix2) {
           try {
-            return prefix + decodeURIComponent(suffix);
+            return prefix2 + decodeURIComponent(suffix);
           } catch (error3) {
             onError(String(error3));
             return null;
@@ -423,9 +423,9 @@ var require_directives = __commonJS({
        * taking into account current tag prefixes and defaults.
        */
       tagString(tag2) {
-        for (const [handle, prefix] of Object.entries(this.tags)) {
-          if (tag2.startsWith(prefix))
-            return handle + escapeTagName(tag2.substring(prefix.length));
+        for (const [handle, prefix2] of Object.entries(this.tags)) {
+          if (tag2.startsWith(prefix2))
+            return handle + escapeTagName(tag2.substring(prefix2.length));
         }
         return tag2[0] === "!" ? tag2 : `!<${tag2}>`;
       }
@@ -442,11 +442,11 @@ var require_directives = __commonJS({
           tagNames = Object.keys(tags);
         } else
           tagNames = [];
-        for (const [handle, prefix] of tagEntries) {
-          if (handle === "!!" && prefix === "tag:yaml.org,2002:")
+        for (const [handle, prefix2] of tagEntries) {
+          if (handle === "!!" && prefix2 === "tag:yaml.org,2002:")
             continue;
-          if (!doc || tagNames.some((tn) => tn.startsWith(prefix)))
-            lines.push(`%TAG ${handle} ${prefix}`);
+          if (!doc || tagNames.some((tn) => tn.startsWith(prefix2)))
+            lines.push(`%TAG ${handle} ${prefix2}`);
         }
         return lines.join("\n");
       }
@@ -481,14 +481,14 @@ var require_anchors = __commonJS({
       });
       return anchors;
     }
-    function findNewAnchor(prefix, exclude) {
+    function findNewAnchor(prefix2, exclude) {
       for (let i3 = 1; true; ++i3) {
-        const name = `${prefix}${i3}`;
+        const name = `${prefix2}${i3}`;
         if (!exclude.has(name))
           return name;
       }
     }
-    function createNodeAnchors(doc, prefix) {
+    function createNodeAnchors(doc, prefix2) {
       const aliasObjects = [];
       const sourceObjects = /* @__PURE__ */ new Map();
       let prevAnchors = null;
@@ -496,7 +496,7 @@ var require_anchors = __commonJS({
         onAnchor: (source) => {
           aliasObjects.push(source);
           prevAnchors ?? (prevAnchors = anchorNames(doc));
-          const anchor3 = findNewAnchor(prefix, prevAnchors);
+          const anchor3 = findNewAnchor(prefix2, prevAnchors);
           prevAnchors.add(anchor3);
           return anchor3;
         },
@@ -2487,10 +2487,10 @@ var require_int = __commonJS({
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
     var intResolve = (str3, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str3) : parseInt(str3.substring(offset), radix);
-    function intStringify(node2, radix, prefix) {
+    function intStringify(node2, radix, prefix2) {
       const { value } = node2;
       if (intIdentify(value) && value >= 0)
-        return prefix + value.toString(radix);
+        return prefix2 + value.toString(radix);
       return stringifyNumber.stringifyNumber(node2);
     }
     var intOct = {
@@ -2952,11 +2952,11 @@ var require_int2 = __commonJS({
       const n2 = parseInt(str3, radix);
       return sign === "-" ? -1 * n2 : n2;
     }
-    function intStringify(node2, radix, prefix) {
+    function intStringify(node2, radix, prefix2) {
       const { value } = node2;
       if (intIdentify(value)) {
         const str3 = value.toString(radix);
-        return value < 0 ? "-" + prefix + str3.substr(1) : prefix + str3;
+        return value < 0 ? "-" + prefix2 + str3.substr(1) : prefix2 + str3;
       }
       return stringifyNumber.stringifyNumber(node2);
     }
@@ -10890,8 +10890,8 @@ function dependentSchemasCheck(entries2) {
     return true;
   };
 }
-function listCheck(guard, min, max, prefix, rest) {
-  const n2 = prefix.length;
+function listCheck(guard, min, max, prefix2, rest) {
+  const n2 = prefix2.length;
   const [code, arg] = (rest === void 0 ? void 0 : leafOf(rest)) ?? NO_LEAF;
   return (v2) => {
     if (!Array.isArray(v2))
@@ -10901,7 +10901,7 @@ function listCheck(guard, min, max, prefix, rest) {
       return false;
     const m3 = length < n2 ? length : n2;
     for (let i3 = 0; i3 < m3; i3++)
-      if (!prefix[i3](v2[i3]))
+      if (!prefix2[i3](v2[i3]))
         return false;
     if (rest === void 0)
       return true;
@@ -10917,8 +10917,8 @@ function listCheck(guard, min, max, prefix, rest) {
     return true;
   };
 }
-function itemsCheck(prefix, rest) {
-  return listCheck(GUARD_NONE, 0, Number.POSITIVE_INFINITY, prefix, rest);
+function itemsCheck(prefix2, rest) {
+  return listCheck(GUARD_NONE, 0, Number.POSITIVE_INFINITY, prefix2, rest);
 }
 function lengthCheck(min, max) {
   return (v2) => v2.length >= min && v2.length <= max;
@@ -11751,13 +11751,13 @@ var init_coerce = __esm({
         return declares ? this.convertObject(node2, base, value) : value;
       }
       convertArray(node2, base, value) {
-        const prefix = Array.isArray(node2.items) ? node2.items : Array.isArray(node2.prefixItems) ? node2.prefixItems : void 0;
-        if (prefix !== void 0) {
+        const prefix2 = Array.isArray(node2.items) ? node2.items : Array.isArray(node2.prefixItems) ? node2.prefixItems : void 0;
+        if (prefix2 !== void 0) {
           if (!Array.isArray(value))
             return value;
           const rest = Array.isArray(node2.items) ? void 0 : node2.items;
           return mapItems(value, (item2, i3) => {
-            const schema = i3 < prefix.length ? prefix[i3] : rest;
+            const schema = i3 < prefix2.length ? prefix2[i3] : rest;
             return schema === void 0 ? item2 : this.convert(schema, base, item2);
           });
         }
@@ -11975,16 +11975,16 @@ function annotateObject(props, patterns, additional) {
     return true;
   };
 }
-function annotateArray(prefix, rest, contains, minContains, maxContains) {
+function annotateArray(prefix2, rest, contains, minContains, maxContains) {
   return (v2, a2) => {
     if (!Array.isArray(v2))
       return true;
-    const m3 = Math.min(v2.length, prefix.length);
+    const m3 = Math.min(v2.length, prefix2.length);
     for (let i3 = 0; i3 < m3; i3++)
-      if (!prefix[i3](v2[i3]))
+      if (!prefix2[i3](v2[i3]))
         return false;
     if (rest !== void 0) {
-      for (let i3 = prefix.length; i3 < v2.length; i3++)
+      for (let i3 = prefix2.length; i3 < v2.length; i3++)
         if (!rest(v2[i3]))
           return false;
       a2.allItems = true;
@@ -12401,17 +12401,17 @@ var init_compiler = __esm({
         return openObject(entries2, keys2, extraRequired, pats, extra, guard);
       }
       arrayGroup(node2, base, strict) {
-        let prefix = [];
+        let prefix2 = [];
         let rest;
         if (Array.isArray(node2.items)) {
-          prefix = node2.items;
+          prefix2 = node2.items;
           rest = node2.additionalItems;
         } else {
           if (this.draft !== "7" && Array.isArray(node2.prefixItems))
-            prefix = node2.prefixItems;
+            prefix2 = node2.prefixItems;
           rest = node2.items;
         }
-        const prefixChecks = prefix.map((s2) => this.check(s2, base));
+        const prefixChecks = prefix2.map((s2) => this.check(s2, base));
         const restCheck = rest === void 0 || rest === true ? void 0 : this.check(rest, base);
         const minItems = number(node2.minItems);
         const maxItems = number(node2.maxItems);
@@ -12479,9 +12479,9 @@ var init_compiler = __esm({
           parts.push(annotateObject(props, pats, extra));
         }
         if (node2.prefixItems !== void 0 || node2.items !== void 0 || node2.contains !== void 0) {
-          const prefix = Array.isArray(node2.prefixItems) ? node2.prefixItems : Array.isArray(node2.items) ? node2.items : [];
+          const prefix2 = Array.isArray(node2.prefixItems) ? node2.prefixItems : Array.isArray(node2.items) ? node2.items : [];
           const rest = Array.isArray(node2.items) ? node2.additionalItems : node2.items;
-          parts.push(annotateArray(prefix.map((s2) => this.check(s2, base)), rest === void 0 ? void 0 : this.check(rest, base), node2.contains === void 0 ? void 0 : this.check(node2.contains, base), number(node2.minContains) ?? 1, number(node2.maxContains) ?? Number.POSITIVE_INFINITY));
+          parts.push(annotateArray(prefix2.map((s2) => this.check(s2, base)), rest === void 0 ? void 0 : this.check(rest, base), node2.contains === void 0 ? void 0 : this.check(node2.contains, base), number(node2.minContains) ?? 1, number(node2.maxContains) ?? Number.POSITIVE_INFINITY));
         }
         if (Array.isArray(node2.allOf))
           for (const s2 of node2.allOf)
@@ -12843,18 +12843,18 @@ var init_explain = __esm({
         }
       }
       walkArray(node2, b2, v2, path50, out, push) {
-        let prefix = [];
+        let prefix2 = [];
         let rest;
         if (Array.isArray(node2.items)) {
-          prefix = node2.items;
+          prefix2 = node2.items;
           rest = node2.additionalItems;
         } else {
           if (this.c.draft !== "7" && Array.isArray(node2.prefixItems))
-            prefix = node2.prefixItems;
+            prefix2 = node2.prefixItems;
           rest = node2.items;
         }
         for (let i3 = 0; i3 < v2.length; i3++) {
-          const s2 = i3 < prefix.length ? prefix[i3] : rest;
+          const s2 = i3 < prefix2.length ? prefix2[i3] : rest;
           if (s2 !== void 0)
             this.walk(s2, b2, v2[i3], `${path50}/${i3}`, out);
         }
@@ -13229,16 +13229,16 @@ function Decode2(value) {
       if (inIdx >= value.length)
         ThrowDontCare();
       const ch = value.charCodeAt(inIdx++);
-      let digit;
+      let digit2;
       if (ch >= 97 && ch <= 122)
-        digit = ch - 97;
+        digit2 = ch - 97;
       else if (ch >= 48 && ch <= 57)
-        digit = ch - 48 + 26;
+        digit2 = ch - 48 + 26;
       else
         ThrowDontCare();
-      i3 += digit * w;
+      i3 += digit2 * w;
       const t2 = k2 <= bias ? PUNYCODE_TMIN : k2 >= bias + PUNYCODE_TMAX ? PUNYCODE_TMAX : k2 - bias;
-      if (digit < t2)
+      if (digit2 < t2)
         break;
       w *= PUNYCODE_BASE - t2;
       k2 += PUNYCODE_BASE;
@@ -13252,8 +13252,8 @@ function Decode2(value) {
   }
   return String.fromCodePoint(...output);
 }
-function DigitToChar(digit) {
-  return digit < 26 ? String.fromCharCode(digit + 97) : String.fromCharCode(digit - 26 + 48);
+function DigitToChar(digit2) {
+  return digit2 < 26 ? String.fromCharCode(digit2 + 97) : String.fromCharCode(digit2 - 26 + 48);
 }
 function Encode2(input) {
   const basic = input.replace(RE_REPLACE_NON_ASCII, "");
@@ -13281,8 +13281,8 @@ function Encode2(input) {
           const t2 = k2 <= bias ? PUNYCODE_TMIN : k2 >= bias + PUNYCODE_TMAX ? PUNYCODE_TMAX : k2 - bias;
           if (q2 < t2)
             break;
-          const digit = t2 + (q2 - t2) % (PUNYCODE_BASE - t2);
-          result.push(DigitToChar(digit));
+          const digit2 = t2 + (q2 - t2) % (PUNYCODE_BASE - t2);
+          result.push(DigitToChar(digit2));
           q2 = Math.floor((q2 - t2) / (PUNYCODE_BASE - t2));
         }
         result.push(DigitToChar(q2));
@@ -22063,6 +22063,10 @@ var require_resolveCommand = __commonJS({
     var path50 = __require("path");
     var which = require_which();
     var getPathKey = require_path_key();
+    function getPathExt(env2) {
+      const key = Object.keys(env2).find((name) => name.toUpperCase() === "PATHEXT");
+      return key ? env2[key] : void 0;
+    }
     function resolveCommandAttempt(parsed, withoutPathExt) {
       const env2 = parsed.options.env || process.env;
       const cwd = process.cwd();
@@ -22078,7 +22082,7 @@ var require_resolveCommand = __commonJS({
       try {
         resolved = which.sync(parsed.command, {
           path: env2[getPathKey({ env: env2 })],
-          pathExt: withoutPathExt ? path50.delimiter : void 0
+          pathExt: withoutPathExt ? path50.delimiter : getPathExt(env2)
         });
       } catch (e2) {
       } finally {
@@ -22102,24 +22106,57 @@ var require_resolveCommand = __commonJS({
 var require_escape = __commonJS({
   "node_modules/cross-spawn/lib/util/escape.js"(exports, module) {
     "use strict";
-    var metaCharsRegExp2 = /([()\][%!^"`<>&|;, *?])/g;
+    var metaCharsRegExp2 = /([()\][!^"`<>&|;, *?])/g;
+    var lineBreakRegExp2 = /[\r\n]/;
+    function assertNoLineBreaks(arg) {
+      if (lineBreakRegExp2.test(arg)) {
+        throw new TypeError("The command and its arguments cannot contain line breaks when executed through cmd.exe");
+      }
+    }
+    function escapePercent(arg) {
+      return arg.replace(/%/g, "%%cd:~,%");
+    }
+    function quoteArgument(arg, escapedQuote) {
+      let quoted = '"';
+      let backslashes = 0;
+      for (const char of arg) {
+        if (char === "\\") {
+          backslashes += 1;
+          continue;
+        }
+        if (char === '"') {
+          quoted += "\\".repeat(backslashes * 2) + escapedQuote;
+        } else {
+          quoted += "\\".repeat(backslashes) + char;
+        }
+        backslashes = 0;
+      }
+      return `${quoted}${"\\".repeat(backslashes * 2)}"`;
+    }
     function escapeCommand(arg) {
-      arg = arg.replace(metaCharsRegExp2, "^$1");
+      assertNoLineBreaks(arg);
+      return `"${escapePercent(arg)}"`;
+    }
+    function escapeArgument2(arg) {
+      arg = `${arg}`;
+      assertNoLineBreaks(arg);
+      arg = quoteArgument(arg, '\\"');
+      arg = escapePercent(arg.replace(metaCharsRegExp2, "^$1"));
       return arg;
     }
-    function escapeArgument2(arg, doubleEscapeMetaChars) {
+    function escapeBatchCommand(arg) {
+      assertNoLineBreaks(arg);
+      return `"${escapePercent(arg)}"`;
+    }
+    function escapeBatchArgument(arg) {
       arg = `${arg}`;
-      arg = arg.replace(/(?=(\\+?)?)\1"/g, '$1$1\\"');
-      arg = arg.replace(/(?=(\\+?)?)\1$/, "$1$1");
-      arg = `"${arg}"`;
-      arg = arg.replace(metaCharsRegExp2, "^$1");
-      if (doubleEscapeMetaChars) {
-        arg = arg.replace(metaCharsRegExp2, "^$1");
-      }
-      return arg;
+      assertNoLineBreaks(arg);
+      return escapePercent(quoteArgument(arg, '""'));
     }
     module.exports.command = escapeCommand;
     module.exports.argument = escapeArgument2;
+    module.exports.batchCommand = escapeBatchCommand;
+    module.exports.batchArgument = escapeBatchArgument;
   }
 });
 
@@ -22164,8 +22201,14 @@ var require_readShebang = __commonJS({
       try {
         fd = fs10.openSync(command, "r");
         fs10.readSync(fd, buffer, 0, size, 0);
-        fs10.closeSync(fd);
       } catch (e2) {
+      } finally {
+        if (fd !== void 0) {
+          try {
+            fs10.closeSync(fd);
+          } catch (e2) {
+          }
+        }
       }
       return shebangCommand(buffer.toString());
     }
@@ -22183,7 +22226,8 @@ var require_parse = __commonJS({
     var readShebang2 = require_readShebang();
     var isWin = process.platform === "win32";
     var isExecutableRegExp = /\.(?:com|exe)$/i;
-    var isCmdShimRegExp = /node_modules[\\/].bin[\\/][^\\/]+\.cmd$/i;
+    var isBatchFileRegExp = /\.(?:bat|cmd)$/i;
+    var trailingDotsAndSpacesRegExp = /[.\s]+$/;
     function detectShebang(parsed) {
       parsed.file = resolveCommand(parsed);
       const shebang = parsed.file && readShebang2(parsed.file);
@@ -22194,19 +22238,32 @@ var require_parse = __commonJS({
       }
       return parsed.file;
     }
+    function isBatchFile(parsed, commandFile) {
+      if (commandFile) {
+        return isBatchFileRegExp.test(commandFile.replace(trailingDotsAndSpacesRegExp, ""));
+      }
+      const command = parsed.command.replace(trailingDotsAndSpacesRegExp, "");
+      const file = command !== parsed.command ? resolveCommand(Object.assign({}, parsed, { command })) : null;
+      return isBatchFileRegExp.test(file || command);
+    }
     function parseNonShell(parsed) {
       if (!isWin) {
         return parsed;
       }
+      parsed.command = parsed.command.replace(/"/g, "");
       const commandFile = detectShebang(parsed);
       const needsShell = !isExecutableRegExp.test(commandFile);
       if (parsed.options.forceShell || needsShell) {
-        const needsDoubleEscapeMetaChars = isCmdShimRegExp.test(commandFile);
         parsed.command = path50.normalize(parsed.command);
-        parsed.command = escape3.command(parsed.command);
-        parsed.args = parsed.args.map((arg) => escape3.argument(arg, needsDoubleEscapeMetaChars));
+        if (isBatchFile(parsed, commandFile)) {
+          parsed.command = escape3.batchCommand(commandFile ? path50.normalize(commandFile) : parsed.command);
+          parsed.args = parsed.args.map((arg) => escape3.batchArgument(arg));
+        } else {
+          parsed.command = escape3.command(parsed.command);
+          parsed.args = parsed.args.map((arg) => escape3.argument(arg));
+        }
         const shellCommand = [parsed.command].concat(parsed.args).join(" ");
-        parsed.args = ["/d", "/s", "/c", `"${shellCommand}"`];
+        parsed.args = ["/d", "/e:on", "/v:off", "/s", "/c", `"${shellCommand}"`];
         parsed.command = process.env.comspec || "cmd.exe";
         parsed.options.windowsVerbatimArguments = true;
       }
@@ -27198,10 +27255,10 @@ var require_webidl = __commonJS({
       return typeof flags === "number" && (flags & attributes) === attributes;
     };
     webidl.sequenceConverter = function(converter) {
-      return (V2, prefix, argument, Iterable) => {
+      return (V2, prefix2, argument, Iterable) => {
         if (webidl.util.Type(V2) !== OBJECT) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: `${argument} (${webidl.util.Stringify(V2)}) is not iterable.`
           });
         }
@@ -27210,7 +27267,7 @@ var require_webidl = __commonJS({
         let index3 = 0;
         if (method === void 0 || typeof method.next !== "function") {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: `${argument} is not iterable.`
           });
         }
@@ -27219,16 +27276,16 @@ var require_webidl = __commonJS({
           if (done) {
             break;
           }
-          seq.push(converter(value, prefix, `${argument}[${index3++}]`));
+          seq.push(converter(value, prefix2, `${argument}[${index3++}]`));
         }
         return seq;
       };
     };
     webidl.recordConverter = function(keyConverter, valueConverter) {
-      return (O, prefix, argument) => {
+      return (O, prefix2, argument) => {
         if (webidl.util.Type(O) !== OBJECT) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: `${argument} ("${webidl.util.TypeValueToString(O)}") is not an Object.`
           });
         }
@@ -27237,8 +27294,8 @@ var require_webidl = __commonJS({
           const keys3 = [...Object.getOwnPropertyNames(O), ...Object.getOwnPropertySymbols(O)];
           for (const key of keys3) {
             const keyName = webidl.util.Stringify(key);
-            const typedKey = keyConverter(key, prefix, `Key ${keyName} in ${argument}`);
-            const typedValue = valueConverter(O[key], prefix, `${argument}[${keyName}]`);
+            const typedKey = keyConverter(key, prefix2, `Key ${keyName} in ${argument}`);
+            const typedValue = valueConverter(O[key], prefix2, `${argument}[${keyName}]`);
             result[typedKey] = typedValue;
           }
           return result;
@@ -27247,8 +27304,8 @@ var require_webidl = __commonJS({
         for (const key of keys2) {
           const desc = Reflect.getOwnPropertyDescriptor(O, key);
           if (desc?.enumerable) {
-            const typedKey = keyConverter(key, prefix, argument);
-            const typedValue = valueConverter(O[key], prefix, argument);
+            const typedKey = keyConverter(key, prefix2, argument);
+            const typedValue = valueConverter(O[key], prefix2, argument);
             result[typedKey] = typedValue;
           }
         }
@@ -27256,10 +27313,10 @@ var require_webidl = __commonJS({
       };
     };
     webidl.interfaceConverter = function(TypeCheck, name) {
-      return (V2, prefix, argument) => {
+      return (V2, prefix2, argument) => {
         if (!TypeCheck(V2)) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: `Expected ${argument} ("${webidl.util.Stringify(V2)}") to be an instance of ${name}.`
           });
         }
@@ -27268,11 +27325,11 @@ var require_webidl = __commonJS({
     };
     webidl.dictionaryConverter = function(converters) {
       converters.sort((a2, b2) => (a2.key > b2.key) - (a2.key < b2.key));
-      return (dictionary, prefix, argument) => {
+      return (dictionary, prefix2, argument) => {
         const dict = {};
         if (dictionary != null && webidl.util.Type(dictionary) !== OBJECT) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: `Expected ${dictionary} to be one of: Null, Undefined, Object.`
           });
         }
@@ -27281,7 +27338,7 @@ var require_webidl = __commonJS({
           if (required3 === true) {
             if (dictionary == null || !Object.hasOwn(dictionary, key)) {
               throw webidl.errors.exception({
-                header: prefix,
+                header: prefix2,
                 message: `Missing required key "${key}".`
               });
             }
@@ -27292,10 +27349,10 @@ var require_webidl = __commonJS({
             value = defaultValue();
           }
           if (required3 || hasDefault || value !== void 0) {
-            value = converter(value, prefix, `${argument}.${key}`);
+            value = converter(value, prefix2, `${argument}.${key}`);
             if (options2.allowedValues && !options2.allowedValues.includes(value)) {
               throw webidl.errors.exception({
-                header: prefix,
+                header: prefix2,
                 message: `${value} is not an accepted type. Expected one of ${options2.allowedValues.join(", ")}.`
               });
             }
@@ -27306,11 +27363,11 @@ var require_webidl = __commonJS({
       };
     };
     webidl.nullableConverter = function(converter) {
-      return (V2, prefix, argument) => {
+      return (V2, prefix2, argument) => {
         if (V2 === null) {
           return V2;
         }
-        return converter(V2, prefix, argument);
+        return converter(V2, prefix2, argument);
       };
     };
     webidl.is.USVString = function(value) {
@@ -27347,22 +27404,22 @@ var require_webidl = __commonJS({
       bytes2.set(view);
       return bytes2;
     };
-    webidl.converters.DOMString = function(V2, prefix, argument, flags) {
+    webidl.converters.DOMString = function(V2, prefix2, argument, flags) {
       if (V2 === null && webidl.util.HasFlag(flags, webidl.attributes.LegacyNullToEmptyString)) {
         return "";
       }
       if (typeof V2 === "symbol") {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} is a symbol, which cannot be converted to a DOMString.`
         });
       }
       return String(V2);
     };
-    webidl.converters.ByteString = function(V2, prefix, argument) {
+    webidl.converters.ByteString = function(V2, prefix2, argument) {
       if (typeof V2 === "symbol") {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} is a symbol, which cannot be converted to a ByteString.`
         });
       }
@@ -27389,153 +27446,153 @@ var require_webidl = __commonJS({
     webidl.converters.any = function(V2) {
       return V2;
     };
-    webidl.converters["long long"] = function(V2, prefix, argument) {
-      const x3 = webidl.util.ConvertToInt(V2, 64, "signed", 0, prefix, argument);
+    webidl.converters["long long"] = function(V2, prefix2, argument) {
+      const x3 = webidl.util.ConvertToInt(V2, 64, "signed", 0, prefix2, argument);
       return x3;
     };
-    webidl.converters["unsigned long long"] = function(V2, prefix, argument) {
-      const x3 = webidl.util.ConvertToInt(V2, 64, "unsigned", 0, prefix, argument);
+    webidl.converters["unsigned long long"] = function(V2, prefix2, argument) {
+      const x3 = webidl.util.ConvertToInt(V2, 64, "unsigned", 0, prefix2, argument);
       return x3;
     };
-    webidl.converters["unsigned long"] = function(V2, prefix, argument) {
-      const x3 = webidl.util.ConvertToInt(V2, 32, "unsigned", 0, prefix, argument);
+    webidl.converters["unsigned long"] = function(V2, prefix2, argument) {
+      const x3 = webidl.util.ConvertToInt(V2, 32, "unsigned", 0, prefix2, argument);
       return x3;
     };
-    webidl.converters["unsigned short"] = function(V2, prefix, argument, flags) {
-      const x3 = webidl.util.ConvertToInt(V2, 16, "unsigned", flags, prefix, argument);
+    webidl.converters["unsigned short"] = function(V2, prefix2, argument, flags) {
+      const x3 = webidl.util.ConvertToInt(V2, 16, "unsigned", flags, prefix2, argument);
       return x3;
     };
-    webidl.converters.ArrayBuffer = function(V2, prefix, argument, flags) {
+    webidl.converters.ArrayBuffer = function(V2, prefix2, argument, flags) {
       if (webidl.util.Type(V2) !== OBJECT || !types3.isArrayBuffer(V2)) {
         throw webidl.errors.conversionFailed({
-          prefix,
+          prefix: prefix2,
           argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
           types: ["ArrayBuffer"]
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowResizable) && webidl.util.IsResizableArrayBuffer(V2)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a resizable ArrayBuffer.`
         });
       }
       return V2;
     };
-    webidl.converters.SharedArrayBuffer = function(V2, prefix, argument, flags) {
+    webidl.converters.SharedArrayBuffer = function(V2, prefix2, argument, flags) {
       if (webidl.util.Type(V2) !== OBJECT || !types3.isSharedArrayBuffer(V2)) {
         throw webidl.errors.conversionFailed({
-          prefix,
+          prefix: prefix2,
           argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
           types: ["SharedArrayBuffer"]
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowResizable) && webidl.util.IsResizableArrayBuffer(V2)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a resizable SharedArrayBuffer.`
         });
       }
       return V2;
     };
-    webidl.converters.TypedArray = function(V2, T2, prefix, argument, flags) {
+    webidl.converters.TypedArray = function(V2, T2, prefix2, argument, flags) {
       if (webidl.util.Type(V2) !== OBJECT || !types3.isTypedArray(V2) || V2.constructor.name !== T2.name) {
         throw webidl.errors.conversionFailed({
-          prefix,
+          prefix: prefix2,
           argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
           types: [T2.name]
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowShared) && types3.isSharedArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a shared array buffer.`
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowResizable) && webidl.util.IsResizableArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a resizable array buffer.`
         });
       }
       return V2;
     };
-    webidl.converters.DataView = function(V2, prefix, argument, flags) {
+    webidl.converters.DataView = function(V2, prefix2, argument, flags) {
       if (webidl.util.Type(V2) !== OBJECT || !types3.isDataView(V2)) {
         throw webidl.errors.conversionFailed({
-          prefix,
+          prefix: prefix2,
           argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
           types: ["DataView"]
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowShared) && types3.isSharedArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a shared array buffer.`
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowResizable) && webidl.util.IsResizableArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a resizable array buffer.`
         });
       }
       return V2;
     };
-    webidl.converters.ArrayBufferView = function(V2, prefix, argument, flags) {
+    webidl.converters.ArrayBufferView = function(V2, prefix2, argument, flags) {
       if (webidl.util.Type(V2) !== OBJECT || !types3.isArrayBufferView(V2)) {
         throw webidl.errors.conversionFailed({
-          prefix,
+          prefix: prefix2,
           argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
           types: ["ArrayBufferView"]
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowShared) && types3.isSharedArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a shared array buffer.`
         });
       }
       if (!webidl.util.HasFlag(flags, webidl.attributes.AllowResizable) && webidl.util.IsResizableArrayBuffer(V2.buffer)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a view on a resizable array buffer.`
         });
       }
       return V2;
     };
-    webidl.converters.BufferSource = function(V2, prefix, argument, flags) {
+    webidl.converters.BufferSource = function(V2, prefix2, argument, flags) {
       if (types3.isArrayBuffer(V2)) {
-        return webidl.converters.ArrayBuffer(V2, prefix, argument, flags);
+        return webidl.converters.ArrayBuffer(V2, prefix2, argument, flags);
       }
       if (types3.isArrayBufferView(V2)) {
         flags &= ~webidl.attributes.AllowShared;
-        return webidl.converters.ArrayBufferView(V2, prefix, argument, flags);
+        return webidl.converters.ArrayBufferView(V2, prefix2, argument, flags);
       }
       if (types3.isSharedArrayBuffer(V2)) {
         throw webidl.errors.exception({
-          header: prefix,
+          header: prefix2,
           message: `${argument} cannot be a SharedArrayBuffer.`
         });
       }
       throw webidl.errors.conversionFailed({
-        prefix,
+        prefix: prefix2,
         argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
         types: ["ArrayBuffer", "ArrayBufferView"]
       });
     };
-    webidl.converters.AllowSharedBufferSource = function(V2, prefix, argument, flags) {
+    webidl.converters.AllowSharedBufferSource = function(V2, prefix2, argument, flags) {
       if (types3.isArrayBuffer(V2)) {
-        return webidl.converters.ArrayBuffer(V2, prefix, argument, flags);
+        return webidl.converters.ArrayBuffer(V2, prefix2, argument, flags);
       }
       if (types3.isSharedArrayBuffer(V2)) {
-        return webidl.converters.SharedArrayBuffer(V2, prefix, argument, flags);
+        return webidl.converters.SharedArrayBuffer(V2, prefix2, argument, flags);
       }
       if (types3.isArrayBufferView(V2)) {
         flags |= webidl.attributes.AllowShared;
-        return webidl.converters.ArrayBufferView(V2, prefix, argument, flags);
+        return webidl.converters.ArrayBufferView(V2, prefix2, argument, flags);
       }
       throw webidl.errors.conversionFailed({
-        prefix,
+        prefix: prefix2,
         argument: `${argument} ("${webidl.util.Stringify(V2)}")`,
         types: ["ArrayBuffer", "SharedArrayBuffer", "ArrayBufferView"]
       });
@@ -28450,11 +28507,11 @@ var require_formdata = __commonJS({
       }
       append(name, value, filename = void 0) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.append";
-        webidl.argumentLengthCheck(arguments, 2, prefix);
+        const prefix2 = "FormData.append";
+        webidl.argumentLengthCheck(arguments, 2, prefix2);
         name = webidl.converters.USVString(name);
         if (arguments.length === 3 || webidl.is.Blob(value)) {
-          value = webidl.converters.Blob(value, prefix, "value");
+          value = webidl.converters.Blob(value, prefix2, "value");
           if (filename !== void 0) {
             filename = webidl.converters.USVString(filename);
           }
@@ -28466,15 +28523,15 @@ var require_formdata = __commonJS({
       }
       delete(name) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.delete";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "FormData.delete";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         name = webidl.converters.USVString(name);
         this.#state = this.#state.filter((entry) => entry.name !== name);
       }
       get(name) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.get";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "FormData.get";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         name = webidl.converters.USVString(name);
         const idx = this.#state.findIndex((entry) => entry.name === name);
         if (idx === -1) {
@@ -28484,25 +28541,25 @@ var require_formdata = __commonJS({
       }
       getAll(name) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.getAll";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "FormData.getAll";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         name = webidl.converters.USVString(name);
         return this.#state.filter((entry) => entry.name === name).map((entry) => entry.value);
       }
       has(name) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.has";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "FormData.has";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         name = webidl.converters.USVString(name);
         return this.#state.findIndex((entry) => entry.name === name) !== -1;
       }
       set(name, value, filename = void 0) {
         webidl.brandCheck(this, webidl.is.FormData);
-        const prefix = "FormData.set";
-        webidl.argumentLengthCheck(arguments, 2, prefix);
+        const prefix2 = "FormData.set";
+        webidl.argumentLengthCheck(arguments, 2, prefix2);
         name = webidl.converters.USVString(name);
         if (arguments.length === 3 || webidl.is.Blob(value)) {
-          value = webidl.converters.Blob(value, prefix, "value");
+          value = webidl.converters.Blob(value, prefix2, "value");
           if (filename !== void 0) {
             filename = webidl.converters.USVString(filename);
           }
@@ -33194,7 +33251,7 @@ var require_body = __commonJS({
         source = webidl.util.getCopyOfBytesHeldByBufferSource(object4);
       } else if (webidl.is.FormData(object4)) {
         const boundary = getFormDataBoundary(object4);
-        const prefix = `--${boundary}\r
+        const prefix2 = `--${boundary}\r
 Content-Disposition: form-data`;
         /*! formdata-polyfill. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> */
         const formdataEscape = (str3) => str3.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
@@ -33205,14 +33262,14 @@ Content-Disposition: form-data`;
         let hasUnknownSizeValue = false;
         for (const [name, value] of object4) {
           if (typeof value === "string") {
-            const chunk2 = textEncoder3.encode(prefix + `; name="${formdataEscape(normalizeLinefeeds(name))}"\r
+            const chunk2 = textEncoder3.encode(prefix2 + `; name="${formdataEscape(normalizeLinefeeds(name))}"\r
 \r
 ${normalizeLinefeeds(value)}\r
 `);
             blobParts.push(chunk2);
             length += chunk2.byteLength;
           } else {
-            const chunk2 = textEncoder3.encode(`${prefix}; name="${formdataEscape(normalizeLinefeeds(name))}"` + (value.name ? `; filename="${formdataEscape(value.name)}"` : "") + `\r
+            const chunk2 = textEncoder3.encode(`${prefix2}; name="${formdataEscape(normalizeLinefeeds(name))}"` + (value.name ? `; filename="${formdataEscape(value.name)}"` : "") + `\r
 Content-Type: ${value.type || "application/octet-stream"}\r
 \r
 `);
@@ -48507,17 +48564,17 @@ var require_headers = __commonJS({
       append(name, value) {
         webidl.brandCheck(this, webidl.is.Headers);
         webidl.argumentLengthCheck(arguments, 2, "Headers.append");
-        const prefix = "Headers.append";
-        name = webidl.converters.ByteString(name, prefix, "name");
-        value = webidl.converters.ByteString(value, prefix, "value");
+        const prefix2 = "Headers.append";
+        name = webidl.converters.ByteString(name, prefix2, "name");
+        value = webidl.converters.ByteString(value, prefix2, "value");
         return appendHeader(this, name, value);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-delete
       delete(name) {
         webidl.brandCheck(this, webidl.is.Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.delete");
-        const prefix = "Headers.delete";
-        name = webidl.converters.ByteString(name, prefix, "name");
+        const prefix2 = "Headers.delete";
+        name = webidl.converters.ByteString(name, prefix2, "name");
         if (!isValidHeaderName(name)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.delete",
@@ -48537,11 +48594,11 @@ var require_headers = __commonJS({
       get(name) {
         webidl.brandCheck(this, webidl.is.Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.get");
-        const prefix = "Headers.get";
-        name = webidl.converters.ByteString(name, prefix, "name");
+        const prefix2 = "Headers.get";
+        name = webidl.converters.ByteString(name, prefix2, "name");
         if (!isValidHeaderName(name)) {
           throw webidl.errors.invalidArgument({
-            prefix,
+            prefix: prefix2,
             value: name,
             type: "header name"
           });
@@ -48552,11 +48609,11 @@ var require_headers = __commonJS({
       has(name) {
         webidl.brandCheck(this, webidl.is.Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.has");
-        const prefix = "Headers.has";
-        name = webidl.converters.ByteString(name, prefix, "name");
+        const prefix2 = "Headers.has";
+        name = webidl.converters.ByteString(name, prefix2, "name");
         if (!isValidHeaderName(name)) {
           throw webidl.errors.invalidArgument({
-            prefix,
+            prefix: prefix2,
             value: name,
             type: "header name"
           });
@@ -48567,19 +48624,19 @@ var require_headers = __commonJS({
       set(name, value) {
         webidl.brandCheck(this, webidl.is.Headers);
         webidl.argumentLengthCheck(arguments, 2, "Headers.set");
-        const prefix = "Headers.set";
-        name = webidl.converters.ByteString(name, prefix, "name");
-        value = webidl.converters.ByteString(value, prefix, "value");
+        const prefix2 = "Headers.set";
+        name = webidl.converters.ByteString(name, prefix2, "name");
+        value = webidl.converters.ByteString(value, prefix2, "value");
         value = headerValueNormalize(value);
         if (!isValidHeaderName(name)) {
           throw webidl.errors.invalidArgument({
-            prefix,
+            prefix: prefix2,
             value: name,
             type: "header name"
           });
         } else if (!isValidHeaderValue(value)) {
           throw webidl.errors.invalidArgument({
-            prefix,
+            prefix: prefix2,
             value,
             type: "header value"
           });
@@ -48632,7 +48689,7 @@ var require_headers = __commonJS({
         enumerable: false
       }
     });
-    webidl.converters.HeadersInit = function(V2, prefix, argument) {
+    webidl.converters.HeadersInit = function(V2, prefix2, argument) {
       if (webidl.util.Type(V2) === webidl.util.Types.OBJECT) {
         const iterator = Reflect.get(V2, Symbol.iterator);
         if (!util2.types.isProxy(V2) && iterator === Headers3.prototype.entries) {
@@ -48642,9 +48699,9 @@ var require_headers = __commonJS({
           }
         }
         if (typeof iterator === "function") {
-          return webidl.converters["sequence<sequence<ByteString>>"](V2, prefix, argument, iterator.bind(V2));
+          return webidl.converters["sequence<sequence<ByteString>>"](V2, prefix2, argument, iterator.bind(V2));
         }
-        return webidl.converters["record<ByteString, ByteString>"](V2, prefix, argument);
+        return webidl.converters["record<ByteString, ByteString>"](V2, prefix2, argument);
       }
       throw webidl.errors.conversionFailed({
         prefix: "Headers constructor",
@@ -49018,9 +49075,9 @@ var require_response = __commonJS({
       }
       return response;
     }
-    webidl.converters.XMLHttpRequestBodyInit = function(V2, prefix, name) {
+    webidl.converters.XMLHttpRequestBodyInit = function(V2, prefix2, name) {
       if (typeof V2 === "string") {
-        return webidl.converters.USVString(V2, prefix, name);
+        return webidl.converters.USVString(V2, prefix2, name);
       }
       if (webidl.is.Blob(V2)) {
         return V2;
@@ -49034,16 +49091,16 @@ var require_response = __commonJS({
       if (webidl.is.URLSearchParams(V2)) {
         return V2;
       }
-      return webidl.converters.DOMString(V2, prefix, name);
+      return webidl.converters.DOMString(V2, prefix2, name);
     };
-    webidl.converters.BodyInit = function(V2, prefix, argument) {
+    webidl.converters.BodyInit = function(V2, prefix2, argument) {
       if (webidl.is.ReadableStream(V2)) {
         return V2;
       }
       if (V2?.[Symbol.asyncIterator]) {
         return V2;
       }
-      return webidl.converters.XMLHttpRequestBodyInit(V2, prefix, argument);
+      return webidl.converters.XMLHttpRequestBodyInit(V2, prefix2, argument);
     };
     webidl.converters.ResponseInit = webidl.dictionaryConverter([
       {
@@ -49184,8 +49241,8 @@ var require_request2 = __commonJS({
         if (input === kConstruct) {
           return;
         }
-        const prefix = "Request constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "Request constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         input = webidl.converters.RequestInfo(input);
         init = webidl.converters.RequestInit(init);
         let request2 = null;
@@ -51168,10 +51225,10 @@ var require_cache3 = __commonJS({
       }
       async match(request2, options2 = {}) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.match";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "Cache.match";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         request2 = webidl.converters.RequestInfo(request2);
-        options2 = webidl.converters.CacheQueryOptions(options2, prefix, "options");
+        options2 = webidl.converters.CacheQueryOptions(options2, prefix2, "options");
         const p = this.#internalMatchAll(request2, options2, 1);
         if (p.length === 0) {
           return;
@@ -51180,15 +51237,15 @@ var require_cache3 = __commonJS({
       }
       async matchAll(request2 = void 0, options2 = {}) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.matchAll";
+        const prefix2 = "Cache.matchAll";
         if (request2 !== void 0) request2 = webidl.converters.RequestInfo(request2);
-        options2 = webidl.converters.CacheQueryOptions(options2, prefix, "options");
+        options2 = webidl.converters.CacheQueryOptions(options2, prefix2, "options");
         return this.#internalMatchAll(request2, options2);
       }
       async add(request2) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.add";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "Cache.add";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         request2 = webidl.converters.RequestInfo(request2);
         const requests = [request2];
         const responseArrayPromise = this.addAll(requests);
@@ -51196,14 +51253,14 @@ var require_cache3 = __commonJS({
       }
       async addAll(requests) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.addAll";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "Cache.addAll";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         const responsePromises = [];
         const requestList = [];
         for (let request2 of requests) {
           if (request2 === void 0) {
             throw webidl.errors.conversionFailed({
-              prefix,
+              prefix: prefix2,
               argument: "Argument 1",
               types: ["undefined is not allowed"]
             });
@@ -51215,7 +51272,7 @@ var require_cache3 = __commonJS({
           const r2 = getRequestState(request2);
           if (!urlIsHttpHttpsScheme(r2.url) || r2.method !== "GET") {
             throw webidl.errors.exception({
-              header: prefix,
+              header: prefix2,
               message: "Expected http/s scheme when method is not GET."
             });
           }
@@ -51225,7 +51282,7 @@ var require_cache3 = __commonJS({
           const r2 = getRequestState(new Request3(request2));
           if (!urlIsHttpHttpsScheme(r2.url)) {
             throw webidl.errors.exception({
-              header: prefix,
+              header: prefix2,
               message: "Expected http/s scheme."
             });
           }
@@ -51304,10 +51361,10 @@ var require_cache3 = __commonJS({
       }
       async put(request2, response) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.put";
-        webidl.argumentLengthCheck(arguments, 2, prefix);
+        const prefix2 = "Cache.put";
+        webidl.argumentLengthCheck(arguments, 2, prefix2);
         request2 = webidl.converters.RequestInfo(request2);
-        response = webidl.converters.Response(response, prefix, "response");
+        response = webidl.converters.Response(response, prefix2, "response");
         let innerRequest = null;
         if (webidl.is.Request(request2)) {
           innerRequest = getRequestState(request2);
@@ -51316,14 +51373,14 @@ var require_cache3 = __commonJS({
         }
         if (!urlIsHttpHttpsScheme(innerRequest.url) || innerRequest.method !== "GET") {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: "Expected an http/s scheme when method is not GET"
           });
         }
         const innerResponse = getResponseState(response);
         if (innerResponse.status === 206) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: "Got 206 status"
           });
         }
@@ -51332,7 +51389,7 @@ var require_cache3 = __commonJS({
           for (const fieldValue of fieldValues) {
             if (fieldValue === "*") {
               throw webidl.errors.exception({
-                header: prefix,
+                header: prefix2,
                 message: "Got * vary field value"
               });
             }
@@ -51340,7 +51397,7 @@ var require_cache3 = __commonJS({
         }
         if (innerResponse.body && (isDisturbed(innerResponse.body.stream) || innerResponse.body.stream.locked)) {
           throw webidl.errors.exception({
-            header: prefix,
+            header: prefix2,
             message: "Response body is locked or disturbed"
           });
         }
@@ -51385,10 +51442,10 @@ var require_cache3 = __commonJS({
       }
       async delete(request2, options2 = {}) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.delete";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "Cache.delete";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         request2 = webidl.converters.RequestInfo(request2);
-        options2 = webidl.converters.CacheQueryOptions(options2, prefix, "options");
+        options2 = webidl.converters.CacheQueryOptions(options2, prefix2, "options");
         let r2 = null;
         if (webidl.is.Request(request2)) {
           r2 = getRequestState(request2);
@@ -51431,9 +51488,9 @@ var require_cache3 = __commonJS({
        */
       async keys(request2 = void 0, options2 = {}) {
         webidl.brandCheck(this, webidl.is.Cache);
-        const prefix = "Cache.keys";
+        const prefix2 = "Cache.keys";
         if (request2 !== void 0) request2 = webidl.converters.RequestInfo(request2);
-        options2 = webidl.converters.CacheQueryOptions(options2, prefix, "options");
+        options2 = webidl.converters.CacheQueryOptions(options2, prefix2, "options");
         let r2 = null;
         if (request2 !== void 0) {
           if (webidl.is.Request(request2)) {
@@ -51744,9 +51801,9 @@ var require_cachestorage = __commonJS({
        */
       async has(cacheName) {
         webidl.brandCheck(this, webidl.is.CacheStorage);
-        const prefix = "CacheStorage.has";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        cacheName = webidl.converters.DOMString(cacheName, prefix, "cacheName");
+        const prefix2 = "CacheStorage.has";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        cacheName = webidl.converters.DOMString(cacheName, prefix2, "cacheName");
         return this.#caches.has(cacheName);
       }
       /**
@@ -51756,9 +51813,9 @@ var require_cachestorage = __commonJS({
        */
       async open(cacheName) {
         webidl.brandCheck(this, webidl.is.CacheStorage);
-        const prefix = "CacheStorage.open";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        cacheName = webidl.converters.DOMString(cacheName, prefix, "cacheName");
+        const prefix2 = "CacheStorage.open";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        cacheName = webidl.converters.DOMString(cacheName, prefix2, "cacheName");
         if (this.#caches.has(cacheName)) {
           const cache5 = this.#caches.get(cacheName);
           return new Cache(kConstruct, cache5);
@@ -51774,9 +51831,9 @@ var require_cachestorage = __commonJS({
        */
       async delete(cacheName) {
         webidl.brandCheck(this, webidl.is.CacheStorage);
-        const prefix = "CacheStorage.delete";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        cacheName = webidl.converters.DOMString(cacheName, prefix, "cacheName");
+        const prefix2 = "CacheStorage.delete";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        cacheName = webidl.converters.DOMString(cacheName, prefix2, "cacheName");
         return this.#caches.delete(cacheName);
       }
       /**
@@ -52210,9 +52267,9 @@ var require_cookies = __commonJS({
     }
     function deleteCookie(headers, name, attributes) {
       brandCheckHeaders(headers);
-      const prefix = "deleteCookie";
-      webidl.argumentLengthCheck(arguments, 2, prefix);
-      name = webidl.converters.DOMString(name, prefix, "name");
+      const prefix2 = "deleteCookie";
+      webidl.argumentLengthCheck(arguments, 2, prefix2);
+      name = webidl.converters.DOMString(name, prefix2, "name");
       attributes = webidl.converters.DeleteCookieAttributes(attributes);
       setCookie(headers, {
         name,
@@ -52336,10 +52393,10 @@ var require_events = __commonJS({
           webidl.util.markAsUncloneable(this);
           return;
         }
-        const prefix = "MessageEvent constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        type = webidl.converters.DOMString(type, prefix, "type");
-        eventInitDict = webidl.converters.MessageEventInit(eventInitDict, prefix, "eventInitDict");
+        const prefix2 = "MessageEvent constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        type = webidl.converters.DOMString(type, prefix2, "type");
+        eventInitDict = webidl.converters.MessageEventInit(eventInitDict, prefix2, "eventInitDict");
         super(type, eventInitDict);
         this.#eventInit = eventInitDict;
         webidl.util.markAsUncloneable(this);
@@ -52399,9 +52456,9 @@ var require_events = __commonJS({
     var CloseEvent = class extends Event {
       #eventInit;
       constructor(type, eventInitDict = {}) {
-        const prefix = "CloseEvent constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        type = webidl.converters.DOMString(type, prefix, "type");
+        const prefix2 = "CloseEvent constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        type = webidl.converters.DOMString(type, prefix2, "type");
         eventInitDict = webidl.converters.CloseEventInit(eventInitDict);
         super(type, eventInitDict);
         this.#eventInit = eventInitDict;
@@ -52428,11 +52485,11 @@ var require_events = __commonJS({
     var ErrorEvent2 = class extends Event {
       #eventInit;
       constructor(type, eventInitDict) {
-        const prefix = "ErrorEvent constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "ErrorEvent constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         super(type, eventInitDict);
         webidl.util.markAsUncloneable(this);
-        type = webidl.converters.DOMString(type, prefix, "type");
+        type = webidl.converters.DOMString(type, prefix2, "type");
         eventInitDict = webidl.converters.ErrorEventInit(eventInitDict ?? {});
         this.#eventInit = eventInitDict;
       }
@@ -53750,9 +53807,9 @@ var require_websocket = __commonJS({
       constructor(url2, protocols = []) {
         super();
         webidl.util.markAsUncloneable(this);
-        const prefix = "WebSocket constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        const options2 = webidl.converters["DOMString or sequence<DOMString> or WebSocketInit"](protocols, prefix, "options");
+        const prefix2 = "WebSocket constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        const options2 = webidl.converters["DOMString or sequence<DOMString> or WebSocketInit"](protocols, prefix2, "options");
         url2 = webidl.converters.USVString(url2);
         protocols = options2.protocols;
         const baseURL = environmentSettingsObject.settingsObject.baseUrl;
@@ -53795,9 +53852,9 @@ var require_websocket = __commonJS({
        */
       close(code = void 0, reason = void 0) {
         webidl.brandCheck(this, webidl.is.WebSocket);
-        const prefix = "WebSocket.close";
+        const prefix2 = "WebSocket.close";
         if (code !== void 0) {
-          code = webidl.converters["unsigned short"](code, prefix, "code", webidl.attributes.Clamp);
+          code = webidl.converters["unsigned short"](code, prefix2, "code", webidl.attributes.Clamp);
         }
         if (reason !== void 0) {
           reason = webidl.converters.USVString(reason);
@@ -53812,9 +53869,9 @@ var require_websocket = __commonJS({
        */
       send(data) {
         webidl.brandCheck(this, webidl.is.WebSocket);
-        const prefix = "WebSocket.send";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
-        data = webidl.converters.WebSocketSendData(data, prefix, "data");
+        const prefix2 = "WebSocket.send";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
+        data = webidl.converters.WebSocketSendData(data, prefix2, "data");
         if (isConnecting(this.#handler.readyState)) {
           throw new DOMException("Sent before connected.", "InvalidStateError");
         }
@@ -54104,11 +54161,11 @@ var require_websocket = __commonJS({
     webidl.converters["sequence<DOMString>"] = webidl.sequenceConverter(
       webidl.converters.DOMString
     );
-    webidl.converters["DOMString or sequence<DOMString>"] = function(V2, prefix, argument) {
+    webidl.converters["DOMString or sequence<DOMString>"] = function(V2, prefix2, argument) {
       if (webidl.util.Type(V2) === webidl.util.Types.OBJECT && Symbol.iterator in V2) {
         return webidl.converters["sequence<DOMString>"](V2);
       }
-      return webidl.converters.DOMString(V2, prefix, argument);
+      return webidl.converters.DOMString(V2, prefix2, argument);
     };
     webidl.converters.WebSocketInit = webidl.dictionaryConverter([
       {
@@ -55051,8 +55108,8 @@ var require_eventsource = __commonJS({
       constructor(url2, eventSourceInitDict = {}) {
         super();
         webidl.util.markAsUncloneable(this);
-        const prefix = "EventSource constructor";
-        webidl.argumentLengthCheck(arguments, 1, prefix);
+        const prefix2 = "EventSource constructor";
+        webidl.argumentLengthCheck(arguments, 1, prefix2);
         if (!experimentalWarned) {
           experimentalWarned = true;
           process.emitWarning("EventSource is experimental, expect them to change at any time.", {
@@ -55060,7 +55117,7 @@ var require_eventsource = __commonJS({
           });
         }
         url2 = webidl.converters.USVString(url2);
-        eventSourceInitDict = webidl.converters.EventSourceInitDict(eventSourceInitDict, prefix, "eventSourceInitDict");
+        eventSourceInitDict = webidl.converters.EventSourceInitDict(eventSourceInitDict, prefix2, "eventSourceInitDict");
         this.#dispatcher = eventSourceInitDict.node.dispatcher || eventSourceInitDict.dispatcher;
         this.#state = {
           lastEventId: "",
@@ -57265,7 +57322,7 @@ var init_utils = __esm({
 function is_non_nullish_primitive(v2) {
   return typeof v2 === "string" || typeof v2 === "number" || typeof v2 === "boolean" || typeof v2 === "symbol" || typeof v2 === "bigint";
 }
-function inner_stringify(object4, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder4, filter2, sort, allowDots, serializeDate, format2, formatter, encodeValuesOnly, charset, sideChannel) {
+function inner_stringify(object4, prefix2, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder4, filter2, sort, allowDots, serializeDate, format2, formatter, encodeValuesOnly, charset, sideChannel) {
   let obj2 = object4;
   let tmp_sc = sideChannel;
   let step = 0;
@@ -57285,7 +57342,7 @@ function inner_stringify(object4, prefix, generateArrayPrefix, commaRoundTrip, a
     }
   }
   if (typeof filter2 === "function") {
-    obj2 = filter2(prefix, obj2);
+    obj2 = filter2(prefix2, obj2);
   } else if (obj2 instanceof Date) {
     obj2 = serializeDate?.(obj2);
   } else if (generateArrayPrefix === "comma" && isArray(obj2)) {
@@ -57300,20 +57357,20 @@ function inner_stringify(object4, prefix, generateArrayPrefix, commaRoundTrip, a
     if (strictNullHandling) {
       return encoder4 && !encodeValuesOnly ? (
         // @ts-expect-error
-        encoder4(prefix, defaults.encoder, charset, "key", format2)
-      ) : prefix;
+        encoder4(prefix2, defaults.encoder, charset, "key", format2)
+      ) : prefix2;
     }
     obj2 = "";
   }
   if (is_non_nullish_primitive(obj2) || is_buffer(obj2)) {
     if (encoder4) {
-      const key_value = encodeValuesOnly ? prefix : encoder4(prefix, defaults.encoder, charset, "key", format2);
+      const key_value = encodeValuesOnly ? prefix2 : encoder4(prefix2, defaults.encoder, charset, "key", format2);
       return [
         formatter?.(key_value) + "=" + // @ts-expect-error
         formatter?.(encoder4(obj2, defaults.encoder, charset, "value", format2))
       ];
     }
-    return [formatter?.(prefix) + "=" + formatter?.(String(obj2))];
+    return [formatter?.(prefix2) + "=" + formatter?.(String(obj2))];
   }
   const values = [];
   if (typeof obj2 === "undefined") {
@@ -57331,7 +57388,7 @@ function inner_stringify(object4, prefix, generateArrayPrefix, commaRoundTrip, a
     const keys2 = Object.keys(obj2);
     obj_keys = sort ? keys2.sort(sort) : keys2;
   }
-  const encoded_prefix = encodeDotInKeys ? String(prefix).replace(/\./g, "%2E") : String(prefix);
+  const encoded_prefix = encodeDotInKeys ? String(prefix2).replace(/\./g, "%2E") : String(prefix2);
   const adjusted_prefix = commaRoundTrip && isArray(obj2) && obj2.length === 1 ? encoded_prefix + "[]" : encoded_prefix;
   if (allowEmptyArrays && isArray(obj2) && obj2.length === 0) {
     return adjusted_prefix + "[]";
@@ -57489,15 +57546,15 @@ function stringify(object4, opts = {}) {
     ));
   }
   const joined = keys2.join(options2.delimiter);
-  let prefix = options2.addQueryPrefix === true ? "?" : "";
+  let prefix2 = options2.addQueryPrefix === true ? "?" : "";
   if (options2.charsetSentinel) {
     if (options2.charset === "iso-8859-1") {
-      prefix += "utf8=%26%2310003%3B&";
+      prefix2 += "utf8=%26%2310003%3B&";
     } else {
-      prefix += "utf8=%E2%9C%93&";
+      prefix2 += "utf8=%E2%9C%93&";
     }
   }
-  return joined.length > 0 ? prefix + joined : "";
+  return joined.length > 0 ? prefix2 + joined : "";
 }
 var array_prefix_generators, push_to_array, toISOString, defaults, sentinel;
 var init_stringify = __esm({
@@ -57506,15 +57563,15 @@ var init_stringify = __esm({
     init_formats2();
     init_values();
     array_prefix_generators = {
-      brackets(prefix) {
-        return String(prefix) + "[]";
+      brackets(prefix2) {
+        return String(prefix2) + "[]";
       },
       comma: "comma",
-      indices(prefix, key) {
-        return String(prefix) + "[" + key + "]";
+      indices(prefix2, key) {
+        return String(prefix2) + "[" + key + "]";
       },
-      repeat(prefix) {
-        return String(prefix);
+      repeat(prefix2) {
+        return String(prefix2);
       }
     };
     push_to_array = function(arr2, value_or_array) {
@@ -62447,25 +62504,25 @@ function errnoCode(err2) {
 }
 async function canonicalize2(abs) {
   const tail = [];
-  let prefix = abs;
+  let prefix2 = abs;
   let hops = 0;
   for (; ; ) {
     let real;
     try {
-      real = await fs3.realpath(prefix);
+      real = await fs3.realpath(prefix2);
     } catch (realpathErr) {
       let isLink;
       try {
-        isLink = (await fs3.lstat(prefix)).isSymbolicLink();
+        isLink = (await fs3.lstat(prefix2)).isSymbolicLink();
       } catch (lstatErr) {
         const code = errnoCode(lstatErr);
         if (code !== "ENOENT" && code !== "ENOTDIR")
           throw lstatErr;
-        const parent = path14.dirname(prefix);
-        if (parent === prefix)
+        const parent = path14.dirname(prefix2);
+        if (parent === prefix2)
           throw lstatErr;
-        tail.push(path14.basename(prefix));
-        prefix = parent;
+        tail.push(path14.basename(prefix2));
+        prefix2 = parent;
         continue;
       }
       if (!isLink)
@@ -62473,7 +62530,7 @@ async function canonicalize2(abs) {
       if (++hops > MAX_SYMLINK_HOPS) {
         throw Object.assign(new Error("too many levels of symbolic links"), { code: "ELOOP" });
       }
-      prefix = path14.resolve(path14.dirname(prefix), await fs3.readlink(prefix));
+      prefix2 = path14.resolve(path14.dirname(prefix2), await fs3.readlink(prefix2));
       continue;
     }
     return tail.length ? path14.join(real, ...tail.reverse()) : real;
@@ -73988,11 +74045,11 @@ function isPlainNonEmptyObject(value) {
     return false;
   return Object.keys(value).length > 0;
 }
-function formatProviderError(norm, prefix) {
+function formatProviderError(norm, prefix2) {
   if (norm.messageCarriesBody || norm.status === void 0 || norm.body === void 0) {
-    return prefix !== void 0 && norm.status !== void 0 ? `${prefix} (${norm.status}): ${norm.message}` : norm.message;
+    return prefix2 !== void 0 && norm.status !== void 0 ? `${prefix2} (${norm.status}): ${norm.message}` : norm.message;
   }
-  return prefix !== void 0 ? `${prefix} (${norm.status}): ${norm.body}` : `${norm.status}: ${norm.body}`;
+  return prefix2 !== void 0 ? `${prefix2} (${norm.status}): ${norm.body}` : `${norm.status}: ${norm.body}`;
 }
 function truncateErrorText(text2, maxChars) {
   if (text2.length <= maxChars)
@@ -75110,10 +75167,10 @@ function recordThreadReply(model2, thread, params, output, isOAuth, allowEmptySi
   if (output.responseId === void 0 || output.responseModel !== void 0)
     return;
   const reply = convertMessages(transformMessages([output], model2, normalizeToolCallId), isOAuth, void 0, allowEmptySignature).messages.filter((message3) => message3.role === "assistant");
-  const prefix = [...params.messages, ...reply];
+  const prefix2 = [...params.messages, ...reply];
   setThreadState(thread.sessionId, {
-    prefixCount: prefix.length,
-    prefixHash: hashThreadPrefix(model2, params, prefix),
+    prefixCount: prefix2.length,
+    prefixHash: hashThreadPrefix(model2, params, prefix2),
     replyId: output.responseId
   });
 }
@@ -77949,7 +78006,7 @@ var init_utils3 = __esm({
 function is_non_nullish_primitive2(v2) {
   return typeof v2 === "string" || typeof v2 === "number" || typeof v2 === "boolean" || typeof v2 === "symbol" || typeof v2 === "bigint";
 }
-function inner_stringify2(object4, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder4, filter2, sort, allowDots, serializeDate, format2, formatter, encodeValuesOnly, charset, sideChannel) {
+function inner_stringify2(object4, prefix2, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder4, filter2, sort, allowDots, serializeDate, format2, formatter, encodeValuesOnly, charset, sideChannel) {
   let obj2 = object4;
   let tmp_sc = sideChannel;
   let step = 0;
@@ -77969,7 +78026,7 @@ function inner_stringify2(object4, prefix, generateArrayPrefix, commaRoundTrip, 
     }
   }
   if (typeof filter2 === "function") {
-    obj2 = filter2(prefix, obj2);
+    obj2 = filter2(prefix2, obj2);
   } else if (obj2 instanceof Date) {
     obj2 = serializeDate?.(obj2);
   } else if (generateArrayPrefix === "comma" && isArray2(obj2)) {
@@ -77984,23 +78041,23 @@ function inner_stringify2(object4, prefix, generateArrayPrefix, commaRoundTrip, 
     if (strictNullHandling) {
       return encoder4 && !encodeValuesOnly ? (
         // @ts-expect-error
-        encoder4(prefix, defaults2.encoder, charset, "key", format2)
-      ) : prefix;
+        encoder4(prefix2, defaults2.encoder, charset, "key", format2)
+      ) : prefix2;
     }
     obj2 = "";
   }
   if (is_non_nullish_primitive2(obj2) || is_buffer2(obj2)) {
     if (encoder4) {
-      const key_value = encodeValuesOnly ? prefix : (
+      const key_value = encodeValuesOnly ? prefix2 : (
         // @ts-expect-error
-        encoder4(prefix, defaults2.encoder, charset, "key", format2)
+        encoder4(prefix2, defaults2.encoder, charset, "key", format2)
       );
       return [
         formatter?.(key_value) + "=" + // @ts-expect-error
         formatter?.(encoder4(obj2, defaults2.encoder, charset, "value", format2))
       ];
     }
-    return [formatter?.(prefix) + "=" + formatter?.(String(obj2))];
+    return [formatter?.(prefix2) + "=" + formatter?.(String(obj2))];
   }
   const values = [];
   if (obj2 === void 0) {
@@ -78021,7 +78078,7 @@ function inner_stringify2(object4, prefix, generateArrayPrefix, commaRoundTrip, 
     }
     obj_keys = keys2;
   }
-  const encoded_prefix = encodeDotInKeys ? String(prefix).replace(/\./g, "%2E") : String(prefix);
+  const encoded_prefix = encodeDotInKeys ? String(prefix2).replace(/\./g, "%2E") : String(prefix2);
   const adjusted_prefix = commaRoundTrip && isArray2(obj2) && obj2.length === 1 ? encoded_prefix + "[]" : encoded_prefix;
   if (allowEmptyArrays && isArray2(obj2) && obj2.length === 0) {
     return adjusted_prefix + "[]";
@@ -78186,9 +78243,9 @@ function stringify2(object4, opts = {}) {
     ));
   }
   const joined = keys2.join(options2.delimiter);
-  let prefix = options2.addQueryPrefix === true ? "?" : "";
+  let prefix2 = options2.addQueryPrefix === true ? "?" : "";
   if (options2.charsetSentinel) {
-    prefix += options2.charset === "iso-8859-1" ? (
+    prefix2 += options2.charset === "iso-8859-1" ? (
       // encodeURIComponent('&#10003;'), the "numeric entity" representation of a checkmark
       "utf8=%26%2310003%3B&"
     ) : (
@@ -78196,7 +78253,7 @@ function stringify2(object4, opts = {}) {
       "utf8=%E2%9C%93&"
     );
   }
-  return joined.length > 0 ? prefix + joined : "";
+  return joined.length > 0 ? prefix2 + joined : "";
 }
 var array_prefix_generators2, push_to_array2, toISOString2, defaults2, sentinel2;
 var init_stringify2 = __esm({
@@ -78205,12 +78262,12 @@ var init_stringify2 = __esm({
     init_formats3();
     init_values2();
     array_prefix_generators2 = {
-      brackets(prefix) {
-        return String(prefix) + "[]";
+      brackets(prefix2) {
+        return String(prefix2) + "[]";
       },
       comma: "comma",
-      indices(prefix, key) {
-        return String(prefix) + "[" + key + "]";
+      indices(prefix2, key) {
+        return String(prefix2) + "[" + key + "]";
       },
       repeat: String
     };
@@ -101870,21 +101927,21 @@ var init_client2 = __esm({
       if (/authorization|authentication|cookie|session|signature|assertion|connectionstring|devicecode|codeverifier|accountkey|mtlskey|proxyauth|^(?:auth|key|sig|sas|jwt|bearer|pfx|p12)$|(?:sid|token|secret|password|passwd|pwd|credential|passphrase|apikey|accesskey|privatekey|username)s?$/.test(normalized)) {
         return true;
       }
-      const prefix = /api|access|secret|private|security|refresh|id|bearer|aws|azure|openai|admin|client|proxy|auth/.exec(normalized);
-      return prefix !== null && /key|token|secret|password|passwd|pwd|credential|auth/.test(normalized.slice(prefix.index + prefix[0].length));
+      const prefix2 = /api|access|secret|private|security|refresh|id|bearer|aws|azure|openai|admin|client|proxy|auth/.exec(normalized);
+      return prefix2 !== null && /key|token|secret|password|passwd|pwd|credential|auth/.test(normalized.slice(prefix2.index + prefix2[0].length));
     }, _OpenAI_sanitizeLogValue = function _OpenAI_sanitizeLogValue2(value, seen) {
       const maxDepth = 64;
       const maxValues = 4096;
-      const redactString = (entry) => entry.replace(/(\/\/)([^/\s?#]*@)(?=[^/\s?#]+)/g, "$1[REDACTED]@").replace(/(^|[\s/])([^/\s]+)/g, (match3, prefix, token) => {
-        const start = prefix === "/" ? token.search(/[=(]/) + 1 : 0;
-        if (prefix === "/" && start === 0)
+      const redactString = (entry) => entry.replace(/(\/\/)([^/\s?#]*@)(?=[^/\s?#]+)/g, "$1[REDACTED]@").replace(/(^|[\s/])([^/\s]+)/g, (match3, prefix2, token) => {
+        const start = prefix2 === "/" ? token.search(/[=(]/) + 1 : 0;
+        if (prefix2 === "/" && start === 0)
           return match3;
         const colon = token.indexOf(":", start + 1);
         let at2 = token.length - 2;
         while (at2 >= 0 && (token[at2] !== "@" || token[at2 + 1] === "@"))
           at2--;
-        return colon >= 0 && at2 > colon ? `${prefix}${token.slice(0, start)}[REDACTED]${token.slice(at2)}` : match3;
-      }).replace(/(^|[\s,;])([a-z][a-z0-9_-]*)(\s*:\s*)([^\r\n,;]+)/gi, (match3, prefix, key, separator) => __classPrivateFieldGet3(this, _OpenAI_instances, "m", _OpenAI_isSensitiveLogKey).call(this, key) ? `${prefix}${key}${separator}[REDACTED]` : match3).replace(/(^|[?&#;])([^=&;\s?#/]+)=([^&;\s#]+)/g, (match3, separator, key) => {
+        return colon >= 0 && at2 > colon ? `${prefix2}${token.slice(0, start)}[REDACTED]${token.slice(at2)}` : match3;
+      }).replace(/(^|[\s,;])([a-z][a-z0-9_-]*)(\s*:\s*)([^\r\n,;]+)/gi, (match3, prefix2, key, separator) => __classPrivateFieldGet3(this, _OpenAI_instances, "m", _OpenAI_isSensitiveLogKey).call(this, key) ? `${prefix2}${key}${separator}[REDACTED]` : match3).replace(/(^|[?&#;])([^=&;\s?#/]+)=([^&;\s#]+)/g, (match3, separator, key) => {
         let decoded = key;
         try {
           decoded = globalThis.decodeURIComponent(key);
@@ -104762,8 +104819,8 @@ var require_has_flag = __commonJS({
   "node_modules/has-flag/index.js"(exports, module) {
     "use strict";
     module.exports = (flag, argv = process.argv) => {
-      const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
-      const position = argv.indexOf(prefix + flag);
+      const prefix2 = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
+      const position = argv.indexOf(prefix2 + flag);
       const terminatorPosition = argv.indexOf("--");
       return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
     };
@@ -105000,8 +105057,8 @@ var require_node = __commonJS({
       if (useColors2) {
         const c4 = this.color;
         const colorCode = "\x1B[3" + (c4 < 8 ? c4 : "8;5;" + c4);
-        const prefix = `  ${colorCode};1m${name} \x1B[0m`;
-        args[0] = prefix + args[0].split("\n").join("\n" + prefix);
+        const prefix2 = `  ${colorCode};1m${name} \x1B[0m`;
+        args[0] = prefix2 + args[0].split("\n").join("\n" + prefix2);
         args.push(colorCode + "m+" + module.exports.humanize(this.diff) + "\x1B[0m");
       } else {
         args[0] = getDate() + name + " " + args[0];
@@ -112292,8 +112349,8 @@ var require_gaxios = __commonJS({
             if (additionalQueryParams.startsWith("?")) {
               additionalQueryParams = additionalQueryParams.slice(1);
             }
-            const prefix = opts.url.toString().includes("?") ? "&" : "?";
-            opts.url = opts.url + prefix + additionalQueryParams;
+            const prefix2 = opts.url.toString().includes("?") ? "&" : "?";
+            opts.url = opts.url + prefix2 + additionalQueryParams;
           } else {
             const url2 = opts.url instanceof URL ? opts.url : new URL(opts.url);
             for (const [key, value] of new URLSearchParams(opts.params)) {
@@ -122247,6 +122304,10 @@ var require_constants6 = __commonJS({
 var require_buffer_util = __commonJS({
   "node_modules/ws/lib/buffer-util.js"(exports, module) {
     "use strict";
+    var { websocketMask, websocketUnmask } = __require("http");
+    var {
+      types: { isAnyArrayBuffer }
+    } = __require("util");
     var { EMPTY_BUFFER } = require_constants6();
     var FastBuffer = Buffer[Symbol.species];
     function concat2(list, totalLength) {
@@ -122284,7 +122345,7 @@ var require_buffer_util = __commonJS({
       toBuffer.readOnly = true;
       if (Buffer.isBuffer(data)) return data;
       let buf;
-      if (data instanceof ArrayBuffer) {
+      if (isAnyArrayBuffer(data)) {
         buf = new FastBuffer(data);
       } else if (ArrayBuffer.isView(data)) {
         buf = new FastBuffer(data.buffer, data.byteOffset, data.byteLength);
@@ -122301,7 +122362,16 @@ var require_buffer_util = __commonJS({
       toBuffer,
       unmask: _unmask
     };
-    if (!process.env.WS_NO_BUFFER_UTIL) {
+    if (websocketMask) {
+      module.exports.mask = function(source, mask, output, offset, length) {
+        if (length < 24) _mask(source, mask, output, offset, length);
+        else websocketMask(source, mask, output, offset, length);
+      };
+      module.exports.unmask = function(buffer, mask) {
+        if (buffer.length < 24) _unmask(buffer, mask);
+        else websocketUnmask(buffer, mask);
+      };
+    } else if (!process.env.WS_NO_BUFFER_UTIL) {
       try {
         const bufferUtil = __require("bufferutil");
         module.exports.mask = function(source, mask, output, offset, length) {
@@ -122383,6 +122453,7 @@ var require_permessage_deflate2 = __commonJS({
     var kCallback = /* @__PURE__ */ Symbol("callback");
     var kBuffers = /* @__PURE__ */ Symbol("buffers");
     var kError = /* @__PURE__ */ Symbol("error");
+    var windowBitsRegex = /^(?:[89]|1[0-5])$/;
     var zlibLimiter;
     var PerMessageDeflate2 = class {
       /**
@@ -122455,7 +122526,7 @@ var require_permessage_deflate2 = __commonJS({
       /**
        * Accept an extension negotiation offer/response.
        *
-       * @param {Array} configurations The extension negotiation offers/reponse
+       * @param {Array} configurations The extension negotiation offers/response
        * @return {Object} Accepted configuration
        * @public
        */
@@ -122497,7 +122568,7 @@ var require_permessage_deflate2 = __commonJS({
       acceptAsServer(offers) {
         const opts = this._options;
         const accepted = offers.find((params) => {
-          if (opts.serverNoContextTakeover === false && params.server_no_context_takeover || params.server_max_window_bits && (opts.serverMaxWindowBits === false || typeof opts.serverMaxWindowBits === "number" && opts.serverMaxWindowBits > params.server_max_window_bits) || typeof opts.clientMaxWindowBits === "number" && !params.client_max_window_bits) {
+          if (opts.serverNoContextTakeover === false && params.server_no_context_takeover || params.server_max_window_bits && (opts.serverMaxWindowBits === false || typeof opts.serverMaxWindowBits === "number" && opts.serverMaxWindowBits > params.server_max_window_bits) || typeof opts.clientMaxWindowBits === "number" && (typeof params.client_max_window_bits === "number" ? opts.clientMaxWindowBits > params.client_max_window_bits : !params.client_max_window_bits)) {
             return false;
           }
           return true;
@@ -122547,7 +122618,7 @@ var require_permessage_deflate2 = __commonJS({
       /**
        * Normalize parameters.
        *
-       * @param {Array} configurations The extension negotiation offers/reponse
+       * @param {Array} configurations The extension negotiation offers/response
        * @return {Array} The offers/response with normalized parameters
        * @private
        */
@@ -122561,26 +122632,24 @@ var require_permessage_deflate2 = __commonJS({
             value = value[0];
             if (key === "client_max_window_bits") {
               if (value !== true) {
-                const num2 = +value;
-                if (!Number.isInteger(num2) || num2 < 8 || num2 > 15) {
+                if (!windowBitsRegex.test(value)) {
                   throw new TypeError(
                     `Invalid value for parameter "${key}": ${value}`
                   );
                 }
-                value = num2;
+                value = +value;
               } else if (!this._isServer) {
                 throw new TypeError(
                   `Invalid value for parameter "${key}": ${value}`
                 );
               }
             } else if (key === "server_max_window_bits") {
-              const num2 = +value;
-              if (!Number.isInteger(num2) || num2 < 8 || num2 > 15) {
+              if (!windowBitsRegex.test(value)) {
                 throw new TypeError(
                   `Invalid value for parameter "${key}": ${value}`
                 );
               }
-              value = num2;
+              value = +value;
             } else if (key === "client_no_context_takeover" || key === "server_no_context_takeover") {
               if (value !== true) {
                 throw new TypeError(
@@ -123130,7 +123199,17 @@ var require_receiver2 = __commonJS({
           this._loop = false;
           return;
         }
-        const buf = this.consume(2);
+        let buf = this._buffers[0];
+        if (buf.length > 2) {
+          this._bufferedBytes -= 2;
+          this._buffers[0] = new FastBuffer(
+            buf.buffer,
+            buf.byteOffset + 2,
+            buf.length - 2
+          );
+        } else {
+          buf = this.consume(2);
+        }
         if ((buf[0] & 48) !== 0) {
           const error3 = this.createError(
             RangeError,
@@ -123364,6 +123443,7 @@ var require_receiver2 = __commonJS({
             unmask(data, this._mask);
           }
         }
+        this._mask = void 0;
         if (this._opcode > 7) {
           this.controlMessage(data, cb);
           return;
@@ -123559,11 +123639,11 @@ var require_receiver2 = __commonJS({
        * @return {(Error|RangeError)} The error
        * @private
        */
-      createError(ErrorCtor, message3, prefix, statusCode, errorCode) {
+      createError(ErrorCtor, message3, prefix2, statusCode, errorCode) {
         this._loop = false;
         this._errored = true;
         const err2 = new ErrorCtor(
-          prefix ? `Invalid WebSocket frame: ${message3}` : message3
+          prefix2 ? `Invalid WebSocket frame: ${message3}` : message3
         );
         Error.captureStackTrace(err2, this.createError);
         err2.code = errorCode;
@@ -123696,12 +123776,15 @@ var require_sender2 = __commonJS({
           target[2] = target[3] = 0;
           target.writeUIntBE(dataLength, 4, 6);
         }
-        if (!options2.mask) return [target, data];
+        if (!options2.mask) {
+          return dataLength ? [target, data] : [target];
+        }
         target[1] |= 128;
         target[offset - 4] = mask[0];
         target[offset - 3] = mask[1];
         target[offset - 2] = mask[2];
         target[offset - 1] = mask[3];
+        if (!dataLength) return [target];
         if (skipMasking) return [target, data];
         if (merge3) {
           applyMask(data, mask, target, offset, dataLength);
@@ -124458,6 +124541,7 @@ var require_websocket2 = __commonJS({
     var https2 = __require("https");
     var http3 = __require("http");
     var net = __require("net");
+    var querystring = __require("querystring");
     var tls = __require("tls");
     var { randomBytes: randomBytes3, createHash: createHash33 } = __require("crypto");
     var { Duplex: Duplex5, Readable: Readable7 } = __require("stream");
@@ -124515,21 +124599,38 @@ var require_websocket2 = __commonJS({
           this._isServer = false;
           this._redirects = 0;
           if (protocols === void 0) {
-            protocols = [];
+            if (!options2 || options2.protocols === void 0) {
+              protocols = [];
+            } else if (Array.isArray(options2.protocols)) {
+              protocols = options2.protocols;
+            } else {
+              protocols = [options2.protocols];
+            }
           } else if (!Array.isArray(protocols)) {
             if (typeof protocols === "object" && protocols !== null) {
               options2 = protocols;
-              protocols = [];
+              if (options2.protocols === void 0) {
+                protocols = [];
+              } else if (Array.isArray(options2.protocols)) {
+                protocols = options2.protocols;
+              } else {
+                protocols = [options2.protocols];
+              }
             } else {
               protocols = [protocols];
             }
           }
-          initAsClient(this, address, protocols, options2);
+          options2 = initAsClient(this, address, protocols, options2);
         } else {
-          this._autoPong = options2.autoPong;
-          this._closeTimeout = options2.closeTimeout;
           this._isServer = true;
         }
+        if (options2.autoPong) {
+          this._autoPong = true;
+          this._autoPongComplete = () => autoPongComplete(this);
+          this._pendingAutoPongs = 0;
+          this._maxPendingAutoPongs = options2.maxPendingAutoPongs | 0;
+        }
+        this._closeTimeout = options2.closeTimeout;
       }
       /**
        * For historical reasons, the custom "nodebuffer" type is used by the default
@@ -124716,7 +124817,6 @@ var require_websocket2 = __commonJS({
           }
           return;
         }
-        this._readyState = _WebSocket.CLOSING;
         this._sender.close(code, data, !this._isServer, (err2) => {
           if (err2) return;
           this._closeFrameSent = true;
@@ -124724,6 +124824,7 @@ var require_websocket2 = __commonJS({
             this._socket.end();
           }
         });
+        this._readyState = _WebSocket.CLOSING;
         setCloseTimer(this);
       }
       /**
@@ -124940,6 +125041,7 @@ var require_websocket2 = __commonJS({
         maxBufferedChunks: 256 * 1024,
         maxFragments: 16 * 1024,
         maxPayload: 100 * 1024 * 1024,
+        maxPendingAutoPongs: 60,
         skipUTF8Validation: false,
         perMessageDeflate: true,
         followRedirects: false,
@@ -124948,14 +125050,13 @@ var require_websocket2 = __commonJS({
         socketPath: void 0,
         hostname: void 0,
         protocol: void 0,
+        protocols: void 0,
         timeout: void 0,
         method: "GET",
         host: void 0,
         path: void 0,
         port: void 0
       };
-      websocket._autoPong = opts.autoPong;
-      websocket._closeTimeout = opts.closeTimeout;
       if (!protocolVersions.includes(opts.protocolVersion)) {
         throw new RangeError(
           `Unsupported protocol version: ${opts.protocolVersion} (supported versions: ${protocolVersions.join(", ")})`
@@ -124971,10 +125072,9 @@ var require_websocket2 = __commonJS({
           throw new SyntaxError(`Invalid URL: ${address}`);
         }
       }
-      if (parsedUrl.protocol === "http:") {
-        parsedUrl.protocol = "ws:";
-      } else if (parsedUrl.protocol === "https:") {
-        parsedUrl.protocol = "wss:";
+      if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+        parsedUrl = new URL2(parsedUrl);
+        parsedUrl.protocol = parsedUrl.protocol === "http:" ? "ws:" : "wss:";
       }
       websocket._url = parsedUrl.href;
       const isSecure = parsedUrl.protocol === "wss:";
@@ -125043,12 +125143,19 @@ var require_websocket2 = __commonJS({
         }
       }
       if (parsedUrl.username || parsedUrl.password) {
-        opts.auth = `${parsedUrl.username}:${parsedUrl.password}`;
+        const username = querystring.unescape(parsedUrl.username);
+        const password = querystring.unescape(parsedUrl.password);
+        opts.auth = `${username}:${password}`;
       }
       if (isIpcUrl) {
-        const parts = opts.path.split(":");
-        opts.socketPath = parts[0];
-        opts.path = parts[1];
+        const i3 = opts.path.indexOf(":");
+        if (i3 === -1) {
+          opts.socketPath = opts.path;
+          opts.path = "";
+        } else {
+          opts.socketPath = opts.path.slice(0, i3);
+          opts.path = opts.path.slice(i3 + 1);
+        }
       }
       let req;
       if (opts.followRedirects) {
@@ -125075,7 +125182,13 @@ var require_websocket2 = __commonJS({
         if (opts.auth && !options2.headers.authorization) {
           options2.headers.authorization = "Basic " + Buffer.from(opts.auth).toString("base64");
         }
-        req = websocket._req = request2(opts);
+        try {
+          req = websocket._req = request2(opts);
+        } catch (err2) {
+          if (websocket._redirects === 0) throw err2;
+          emitErrorAndClose(websocket, err2);
+          return;
+        }
         if (websocket._redirects) {
           websocket.emit("redirect", websocket.url, req);
         }
@@ -125192,6 +125305,7 @@ var require_websocket2 = __commonJS({
       } else {
         req.end();
       }
+      return opts;
     }
     function emitErrorAndClose(websocket, err2) {
       websocket._readyState = WebSocket3.CLOSING;
@@ -125243,8 +125357,13 @@ var require_websocket2 = __commonJS({
     function receiverOnConclude(code, reason) {
       const websocket = this[kWebSocket];
       websocket._closeFrameReceived = true;
-      websocket._closeMessage = reason;
       websocket._closeCode = code;
+      if (reason.length === 0) {
+        websocket._closeMessage = EMPTY_BUFFER;
+      } else {
+        websocket._closeMessage = Buffer.allocUnsafeSlow(reason.length);
+        websocket._closeMessage.set(reason);
+      }
       if (websocket._socket[kWebSocket] === void 0) return;
       websocket._socket.removeListener("data", socketOnData);
       process.nextTick(resume, websocket._socket);
@@ -125275,8 +125394,18 @@ var require_websocket2 = __commonJS({
     }
     function receiverOnPing(data) {
       const websocket = this[kWebSocket];
-      if (websocket._autoPong) websocket.pong(data, !this._isServer, NOOP);
+      if (websocket._autoPong && websocket.readyState === WebSocket3.OPEN) {
+        if (websocket._maxPendingAutoPongs > 0 && websocket._pendingAutoPongs >= websocket._maxPendingAutoPongs) {
+          websocket.terminate();
+        } else {
+          websocket._pendingAutoPongs++;
+          websocket.pong(data, !this._isServer, websocket._autoPongComplete);
+        }
+      }
       websocket.emit("ping", data);
+    }
+    function autoPongComplete(websocket) {
+      websocket._pendingAutoPongs--;
     }
     function receiverOnPong(data) {
       this[kWebSocket].emit("pong", data);
@@ -125531,6 +125660,8 @@ var require_websocket_server = __commonJS({
        *     fragments
        * @param {Number} [options.maxPayload=104857600] The maximum allowed message
        *     size
+       * @param {Number} [options.maxPendingAutoPongs=60] The maximum number of
+       *     pending automatic pongs
        * @param {Boolean} [options.noServer=false] Enable no server mode
        * @param {String} [options.path] Accept only connections matching this path
        * @param {(Boolean|Object)} [options.perMessageDeflate=false] Enable/disable
@@ -125553,6 +125684,7 @@ var require_websocket_server = __commonJS({
           maxBufferedChunks: 256 * 1024,
           maxFragments: 16 * 1024,
           maxPayload: 100 * 1024 * 1024,
+          maxPendingAutoPongs: 60,
           skipUTF8Validation: false,
           perMessageDeflate: false,
           handleProtocols: null,
@@ -125697,7 +125829,7 @@ var require_websocket_server = __commonJS({
         socket.on("error", socketOnError);
         const key = req.headers["sec-websocket-key"];
         const upgrade = req.headers.upgrade;
-        const version2 = +req.headers["sec-websocket-version"];
+        const version2 = req.headers["sec-websocket-version"];
         if (req.method !== "GET") {
           const message3 = "Invalid HTTP method";
           abortHandshakeOrEmitwsClientError(this, req, socket, 405, message3);
@@ -125713,7 +125845,7 @@ var require_websocket_server = __commonJS({
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message3);
           return;
         }
-        if (version2 !== 13 && version2 !== 8) {
+        if (version2 !== "13" && version2 !== "8") {
           const message3 = "Missing or invalid Sec-WebSocket-Version header";
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message3, {
             "Sec-WebSocket-Version": "13, 8"
@@ -125757,7 +125889,7 @@ var require_websocket_server = __commonJS({
         }
         if (this.options.verifyClient) {
           const info = {
-            origin: req.headers[`${version2 === 8 ? "sec-websocket-origin" : "origin"}`],
+            origin: req.headers[`${version2 === "8" ? "sec-websocket-origin" : "origin"}`],
             secure: !!(req.socket.authorized || req.socket.encrypted),
             req
           };
@@ -156284,8 +156416,8 @@ function getCachedWebSocketInputDelta(body, continuation) {
   if (currentInput.length < baseline.length) {
     return void 0;
   }
-  const prefix = currentInput.slice(0, baseline.length);
-  if (!responseInputsEqual(prefix, baseline)) {
+  const prefix2 = currentInput.slice(0, baseline.length);
+  if (!responseInputsEqual(prefix2, baseline)) {
     return void 0;
   }
   return currentInput.slice(baseline.length);
@@ -157270,8 +157402,8 @@ function convertMessages3(model2, context, compat, options2) {
         return combinedId;
       }
       const hash4 = shortHash(id2).slice(0, 8);
-      const prefix = callId.slice(0, Math.max(1, 40 - hash4.length - 1));
-      return `${prefix}_${hash4}`;
+      const prefix2 = callId.slice(0, Math.max(1, 40 - hash4.length - 1));
+      return `${prefix2}_${hash4}`;
     }
     if (model2.provider === "openai")
       return id2.length > 40 ? id2.slice(0, 40) : id2;
@@ -164143,15 +164275,15 @@ function truncateFragmentToWidth(text2, maxWidth) {
   }
   return { text: result, width };
 }
-function finalizeTruncatedResult(prefix, prefixWidth, ellipsis, ellipsisWidth, maxWidth, pad) {
+function finalizeTruncatedResult(prefix2, prefixWidth, ellipsis, ellipsisWidth, maxWidth, pad) {
   const reset2 = "\x1B[0m";
-  const hyperlinkClose = getActiveOsc8Close(prefix);
+  const hyperlinkClose = getActiveOsc8Close(prefix2);
   const visibleWidth2 = prefixWidth + ellipsisWidth;
   let result;
   if (ellipsis.length > 0) {
-    result = `${prefix}${hyperlinkClose}${reset2}${ellipsis}${reset2}`;
+    result = `${prefix2}${hyperlinkClose}${reset2}${ellipsis}${reset2}`;
   } else {
-    result = `${prefix}${hyperlinkClose}${reset2}`;
+    result = `${prefix2}${hyperlinkClose}${reset2}`;
   }
   return pad ? result + " ".repeat(Math.max(0, maxWidth - visibleWidth2)) : result;
 }
@@ -164496,14 +164628,14 @@ function formatOsc8Hyperlink(hyperlink2) {
 function formatOsc8Close(terminator) {
   return `\x1B]8;;${terminator}`;
 }
-function getActiveOsc8Close(prefix) {
-  if (!prefix.includes("\x1B]8;")) {
+function getActiveOsc8Close(prefix2) {
+  if (!prefix2.includes("\x1B]8;")) {
     return "";
   }
   let activeHyperlink = null;
   let i3 = 0;
-  while (i3 < prefix.length) {
-    const ansi = extractAnsiCode(prefix, i3);
+  while (i3 < prefix2.length) {
+    const ansi = extractAnsiCode(prefix2, i3);
     if (ansi) {
       const hyperlink2 = parseOsc8Hyperlink(ansi.code);
       if (hyperlink2 !== void 0) {
@@ -164615,8 +164747,8 @@ function wrapTextWithAnsi(text2, width) {
   const result = [];
   const tracker = new AnsiCodeTracker();
   for (const inputLine of inputLines) {
-    const prefix = result.length > 0 ? tracker.getActiveCodes() : "";
-    const wrappedLines = wrapSingleLine(prefix + inputLine, width);
+    const prefix2 = result.length > 0 ? tracker.getActiveCodes() : "";
+    const wrappedLines = wrapSingleLine(prefix2 + inputLine, width);
     for (const wrappedLine of wrappedLines) {
       result.push(wrappedLine);
     }
@@ -165388,7 +165520,7 @@ function parseColor(value) {
     return indexedColor(value);
   const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value);
   if (hex) {
-    const digits = hex[1].length === 3 ? [...hex[1]].map((digit) => digit + digit).join("") : hex[1];
+    const digits = hex[1].length === 3 ? [...hex[1]].map((digit2) => digit2 + digit2).join("") : hex[1];
     return rgbColor(Number.parseInt(digits.slice(0, 2), 16), Number.parseInt(digits.slice(2, 4), 16), Number.parseInt(digits.slice(4, 6), 16));
   }
   const oklch = OKLCH_PATTERN.exec(value);
@@ -168438,8 +168570,8 @@ var init_select_list = __esm({
         };
       }
       renderItem(item, isSelected, width, descriptionSingleLine, primaryColumnWidth) {
-        const prefix = isSelected ? "\u2192 " : "  ";
-        const prefixWidth = visibleWidth(prefix);
+        const prefix2 = isSelected ? "\u2192 " : "  ";
+        const prefixWidth = visibleWidth(prefix2);
         if (descriptionSingleLine && width > 40) {
           const effectivePrimaryColumnWidth = Math.max(1, Math.min(primaryColumnWidth, width - prefixWidth - 4));
           const maxPrimaryWidth = Math.max(1, effectivePrimaryColumnWidth - PRIMARY_COLUMN_GAP);
@@ -168451,18 +168583,18 @@ var init_select_list = __esm({
           if (remainingWidth > MIN_DESCRIPTION_WIDTH) {
             const truncatedDesc = truncateToWidth(descriptionSingleLine, remainingWidth, "");
             if (isSelected) {
-              return this.theme.selectedText(`${prefix}${truncatedValue2}${spacing}${truncatedDesc}`);
+              return this.theme.selectedText(`${prefix2}${truncatedValue2}${spacing}${truncatedDesc}`);
             }
             const descText = this.theme.description(spacing + truncatedDesc);
-            return prefix + truncatedValue2 + descText;
+            return prefix2 + truncatedValue2 + descText;
           }
         }
         const maxWidth = width - prefixWidth - 2;
         const truncatedValue = this.truncatePrimary(item, isSelected, maxWidth, maxWidth);
         if (isSelected) {
-          return this.theme.selectedText(`${prefix}${truncatedValue}`);
+          return this.theme.selectedText(`${prefix2}${truncatedValue}`);
         }
-        return prefix + truncatedValue;
+        return prefix2 + truncatedValue;
       }
       getPrimaryColumnWidth() {
         const { min, max } = this.getPrimaryColumnBounds();
@@ -170682,10 +170814,10 @@ var init_tui_alt_screen = __esm({
         }
       }
       getExitRestorePrefix() {
-        const prefix = super.getExitRestorePrefix();
+        const prefix2 = super.getExitRestorePrefix();
         if (!this.altScreenActive)
-          return prefix;
-        return `${END_SYNCHRONIZED_OUTPUT}${this.mouseEnabled ? DISABLE_MOUSE : ""}${ENABLE_AUTOWRAP}${prefix}`;
+          return prefix2;
+        return `${END_SYNCHRONIZED_OUTPUT}${this.mouseEnabled ? DISABLE_MOUSE : ""}${ENABLE_AUTOWRAP}${prefix2}`;
       }
       getExitRestoreSuffix() {
         return `${super.getExitRestoreSuffix()}${this.altScreenActive ? `${EXIT_ALT_SCREEN}\x1B[?25h` : ""}`;
@@ -176590,10 +176722,10 @@ var require_perl = __commonJS({
         /#/
         // valid but infrequent and weird
       ];
-      const PAIRED_DOUBLE_RE = (prefix, open12, close = "\\1") => {
+      const PAIRED_DOUBLE_RE = (prefix2, open12, close = "\\1") => {
         const middle = close === "\\1" ? close : concat2(close, open12);
         return concat2(
-          concat2("(?:", prefix, ")"),
+          concat2("(?:", prefix2, ")"),
           open12,
           /(?:\\.|[^\\\/])*?/,
           middle,
@@ -176602,9 +176734,9 @@ var require_perl = __commonJS({
           REGEX_MODIFIERS
         );
       };
-      const PAIRED_RE = (prefix, open12, close) => {
+      const PAIRED_RE = (prefix2, open12, close) => {
         return concat2(
-          concat2("(?:", prefix, ")"),
+          concat2("(?:", prefix2, ")"),
           open12,
           /(?:\\.|[^\\\/])*?/,
           close,
@@ -181992,16 +182124,16 @@ import { createWriteStream as createWriteStream4 } from "node:fs";
 import { rm as rm5, writeFile as writeFile4 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
 import { join as join8 } from "node:path";
-function createOutputFilePath(prefix, extension2) {
-  return join8(tmpdir2(), `${prefix}-${randomBytes(8).toString("hex")}${extension2}`);
+function createOutputFilePath(prefix2, extension2) {
+  return join8(tmpdir2(), `${prefix2}-${randomBytes(8).toString("hex")}${extension2}`);
 }
-async function writeOutputFile(prefix, extension2, data) {
-  const path50 = createOutputFilePath(prefix, extension2);
+async function writeOutputFile(prefix2, extension2, data) {
+  const path50 = createOutputFilePath(prefix2, extension2);
   await writeFile4(path50, data, { mode: OUTPUT_FILE_MODE, flag: "wx" });
   return path50;
 }
-function createOutputFileStream(prefix, extension2) {
-  const path50 = createOutputFilePath(prefix, extension2);
+function createOutputFileStream(prefix2, extension2) {
+  const path50 = createOutputFilePath(prefix2, extension2);
   const stream12 = createWriteStream4(path50, { mode: OUTPUT_FILE_MODE, flags: "wx" });
   let result = { kind: "saved", path: path50 };
   let opened = false;
@@ -184886,12 +185018,12 @@ var require_ignore = __commonJS({
     var UNDERSCORE = "_";
     var TRAILING_WILD_CARD_REPLACERS = {
       [MODE_IGNORE](_2, p1) {
-        const prefix = p1 ? `${p1}[^/]+` : "[^/]*";
-        return `${prefix}(?=$|\\/$)`;
+        const prefix2 = p1 ? `${p1}[^/]+` : "[^/]*";
+        return `${prefix2}(?=$|\\/$)`;
       },
       [MODE_CHECK_IGNORE](_2, p1) {
-        const prefix = p1 ? `${p1}[^/]*` : "[^/]*";
-        return `${prefix}(?=$|\\/$)`;
+        const prefix2 = p1 ? `${p1}[^/]*` : "[^/]*";
+        return `${prefix2}(?=$|\\/$)`;
       }
     };
     var WILDCARD2 = "[^\\/]*";
@@ -185031,13 +185163,13 @@ var require_ignore = __commonJS({
     var checkPattern = (pattern) => pattern && isString(pattern) && !REGEX_TEST_BLANK_LINE.test(pattern) && !REGEX_INVALID_TRAILING_BACKSLASH.test(pattern) && pattern.indexOf("#") !== 0;
     var splitPattern = (pattern) => pattern.split(REGEX_SPLITALL_CRLF).filter(Boolean);
     var IgnoreRule = class {
-      constructor(pattern, mark, body, ignoreCase, negative, prefix) {
+      constructor(pattern, mark, body, ignoreCase, negative, prefix2) {
         this.pattern = pattern;
         this.mark = mark;
         this.negative = negative;
         define2(this, "body", body);
         define2(this, "ignoreCase", ignoreCase);
-        define2(this, "regexPrefix", prefix);
+        define2(this, "regexPrefix", prefix2);
       }
       // Worked out on first use and kept behind an own property, the way `regex`
       //   caches itself in `_regex`. Deciding it in the constructor instead would
@@ -188400,6 +188532,66 @@ var init_esm2 = __esm({
   }
 });
 
+// node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js
+var digit, prefix, fixed, nonneg, numericRange;
+var init_numeric_range = __esm({
+  "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js"() {
+    digit = (a2, b2) => a2 === b2 ? { t: "lit", ch: String(a2) } : { t: "class", re: new RegExp(`^[${a2}-${b2}]$`) };
+    prefix = (d, alts) => alts.map((s2) => [digit(d, d), ...s2]);
+    fixed = (a2, b2) => {
+      if (!a2)
+        return [[]];
+      let lo = +a2[0];
+      let hi = +b2[0];
+      const ra = a2.slice(1);
+      const rb = b2.slice(1);
+      if (lo === hi)
+        return prefix(lo, fixed(ra, rb));
+      const zeros = "0".repeat(ra.length);
+      const nines = "9".repeat(ra.length);
+      const out = [];
+      if (ra !== zeros)
+        out.push(...prefix(lo++, fixed(ra, nines)));
+      const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
+      if (lo <= hi) {
+        out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
+      }
+      out.push(...last);
+      return out;
+    };
+    nonneg = (a2, b2, width) => {
+      if (width) {
+        return fixed(String(a2).padStart(width, "0"), String(b2).padStart(width, "0"));
+      }
+      const out = [];
+      for (let len = String(a2).length; len <= String(b2).length; len++) {
+        const lo = Math.max(a2, len === 1 ? 0 : 10 ** (len - 1));
+        const hi = Math.min(b2, 10 ** len - 1);
+        out.push(...fixed(String(lo), String(hi)));
+      }
+      return out;
+    };
+    numericRange = (loStr, hiStr) => {
+      let lo = Number(loStr);
+      let hi = Number(hiStr);
+      if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi))
+        return;
+      if (lo > hi)
+        [lo, hi] = [hi, lo];
+      const padded = /^-?0\d/.test(loStr) || /^-?0\d/.test(hiStr);
+      const width = padded ? Math.max(loStr.length, hiStr.length) : 0;
+      const out = [];
+      if (lo < 0) {
+        const neg = nonneg(Math.max(-hi, 1), -lo, width && width - 1);
+        out.push(...neg.map((s2) => [{ t: "lit", ch: "-" }, ...s2]));
+      }
+      if (hi >= 0)
+        out.push(...nonneg(Math.max(lo, 0), hi, width));
+      return out;
+    };
+  }
+});
+
 // node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js
 var posixClasses, braceEscape, noMatch, parseClass;
 var init_parse_class = __esm({
@@ -188516,6 +188708,7 @@ var init_parse_class = __esm({
 var MATCH, extTypes, lit2, reEscape, newFoldRe, foldCache, foldRe, litMatch, tokenize3, pair, build, normalize2, compile2, show, State2, sameState, marks, Sim, stateKey, DFA_BUDGET, Dfa, linear, testLinear, lengths, itemLengths, hasAffix, slashOrSurrogate, surrogate, codePoints2, noSlash, Matcher;
 var init_esm3 = __esm({
   "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js"() {
+    init_numeric_range();
     init_parse_class();
     MATCH = { t: "match", id: 0 };
     extTypes = "!?+*@";
@@ -188545,10 +188738,24 @@ var init_esm3 = __esm({
       ascii[code] ||= l3.re.test(c4) ? 1 : 2;
       return ascii[code] === 1;
     };
-    tokenize3 = (p, nocase, noext, form) => {
+    tokenize3 = (p, nocase, noext, form, mark) => {
       const toks = [];
       for (let i3 = 0; i3 < p.length; ) {
         const c4 = String.fromCodePoint(p.codePointAt(i3));
+        if (mark) {
+          const m3 = c4 === "\\" && p.startsWith(mark, i3 + 1) ? 1 : 0;
+          if (m3 || c4 === mark) {
+            const start = i3 + m3 + mark.length;
+            const end = p.indexOf(mark, start);
+            const r2 = /^(-?\d+)\.\.(-?\d+)$/.exec(p.slice(start, end));
+            const alts = end !== -1 && r2 && numericRange(r2[1], r2[2]);
+            if (alts) {
+              toks.push({ t: "ext", type: "@", alts });
+              i3 = end + mark.length;
+              continue;
+            }
+          }
+        }
         if (c4 === "\\") {
           const e2 = p.codePointAt(i3 + 1);
           const ch = e2 === void 0 ? c4 : String.fromCodePoint(e2);
@@ -189043,7 +189250,7 @@ var init_esm3 = __esm({
         const { nocase = false, noext = false, normalize: n2 } = options2;
         this.#form = n2 === true ? "NFC" : n2 || void 0;
         const literal3 = /^[?*+@]\(\)$/.test(pattern);
-        const toks = tokenize3(pattern, nocase, noext || literal3, this.#form);
+        const toks = tokenize3(pattern, nocase, noext || literal3, this.#form, options2.rangeMark);
         let [items] = build(toks, pair(toks), 0, toks.length, true);
         if (this.#form)
           items = normalize2(items, this.#form);
@@ -189120,7 +189327,7 @@ var init_esm3 = __esm({
         if (chars !== void 0 && (chars.length < min || chars.length > max)) {
           return false;
         }
-        const prefix = this.#prefix.length;
+        const prefix2 = this.#prefix.length;
         if (this.#affix) {
           if (this.#prefixStr !== void 0 && this.#suffixStr !== void 0) {
             if (!s2.startsWith(this.#prefixStr) || !s2.endsWith(this.#suffixStr)) {
@@ -189138,13 +189345,13 @@ var init_esm3 = __esm({
         if (this.#linear) {
           if (s2 === "." || s2 === "..")
             return false;
-          if (dotStart && !prefix)
+          if (dotStart && !prefix2)
             return false;
           if (this.#wild)
             return true;
           chars ??= codePoints2(s2);
           const end = chars.length - this.#suffix.length;
-          return testLinear(this.#linear, chars, prefix, end);
+          return testLinear(this.#linear, chars, prefix2, end);
         }
         chars ??= codePoints2(s2);
         if (s2 === "." || s2 === "..") {
@@ -189199,10 +189406,15 @@ var escape2;
 var init_escape = __esm({
   "node_modules/minimatch/dist/esm/escape.js"() {
     escape2 = (s2, { windowsPathsNoEscape = false, magicalBraces = false } = {}) => {
-      if (magicalBraces) {
-        return windowsPathsNoEscape ? s2.replace(/[?*()[\]{}]/g, "[$&]") : s2.replace(/[?*()[\]\\{}]/g, "\\$&");
+      const e2 = magicalBraces ? windowsPathsNoEscape ? s2.replace(/[?*()[\]{}]/g, "[$&]") : s2.replace(/[?*()[\]\\{}]/g, "\\$&") : windowsPathsNoEscape ? s2.replace(/[?*()[\]]/g, "[$&]") : s2.replace(/[?*()[\]\\]/g, "\\$&");
+      const c4 = e2.charAt(0);
+      if (c4 === "#") {
+        return (windowsPathsNoEscape ? "[#]" : "\\#") + e2.slice(1);
       }
-      return windowsPathsNoEscape ? s2.replace(/[?*()[\]]/g, "[$&]") : s2.replace(/[?*()[\]\\]/g, "\\$&");
+      if (c4 === "!") {
+        return (windowsPathsNoEscape ? "@(!)" : "\\!") + e2.slice(1);
+      }
+      return e2;
     };
   }
 });
@@ -189212,6 +189424,9 @@ var unescape2;
 var init_unescape = __esm({
   "node_modules/minimatch/dist/esm/unescape.js"() {
     unescape2 = (s2, { windowsPathsNoEscape = false, magicalBraces = true } = {}) => {
+      if (windowsPathsNoEscape && s2.startsWith("@(!)")) {
+        return "!" + unescape2(s2.slice(4), { windowsPathsNoEscape, magicalBraces });
+      }
       if (magicalBraces) {
         return windowsPathsNoEscape ? s2.replace(/\[([^/\\])\]/g, "$1") : s2.replace(/((?!\\).|^)\[([^/\\])\]/g, "$1$2").replace(/\\([^/])/g, "$1");
       }
@@ -189221,7 +189436,7 @@ var init_unescape = __esm({
 });
 
 // node_modules/minimatch/dist/esm/index.js
-var minimatch, cache, cacheMax, cachedMinimatch, defaultPlatform, path22, sep3, GLOBSTAR, filter, ext, defaults3, braceExpand, match2, globMagic, classEnd, literal, extSafe, lastSplit, lastChecked, portionMatch, endIndex, isDots, isDrive, isLongUNC, uncHost, walkable, dotPortion, isSep, nextSep, lastSep, PENDING, Minimatch;
+var DEFAULT_BRACE_EXPAND_MAX, DEFAULT_GLOB_STAR_RECURSION_MAX, AWE_KEY, minimatch, cache, oldCache, cacheSize, cacheTotalWeight, cacheMax, cacheMaxWeight, cacheMaxEntryWeight, cacheWeight, tri, booleanWeights, optionsKey, copyOptions, noOptions, cachedMinimatch, defaultPlatform, path22, sep3, GLOBSTAR, filter, ext, defaults3, braceExpand, RANGE_MIN, rangeRe, inRepeatOrNegExt, match2, globMagic, classEnd, literal, MAX_EXTGLOBS, extglobCount, assertValidExtglobs, extSafe, lastSplit, lastChecked, portionMatch, endIndex, isDots, isDrive, isLongUNC, uncHost, walkable, dotPortion, isSep, nextSep, lastSep, PENDING, Minimatch;
 var init_esm4 = __esm({
   "node_modules/minimatch/dist/esm/index.js"() {
     init_esm2();
@@ -189231,27 +189446,133 @@ var init_esm4 = __esm({
     init_unescape();
     init_escape();
     init_unescape();
-    minimatch = (p, pattern, options2 = {}) => {
+    DEFAULT_BRACE_EXPAND_MAX = 1e5;
+    DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
+    AWE_KEY = "allowWindowsEscape";
+    minimatch = (p, pattern, options2) => {
       assertValidPattern(pattern);
-      if (!options2.nocomment && pattern.charAt(0) === "#") {
+      if (!options2?.nocomment && pattern.charAt(0) === "#") {
         return false;
       }
       return cachedMinimatch(pattern, options2).match(p);
     };
     cache = /* @__PURE__ */ new Map();
+    oldCache = /* @__PURE__ */ new Map();
+    cacheSize = 0;
+    cacheTotalWeight = 0;
     cacheMax = 256;
-    cachedMinimatch = (pattern, options2) => {
-      const key = pattern + "\0" + JSON.stringify(options2);
-      let mm = cache.get(key);
-      if (mm) {
-        cache.delete(key);
-      } else {
-        mm = new Minimatch(pattern, { ...options2 });
-        if (cache.size >= cacheMax) {
-          cache.delete(cache.keys().next().value);
+    cacheMaxWeight = 1 << 15;
+    cacheMaxEntryWeight = 1 << 12;
+    cacheWeight = (mm) => {
+      let w = mm.pattern.length;
+      for (const s2 of mm.globSet) {
+        w += s2.length + 1;
+        if (w > cacheMaxEntryWeight)
+          break;
+      }
+      return w;
+    };
+    tri = (v2) => v2 === void 0 ? 0 : v2 ? 2 : 1;
+    booleanWeights = new Map(Object.keys({
+      nobrace: 0,
+      nocomment: 0,
+      nonegate: 0,
+      noglobstar: 0,
+      noext: 0,
+      nonull: 0,
+      partial: 0,
+      dot: 0,
+      nocase: 0,
+      nocaseMagicOnly: 0,
+      magicalBraces: 0,
+      matchBase: 0,
+      flipNegate: 0,
+      preserveMultipleSlashes: 0,
+      windowsNoMagicRoot: 0
+    }).map((k2, i3) => [k2, 24 * 3 ** i3]));
+    optionsKey = (o2) => {
+      let n2 = 0;
+      let wpe = false;
+      for (const k2 in o2) {
+        const v2 = o2[k2];
+        switch (k2) {
+          // the same test as the Minimatch constructor
+          case "windowsPathsNoEscape":
+            if (v2)
+              wpe = true;
+            break;
+          case AWE_KEY:
+            if (v2 === false)
+              wpe = true;
+            break;
+          case "platform": {
+            const p = v2 || defaultPlatform;
+            if (p === defaultPlatform)
+              break;
+            if (p === "darwin")
+              n2 += 3;
+            else if (p === "win32")
+              n2 += 6;
+            else if (p === "linux")
+              n2 += 9;
+            else
+              return JSON.stringify(o2);
+            break;
+          }
+          case "optimizationLevel":
+            if (v2 === void 0)
+              break;
+            n2 += v2 >= 2 ? 1 : v2 >= 1 ? 0 : 2;
+            break;
+          case "braceExpandMax":
+            if (v2 !== void 0 && v2 !== DEFAULT_BRACE_EXPAND_MAX) {
+              return JSON.stringify(o2);
+            }
+            break;
+          case "maxGlobstarRecursion":
+            if (v2 !== void 0 && v2 !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
+              return JSON.stringify(o2);
+            }
+            break;
+          case "normalize":
+            if (v2 !== void 0)
+              return JSON.stringify(o2);
+            break;
+          default:
+            n2 += (booleanWeights.get(k2) ?? 0) * tri(v2);
         }
       }
-      cache.set(key, mm);
+      return wpe ? n2 + 12 : n2;
+    };
+    copyOptions = (o2) => {
+      const copy2 = /* @__PURE__ */ Object.create(null);
+      for (const k2 in o2)
+        copy2[k2] = o2[k2];
+      return copy2;
+    };
+    noOptions = {};
+    cachedMinimatch = (pattern, options2) => {
+      options2 ||= noOptions;
+      const key = optionsKey(options2);
+      let mm = cache.get(key)?.get(pattern);
+      if (mm)
+        return mm;
+      mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options2));
+      const weight = cacheWeight(mm);
+      if (weight > cacheMaxEntryWeight)
+        return mm;
+      if (cacheSize >= cacheMax || cacheTotalWeight + weight > cacheMaxWeight) {
+        oldCache = cache;
+        cache = /* @__PURE__ */ new Map();
+        cacheSize = 0;
+        cacheTotalWeight = 0;
+      }
+      let byPattern = cache.get(key);
+      if (!byPattern)
+        cache.set(key, byPattern = /* @__PURE__ */ new Map());
+      byPattern.set(pattern, mm);
+      cacheSize++;
+      cacheTotalWeight += weight;
       return mm;
     };
     defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
@@ -189263,7 +189584,10 @@ var init_esm4 = __esm({
     minimatch.sep = sep3;
     GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
     minimatch.GLOBSTAR = GLOBSTAR;
-    filter = (pattern, options2 = {}) => (p) => minimatch(p, pattern, options2);
+    filter = (pattern, options2) => {
+      let mm;
+      return (p) => (mm ??= cachedMinimatch(pattern, options2)).match(p);
+    };
     minimatch.filter = filter;
     ext = (a2, b2 = {}) => Object.assign({}, a2, b2);
     defaults3 = (def) => {
@@ -189297,9 +189621,33 @@ var init_esm4 = __esm({
       if (options2.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
         return [pattern];
       }
-      return expand(pattern, { max: options2.braceExpandMax });
+      let p = pattern.replace(/\\\\/g, "\\\\\\\\");
+      if (options2.windowsPathsNoEscape || options2[AWE_KEY] === false) {
+        p = p.replace(/\[([{}])\]/g, "[\\$1]");
+      }
+      return expand(p, { max: options2.braceExpandMax });
     };
     minimatch.braceExpand = braceExpand;
+    RANGE_MIN = 100;
+    rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+    inRepeatOrNegExt = (portion, mark) => {
+      const stack = [];
+      for (let i3 = 0; i3 < portion.length; i3++) {
+        const c4 = portion.charAt(i3);
+        if (c4 === "\\") {
+          i3++;
+        } else if (c4 === mark) {
+          if (stack.some((t2) => t2 !== "@" && t2 !== "?"))
+            return true;
+        } else if (portion.charAt(i3 + 1) === "(" && "!?+*@".includes(c4)) {
+          stack.push(c4);
+          i3++;
+        } else if (c4 === ")") {
+          stack.pop();
+        }
+      }
+      return false;
+    };
     match2 = (list, pattern, options2 = {}) => {
       const mm = new Minimatch(pattern, options2);
       list = list.filter((f4) => mm.match(f4));
@@ -189356,6 +189704,25 @@ var init_esm4 = __esm({
         }
       }
       return lit3;
+    };
+    MAX_EXTGLOBS = 256;
+    extglobCount = (pattern) => {
+      let n2 = 0;
+      for (let i3 = 0; i3 < pattern.length - 1; i3++) {
+        const c4 = pattern.charAt(i3);
+        if (c4 === "\\") {
+          i3++;
+        } else if ("+@!?*".includes(c4) && pattern.charAt(i3 + 1) === "(") {
+          n2++;
+          i3++;
+        }
+      }
+      return n2;
+    };
+    assertValidExtglobs = (pattern) => {
+      if (extglobCount(pattern) > MAX_EXTGLOBS) {
+        throw new TypeError("pattern has too many extglobs");
+      }
     };
     extSafe = (pattern) => {
       if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes("[:"))
@@ -189461,18 +189828,19 @@ var init_esm4 = __esm({
       #matchers = /* @__PURE__ */ new Map();
       // parse() returns PENDING in place of a Matcher
       #pending = false;
+      // the char that marks numeric ranges in globSet, if any
+      #rangeMark;
       // the GlobstarParts of each pattern row, by start index and partial
       #globstarParts = /* @__PURE__ */ new WeakMap();
       constructor(pattern, options2 = {}) {
         assertValidPattern(pattern);
         options2 = options2 || {};
         this.options = options2;
-        this.maxGlobstarRecursion = options2.maxGlobstarRecursion ?? 200;
+        this.maxGlobstarRecursion = options2.maxGlobstarRecursion ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
         this.pattern = pattern;
         this.platform = options2.platform || defaultPlatform;
         this.isWindows = this.platform === "win32";
-        const awe = "allowWindowsEscape";
-        this.windowsPathsNoEscape = !!options2.windowsPathsNoEscape || options2[awe] === false;
+        this.windowsPathsNoEscape = !!options2.windowsPathsNoEscape || options2[AWE_KEY] === false;
         if (this.windowsPathsNoEscape) {
           this.pattern = this.pattern.replace(/\\/g, "/");
         }
@@ -189564,7 +189932,7 @@ var init_esm4 = __esm({
           return;
         }
         this.parseNegate();
-        this.globSet = [...new Set(this.braceExpand())];
+        this.globSet = [...new Set(this.#expandBraces())];
         const rawGlobParts = this.globSet.map((s2) => this.#slashSplit(s2));
         this.globParts = this.preprocess(rawGlobParts);
         this.#pending = true;
@@ -189617,16 +189985,19 @@ var init_esm4 = __esm({
         let merged = true;
         while (merged) {
           merged = false;
+          if (this.set.length < 2)
+            return;
+          let keys2 = this.#mergeKeys();
           const len = Math.max(0, ...this.set.map((r2) => r2.length));
           for (let k2 = 0; k2 < len; k2++) {
             const groups = /* @__PURE__ */ new Map();
+            const R2 = this.set.length + 1;
             this.set.forEach((row, i3) => {
               if (!(row[k2] instanceof Matcher || row[k2] === PENDING) || !extSafe(this.globParts[i3][k2])) {
                 return;
               }
-              const parts = [...this.globParts[i3]];
-              parts[k2] = "";
-              const key = `${row.length}/${parts.join("/")}`;
+              const { pre, suf } = keys2[i3];
+              const key = pre[k2] * R2 + suf[k2 + 1];
               const g = groups.get(key);
               if (g)
                 g.push(i3);
@@ -189640,6 +190011,8 @@ var init_esm4 = __esm({
               const [first, ...rest] = g;
               const alts = g.map((i3) => this.globParts[i3][k2]);
               const glob2 = `@(${alts.join("|")})`;
+              if (extglobCount(glob2) > MAX_EXTGLOBS)
+                continue;
               this.globParts[first][k2] = glob2;
               this.set[first][k2] = this.parse(glob2);
               for (const i3 of rest)
@@ -189649,9 +190022,59 @@ var init_esm4 = __esm({
               merged = true;
               this.set = this.set.filter((_2, i3) => !drop.has(i3));
               this.globParts = this.globParts.filter((_2, i3) => !drop.has(i3));
+              if (this.set.length < 2)
+                return;
+              keys2 = this.#mergeKeys();
             }
           }
         }
+      }
+      // For each row, number ids for its prefixes and suffixes, such that
+      // pre[k] identifies parts[0..k) and suf[k] identifies parts[k..n).
+      // Two rows are the same other than at portion k exactly when they
+      // have the same pre[k] and suf[k + 1]. This is linear in the size of
+      // the rows, where joining the whole row for every k was quadratic.
+      #mergeKeys() {
+        const partIds = /* @__PURE__ */ new Map();
+        const ids = this.globParts.map((parts) => parts.map((s2) => {
+          let id2 = partIds.get(s2);
+          if (id2 === void 0)
+            partIds.set(s2, id2 = partIds.size);
+          return id2;
+        }));
+        const P2 = partIds.size;
+        const len = Math.max(0, ...ids.map((r2) => r2.length));
+        const keys2 = ids.map((r2) => ({
+          pre: [0],
+          suf: new Array(r2.length + 1).fill(0)
+        }));
+        for (let k2 = 0; k2 < len; k2++) {
+          const m3 = /* @__PURE__ */ new Map();
+          ids.forEach((r2, i3) => {
+            if (k2 >= r2.length)
+              return;
+            const { pre } = keys2[i3];
+            const key = pre[k2] * P2 + r2[k2];
+            let id2 = m3.get(key);
+            if (id2 === void 0)
+              m3.set(key, id2 = m3.size + 1);
+            pre.push(id2);
+          });
+        }
+        for (let k2 = len - 1; k2 >= 0; k2--) {
+          const m3 = /* @__PURE__ */ new Map();
+          ids.forEach((r2, i3) => {
+            if (k2 >= r2.length)
+              return;
+            const { suf } = keys2[i3];
+            const key = suf[k2 + 1] * P2 + r2[k2];
+            let id2 = m3.get(key);
+            if (id2 === void 0)
+              m3.set(key, id2 = m3.size + 1);
+            suf[k2] = id2;
+          });
+        }
+        return keys2;
       }
       // various transforms to equivalent pattern sets that are
       // faster to process in a filesystem walk.  The goal is to
@@ -189949,7 +190372,9 @@ var init_esm4 = __esm({
       // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
       // this WOULD be allowed if ** did follow symlinks, or * didn't
       firstPhasePreProcess(globParts) {
-        const { braceExpandMax = 1e5 } = this.options;
+        const { braceExpandMax = DEFAULT_BRACE_EXPAND_MAX } = this.options;
+        let splitCells = 0;
+        const maxSplitCells = 1e6;
         let didSomething = false;
         do {
           didSomething = false;
@@ -189968,13 +190393,18 @@ var init_esm4 = __esm({
               const p2 = parts[gs + 3];
               if (next !== "..")
                 continue;
-              if (!p || p === "." || p === ".." || !p2 || p2 === "." || p2 === ".." || globParts.length >= braceExpandMax) {
+              if (!p || p === "." || p === ".." || !p2 || p2 === "." || p2 === "..") {
                 continue;
+              }
+              const addedCells = parts.length - 1;
+              if (globParts.length >= braceExpandMax || splitCells + addedCells > maxSplitCells) {
+                throw new RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
               }
               didSomething = true;
               parts.splice(gs, 1);
               const other = parts.slice(0);
               other[gs] = "**";
+              splitCells += addedCells;
               globParts.push(other);
               gs--;
             }
@@ -190013,62 +190443,53 @@ var init_esm4 = __esm({
         return globParts;
       }
       // second phase: multi-pattern dedupes
-      // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
       // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
-      // {<pre>/**/<rest>,<pre>/<rest>} -> <pre>/**/<rest>
-      //
-      // {<pre>/**/<rest>,<pre>/**/<p>/<rest>} -> <pre>/**/<rest>
-      // ^-- not valid because ** doens't follow symlinks
+      // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
       secondPhasePreProcess(globParts) {
-        if (globParts.length > 1e3)
-          return globParts;
-        for (let i3 = 0; i3 < globParts.length - 1; i3++) {
-          for (let j2 = i3 + 1; j2 < globParts.length; j2++) {
-            const matched = this.partsMatch(globParts[i3], globParts[j2], !this.preserveMultipleSlashes);
-            if (matched) {
-              globParts[i3] = [];
-              globParts[j2] = matched;
-              break;
-            }
-          }
-        }
-        return globParts.filter((gs) => gs.length);
-      }
-      partsMatch(a2, b2, emptyGSMatch = false) {
-        let ai = 0;
-        let bi = 0;
-        let result = [];
-        let which = "";
-        while (ai < a2.length && bi < b2.length) {
-          if (a2[ai] === b2[bi]) {
-            result.push(which === "b" ? b2[bi] : a2[ai]);
-            ai++;
-            bi++;
-          } else if (emptyGSMatch && a2[ai] === "**" && b2[bi] === a2[ai + 1]) {
-            result.push(a2[ai]);
-            ai++;
-          } else if (emptyGSMatch && b2[bi] === "**" && a2[ai] === b2[bi + 1]) {
-            result.push(b2[bi]);
-            bi++;
-          } else if (a2[ai] === "*" && b2[bi] && (this.options.dot || !b2[bi].startsWith(".")) && b2[bi] !== "**") {
-            if (which === "b")
-              return false;
-            which = "a";
-            result.push(a2[ai]);
-            ai++;
-            bi++;
-          } else if (b2[bi] === "*" && a2[ai] && (this.options.dot || !a2[ai].startsWith(".")) && a2[ai] !== "**") {
-            if (which === "a")
-              return false;
-            which = "b";
-            result.push(b2[bi]);
-            ai++;
-            bi++;
-          } else {
+        const keys2 = /* @__PURE__ */ new Set();
+        const rows = globParts.filter((parts) => {
+          const key = parts.join("/");
+          if (keys2.has(key))
             return false;
+          keys2.add(key);
+          return true;
+        });
+        const stars = /* @__PURE__ */ new Map();
+        for (const parts of rows) {
+          const s2 = [];
+          for (let i3 = 0; i3 < parts.length; i3++) {
+            if (parts[i3] === "*")
+              s2.push(i3);
           }
+          if (s2.length)
+            stars.set(s2.join(","), s2);
         }
-        return a2.length === b2.length && result;
+        if (!stars.size || rows.length * stars.size > 1e5)
+          return rows;
+        const { dot } = this.options;
+        return rows.filter((parts) => {
+          for (const s2 of stars.values()) {
+            if (s2[s2.length - 1] >= parts.length)
+              continue;
+            const c4 = [...parts];
+            let ok2 = true;
+            let changed2 = false;
+            for (const i3 of s2) {
+              const p = parts[i3];
+              if (p === "*")
+                continue;
+              if (!p || p === "**" || !dot && p.startsWith(".")) {
+                ok2 = false;
+                break;
+              }
+              c4[i3] = "*";
+              changed2 = true;
+            }
+            if (ok2 && changed2 && keys2.has(c4.join("/")))
+              return false;
+          }
+          return true;
+        });
       }
       parseNegate() {
         if (this.nonegate)
@@ -190278,6 +190699,47 @@ var init_esm4 = __esm({
       braceExpand() {
         return braceExpand(this.pattern, this.options);
       }
+      // Expand braces, except numeric ranges such as {0..999} with at
+      // least RANGE_MIN values. Each of those stays in its pattern as
+      // `<mark>0..999<mark>`, for the Matcher to test. If a range might
+      // be inside a [...] class, expand all of them instead.
+      #expandBraces() {
+        const { pattern } = this;
+        if (this.options.nobrace)
+          return this.braceExpand();
+        let code = 57344;
+        while (pattern.includes(String.fromCharCode(code))) {
+          if (++code > 63743)
+            return this.braceExpand();
+        }
+        const mark = String.fromCharCode(code);
+        let found = false;
+        const marked = pattern.replace(rangeRe, (m3, lo, hi) => {
+          const a2 = Number(lo);
+          const b2 = Number(hi);
+          if (!Number.isSafeInteger(a2) || !Number.isSafeInteger(b2) || Math.abs(a2 - b2) + 1 < RANGE_MIN) {
+            return m3;
+          }
+          found = true;
+          return `${mark}${lo}..${hi}${mark}`;
+        });
+        if (!found)
+          return this.braceExpand();
+        const set = braceExpand(marked, this.options);
+        for (const p of set) {
+          for (const portion of p.split("/")) {
+            const c4 = portion.indexOf("[");
+            if (c4 !== -1 && c4 < portion.lastIndexOf(mark)) {
+              return this.braceExpand();
+            }
+            if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
+              return this.braceExpand();
+            }
+          }
+        }
+        this.#rangeMark = mark;
+        return set;
+      }
       parse(pattern) {
         assertValidPattern(pattern);
         const options2 = this.options;
@@ -190286,7 +190748,8 @@ var init_esm4 = __esm({
         if (pattern === "")
           return "";
         const { nocase, nocaseMagicOnly, noext = false, dot, normalize: normalize5 } = options2;
-        const lit3 = literal(pattern, noext);
+        const rangeMark = this.#rangeMark;
+        const lit3 = rangeMark && pattern.includes(rangeMark) ? void 0 : literal(pattern, noext);
         if (lit3 !== void 0 && !(nocase && !nocaseMagicOnly && pattern.toUpperCase() !== pattern.toLowerCase())) {
           return this.#norm(lit3);
         }
@@ -190294,7 +190757,15 @@ var init_esm4 = __esm({
           return PENDING;
         let m3 = this.#matchers.get(pattern);
         if (!m3) {
-          m3 = new Matcher(pattern, { nocase, noext, dot, normalize: normalize5 });
+          if (!noext)
+            assertValidExtglobs(pattern);
+          m3 = new Matcher(pattern, {
+            nocase,
+            noext,
+            dot,
+            normalize: normalize5,
+            ...rangeMark && { rangeMark }
+          });
           this.#matchers.set(pattern, m3);
         }
         return m3;
@@ -194000,16 +194471,16 @@ function Decode4(value) {
       if (inIdx >= value.length)
         ThrowDontCare2();
       const ch = value.charCodeAt(inIdx++);
-      let digit;
+      let digit2;
       if (ch >= 97 && ch <= 122)
-        digit = ch - 97;
+        digit2 = ch - 97;
       else if (ch >= 48 && ch <= 57)
-        digit = ch - 48 + 26;
+        digit2 = ch - 48 + 26;
       else
         ThrowDontCare2();
-      i3 += digit * w;
+      i3 += digit2 * w;
       const t2 = k2 <= bias ? PUNYCODE_TMIN2 : k2 >= bias + PUNYCODE_TMAX2 ? PUNYCODE_TMAX2 : k2 - bias;
-      if (digit < t2)
+      if (digit2 < t2)
         break;
       w *= PUNYCODE_BASE2 - t2;
       k2 += PUNYCODE_BASE2;
@@ -194023,8 +194494,8 @@ function Decode4(value) {
   }
   return String.fromCodePoint(...output);
 }
-function DigitToChar2(digit) {
-  return digit < 26 ? String.fromCharCode(digit + 97) : String.fromCharCode(digit - 26 + 48);
+function DigitToChar2(digit2) {
+  return digit2 < 26 ? String.fromCharCode(digit2 + 97) : String.fromCharCode(digit2 - 26 + 48);
 }
 function Encode4(input) {
   const basic = input.replace(RE_REPLACE_NON_ASCII2, "");
@@ -194052,8 +194523,8 @@ function Encode4(input) {
           const t2 = k2 <= bias ? PUNYCODE_TMIN2 : k2 >= bias + PUNYCODE_TMAX2 ? PUNYCODE_TMAX2 : k2 - bias;
           if (q2 < t2)
             break;
-          const digit = t2 + (q2 - t2) % (PUNYCODE_BASE2 - t2);
-          result.push(DigitToChar2(digit));
+          const digit2 = t2 + (q2 - t2) % (PUNYCODE_BASE2 - t2);
+          result.push(DigitToChar2(digit2));
           q2 = Math.floor((q2 - t2) / (PUNYCODE_BASE2 - t2));
         }
         result.push(DigitToChar2(q2));
@@ -200322,15 +200793,15 @@ var require_diff = __commonJS({
           return "patch";
         }
       }
-      const prefix = highHasPre ? "pre" : "";
+      const prefix2 = highHasPre ? "pre" : "";
       if (v1.major !== v2.major) {
-        return prefix + "major";
+        return prefix2 + "major";
       }
       if (v1.minor !== v2.minor) {
-        return prefix + "minor";
+        return prefix2 + "minor";
       }
       if (v1.patch !== v2.patch) {
-        return prefix + "patch";
+        return prefix2 + "patch";
       }
       return "prerelease";
     };
@@ -209517,8 +209988,8 @@ ${url2.href}`, "info");
     });
     pi.registerCommand("mcp", {
       description: "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure",
-      getArgumentCompletions: (prefix) => {
-        const [action, server, ...rest] = prefix.trimStart().split(/\s+/);
+      getArgumentCompletions: (prefix2) => {
+        const [action, server, ...rest] = prefix2.trimStart().split(/\s+/);
         if (rest.length > 0)
           return null;
         if (server === void 0) {
@@ -213014,11 +213485,11 @@ function isValidCIDRv6(value) {
   const parts = value.split("/");
   if (parts.length !== 2)
     return false;
-  const [address, prefix] = parts;
-  if (!prefix)
+  const [address, prefix2] = parts;
+  if (!prefix2)
     return false;
-  const prefixNum = Number(prefix);
-  if (`${prefixNum}` !== prefix)
+  const prefixNum = Number(prefix2);
+  if (`${prefixNum}` !== prefix2)
     return false;
   if (prefixNum < 0 || prefixNum > 128)
     return false;
@@ -215616,12 +216087,12 @@ function _includes(includes, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _startsWith(prefix, params) {
+function _startsWith(prefix2, params) {
   return new $ZodCheckStartsWith({
     check: "string_format",
     format: "starts_with",
     ...normalizeParams(params),
-    prefix
+    prefix: prefix2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -224261,9 +224732,9 @@ var init_src_WCy6ifGf = __esm({
         if (part.operator === "?" || part.operator === "&") {
           for (let i3 = 0; i3 < part.names.length; i3++) {
             const name$1 = part.names[i3];
-            const prefix = i3 === 0 ? "\\" + part.operator : "&";
+            const prefix2 = i3 === 0 ? "\\" + part.operator : "&";
             patterns.push({
-              pattern: prefix + this.escapeRegExp(name$1) + "=([^&]+)",
+              pattern: prefix2 + this.escapeRegExp(name$1) + "=([^&]+)",
               name: name$1
             });
           }
@@ -224554,27 +225025,27 @@ var init_ajvProvider_97rDpkRx = __esm({
         toName(nameOrPrefix) {
           return nameOrPrefix instanceof code_1.Name ? nameOrPrefix : this.name(nameOrPrefix);
         }
-        name(prefix) {
-          return new code_1.Name(this._newName(prefix));
+        name(prefix2) {
+          return new code_1.Name(this._newName(prefix2));
         }
-        _newName(prefix) {
-          const ng = this._names[prefix] || this._nameGroup(prefix);
-          return `${prefix}${ng.index++}`;
+        _newName(prefix2) {
+          const ng = this._names[prefix2] || this._nameGroup(prefix2);
+          return `${prefix2}${ng.index++}`;
         }
-        _nameGroup(prefix) {
+        _nameGroup(prefix2) {
           var _a9, _b;
-          if (((_b = (_a9 = this._parent) === null || _a9 === void 0 ? void 0 : _a9._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix)) || this._prefixes && !this._prefixes.has(prefix)) throw new Error(`CodeGen: prefix "${prefix}" is not allowed in this scope`);
-          return this._names[prefix] = {
-            prefix,
+          if (((_b = (_a9 = this._parent) === null || _a9 === void 0 ? void 0 : _a9._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix2)) || this._prefixes && !this._prefixes.has(prefix2)) throw new Error(`CodeGen: prefix "${prefix2}" is not allowed in this scope`);
+          return this._names[prefix2] = {
+            prefix: prefix2,
             index: 0
           };
         }
       };
       exports.Scope = Scope;
       var ValueScopeName = class extends code_1.Name {
-        constructor(prefix, nameStr) {
+        constructor(prefix2, nameStr) {
           super(nameStr);
-          this.prefix = prefix;
+          this.prefix = prefix2;
         }
         setValue(value, { property, itemIndex }) {
           this.value = value;
@@ -224596,32 +225067,32 @@ var init_ajvProvider_97rDpkRx = __esm({
         get() {
           return this._scope;
         }
-        name(prefix) {
-          return new ValueScopeName(prefix, this._newName(prefix));
+        name(prefix2) {
+          return new ValueScopeName(prefix2, this._newName(prefix2));
         }
         value(nameOrPrefix, value) {
           var _a9;
           if (value.ref === void 0) throw new Error("CodeGen: ref must be passed in value");
           const name = this.toName(nameOrPrefix);
-          const { prefix } = name;
+          const { prefix: prefix2 } = name;
           const valueKey = (_a9 = value.key) !== null && _a9 !== void 0 ? _a9 : value.ref;
-          let vs = this._values[prefix];
+          let vs = this._values[prefix2];
           if (vs) {
             const _name = vs.get(valueKey);
             if (_name) return _name;
-          } else vs = this._values[prefix] = /* @__PURE__ */ new Map();
+          } else vs = this._values[prefix2] = /* @__PURE__ */ new Map();
           vs.set(valueKey, name);
-          const s2 = this._scope[prefix] || (this._scope[prefix] = []);
+          const s2 = this._scope[prefix2] || (this._scope[prefix2] = []);
           const itemIndex = s2.length;
           s2[itemIndex] = value.ref;
           name.setValue(value, {
-            property: prefix,
+            property: prefix2,
             itemIndex
           });
           return name;
         }
-        getValue(prefix, keyOrRef) {
-          const vs = this._values[prefix];
+        getValue(prefix2, keyOrRef) {
+          const vs = this._values[prefix2];
           if (!vs) return;
           return vs.get(keyOrRef);
         }
@@ -224639,10 +225110,10 @@ var init_ajvProvider_97rDpkRx = __esm({
         }
         _reduceValues(values, valueCode, usedValues = {}, getCode) {
           let code = code_1.nil;
-          for (const prefix in values) {
-            const vs = values[prefix];
+          for (const prefix2 in values) {
+            const vs = values[prefix2];
             if (!vs) continue;
-            const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
+            const nameSet = usedValues[prefix2] = usedValues[prefix2] || /* @__PURE__ */ new Map();
             vs.forEach((name) => {
               if (nameSet.has(name)) return;
               nameSet.set(name, UsedValueState.Started);
@@ -225080,19 +225551,19 @@ var init_ajvProvider_97rDpkRx = __esm({
         toString() {
           return this._root.render(this.opts);
         }
-        name(prefix) {
-          return this._scope.name(prefix);
+        name(prefix2) {
+          return this._scope.name(prefix2);
         }
-        scopeName(prefix) {
-          return this._extScope.name(prefix);
+        scopeName(prefix2) {
+          return this._extScope.name(prefix2);
         }
         scopeValue(prefixOrName, value) {
           const name = this._extScope.value(prefixOrName, value);
           (this._values[name.prefix] || (this._values[name.prefix] = /* @__PURE__ */ new Set())).add(name);
           return name;
         }
-        getScopeValue(prefix, keyOrRef) {
-          return this._extScope.getValue(prefix, keyOrRef);
+        getScopeValue(prefix2, keyOrRef) {
+          return this._extScope.getValue(prefix2, keyOrRef);
         }
         scopeRefs(scopeName) {
           return this._extScope.scopeRefs(scopeName, this._values);
@@ -236692,9 +237163,9 @@ var init_dist14 = __esm({
         if (this._entries.delete(keyOf(key)) && !CAP_EXEMPT_METHODS.has(key.method)) this._cappedSize--;
       }
       evict(method) {
-        const prefix = `${method}\0`;
+        const prefix2 = `${method}\0`;
         const exempt = CAP_EXEMPT_METHODS.has(method);
-        for (const k2 of this._entries.keys()) if (k2.startsWith(prefix)) {
+        for (const k2 of this._entries.keys()) if (k2.startsWith(prefix2)) {
           this._entries.delete(k2);
           if (!exempt) this._cappedSize--;
         }
@@ -239811,26 +240282,26 @@ var require_scope2 = __commonJS({
       toName(nameOrPrefix) {
         return nameOrPrefix instanceof code_1.Name ? nameOrPrefix : this.name(nameOrPrefix);
       }
-      name(prefix) {
-        return new code_1.Name(this._newName(prefix));
+      name(prefix2) {
+        return new code_1.Name(this._newName(prefix2));
       }
-      _newName(prefix) {
-        const ng = this._names[prefix] || this._nameGroup(prefix);
-        return `${prefix}${ng.index++}`;
+      _newName(prefix2) {
+        const ng = this._names[prefix2] || this._nameGroup(prefix2);
+        return `${prefix2}${ng.index++}`;
       }
-      _nameGroup(prefix) {
+      _nameGroup(prefix2) {
         var _a9, _b;
-        if (((_b = (_a9 = this._parent) === null || _a9 === void 0 ? void 0 : _a9._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix)) || this._prefixes && !this._prefixes.has(prefix)) {
-          throw new Error(`CodeGen: prefix "${prefix}" is not allowed in this scope`);
+        if (((_b = (_a9 = this._parent) === null || _a9 === void 0 ? void 0 : _a9._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix2)) || this._prefixes && !this._prefixes.has(prefix2)) {
+          throw new Error(`CodeGen: prefix "${prefix2}" is not allowed in this scope`);
         }
-        return this._names[prefix] = { prefix, index: 0 };
+        return this._names[prefix2] = { prefix: prefix2, index: 0 };
       }
     };
     exports.Scope = Scope;
     var ValueScopeName = class extends code_1.Name {
-      constructor(prefix, nameStr) {
+      constructor(prefix2, nameStr) {
         super(nameStr);
-        this.prefix = prefix;
+        this.prefix = prefix2;
       }
       setValue(value, { property, itemIndex }) {
         this.value = value;
@@ -239849,33 +240320,33 @@ var require_scope2 = __commonJS({
       get() {
         return this._scope;
       }
-      name(prefix) {
-        return new ValueScopeName(prefix, this._newName(prefix));
+      name(prefix2) {
+        return new ValueScopeName(prefix2, this._newName(prefix2));
       }
       value(nameOrPrefix, value) {
         var _a9;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
         const name = this.toName(nameOrPrefix);
-        const { prefix } = name;
+        const { prefix: prefix2 } = name;
         const valueKey = (_a9 = value.key) !== null && _a9 !== void 0 ? _a9 : value.ref;
-        let vs = this._values[prefix];
+        let vs = this._values[prefix2];
         if (vs) {
           const _name = vs.get(valueKey);
           if (_name)
             return _name;
         } else {
-          vs = this._values[prefix] = /* @__PURE__ */ new Map();
+          vs = this._values[prefix2] = /* @__PURE__ */ new Map();
         }
         vs.set(valueKey, name);
-        const s2 = this._scope[prefix] || (this._scope[prefix] = []);
+        const s2 = this._scope[prefix2] || (this._scope[prefix2] = []);
         const itemIndex = s2.length;
         s2[itemIndex] = value.ref;
-        name.setValue(value, { property: prefix, itemIndex });
+        name.setValue(value, { property: prefix2, itemIndex });
         return name;
       }
-      getValue(prefix, keyOrRef) {
-        const vs = this._values[prefix];
+      getValue(prefix2, keyOrRef) {
+        const vs = this._values[prefix2];
         if (!vs)
           return;
         return vs.get(keyOrRef);
@@ -239896,11 +240367,11 @@ var require_scope2 = __commonJS({
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
         let code = code_1.nil;
-        for (const prefix in values) {
-          const vs = values[prefix];
+        for (const prefix2 in values) {
+          const vs = values[prefix2];
           if (!vs)
             continue;
-          const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
+          const nameSet = usedValues[prefix2] = usedValues[prefix2] || /* @__PURE__ */ new Map();
           vs.forEach((name) => {
             if (nameSet.has(name))
               return;
@@ -240333,12 +240804,12 @@ var require_codegen2 = __commonJS({
         return this._root.render(this.opts);
       }
       // returns unique name in the internal scope
-      name(prefix) {
-        return this._scope.name(prefix);
+      name(prefix2) {
+        return this._scope.name(prefix2);
       }
       // reserves unique name in the external scope
-      scopeName(prefix) {
-        return this._extScope.name(prefix);
+      scopeName(prefix2) {
+        return this._extScope.name(prefix2);
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
@@ -240347,8 +240818,8 @@ var require_codegen2 = __commonJS({
         vs.add(name);
         return name;
       }
-      getScopeValue(prefix, keyOrRef) {
-        return this._extScope.getValue(prefix, keyOrRef);
+      getScopeValue(prefix2, keyOrRef) {
+        return this._extScope.getValue(prefix2, keyOrRef);
       }
       // return code that assigns values in the external scope to the names that are used internally
       // (same names that were returned by gen.scopeName or gen.scopeValue)
@@ -254115,33 +254586,33 @@ function validateMcpConfiguration(config2) {
   const servers = config2.mcp?.servers ?? {};
   const details = [];
   for (const [name, server] of Object.entries(servers)) {
-    const prefix = `mcp.servers.${name}`;
+    const prefix2 = `mcp.servers.${name}`;
     if (server.transport === "streamable-http") {
-      validateMcpHttpServer(server, prefix, details);
+      validateMcpHttpServer(server, prefix2, details);
       continue;
     }
     if (!path.isAbsolute(server.command))
-      details.push(`${prefix}.command\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A\u7EDD\u5BF9\u8DEF\u5F84`);
+      details.push(`${prefix2}.command\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A\u7EDD\u5BF9\u8DEF\u5F84`);
     if (!path.isAbsolute(server.cwd))
-      details.push(`${prefix}.cwd\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A\u7EDD\u5BF9\u8DEF\u5F84`);
+      details.push(`${prefix2}.cwd\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A\u7EDD\u5BF9\u8DEF\u5F84`);
     if (process.platform === "win32") {
       const keys2 = /* @__PURE__ */ new Set();
       for (const key of Object.keys(server.env ?? {})) {
         const folded = key.toUpperCase();
         if (keys2.has(folded))
-          details.push(`${prefix}.env\uFF1AWindows \u73AF\u5883\u952E\u4E0D\u80FD\u4EC5\u5927\u5C0F\u5199\u4E0D\u540C`);
+          details.push(`${prefix2}.env\uFF1AWindows \u73AF\u5883\u952E\u4E0D\u80FD\u4EC5\u5927\u5C0F\u5199\u4E0D\u540C`);
         keys2.add(folded);
       }
     }
   }
   for (const [agentName, agent] of Object.entries(config2.agents)) {
     for (const serverName of Object.keys(agent.mcpResources ?? {})) {
-      const prefix = `agents.${agentName}.mcpResources.${serverName}`;
+      const prefix2 = `agents.${agentName}.mcpResources.${serverName}`;
       const server = servers[serverName];
       if (!Object.hasOwn(servers, serverName))
-        details.push(`${prefix}\uFF1A\u5F15\u7528\u4E86\u672A\u58F0\u660E\u7684 MCP \u670D\u52A1`);
+        details.push(`${prefix2}\uFF1A\u5F15\u7528\u4E86\u672A\u58F0\u660E\u7684 MCP \u670D\u52A1`);
       else if (server?.transport !== "streamable-http")
-        details.push(`${prefix}\uFF1A\u8D44\u6E90\u9009\u62E9\u4EC5\u652F\u6301 streamable-http \u670D\u52A1`);
+        details.push(`${prefix2}\uFF1A\u8D44\u6E90\u9009\u62E9\u4EC5\u652F\u6301 streamable-http \u670D\u52A1`);
     }
   }
   for (const location of configuredToolLists(config2)) {
@@ -254152,21 +254623,21 @@ function validateMcpConfiguration(config2) {
       if (tool === null || typeof tool !== "object" || !("mcp" in tool))
         continue;
       const ref = tool;
-      const prefix = `${location.prefix}.${index3}`;
+      const prefix2 = `${location.prefix}.${index3}`;
       if (!Object.hasOwn(servers, ref.mcp.server)) {
-        details.push(`${prefix}.mcp.server\uFF1A\u5F15\u7528\u4E86\u672A\u58F0\u660E\u7684 MCP \u670D\u52A1`);
+        details.push(`${prefix2}.mcp.server\uFF1A\u5F15\u7528\u4E86\u672A\u58F0\u660E\u7684 MCP \u670D\u52A1`);
       }
       const identity3 = JSON.stringify([ref.mcp.server, ref.mcp.tool]);
       if (selected.has(identity3))
-        details.push(`${prefix}.mcp\uFF1A\u4E0D\u80FD\u91CD\u590D\u9009\u62E9\u540C\u4E00\u670D\u52A1\u5DE5\u5177`);
+        details.push(`${prefix2}.mcp\uFF1A\u4E0D\u80FD\u91CD\u590D\u9009\u62E9\u540C\u4E00\u670D\u52A1\u5DE5\u5177`);
       selected.add(identity3);
       const boundary = toolEffectOperationsForCapability(ref.capability.effect)[0];
       const mutable = ref.effect.operations.filter((operation) => operation !== "read");
       const consistent = ref.capability.effect === "none" ? mutable.length === 0 : mutable.length === 1 && mutable[0] === boundary;
       if (!consistent)
-        details.push(`${prefix}.effect\uFF1A\u526F\u4F5C\u7528\u5FC5\u987B\u4E0E capability.effect \u4E00\u81F4`);
+        details.push(`${prefix2}.effect\uFF1A\u526F\u4F5C\u7528\u5FC5\u987B\u4E0E capability.effect \u4E00\u81F4`);
       if ((ref.capability.effect === "workspace" || ref.capability.effect === "unknown") && ref.capability.checkpoint === "none") {
-        details.push(`${prefix}.capability.checkpoint\uFF1Aworkspace/unknown \u4E0D\u80FD\u58F0\u660E none`);
+        details.push(`${prefix2}.capability.checkpoint\uFF1Aworkspace/unknown \u4E0D\u80FD\u58F0\u660E none`);
       }
     }
   }
@@ -254194,15 +254665,15 @@ var MCP_RESERVED_HEADERS = /* @__PURE__ */ new Set([
   "accept",
   "content-type"
 ]);
-function validateMcpHttpTarget(server, prefix, details, urlField = "url") {
+function validateMcpHttpTarget(server, prefix2, details, urlField = "url") {
   const addresses = /* @__PURE__ */ new Set();
   for (const [index3, address] of (server.allowedAddresses ?? []).entries()) {
     const normalized = normalizeMcpAddress(address);
     if (normalized === void 0) {
-      details.push(`${prefix}.allowedAddresses.${index3}\uFF1A\u5FC5\u987B\u662F\u65E0\u533A\u57DF\u6807\u8BB0\u7684\u7CBE\u786E IP \u5B57\u9762\u91CF`);
+      details.push(`${prefix2}.allowedAddresses.${index3}\uFF1A\u5FC5\u987B\u662F\u65E0\u533A\u57DF\u6807\u8BB0\u7684\u7CBE\u786E IP \u5B57\u9762\u91CF`);
     } else {
       if (addresses.has(normalized))
-        details.push(`${prefix}.allowedAddresses\uFF1A\u5730\u5740\u4E0D\u80FD\u91CD\u590D`);
+        details.push(`${prefix2}.allowedAddresses\uFF1A\u5730\u5740\u4E0D\u80FD\u91CD\u590D`);
       addresses.add(normalized);
     }
   }
@@ -254210,41 +254681,41 @@ function validateMcpHttpTarget(server, prefix, details, urlField = "url") {
   try {
     url2 = new URL(server.url);
   } catch {
-    details.push(`${prefix}.${urlField}\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A HTTP(S) URL`);
+    details.push(`${prefix2}.${urlField}\uFF1A\u5FC5\u987B\u662F\u56FA\u5B9A HTTP(S) URL`);
   }
   if (url2) {
     const authority = /^[^:]+:\/\/([^/?#]*)/u.exec(server.url)?.[1] ?? "";
     if (!/^https?:\/\//iu.test(server.url) || [...server.url].some((character) => character.charCodeAt(0) <= 32 || character.charCodeAt(0) === 127 || character === "\\") || url2.protocol !== "https:" && url2.protocol !== "http:" || url2.username !== "" || url2.password !== "" || authority.includes("@") || server.url.includes("?") || server.url.includes("#")) {
-      details.push(`${prefix}.${urlField}\uFF1A\u4EC5\u5141\u8BB8\u65E0\u51ED\u636E\u3001query\u3001fragment \u6216\u63A7\u5236\u5B57\u7B26\u7684\u56FA\u5B9A HTTP(S) URL`);
+      details.push(`${prefix2}.${urlField}\uFF1A\u4EC5\u5141\u8BB8\u65E0\u51ED\u636E\u3001query\u3001fragment \u6216\u63A7\u5236\u5B57\u7B26\u7684\u56FA\u5B9A HTTP(S) URL`);
     }
     if (url2.protocol === "http:") {
       const rawHost = /^[a-z][a-z0-9+.-]*:\/\/(\[[^\]]+\]|[^:/?#]+)(?::[0-9]+)?(?:\/|$)/iu.exec(server.url)?.[1];
       const address = rawHost ? normalizeMcpAddress(rawHost.replace(/^\[|\]$/gu, "")) : void 0;
       if (address === void 0 || address !== "::1" && !address.startsWith("127.") || !addresses.has(address)) {
-        details.push(`${prefix}.${urlField}\uFF1AHTTP \u4EC5\u652F\u6301\u663E\u5F0F allowedAddresses \u4E2D\u7684 loopback IP \u5B57\u9762\u76EE\u6807`);
+        details.push(`${prefix2}.${urlField}\uFF1AHTTP \u4EC5\u652F\u6301\u663E\u5F0F allowedAddresses \u4E2D\u7684 loopback IP \u5B57\u9762\u76EE\u6807`);
       }
     }
   }
 }
-function validateMcpHttpServer(server, prefix, details) {
-  validateMcpHttpTarget(server, prefix, details);
+function validateMcpHttpServer(server, prefix2, details) {
+  validateMcpHttpTarget(server, prefix2, details);
   if (server.oauth) {
-    validateMcpHttpTarget({ url: server.oauth.issuer, allowedAddresses: server.oauth.allowedAddresses }, `${prefix}.oauth`, details, "issuer");
+    validateMcpHttpTarget({ url: server.oauth.issuer, allowedAddresses: server.oauth.allowedAddresses }, `${prefix2}.oauth`, details, "issuer");
     if (Object.keys(server.headers ?? {}).some((name) => name.toLowerCase() === "authorization"))
-      details.push(`${prefix}.oauth\uFF1A\u4E0D\u80FD\u540C\u65F6\u914D\u7F6E OAuth \u4E0E Authorization Header`);
+      details.push(`${prefix2}.oauth\uFF1A\u4E0D\u80FD\u540C\u65F6\u914D\u7F6E OAuth \u4E0E Authorization Header`);
   }
   const headerNames = /* @__PURE__ */ new Set();
   for (const [name, value] of Object.entries(server.headers ?? {})) {
     const folded = name.toLowerCase();
     if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u.test(name) || name !== name.trim())
-      details.push(`${prefix}.headers\uFF1AHeader \u540D\u79F0\u5FC5\u987B\u662F\u5408\u6CD5 token`);
+      details.push(`${prefix2}.headers\uFF1AHeader \u540D\u79F0\u5FC5\u987B\u662F\u5408\u6CD5 token`);
     if (headerNames.has(folded))
-      details.push(`${prefix}.headers\uFF1AHeader \u540D\u4E0D\u80FD\u4EC5\u5927\u5C0F\u5199\u4E0D\u540C`);
+      details.push(`${prefix2}.headers\uFF1AHeader \u540D\u4E0D\u80FD\u4EC5\u5927\u5C0F\u5199\u4E0D\u540C`);
     headerNames.add(folded);
     if (MCP_RESERVED_HEADERS.has(folded))
-      details.push(`${prefix}.headers\uFF1A\u4E0D\u80FD\u8986\u76D6\u4F20\u8F93\u4FDD\u7559 Header`);
+      details.push(`${prefix2}.headers\uFF1A\u4E0D\u80FD\u8986\u76D6\u4F20\u8F93\u4FDD\u7559 Header`);
     if (typeof value === "string" && [...value].some((character) => character.charCodeAt(0) < 32 && character.charCodeAt(0) !== 9 || character.charCodeAt(0) === 127))
-      details.push(`${prefix}.headers\uFF1AHeader \u503C\u4E0D\u80FD\u5305\u542B\u63A7\u5236\u5B57\u7B26`);
+      details.push(`${prefix2}.headers\uFF1AHeader \u503C\u4E0D\u80FD\u5305\u542B\u63A7\u5236\u5B57\u7B26`);
   }
 }
 function normalizeMcpAddress(address) {
@@ -257250,11 +257721,11 @@ var SessionFileSystem = class {
       const handle = await open(resolved, "r+");
       try {
         const bytes2 = await handle.readFile();
-        const prefix = Buffer.from(validPrefix, "utf8");
-        if (bytes2.toString("utf8") !== originalText || !bytes2.subarray(0, prefix.length).equals(prefix)) {
+        const prefix2 = Buffer.from(validPrefix, "utf8");
+        if (bytes2.toString("utf8") !== originalText || !bytes2.subarray(0, prefix2.length).equals(prefix2)) {
           return err(new FileError("invalid", "\u4F1A\u8BDD\u5185\u5BB9\u5DF2\u53D8\u5316\u6216\u5B8C\u6574\u524D\u7F00\u542B\u975E\u6CD5 UTF-8", resolved));
         }
-        await handle.truncate(prefix.length);
+        await handle.truncate(prefix2.length);
         return ok(void 0);
       } finally {
         await handle.close();
@@ -257611,10 +258082,10 @@ function sliceTextPrefix(text2, maxUnits) {
 function truncateForSummary(text2, maxChars) {
   if (text2.length <= maxChars)
     return text2;
-  const prefix = sliceTextPrefix(text2, maxChars);
-  return `${prefix}
+  const prefix2 = sliceTextPrefix(text2, maxChars);
+  return `${prefix2}
 
-[... ${text2.length - prefix.length} more characters truncated]`;
+[... ${text2.length - prefix2.length} more characters truncated]`;
 }
 function serializeConversation(messages) {
   const parts = [];
@@ -264068,7 +264539,7 @@ var createMessages = ({
   cwd
 }) => {
   const errorCode = originalError?.code;
-  const prefix = getErrorPrefix({
+  const prefix2 = getErrorPrefix({
     originalError,
     timedOut,
     timeout,
@@ -264087,7 +264558,7 @@ var createMessages = ({
   const originalMessage = getOriginalMessage(originalError, cwd);
   const suffix = originalMessage === void 0 ? "" : `
 ${originalMessage}`;
-  const shortMessage = `${prefix}: ${escapedCommand}${suffix}`;
+  const shortMessage = `${prefix2}: ${escapedCommand}${suffix}`;
   const messageStdio = all === void 0 ? [stdio[2], stdio[1]] : [all];
   const message3 = [
     shortMessage,
@@ -268668,13 +269139,13 @@ var GitAdapter = class {
     const entries2 = parsePorcelainStatus(output);
     if (entries2.length === 0)
       return entries2;
-    const prefix = (await this.execute(["rev-parse", "--show-prefix"], signal)).replace(/\r?\n$/u, "");
-    if (prefix) {
+    const prefix2 = (await this.execute(["rev-parse", "--show-prefix"], signal)).replace(/\r?\n$/u, "");
+    if (prefix2) {
       const relative3 = (file) => {
-        if (!file.startsWith(prefix)) {
+        if (!file.startsWith(prefix2)) {
           throw new GitAdapterError("git_path_outside_workspace", `Git \u72B6\u6001\u8DEF\u5F84\u8D85\u51FA\u5DE5\u4F5C\u533A\uFF1A${file}`);
         }
-        return file.slice(prefix.length);
+        return file.slice(prefix2.length);
       };
       for (const entry of entries2) {
         entry.path = relative3(entry.path);
@@ -269361,16 +269832,16 @@ function logForDebugging(message3, options2) {
     return;
   }
   const level = options2?.level || "info";
-  const prefix = "[SandboxDebug]";
+  const prefix2 = "[SandboxDebug]";
   switch (level) {
     case "error":
-      console.error(`${prefix} ${message3}`);
+      console.error(`${prefix2} ${message3}`);
       break;
     case "warn":
-      console.warn(`${prefix} ${message3}`);
+      console.warn(`${prefix2} ${message3}`);
       break;
     default:
-      console.error(`${prefix} ${message3}`);
+      console.error(`${prefix2} ${message3}`);
   }
 }
 function whichSync(bin) {
@@ -271752,8 +272223,8 @@ function frame2(value) {
 function message(value, type, extra = []) {
   return value !== null && typeof value === "object" && !Array.isArray(value) && value.type === type && Object.keys(value).every((key) => key === "type" || extra.includes(key));
 }
-async function endpoint(prefix, onConnect, onFrame, onEnd, onFailure) {
-  const name = `coremind-mcp-${prefix}-${randomUUID10()}`;
+async function endpoint(prefix2, onConnect, onFrame, onEnd, onFailure) {
+  const name = `coremind-mcp-${prefix2}-${randomUUID10()}`;
   const closed = deferred();
   let accepted = false;
   let stopped;
@@ -273419,10 +273890,10 @@ var AuthenticationEngine = class {
     return url2.href;
   }
   async request(state3, url2, init, signal, as) {
-    const fixed = this.endpoint(state3, url2, as);
+    const fixed2 = this.endpoint(state3, url2, as);
     this.environment ??= createPlatformExecutionEnvironment({ workspaceRoot: process.cwd() });
     const owner = createMcpHttpFetch({
-      url: fixed,
+      url: fixed2,
       headers: {},
       allowedAddresses: as ? state3.entry.config.oauth.allowedAddresses : state3.entry.config.allowedAddresses,
       runEnvironment: this.environment.hostNetwork ?? this.environment,
@@ -273432,7 +273903,7 @@ var AuthenticationEngine = class {
     const deadline = new AbortController();
     const timer = setTimeout(() => deadline.abort(), REQUEST_MS);
     try {
-      const response = await owner.fetch(fixed, {
+      const response = await owner.fetch(fixed2, {
         ...init,
         ...init?.body !== void 0 ? { body: String(init.body) } : {},
         signal: AbortSignal.any([signal, deadline.signal])
@@ -278288,16 +278759,16 @@ function parseResourceManifest(id2, manifest) {
       throw new Error(`${label} \u7684 resources[${index3}] \u8DEF\u5F84\u6216 SHA-256 \u65E0\u6548`);
     }
     const segments = entry.path.split("/");
-    let prefix = "";
+    let prefix2 = "";
     for (const [index4, segment2] of segments.entries()) {
       const directory = index4 < segments.length - 1;
-      prefix += directory ? `${segment2}/` : segment2;
-      const key = prefix.replace(/\/$/u, "").toLowerCase();
+      prefix2 += directory ? `${segment2}/` : segment2;
+      const key = prefix2.replace(/\/$/u, "").toLowerCase();
       const previous = paths.get(key);
-      if (previous !== void 0 && (previous !== prefix || !directory)) {
+      if (previous !== void 0 && (previous !== prefix2 || !directory)) {
         throw new Error(`${label} \u7684\u8D44\u6E90\u8DEF\u5F84\u91CD\u590D\u6216\u51B2\u7A81\uFF1A${entry.path}`);
       }
-      paths.set(key, prefix);
+      paths.set(key, prefix2);
     }
     return { path: entry.path, sha256: entry.sha256 };
   });
@@ -278576,8 +279047,8 @@ function buildAgent(agentCfg, ctx) {
       skillsContent: ctx.skillsContent
     });
     const toolSchemas = selected ? selectedTools.map((tool) => catalog.find((entry) => entry.name === tool.name).declaration) : catalog.map((entry) => entry.declaration);
-    const prefix = createInitialSystemMessage(stablePrefix.text, toolSchemas);
-    ownedSystems.add(prefix);
+    const prefix2 = createInitialSystemMessage(stablePrefix.text, toolSchemas);
+    ownedSystems.add(prefix2);
     const contract = {
       stablePrefix: stablePrefix.text,
       toolSchemas,
@@ -278588,7 +279059,7 @@ function buildAgent(agentCfg, ctx) {
       tools: selectedTools,
       stablePrefix,
       toolSchemas,
-      prefix,
+      prefix: prefix2,
       contract
     };
   };
@@ -278778,8 +279249,8 @@ function buildAgentDriver(agentCfg, ctx) {
   driver = new ModelAgentDriver(agent, ctx.harness, () => requestFailure, ctx.onObservation);
   return driver;
 }
-function withoutAdapterPrefix(messages, prefix) {
-  if (messages[0] !== prefix)
+function withoutAdapterPrefix(messages, prefix2) {
+  if (messages[0] !== prefix2)
     throw new Error("\u6A21\u578B\u6267\u884C\u4E0A\u4E0B\u6587\u7F3A\u5C11\u5DF2\u6CE8\u518C\u7684\u7CFB\u7EDF\u9996\u90E8");
   return messages.slice(1);
 }
@@ -285721,7 +286192,7 @@ var FileRunStore = class {
         const cached2 = this.cursors.get(destination);
         let records;
         let tail = cached2 && this.sameIdentity(cached2.identity, currentIdentity) ? { record: cached2.lastRecord, needsSeparator: cached2.needsSeparator } : void 0;
-        let prefix = tail ? cached2?.serializedPrefix : void 0;
+        let prefix2 = tail ? cached2?.serializedPrefix : void 0;
         let sourceText;
         if (durability === "critical") {
           try {
@@ -285731,13 +286202,13 @@ var FileRunStore = class {
               throw error3;
             sourceText = "";
           }
-          if (prefix?.text !== sourceText) {
+          if (prefix2?.text !== sourceText) {
             tail = void 0;
-            prefix = void 0;
+            prefix2 = void 0;
           }
         }
         if (!tail || tail.record && record2.sequence < tail.record.sequence) {
-          prefix = void 0;
+          prefix2 = void 0;
           const parsed = await this.readUnlocked(record2.runId, destination, sourceText);
           records = parsed.records;
           if (parsed.repairedText !== void 0) {
@@ -285777,14 +286248,14 @@ var FileRunStore = class {
         }
         const serializedRecord = JSON.stringify(record2);
         if (durability === "critical" || record2.sequence === 1) {
-          if (!records && !prefix) {
+          if (!records && !prefix2) {
             const parsed = await this.readUnlocked(record2.runId, destination, sourceText);
             records = parsed.records;
             if (parsed.repairedText !== void 0) {
               await this.publishAtomically(destination, parsed.repairedText);
             }
           }
-          const previous = prefix?.text ?? records.map((item) => `${JSON.stringify(item)}
+          const previous = prefix2?.text ?? records.map((item) => `${JSON.stringify(item)}
 `).join("");
           const line = `${serializedRecord}
 `;
@@ -285792,7 +286263,7 @@ var FileRunStore = class {
           await this.publishAtomically(destination, text3, record2, durability);
           await this.rememberCursor(destination, JSON.parse(serializedRecord), false, durability === "critical" ? {
             text: text3,
-            bytes: prefix ? prefix.bytes + Buffer.byteLength(line, "utf8") : Buffer.byteLength(text3, "utf8")
+            bytes: prefix2 ? prefix2.bytes + Buffer.byteLength(line, "utf8") : Buffer.byteLength(text3, "utf8")
           } : void 0);
           return;
         }
@@ -285806,9 +286277,9 @@ var FileRunStore = class {
         } finally {
           await handle?.close().catch(() => void 0);
         }
-        await this.rememberCursor(destination, JSON.parse(serializedRecord), false, prefix ? {
-          text: `${prefix.text}${text2}`,
-          bytes: prefix.bytes + Buffer.byteLength(text2, "utf8")
+        await this.rememberCursor(destination, JSON.parse(serializedRecord), false, prefix2 ? {
+          text: `${prefix2.text}${text2}`,
+          bytes: prefix2.bytes + Buffer.byteLength(text2, "utf8")
         } : void 0);
       });
     } catch (error3) {
