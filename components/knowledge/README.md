@@ -4,7 +4,9 @@
 
 ## 安装与首次查询
 
-当前源码 wheel 的服务端使用 MCP 2.3.0；已发布的 PyPI 0.1.2 使用 MCP 1.30.0。两代客户端均可查询源码构建的服务并回查引文。The source build serves MCP 2.3.0. Clients using either 1.30.0 or 2.3.0 can search and resolve citations.
+当前源码 wheel 的服务端使用 MCP 2.3.0；已发布的 PyPI 0.1.2 使用 MCP 1.30.0。两代客户端均可查询源码构建的服务并回查引文。
+
+The source build serves MCP 2.3.0. Clients using either 1.30.0 or 2.3.0 can search and resolve citations.
 
 在专用 Python 3.12 环境中从 PyPI 安装组件，下载[示例目录](https://github.com/Eclipseic1848/CoreMind/tree/main/components/knowledge/example)中的清单、`sources/` 与 `query.py`。模型目录应包含 `model_quantized.onnx` 和 `tokenizer.json`，来源为 `gpahal/bge-m3-onnx-int8` 的 `2b34e84df040034d4b9eabb62383a87c18955822` 修订。服务启动时校验两者的 SHA-256。
 
