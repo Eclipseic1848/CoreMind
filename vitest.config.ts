@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // Vitest 4 使用 projects；所有包与黄金示例必须共用 npm test 门禁。
+    // 所有包与黄金示例共用 npm test 门禁。
     // 项目模式不会把这里的上限可靠地下传到每个独立项目；长链路项目必须在自身配置中显式声明。
     testTimeout: 15_000,
     projects: [
@@ -18,6 +18,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: "v8",
+      // 覆盖率命令用文件排除基线测试，保留以仓库根目录匹配此范围。
       include: ["packages/*/src/**/*.{ts,tsx}"],
       exclude: ["**/*.test.*", "**/dist/**"],
       reporter: ["text", "json-summary"],

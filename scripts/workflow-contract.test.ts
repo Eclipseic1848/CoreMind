@@ -960,6 +960,7 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
     expect(baselineConfig).toContain("fileParallelism: false");
     expect(baselineConfig).toContain("groupOrder: 4");
     expect(baselineConfig).toContain("testTimeout: 60_000");
-    expect(manifest.scripts["test:coverage"]).toContain("--project=!phase2-baseline");
+    expect(manifest.scripts["test:coverage"]).toContain("--exclude=**/phase2-baseline.test.ts");
+    expect(manifest.scripts["test:coverage"]).not.toContain("--project");
   });
 });

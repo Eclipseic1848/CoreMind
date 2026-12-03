@@ -42,7 +42,7 @@
     "test": "vitest run",
     "test:engineering": "vitest run --config vitest.engineering.config.ts",
     "test:stability": "node scripts/test-stability.mjs",
-    "test:coverage": "vitest run --maxWorkers=1 --coverage --project=!phase2-baseline && node scripts/check-coverage.mjs",
+    "test:coverage": "vitest run --maxWorkers=1 --coverage --exclude=**/phase2-baseline.test.ts && node scripts/check-coverage.mjs",
     "test:coding-evals": "vitest run --project coding-evals",
     "eval:coding-real": "node scripts/run-coding-evals.mjs",
     "eval:generalization": "npm run build && node examples/modules/evaluate-agents/generalization.mjs",
