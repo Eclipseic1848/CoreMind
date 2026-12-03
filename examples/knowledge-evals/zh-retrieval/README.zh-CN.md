@@ -48,6 +48,12 @@ python -B -X utf8 -m unittest test_answer_benchmark
 
 在回放命令上附加 `--model-dir <固定 BGE-M3 权重目录>`，可按本目录的 `requirements-retrieval.txt` 安装依赖后复跑稀疏 Qdrant 检索，回答及审核仍使用录制夹具。Windows 实测 FTS5 的首条 / 前五条命中为 6/7、7/7，稀疏 Qdrant 为 7/7、7/7。两种模式的正确短答与引文均为 7/7，明确拒答均为 6/6。结果用于核对检索与判分链路，真实模型表现需另行验证。
 
+持久检索验证使用 Python 3.12 或更新版本。向量库升级后首次启动会从已提交的知识目录重新编码，后续重启复用新批次。升级前保留资料、目录和索引的同一时点副本，方便同时回退组件和索引。用同一份模型和固定题复验内存、持久、重启与撤回行为。
+
+```sh
+python -B -X utf8 persistent_qdrant_benchmark.py --model-dir "$COREMIND_RETRIEVAL_MODEL_DIR" --output persistent-knowledge.json
+```
+
 ## 资料整理助手的三轮任务
 
 `organize-materials.json` 固定同一读者的三个独立会话。执行时只向智能体传递本轮的 `input` 和可访问的资料。轮后按 `after` 顺序执行用户确认、偏好更正和来源撤回。期望答案、引文和动作约束留给评分端。

@@ -1,13 +1,14 @@
 # 独立部署与恢复 Hindsight 记忆
 
-本示例已验证 PostgreSQL 18.7 与 pgvector 0.8.7，并保留从 18.1 / 0.8.5 逻辑迁移和回退的步骤。Hindsight API 固定为 1.2.3，参考网关为 0.1.0。网关通过回环地址提供 Streamable HTTP MCP。业务项目只需要网关地址和读令牌。数据库、宿主回执和绑定文件由部署方管理。
+本示例已验证 PostgreSQL 18.7 与 pgvector 0.8.7，并保留从 18.1 / 0.8.5 逻辑迁移和回退的步骤。当前源码构建的网关配对使用 Hindsight API 与客户端 1.3.1。网关通过回环地址提供 Streamable HTTP MCP。业务项目只需要网关地址和读令牌。数据库、宿主回执和绑定文件由部署方管理。
 
 ## 启动顺序与持久目录
 
-准备 Python 3.12、带 pgvector 的 PostgreSQL 二进制，并将其命令目录加入 PATH。从本目录将依赖清单和绑定样例复制到一个仓库外的宿主目录，用独立虚拟环境安装固定版本。PowerShell 7 命令如下。
+准备 Python 3.12、带 pgvector 的 PostgreSQL 二进制，并将其命令目录加入 PATH。在仓库根目录运行 `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`，将 wheel、本目录的依赖清单和绑定样例复制到仓库外的宿主目录，在新的虚拟环境一起安装。PowerShell 7 命令如下。
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl -r requirements.txt
+python -m pip check
 Copy-Item bindings.example.json bindings.json
 New-Item -ItemType Directory -Path state,backup
 coremind-memory-mcp --version
@@ -106,6 +107,10 @@ Invoke-RestMethod 'http://127.0.0.1:8769/admin/retain' -Method Post -Headers $ho
 
 ## 自动演练
 
+从 Hindsight 1.2.3 升级时，保留原宿主虚拟环境，停止网关写入，备份数据库、绑定和回执。在空库恢复备份，用上面安装的 1.3.1 API 启动恢复库，等待 `/health/ready` 完成模式迁移，再启动带 1.3.1 客户端的网关。让相同读令牌核对可见事实的来源和版本、跨主体隔离，以及已遗忘的事实。回退时停用新网关与 API，在原数据目录启动原来的 1.2.3 宿主；按上节对账更正并重放最新遗忘回执，再允许读取。
+
+可在下面的命令中加 `--previous-python '<1.2.3 环境的解释器>' --restore-port <独立目标端口>`，依次验证旧宿主写入、新宿主迁移存量数据以及原宿主回退。旧环境使用已发布的 `coremind-memory-mcp==0.1.2`、`hindsight-api-slim[local-onnx]==1.2.3` 和 `hindsight-client==1.2.3`。若旧宿主启用 OpenAI 兼容的模型端点，本次演练固定 `openai==2.54.0`；1.2.3 向新版 OpenAI SDK 传入不兼容的超时类型。新宿主可以使用 3.63.0。[Hindsight 1.3.1](https://github.com/hindsightai/hindsight/releases/tag/v1.3.1)
+
 从仓库根目录运行。脚本自建回环 PostgreSQL、真实 Hindsight 和网关，使用合成事实，退出时关停本次服务。若有已验签的 [2.0.0 源码包](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0)，可追加 `--previous-source` 与该包的 `examples/modules/manage-memory` 绝对路径，演练 0.1.0 回退旧入口及重新升级。
 
 ```powershell
@@ -114,7 +119,7 @@ python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin 
 
 安装当前源码构建的候选 wheel 后，在同一命令加 `--experience-review`。演练在备份前确认一条引用两份依据的经验，遗忘一份依据后检查待复核状态，再恢复旧数据库并沿用最新回执。追加 `--previous-source` 可验证旧网关只读期间经验继续隐藏。回到候选网关后，由宿主用仍有效的依据更正经验，再核对新版本和复核清单。
 
-输出包含版本、备份大小与摘要、实际启动和恢复耗时，以及逐项验证结果。Windows 原生演练覆盖真实服务和逻辑恢复。Linux 工程 CI 使用独立网关的生命周期单测和既有组合检查，原生 PostgreSQL 逻辑恢复在目标 Linux 宿主上可按同一脚本验收。[Hindsight 自托管](https://hindsight.vectorize.io/1.2/developer/installation) · [PostgreSQL 备份恢复](https://www.postgresql.org/docs/18/backup-dump.html)
+输出包含版本、备份大小与摘要、实际启动和恢复耗时，以及逐项验证结果。Windows 原生演练覆盖真实服务和逻辑恢复。Linux 工程 CI 使用独立网关的生命周期单测和既有组合检查，原生 PostgreSQL 逻辑恢复在目标 Linux 宿主上可按同一脚本验收。[Hindsight 自托管](https://hindsight.vectorize.io/developer/installation) · [PostgreSQL 备份恢复](https://www.postgresql.org/docs/18/backup-dump.html)
 
 ## 在独立实例演练数据库补丁
 
@@ -135,6 +140,6 @@ try {
 }
 ```
 
-实测从 Windows 源库恢复到 Debian 目标库，使用同一份 Hindsight 和支持经验依据的 0.1.0 网关构建。备份和恢复后均有 3 条文档、3 条记忆，以及 97 个 B-tree、11 个 GIN、4 个 HNSW 索引。逻辑备份为 116,237 字节，导出 0.437 秒，恢复 0.360 秒。恢复后验证了正常召回、跨主体隔离、遗忘重放、待复核经验遮蔽及宿主重新确认。切回源数据目录后，对照记忆仍可查询，已遗忘的资料与待复核经验仍然隐藏。源库保留的是切换时的状态。如果目标库已经接收新写入或完成复核，应在回退前对账。
+数据库补丁的历史演练从 Windows 源库恢复到 Debian 目标库，使用 Hindsight 1.2.3 和支持经验依据的 0.1.0 网关构建。备份和恢复后均有 3 条文档、3 条记忆，以及 97 个 B-tree、11 个 GIN、4 个 HNSW 索引。逻辑备份为 116,237 字节，导出 0.437 秒，恢复 0.360 秒。恢复后验证了正常召回、跨主体隔离、遗忘重放、待复核经验遮蔽及宿主重新确认。切回源数据目录后，对照记忆仍可查询，已遗忘的资料与待复核经验仍然隐藏。源库保留的是切换时的状态。如果目标库已经接收新写入或完成复核，应在回退前对账。
 
 这次逻辑恢复按备份定义重建了全部索引，样本中没有 IVFFlat 或 GiST。原地更新已有数据目录时，18.7 要求重建现有的 `gist_trgm_ops` 和无长度约束 `bpchar` 的 B-tree 索引；如怀疑 GIN 索引受已知问题影响，也应重建。从 18.1 起还须逐版核对适用的维护说明。使用增量物理备份的宿主按官方要求更新后重新做全量备份。[18.7 迁移说明](https://www.postgresql.org/docs/release/18.7/)、[pgvector 更新记录](https://github.com/pgvector/pgvector/blob/v0.8.7/CHANGELOG.md)

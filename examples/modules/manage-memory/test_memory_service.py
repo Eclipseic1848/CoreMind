@@ -9,8 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
+from hindsight_client_api.models.memory_unit_response import MemoryUnitResponse
 from starlette.testclient import TestClient
 
 from hindsight_backend import HindsightBackend
@@ -22,6 +23,28 @@ QUERY = "资料摘要采用什么格式？"
 
 
 class HindsightReflectionTest(unittest.IsolatedAsyncioTestCase):
+    async def test_reflection_verifies_the_native_memory_citation(self):
+        citation = SimpleNamespace(id="memory-1", document_id="format", text=TABLE)
+        response = SimpleNamespace(
+            based_on=SimpleNamespace(memories=[citation], mental_models=[], directives=[]),
+            structured_output={"hasDirectEvidence": True, "rule": TABLE, "conditions": [],
+                               "counterexamples": [], "attribution": [], "needsConfirmation": []},
+            structured_output_error=None,
+        )
+        native = MemoryUnitResponse(id=citation.id, document_id="format", text=TABLE,
+                                    metadata={"version": "2", "source": '{"ref":"host-confirmed"}'})
+        backend = HindsightBackend.__new__(HindsightBackend)
+        lookup = AsyncMock(return_value=native)
+        backend._client = SimpleNamespace(
+            areflect=AsyncMock(return_value=response), memory=SimpleNamespace(get_memory=lookup)
+        )
+        result = await backend._reflect("reader-a", QUERY, ["format"])
+        source, = result["based_on"]["memories"]
+        self.assertEqual(
+            (source["documentId"], source["version"], source["source"]), ("format", 2, {"ref": "host-confirmed"})
+        )
+        lookup.assert_awaited_once_with("reader-a", citation.id)
+
     async def test_related_context_without_direct_evidence_is_not_a_candidate(self):
         backend = HindsightBackend.__new__(HindsightBackend)
 

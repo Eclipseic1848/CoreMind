@@ -126,6 +126,11 @@ jobs:
       - name: Python 黄金示例（离线）
         run: python -W error::ResourceWarning -m unittest discover -s examples/golden/python-data-analysis/tests -p "test_*.py" -v
 
+      - name: 安装独立组件验收环境
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: 安装知识、记忆和本体的验收依赖
         run: python -X utf8 -m pip install --disable-pip-version-check -r examples/modules/manage-ontology/requirements.txt -r examples/modules/manage-knowledge/requirements.txt -r examples/modules/manage-memory/requirements.txt -r examples/knowledge-evals/zh-retrieval/requirements-retrieval.txt
 

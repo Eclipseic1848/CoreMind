@@ -1,4 +1,4 @@
-numpy==2.3.4
-onnxruntime==1.23.2
-qdrant-client==1.15.1
-tokenizers==0.22.1
+numpy==2.5.5
+onnxruntime==1.32.0
+qdrant-client==1.20.0
+tokenizers==0.23.3

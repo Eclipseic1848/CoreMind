@@ -1,13 +1,14 @@
 # Deploy and restore Hindsight memory
 
-This example qualifies PostgreSQL 18.7 with pgvector 0.8.7 and includes a logical migration and rollback from 18.1 / 0.8.5. Hindsight API stays at 1.2.3 and the reference gateway at 0.1.0. The gateway serves Streamable HTTP MCP on loopback. The application receives the MCP address and its reader token. The host owns the database, receipt file, and bindings.
+This example qualifies PostgreSQL 18.7 with pgvector 0.8.7 and includes a logical migration and rollback from 18.1 / 0.8.5. The gateway built from this source uses Hindsight API and client 1.3.1 together. The gateway serves Streamable HTTP MCP on loopback. The application receives the MCP address and its reader token. The host owns the database, receipt file, and bindings.
 
 ## Start in dependency order
 
-Prepare Python 3.12 and PostgreSQL binaries with pgvector on PATH. Copy the requirements and binding sample into an external host directory. Install the pinned dependencies in a dedicated virtual environment. These commands use PowerShell 7.
+Prepare Python 3.12 and PostgreSQL binaries with pgvector on PATH. From the repository root run `python -m pip wheel --no-deps ./components/memory --wheel-dir dist`. Copy the wheel, requirements and binding sample into an external host directory. Install them together in a new virtual environment. These commands use PowerShell 7.
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install ./coremind_memory_mcp-0.1.2-py3-none-any.whl -r requirements.txt
+python -m pip check
 Copy-Item bindings.example.json bindings.json
 New-Item -ItemType Directory -Path state,backup
 coremind-memory-mcp --version
@@ -106,6 +107,10 @@ Invoke-RestMethod 'http://127.0.0.1:8769/admin/retain' -Method Post -Headers $ho
 
 ## Rehearse automatically
 
+To upgrade from Hindsight 1.2.3, retain the original host environment, pause gateway writes, and back up the database, bindings and receipts. Restore the backup to an empty database and start the 1.3.1 API against it. Wait for schema migration and `/health/ready`, then start the gateway with the 1.3.1 client. Use the same readers to check the sources and revisions of visible facts, subject isolation and forgotten records. To roll back, stop the new gateway and API and start the original 1.2.3 environment on its original data directory. Reconcile corrections and replay the latest forgetting receipts before reopening reads.
+
+Add `--previous-python '<1.2.3 environment interpreter>' --restore-port <isolated target port>` to the command below to check writes on the old host, migration of existing data on the new host and rollback to the old host. The old environment uses the published `coremind-memory-mcp==0.1.2`, `hindsight-api-slim[local-onnx]==1.2.3` and `hindsight-client==1.2.3`. For an OpenAI-compatible model endpoint, the 1.2.3 exercise pins `openai==2.54.0`. The older Hindsight provider passes a timeout type incompatible with the latest OpenAI SDK. The new host supports 3.63.0. [Hindsight 1.3.1](https://github.com/hindsightai/hindsight/releases/tag/v1.3.1)
+
 Run this command from the repository root. The script creates a fresh loopback PostgreSQL cluster and starts real Hindsight and MCP processes for synthetic data. It stops those processes at exit. With a verified [2.0.0 source archive](https://github.com/Eclipseic1848/CoreMind/releases/tag/v2.0.0), add `--previous-source` followed by the absolute path to its `examples/modules/manage-memory` directory to rehearse gateway rollback and re-upgrade.
 
 ```powershell
@@ -114,7 +119,7 @@ python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin 
 
 Install a candidate wheel built from the current source and add `--experience-review` to the same command. The rehearsal confirms an experience with two sources before backup, forgets one source, and verifies that the experience stays pending after restoring the old database with the latest receipts. With `--previous-source`, it verifies that the experience stays hidden while the old gateway serves reads. After returning to the candidate gateway, the host issues a correction with current evidence and verifies the new version and review list.
 
-The report includes versions, dump size and digest, observed startup and restore times, and checked outcomes. The native Windows exercise covers the real services and logical restore. Linux engineering CI covers the gateway lifecycle unit tests and existing composition checks. The same script can qualify native logical restore on the target Linux host. [Hindsight self-hosting](https://hindsight.vectorize.io/1.2/developer/installation) · [PostgreSQL backup and restore](https://www.postgresql.org/docs/18/backup-dump.html)
+The report includes versions, dump size and digest, observed startup and restore times, and checked outcomes. The native Windows exercise covers the real services and logical restore. Linux engineering CI covers the gateway lifecycle unit tests and existing composition checks. The same script can qualify native logical restore on the target Linux host. [Hindsight self-hosting](https://hindsight.vectorize.io/developer/installation) · [PostgreSQL backup and restore](https://www.postgresql.org/docs/18/backup-dump.html)
 
 ## Rehearse the database patch on a separate instance
 
@@ -135,6 +140,6 @@ try {
 }
 ```
 
-The Windows source and Debian target used the same Hindsight installation and evidence-tracking gateway build at 0.1.0. Before backup and after restore, the sample contained 3 documents, 3 memory units, 97 B-tree indexes, 11 GIN indexes and 4 HNSW indexes. The 116,237-byte logical backup took 0.437 seconds to write and 0.360 seconds to restore. Readback, subject isolation, repeated forgetting, pending-review suppression and host reconfirmation passed. Switching back to the original directory preserved the control memory and kept the forgotten material and pending experience hidden. The source reflects its state at cutover. Reconcile any new writes or reviews on the target before a rollback.
+The historical database patch exercise used Hindsight 1.2.3 on the Windows source and Debian target and evidence-tracking gateway build at 0.1.0. Before backup and after restore, the sample contained 3 documents, 3 memory units, 97 B-tree indexes, 11 GIN indexes and 4 HNSW indexes. The 116,237-byte logical backup took 0.437 seconds to write and 0.360 seconds to restore. Readback, subject isolation, repeated forgetting, pending-review suppression and host reconfirmation passed. Switching back to the original directory preserved the control memory and kept the forgotten material and pending experience hidden. The source reflects its state at cutover. Reconcile any new writes or reviews on the target before a rollback.
 
 Logical restore rebuilt all indexes from their definitions. This sample had no IVFFlat or GiST indexes. When patching an existing data directory in place, 18.7 calls for rebuilding existing `gist_trgm_ops` indexes and B-tree indexes over unconstrained `bpchar` columns. Rebuild GIN indexes if the documented corruption is suspected. Read the intervening minor release notes when upgrading from 18.1. Hosts using incremental physical backups should take a new full backup after the update. [18.7 migration notes](https://www.postgresql.org/docs/release/18.7/), [pgvector changelog](https://github.com/pgvector/pgvector/blob/v0.8.7/CHANGELOG.md)

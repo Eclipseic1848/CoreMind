@@ -17,7 +17,7 @@ if (!packageJson || !browserExecutable || process.argv.length > 5) {
 }
 const mcpPackage = JSON.parse(await readFile(packageJson, "utf8"));
 assert.equal(mcpPackage.name, "@playwright/mcp");
-assert.equal(mcpPackage.version, "0.0.81");
+assert.ok(["0.0.81", "0.0.86"].includes(mcpPackage.version));
 const chrome = await realpath(browserExecutable);
 const cli = await realpath(
   path.resolve(path.dirname(packageJson), mcpPackage.bin["playwright-mcp"]),
@@ -72,6 +72,7 @@ let filteredRequests = 0;
 let downloads = 0;
 const page = createServer((request, response) => {
   const url = new URL(request.url, "http://127.0.0.1");
+  if (url.pathname === "/" || url.pathname === "/wait") active.navigationRequests++;
   if (url.pathname === "/wait") {
     active.enteredWait = true;
     active.pendingPids = ownedPids();
@@ -119,6 +120,19 @@ const model = createServer(async (request, response) => {
     const index = active.modelRequests++;
     const step = active.steps[index];
     const [tool, args] = step ?? [];
+    if (!step && active.name === "accepted") {
+      const download = path.join(root, "report.csv");
+      const deadline = Date.now() + 5_000;
+      while (true) {
+        const bytes = await readFile(download, "utf8").catch((error) => {
+          if (error.code === "ENOENT") return undefined;
+          throw error;
+        });
+        if (bytes === csv) break;
+        if (Date.now() >= deadline) throw new Error("浏览器未在期限内写完预期的 CSV");
+        await sleep(25);
+      }
+    }
     if (tool === "browser_take_screenshot") {
       assert.match(JSON.stringify(messages), new RegExp(total, "u"));
     }
@@ -236,7 +250,14 @@ try {
   const results = [];
   for (const sample of cases) {
     const controller = new AbortController();
-    active = { ...sample, controller, modelRequests: 0, enteredWait: false, closedWait: false };
+    active = {
+      ...sample,
+      controller,
+      modelRequests: 0,
+      navigationRequests: 0,
+      enteredWait: false,
+      closedWait: false,
+    };
     const runtime = await CoreMindRuntime.create({
       config,
       configDir: root,
@@ -257,6 +278,9 @@ try {
     const toolResults = result.trace
       .map(({ event }) => event)
       .filter(({ type }) => type === "tool_result");
+    const directoryReads = toolResults.filter(
+      (event) => event.tool.startsWith("mcp_list_") && !event.isError,
+    ).length;
     assert.equal(
       result.outcome.status,
       sample.status,
@@ -268,12 +292,16 @@ try {
       }),
     );
     if (sample.name === "accepted") {
+      assert.ok(mcpPackage.version === "0.0.81" ? directoryReads === 1 : directoryReads > 1);
       assert.ok(
         toolResults.every(({ isError }) => !isError),
         JSON.stringify(active.toolMessages.map(({ content }) => content)),
       );
     }
-    if (sample.name === "denied") assert.equal(result.outcome.finishReason, "tool_approval_denied");
+    if (sample.name === "denied") {
+      assert.equal(result.outcome.finishReason, "tool_approval_denied");
+      assert.equal(active.navigationRequests, 0);
+    }
     const pids = ownedPids();
     assert.equal(pids.length, sample.name === "denied" ? 1 : 2);
     for (let attempt = 0; attempt < 50 && pids.some(isAlive); attempt++) await sleep(20);
@@ -291,6 +319,8 @@ try {
     }
     results.push({
       name: sample.name,
+      directoryReads,
+      navigationRequests: active.navigationRequests,
       status: result.outcome.status,
       mcpPid: pids[0],
       mcpExited: true,

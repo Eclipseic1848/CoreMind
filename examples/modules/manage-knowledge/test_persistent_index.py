@@ -48,6 +48,24 @@ def search(catalog, text, scope="public", day="2026-02-01"):
 
 
 class PersistentIndexTest(unittest.TestCase):
+    def test_reopening_an_older_encoding_rebuilds_once_from_the_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            state, vectors = root / "catalog.json", root / "vectors"
+            with patch.object(retrieval, "INDEX_ENCODING_REVISION", 2), closing(TestIndex(vectors)) as index:
+                KnowledgeCatalog(index, state).import_document(document("old", "蓝鹭"))
+            committed = state.read_bytes()
+
+            with closing(TestIndex(vectors)) as index:
+                catalog = KnowledgeCatalog(index, state)
+                self.assertIn("蓝鹭", index.encoded)
+                self.assertEqual(search(catalog, "蓝鹭")[0]["docId"], "old")
+                self.assertEqual(state.read_bytes(), committed)
+
+            with closing(TestIndex(vectors)) as index:
+                KnowledgeCatalog(index, state)
+                self.assertEqual(index.encoded, [])
+
     def test_overlapping_imports_preserve_both_documents_and_index_after_reopen(self):
         entered, release, second_started = Event(), Event(), Event()
         first, second = document("first", "蓝鹭"), document("second", "翠谷")

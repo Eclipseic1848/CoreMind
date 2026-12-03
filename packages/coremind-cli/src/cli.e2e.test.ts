@@ -689,13 +689,28 @@ describe("coremind CLI 端到端", () => {
     expect(stdout).toContain("全部正常");
   });
 
-  it("doctor 自动加载 cwd 下的 .env（copy .env.example .env 流程）", () => {
+  it("从 cwd 加载 .env、保留已有变量并保持管道输出干净", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "coremind-e2e-"));
-    writeFileSync(path.join(dir, ".env"), "DEEPSEEK_API_KEY=from-dotenv\n", "utf8");
-    const { code, stdout } = runCli(["doctor"], { cwd: dir });
-    expect(code).toBe(0);
-    // .env 已加载：DEEPSEEK_API_KEY 不应出现在"未配置"清单里
-    expect(stdout).not.toContain("未配置：DEEPSEEK_API_KEY");
+    const file = path.join(dir, ".env");
+    writeFileSync(file, "DEEPSEEK_API_KEY=from-dotenv\n", "utf8");
+    const loaded = await runCliAsync(["doctor"], { cwd: dir });
+    expect(loaded.code).toBe(0);
+    expect(loaded.stdout).not.toContain("未配置：DEEPSEEK_API_KEY");
+    expect(loaded.stderr).toBe("");
+
+    const version = await runCliAsync(["--version"], { cwd: dir });
+    expect(version).toMatchObject({ code: 0, stderr: "" });
+    const cliManifest = JSON.parse(
+      readFileSync(path.join(path.dirname(cliPath), "..", "package.json"), "utf8"),
+    );
+    expect(version.stdout.trim()).toBe(`coremind v${cliManifest.version}`);
+
+    writeFileSync(file, "DEEPSEEK_API_KEY=\n", "utf8");
+    const existing = await runCliAsync(["doctor"], {
+      cwd: dir,
+      env: { DEEPSEEK_API_KEY: "from-host" },
+    });
+    expect(existing).toMatchObject({ code: 0, stderr: "" });
   });
 
   it("doctor 使用配置声明的 apiKeyEnv，而不是无关的固定清单", () => {

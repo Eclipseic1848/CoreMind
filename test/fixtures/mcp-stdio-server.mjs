@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { schemaContractTools } from "./mcp-schema-tools.mjs";
 
 const [recordPath, mode = "normal"] = process.argv.slice(2);
 if (!recordPath) throw new Error("缺少夹具记录路径");
@@ -49,6 +50,9 @@ const respond = (id, result) => {
 const interface_ = createInterface({ input: process.stdin });
 interface_.on("line", async (line) => {
   const request = JSON.parse(line);
+  // 官方 stdio 客户端在探测与实际调用间可另启进程，现代版本也随每条请求传达。
+  if (request.params?._meta?.["io.modelcontextprotocol/protocolVersion"] === "2026-07-28")
+    modern = true;
   record({ type: "request", method: request.method, params: request.params });
   if (request.id === undefined) return;
   if (request.method === "initialize") {
@@ -72,6 +76,13 @@ interface_.on("line", async (line) => {
       cacheScope: "private",
     });
   } else if (request.method === "tools/list") {
+    if (mode === "schema-contract") {
+      respond(request.id, {
+        tools: schemaContractTools(inputSchema),
+        ...(modern ? { ttlMs: 0, cacheScope: "private" } : {}),
+      });
+      return;
+    }
     const second = request.params?.cursor === "second";
     respond(request.id, {
       tools: [tool(second ? "write_once" : "echo")],

@@ -43,7 +43,7 @@ import type {
   AgentDriverHarness,
   AgentDriverToolResult,
 } from "./agent-driver.js";
-import { buildAgentDriver } from "./agent-factory.js";
+import { type AgentBuildContext, buildAgentDriver } from "./agent-factory.js";
 import { type ResolvedRuntimeLimits, RunBudgetController, resolveRuntimeLimits } from "./budget.js";
 import {
   type CheckpointDiff,
@@ -146,7 +146,7 @@ import {
   type LifecycleExtensionReceipt,
 } from "./lifecycle-extension.js";
 import { LoopRunner, type LoopStepRequest } from "./loop-runner.js";
-import { createMcpRun, type McpHostOperation } from "./mcp-runtime.js";
+import { createMcpRun, type McpHostOperation, type PreparedMcpTool } from "./mcp-runtime.js";
 import {
   createTelemetryConfigurationFact,
   type LocalObservabilityProjection,
@@ -261,6 +261,7 @@ import {
 
 type RuntimeHarness = AgentDriverHarness & {
   prepareMcpTools?: (signal?: AbortSignal) => Promise<AgentTool[]>;
+  refreshMcpTools?: AgentBuildContext["refreshMcpTools"];
   discoveryTool?: AgentTool;
   registerToolSource?: (name: string, source: ToolConfig | undefined) => void;
 };
@@ -730,6 +731,7 @@ export class CoreMindRuntime {
               taskTool,
             );
           return buildAgentDriver(agentCfg, {
+            ...(mcpTools?.length ? { refreshMcpTools: harness?.refreshMcpTools } : {}),
             models: providerRuntime.models,
             model: agentModel,
             tools: [
@@ -2464,7 +2466,8 @@ export class CoreMindRuntime {
         string,
         { exposure: "direct" | "deferred"; sourceIdentity: string }
       >();
-      const withdrawnSources = new Set<string>();
+      const withdrawnSources = new Map<string, number>();
+      const mcpHostCalls = new Map<string, string>();
       const adapterSelection = (
         selection: NonNullable<ToolDiscoveryExecution["current"]>,
       ): AgentDriverDeclarationSelection =>
@@ -2481,9 +2484,17 @@ export class CoreMindRuntime {
         toolCount: selection.names.length + 1,
       });
       const checkDiscoveryCall = (tool: string, callId: string) => {
-        if (!discovery || tool === DISCOVER_TOOLS_NAME) return;
-        const binding = discovery.assertCallable(tool, discoveryBindings.get(callId));
-        discoveryBindings.set(callId, binding);
+        if (!discovery || tool === DISCOVER_TOOLS_NAME || mcpHostCalls.get(callId) === tool) return;
+        try {
+          const binding = discovery.assertCallable(tool, discoveryBindings.get(callId));
+          discoveryBindings.set(callId, binding);
+        } catch (error) {
+          adapterFailures.set(
+            toolCapabilityCallKey(agentName, stepId, callId),
+            normalizeExecutionError(error),
+          );
+          throw error;
+        }
       };
       const harness: RuntimeHarness = {
         maxRetries: loop ? 0 : limits.maxRetries,
@@ -3514,17 +3525,19 @@ export class CoreMindRuntime {
             sourceIdentity: fingerprintEffectReceiptValue(source ?? { source: "host", name }),
           });
         harness.registerDeclarationCatalog = (entries) => {
-          const continuation = discoveryContinuations.find(
-            (owner) =>
-              owner.agent === agentName &&
-              owner.stepId === stepId &&
-              !consumedDiscoveryContinuations.has(owner.executionId),
-          );
+          const continuation = !discovery
+            ? discoveryContinuations.find(
+                (owner) =>
+                  owner.agent === agentName &&
+                  owner.stepId === stepId &&
+                  !consumedDiscoveryContinuations.has(owner.executionId),
+              )
+            : undefined;
           if (continuation) consumedDiscoveryContinuations.add(continuation.executionId);
           const owner = continuation ?? {
             runId,
             agent: agentName,
-            executionId: executionId!,
+            executionId: discovery ? randomUUID() : executionId!,
             ...(stepId ? { stepId } : {}),
           };
           const catalog = entries
@@ -3546,6 +3559,7 @@ export class CoreMindRuntime {
               effect: executionEffects.get(entry.name)!,
               capability: executionCapabilities.get(entry.name)!,
             }));
+          if (discovery) durableSearches.length = 0;
           discovery = new ToolDiscoveryExecution({
             owner,
             entries: catalog,
@@ -3565,7 +3579,7 @@ export class CoreMindRuntime {
                 entry.event.type === "provider_request" &&
                 entry.event.toolDiscovery?.catalogFingerprint === discovery!.catalog.fingerprint,
             ).length ?? 0;
-          for (const source of withdrawnSources) discovery.withdraw(source);
+          for (const source of withdrawnSources.keys()) discovery.withdraw(source);
           initialDiscovery = discovery.prepare([]);
           return adapterSelection(initialDiscovery?.selection ?? discovery.current!);
         };
@@ -3607,6 +3621,7 @@ export class CoreMindRuntime {
       harness.onPromptCompleted = () => liveDiscoveryExecutions.delete(executionId!);
       if (mcpRun) {
         const mcpHostOperations = new Set<string>();
+        let installedNames: string[] = [];
         harness.prepareMcpTools = async (signal) => {
           const prepared = await mcpRun.prepare({
             agentName,
@@ -3614,7 +3629,7 @@ export class CoreMindRuntime {
             signal,
             reservedToolNames: [...executionCapabilities.keys()],
             onToolsChanged: (sourceIdentity) => {
-              withdrawnSources.add(sourceIdentity);
+              withdrawnSources.set(sourceIdentity, (withdrawnSources.get(sourceIdentity) ?? 0) + 1);
               discovery?.withdraw(sourceIdentity);
             },
             executeHost: async (operation: McpHostOperation) => {
@@ -3635,82 +3650,107 @@ export class CoreMindRuntime {
                 }),
               );
               const call = { callId: randomUUID(), tool: operation.name, args: operation.args };
-              const callKey = toolCapabilityCallKey(agentName, stepId, call.callId);
-              const turnId = randomUUID();
-              emit({
-                type: "tool_call",
-                agent: agentName,
-                ...call,
-                ...(stepId ? { stepId } : {}),
-                turnId,
-              });
-              const blocked = await harness.beforeToolCall!({ toolCall: call }, signal);
-              if (blocked?.block) {
+              mcpHostCalls.set(call.callId, call.tool);
+              try {
+                const callKey = toolCapabilityCallKey(agentName, stepId, call.callId);
+                const turnId = randomUUID();
                 emit({
-                  type: "tool_result",
+                  type: "tool_call",
                   agent: agentName,
-                  tool: call.tool,
-                  callId: call.callId,
-                  isError: true,
+                  ...call,
                   ...(stepId ? { stepId } : {}),
                   turnId,
                 });
-                await lifecycleFinalizers.get(callKey);
+                const blocked = await harness.beforeToolCall!({ toolCall: call }, signal);
+                if (blocked?.block) {
+                  emit({
+                    type: "tool_result",
+                    agent: agentName,
+                    tool: call.tool,
+                    callId: call.callId,
+                    isError: true,
+                    ...(stepId ? { stepId } : {}),
+                    turnId,
+                  });
+                  await lifecycleFinalizers.get(callKey);
+                  if (checkpointFailure) throw checkpointFailure;
+                  harness.throwIfDenied?.();
+                  throw new CoreMindError(
+                    "tool_execution_failed",
+                    blocked.reason ?? "本地服务准备未获准",
+                  );
+                }
+                let output: Awaited<ReturnType<McpHostOperation["invoke"]>> | undefined;
+                let failure: unknown;
+                let result: AgentDriverToolResult = {
+                  content: [{ type: "text", text: "本地服务准备失败" }],
+                  details: { mcp: { operation: operation.name } },
+                };
+                try {
+                  result = await harness.executeTool!({
+                    call,
+                    signal,
+                    invoke: async () => {
+                      output = await operation.invoke();
+                      return {
+                        content: [{ type: "text", text: output.text }],
+                        details: output.details,
+                      };
+                    },
+                  });
+                } catch (error) {
+                  failure = error;
+                }
+                let isError = failure !== undefined || output?.isError === true;
+                try {
+                  await harness.afterToolCall!({ toolCall: call, result, isError }, signal);
+                } catch (error) {
+                  failure ??= error;
+                  isError = true;
+                } finally {
+                  emit({
+                    type: "tool_result",
+                    agent: agentName,
+                    tool: call.tool,
+                    callId: call.callId,
+                    isError,
+                    ...(stepId ? { stepId } : {}),
+                    turnId,
+                  });
+                  await lifecycleFinalizers.get(callKey);
+                }
+                if (failure) throw failure;
+                if (lifecycleFailure) throw lifecycleFailure;
                 if (checkpointFailure) throw checkpointFailure;
-                harness.throwIfDenied?.();
-                throw new CoreMindError(
-                  "tool_execution_failed",
-                  blocked.reason ?? "本地服务准备未获准",
-                );
-              }
-              let output: Awaited<ReturnType<McpHostOperation["invoke"]>> | undefined;
-              let failure: unknown;
-              let result: AgentDriverToolResult = {
-                content: [{ type: "text", text: "本地服务准备失败" }],
-                details: { mcp: { operation: operation.name } },
-              };
-              try {
-                result = await harness.executeTool!({
-                  call,
-                  signal,
-                  invoke: async () => {
-                    output = await operation.invoke();
-                    return {
-                      content: [{ type: "text", text: output.text }],
-                      details: output.details,
-                    };
-                  },
-                });
-              } catch (error) {
-                failure = error;
-              }
-              let isError = failure !== undefined || output?.isError === true;
-              try {
-                await harness.afterToolCall!({ toolCall: call, result, isError }, signal);
-              } catch (error) {
-                failure ??= error;
-                isError = true;
+                budget.throwIfExceeded();
+                if (!output || output.isError)
+                  throw new CoreMindError("tool_execution_failed", "本地服务准备失败");
+                return output;
               } finally {
-                emit({
-                  type: "tool_result",
-                  agent: agentName,
-                  tool: call.tool,
-                  callId: call.callId,
-                  isError,
-                  ...(stepId ? { stepId } : {}),
-                  turnId,
-                });
-                await lifecycleFinalizers.get(callKey);
+                mcpHostCalls.delete(call.callId);
               }
-              if (failure) throw failure;
-              if (lifecycleFailure) throw lifecycleFailure;
-              if (checkpointFailure) throw checkpointFailure;
-              budget.throwIfExceeded();
-              if (!output || output.isError)
-                throw new CoreMindError("tool_execution_failed", "本地服务准备失败");
-              return output;
             },
           });
+          return install(prepared);
+        };
+        harness.refreshMcpTools = async () => {
+          if (withdrawnSources.size === 0) return undefined;
+          while (lifecycleFinalizers.size > 0)
+            await Promise.allSettled([...lifecycleFinalizers.values()]);
+          if (lifecycleFailure) throw lifecycleFailure;
+          const priorFailure = selectedAdapterFailure();
+          if (priorFailure) throw priorFailure;
+          harness.throwIfDenied?.();
+          const pending = [...withdrawnSources];
+          const refreshed = await mcpRun.refresh(executionId!);
+          if (!refreshed) return undefined;
+          const previousNames = installedNames;
+          const tools = install(refreshed);
+          for (const [source, version] of pending)
+            if (withdrawnSources.get(source) === version) withdrawnSources.delete(source);
+          return { previousNames, tools };
+        };
+        const install = (prepared: PreparedMcpTool[]) => {
           for (const tool of prepared) {
             const { definition, authorization } = tool;
             toolSources.set(definition.name, {
@@ -3748,6 +3788,7 @@ export class CoreMindRuntime {
               }),
             );
           }
+          installedNames = prepared.map(({ definition }) => definition.name);
           return prepared.map(({ definition }) => adaptCoreMindTool(definition));
         };
       }

@@ -15,6 +15,34 @@ import { createMcpHttpFetch } from "./mcp-http-fetch.js";
 const secret = "integration-http-private-836172";
 const uris = ["fixture://first", "fixture://first/item"];
 
+it.each(["legacy", "2026-07-28"] as const)(
+  "%s 的真实 HTTP 服务保留结构化业务字段，并在发送前验证输出 Schema",
+  async (version) => {
+    await withClient("schema-contract", version, async ({ client, service }) => {
+      await client.connect();
+      const tools = await client.listTools();
+      const names = tools.map((tool) => tool.name);
+      expect(names).toEqual([
+        "header_integer",
+        ...(version === "legacy" ? ["header_number"] : []),
+        "echo",
+        "invalid_uri",
+      ]);
+      const value = { result: "业务字段", count: 0 };
+      const echoed = await client.callTool(tools.find((tool) => tool.name === "echo")!, { value });
+      expect(echoed.details).toMatchObject({ mcp: { structuredContent: value } });
+      await client.callTool(tools[0]!, { value: 2 });
+      const calls = requests(service, "tools/call");
+      expect(calls).toHaveLength(2);
+      expect(calls[1]?.countHeader).toBe(version === "legacy" ? undefined : "2");
+      await expect(
+        client.callTool(tools.find((tool) => tool.name === "invalid_uri")!, { value }),
+      ).rejects.toMatchObject({ code: "mcp_protocol_error" });
+      expect(requests(service, "tools/call")).toHaveLength(2);
+    });
+  },
+);
+
 it.each([
   ["legacy", "unauthorized", "mcp_http_auth_required"],
   ["legacy", "forbidden", "mcp_http_auth_required"],

@@ -95,6 +95,7 @@ export function createMcpRun(options: McpRunOptions) {
   const controller = new AbortController();
   const owners = new Set<McpStdioClient | McpHttpClient>();
   const executions = new Map<string, { agentName: string; promise: Promise<PreparedMcpTool[]> }>();
+  const refreshes = new Map<string, () => Promise<PreparedMcpTool[] | undefined>>();
   let closed = false;
   let closing: Promise<void> | undefined;
 
@@ -127,13 +128,15 @@ export function createMcpRun(options: McpRunOptions) {
       grouped.set(tool.mcp.server, group);
     }
     const reserved = new Set<string>([...BUILTIN_TOOL_IDS, ...(request.reservedToolNames ?? [])]);
-    const prepared: PreparedMcpTool[] = [];
+    const groups: PreparedMcpTool[][] = [];
+    const updates: (() => Promise<boolean>)[] = [];
     const resources = agent.mcpResources ?? {};
     const serverNames = new Set([
       ...grouped.keys(),
       ...Object.keys(resources).filter((name) => resources[name]!.length > 0),
     ]);
     for (const serverName of serverNames) {
+      const resourceTools: PreparedMcpTool[] = [];
       const selections = grouped.get(serverName) ?? [];
       const resourceUris = [...(resources[serverName] ?? [])];
       const configuredServer = options.config.mcp?.servers[serverName];
@@ -152,6 +155,17 @@ export function createMcpRun(options: McpRunOptions) {
         reserved.add(name);
       }
       let client: McpStdioClient | McpHttpClient | undefined;
+      let directoryVersion = 0;
+      const catalogs = new WeakMap<
+        McpStdioClient | McpHttpClient,
+        Promise<readonly McpListedTool[]>
+      >();
+      const onToolsChanged = () => {
+        if (selections.length === 0) return;
+        directoryVersion++;
+        if (client) catalogs.delete(client);
+        request.onToolsChanged?.(identity.sha256);
+      };
       let connection: Promise<McpStdioClient | McpHttpClient> | undefined;
       let closingExpired: Promise<void> | undefined;
       const connect = (): Promise<McpStdioClient | McpHttpClient> => {
@@ -203,7 +217,7 @@ export function createMcpRun(options: McpRunOptions) {
                   protocolVersion: server.protocolVersion ?? "legacy",
                   sensitiveValues,
                   artifactStore: options.artifactStore,
-                  onToolsChanged: () => request.onToolsChanged?.(identity.sha256),
+                  onToolsChanged,
                 });
               } else if (server.transport === "streamable-http" && "url" in target) {
                 if (server.oauth && !options.mcpAuthentication)
@@ -229,7 +243,7 @@ export function createMcpRun(options: McpRunOptions) {
                   protocolVersion: server.protocolVersion ?? "legacy",
                   sensitiveValues,
                   artifactStore: options.artifactStore,
-                  onToolsChanged: () => request.onToolsChanged?.(identity.sha256),
+                  onToolsChanged,
                 });
               } else throw new CoreMindError("invalid_tool", "MCP 服务类型与身份不一致");
               // 在第一个连接 await 前登记，初始化失败和并发关闭也能找到自有资源。
@@ -297,10 +311,6 @@ export function createMcpRun(options: McpRunOptions) {
             throw new CoreMindError("tool_execution_failed", "宿主没有执行已准入的目录动作");
           return catalog;
         };
-        const catalogs = new WeakMap<
-          McpStdioClient | McpHttpClient,
-          Promise<readonly McpListedTool[]>
-        >();
         const getCatalog = (owner: McpStdioClient | McpHttpClient) => {
           let pending = catalogs.get(owner);
           if (!pending) {
@@ -309,89 +319,120 @@ export function createMcpRun(options: McpRunOptions) {
           }
           return pending;
         };
-        const connectedClient = await connect();
-        const listedTools = await getCatalog(connectedClient);
-        for (const selection of selections) {
-          const matches = listedTools.filter((tool) => tool.name === selection.mcp.tool);
-          if (matches.length !== 1)
-            throw new CoreMindError("invalid_tool", "本地服务目录缺少唯一的已选择工具");
-          const listed = matches[0]!;
-          const authorization = freezeJson({
-            ...target,
-            tool: listed.name,
-            schemaSha256: listed.schemaSha256,
-            definitionSha256: fingerprintEffectReceiptValue(listed.definition),
-            effect: selection.effect,
-            capability: selection.capability,
-          });
-          const name = alias(serverName, listed.name, fingerprintEffectReceiptValue(authorization));
-          if (reserved.has(name))
-            throw new CoreMindError("invalid_tool", "本地工具别名与已有工具冲突");
-          reserved.add(name);
-          const approvalDescription = describeTarget(authorization, `调用原始工具 ${listed.name}`);
-          prepared.push({
-            authorization,
-            approvalDescription,
-            ...(selection.exposure ? { exposure: selection.exposure } : {}),
-            definition: {
-              name,
-              description: `${listed.description || listed.name}（本地服务 ${serverName} / ${listed.name}）`,
-              parameters: structuredClone(listed.inputSchema) as JsonObjectSchema,
+        const group: PreparedMcpTool[] = [];
+        groups.push(group);
+        const aliases = new Set<string>();
+        let publishedVersion = -1;
+        const update = async () => {
+          if (publishedVersion === directoryVersion) return false;
+          const version = directoryVersion;
+          const prepared: PreparedMcpTool[] = [];
+          const connectedClient = await connect();
+          const listedTools = await getCatalog(connectedClient);
+          for (const selection of selections) {
+            const matches = listedTools.filter((tool) => tool.name === selection.mcp.tool);
+            if (matches.length === 0 && publishedVersion >= 0) continue;
+            if (matches.length !== 1)
+              throw new CoreMindError("invalid_tool", "本地服务目录缺少唯一的已选择工具");
+            const listed = matches[0]!;
+            const authorization = freezeJson({
+              ...target,
+              tool: listed.name,
+              schemaSha256: listed.schemaSha256,
+              definitionSha256: fingerprintEffectReceiptValue(listed.definition),
               effect: selection.effect,
               capability: selection.capability,
-              execute: async (args, context) => {
-                const callSignal = AbortSignal.any([
-                  signal,
-                  ...(context.signal ? [context.signal] : []),
-                ]);
-                assertOpen(callSignal);
-                let owner = connectedClient;
-                let snapshot = listed;
-                if (server.transport === "streamable-http") {
-                  owner = await waitForMcpConnection(connect(), callSignal);
-                  if (owner !== connectedClient) {
-                    const current = await waitForMcpConnection(getCatalog(owner), callSignal);
-                    const next = current.find((tool) => tool.name === listed.name);
-                    if (
-                      !next ||
-                      fingerprintEffectReceiptValue(next.definition) !==
-                        authorization.definitionSha256
-                    )
-                      throw new CoreMindError(
-                        "tool_capability_conflict",
-                        "重新连接后的工具定义与原批准不一致",
-                      );
-                    snapshot = next;
-                  }
+            });
+            const name = alias(
+              serverName,
+              listed.name,
+              fingerprintEffectReceiptValue(authorization),
+            );
+            if (reserved.has(name) && !aliases.has(name))
+              throw new CoreMindError("invalid_tool", "本地工具别名与已有工具冲突");
+            reserved.add(name);
+            aliases.add(name);
+            const approvalDescription = describeTarget(
+              authorization,
+              `调用原始工具 ${listed.name}`,
+            );
+            prepared.push({
+              authorization,
+              approvalDescription,
+              ...(selection.exposure ? { exposure: selection.exposure } : {}),
+              definition: {
+                name,
+                description: `${listed.description || listed.name}（本地服务 ${serverName} / ${listed.name}）`,
+                parameters: structuredClone(listed.inputSchema) as JsonObjectSchema,
+                effect: selection.effect,
+                capability: selection.capability,
+                execute: async (args, context) => {
+                  const callSignal = AbortSignal.any([
+                    signal,
+                    ...(context.signal ? [context.signal] : []),
+                  ]);
                   assertOpen(callSignal);
-                }
-                try {
-                  return await owner.callTool(snapshot, args, callSignal);
-                } catch (error) {
-                  const code = error instanceof Error && "code" in error ? error.code : undefined;
-                  if (selection.capability.replay === "safe") throwMcpReadError(error);
-                  // 该写入已经交给传输，无法区分未提交与回执丢失。
-                  if (
-                    listed.outputSchema !== undefined &&
-                    selection.capability.effect !== "none" &&
-                    selection.capability.replay === "unsafe" &&
-                    !callSignal.aborted &&
-                    (code === "mcp_protocol_error" ||
-                      code === "mcp_transport_error" ||
-                      code === "mcp_http_request_failed")
-                  ) {
+                  if (version !== directoryVersion)
                     throw new CoreMindError(
-                      "tool_execution_failed",
-                      "MCP 写入未取得有效回执，业务结果待确认",
+                      "tool_capability_conflict",
+                      "调用引用了已经撤回的工具目录",
                     );
+                  let owner = connectedClient;
+                  let snapshot = listed;
+                  if (server.transport === "streamable-http") {
+                    owner = await waitForMcpConnection(connect(), callSignal);
+                    if (owner !== connectedClient) {
+                      const current = await waitForMcpConnection(getCatalog(owner), callSignal);
+                      const next = current.find((tool) => tool.name === listed.name);
+                      if (
+                        !next ||
+                        fingerprintEffectReceiptValue(next.definition) !==
+                          authorization.definitionSha256
+                      )
+                        throw new CoreMindError(
+                          "tool_capability_conflict",
+                          "重新连接后的工具定义与原批准不一致",
+                        );
+                      snapshot = next;
+                    }
+                    assertOpen(callSignal);
                   }
-                  throw error;
-                }
+                  try {
+                    return await owner.callTool(snapshot, args, callSignal);
+                  } catch (error) {
+                    const code = error instanceof Error && "code" in error ? error.code : undefined;
+                    if (selection.capability.replay === "safe") throwMcpReadError(error);
+                    // 该写入已经交给传输，无法区分未提交与回执丢失。
+                    if (
+                      listed.outputSchema !== undefined &&
+                      selection.capability.effect !== "none" &&
+                      selection.capability.replay === "unsafe" &&
+                      !callSignal.aborted &&
+                      (code === "mcp_protocol_error" ||
+                        code === "mcp_transport_error" ||
+                        code === "mcp_http_request_failed")
+                    ) {
+                      throw new CoreMindError(
+                        "tool_execution_failed",
+                        "MCP 写入未取得有效回执，业务结果待确认",
+                      );
+                    }
+                    throw error;
+                  }
+                },
               },
-            },
-          });
-        }
+            });
+          }
+          if (version !== directoryVersion)
+            throw new CoreMindError("tool_capability_conflict", "目录读取期间服务变更了声明");
+          group.splice(0, group.length, ...prepared);
+          publishedVersion = version;
+          return true;
+        };
+        await update();
+        updates.push(update);
       }
+      groups.push(resourceTools);
       for (const operation of [
         "resources/list",
         "resources/templates/list",
@@ -414,7 +455,7 @@ export function createMcpRun(options: McpRunOptions) {
         if (reserved.has(name)) throw new CoreMindError("invalid_tool", "MCP 资源工具别名冲突");
         reserved.add(name);
         const read = operation === "resources/read";
-        prepared.push({
+        resourceTools.push({
           authorization,
           approvalDescription: describeTarget(authorization, `资源操作 ${operation}`),
           definition: {
@@ -463,10 +504,21 @@ export function createMcpRun(options: McpRunOptions) {
         });
       }
     }
-    return prepared;
+    refreshes.set(request.executionId, async () => {
+      let changed = false;
+      for (const update of updates) if (await update()) changed = true;
+      return changed ? groups.flat() : undefined;
+    });
+    return groups.flat();
   };
 
   return {
+    async refresh(executionId: string): Promise<PreparedMcpTool[] | undefined> {
+      assertOpen();
+      const updated = await refreshes.get(executionId)?.();
+      if (updated) executions.get(executionId)!.promise = Promise.resolve(updated);
+      return updated;
+    },
     prepare(request: PrepareMcpTools): Promise<PreparedMcpTool[]> {
       if (closed)
         return Promise.reject(

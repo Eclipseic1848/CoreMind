@@ -91,9 +91,18 @@ def exercise(args, work, http):
     for name, expected in MODEL_FILES.items():
         if digest(args.model_dir / name) != expected:
             raise ValueError(f"验收模型摘要不符：{name}")
-    for package, expected in [("hindsight-api-slim", "1.2.3"), ("coremind-memory-mcp", "0.1.0")]:
-        if importlib.metadata.version(package) != expected:
-            raise ValueError(f"验收需要 {package} {expected}")
+    hindsight = importlib.metadata.version("hindsight-api-slim")
+    gateway_version = importlib.metadata.version("coremind-memory-mcp")
+    if hindsight != importlib.metadata.version("hindsight-client") or hindsight not in {"1.2.3", "1.3.1"}:
+        raise ValueError("演练需要配对安装 Hindsight API 与客户端 1.3.1 或历史基线 1.2.3")
+    if args.previous_python is not None:
+        previous = subprocess.check_output([
+            args.previous_python, "-I", "-c", "from importlib.metadata import version; "
+            "print(version('hindsight-api-slim'), version('hindsight-client'))",
+        ], text=True, encoding="utf-8").strip()
+        if previous != "1.2.3 1.2.3" or hindsight != "1.3.1":
+            raise ValueError("配对升级演练需要旧环境 1.2.3 和当前环境 1.3.1")
+    source_python = args.previous_python or sys.executable
     if args.previous_source is not None and not (args.previous_source / "memory_server.py").is_file():
         raise ValueError("请提供已验签的 CoreMind 2.0.0 源码示例目录")
 
@@ -161,17 +170,18 @@ def exercise(args, work, http):
             HINDSIGHT_API_LLM_TRACE_DELETE_WITH_DOCUMENT="true",
         )
         begin = time.monotonic()
-        cmd = [sys.executable, "-I", "-B", "-X", "utf8", "-m", "hindsight_api.main", "--host", "127.0.0.1", "--port", str(port)]
+        python = source_python if database == "cm_source" else sys.executable
+        cmd = [python, "-I", "-B", "-X", "utf8", "-m", "hindsight_api.main", "--host", "127.0.0.1", "--port", str(port)]
         with serve(cmd, native_env, work, work / f"{log_name or database}.log") as proc:
             wait_ready(http, proc, url + "/health/ready")
             yield url, round(time.monotonic() - begin, 3)
 
     @contextmanager
-    def gateway(native_url, stage, previous=False, receipts=None):
+    def gateway(native_url, stage, previous=False, receipts=None, python=sys.executable):
         port = port_on_loopback()
         url = f"http://127.0.0.1:{port}"
         entry = [args.previous_source / "memory_server.py"] if previous else ["-I", "-m", "coremind_memory_mcp.server"]
-        cmd = [sys.executable, "-B", "-X", "utf8", *entry, "--hindsight-url", native_url,
+        cmd = [python, "-B", "-X", "utf8", *entry, "--hindsight-url", native_url,
                "--config", previous_bindings if previous else bindings_path,
                "--state", receipts or work / "receipts.json", "--port", str(port)]
         with serve(cmd, dict(env, **grants), work, work / f"{stage}.log") as proc:
@@ -254,7 +264,7 @@ def exercise(args, work, http):
         experience = {**body(EXPERIENCE, EXPERIENCE_TEXT), "kind": "experience", "evidence": evidence}
         dump = work / "postgres-before-forget.dump"
         with native("cm_source") as (url, native_seconds):
-            with gateway(url, "initial-gateway") as entry:
+            with gateway(url, "initial-gateway", python=source_python) as entry:
                 for document_id, text in [(FORGOTTEN, TEXT), (CONTROL, CONTROL_TEXT)]:
                     assert post(entry, "retain", body(document_id, text))["version"] == 1
                 verify_hit(entry, FORGOTTEN, TEXT)
@@ -268,7 +278,7 @@ def exercise(args, work, http):
             backup_start = time.monotonic()
             pg("pg_dump", "--format=custom", "--no-owner", "--no-privileges", "-f", dump, "-d", "cm_source")
             backup_seconds = round(time.monotonic() - backup_start, 3)
-            with gateway(url, "restarted-gateway") as entry:
+            with gateway(url, "restarted-gateway", python=source_python) as entry:
                 verify_hit(entry, FORGOTTEN, TEXT)
                 assert post(entry, "forget", target)["status"] == "forgotten"
                 verify_hit(entry, FORGOTTEN, TEXT, exists=False)
@@ -322,7 +332,7 @@ def exercise(args, work, http):
                         verify_hit(entry, EXPERIENCE, EXPERIENCE_TEXT, exists=False)
                         post(entry, "retain", experience, expected=401)
             if args.previous_source is not None or args.experience_review:
-                with gateway(url, "upgrade-0.1.0") as entry:
+                with gateway(url, "upgraded-gateway") as entry:
                     verify_hit(entry, FORGOTTEN, TEXT, exists=False)
                     verify_hit(entry, CONTROL, CONTROL_TEXT)
                     if args.experience_review:
@@ -339,14 +349,14 @@ def exercise(args, work, http):
                f"-h 127.0.0.1 -p {db_port}", "-w", "-t", "60", "start")
             assert sql("postgres", "SELECT system_identifier FROM pg_control_system()") == source_identity
             with native("cm_source", log_name="rollback-source") as (url, _):
-                with gateway(url, "source-rollback", receipts=rollback_receipts) as entry:
+                with gateway(url, "source-rollback", receipts=rollback_receipts, python=source_python) as entry:
                     verify_hit(entry, FORGOTTEN, TEXT, exists=False)
                     verify_hit(entry, CONTROL, CONTROL_TEXT)
                     assert asyncio.run(recall(entry, grants[OTHER], CONTROL_TEXT)) == []
                     if args.experience_review:
                         verify_pending_review(entry, evidence)
         result = {
-            "postgres": version, "pgvector": vector, "hindsight": "1.2.3", "gateway": "0.1.0",
+            "postgres": version, "pgvector": vector, "hindsight": hindsight, "gateway": gateway_version,
             "restoredPostgres": restored_version, "restoredPgvector": restored_vector,
             "atBackup": at_backup, "afterRestore": after_restore,
             "platform": sys.platform, "python": sys.version.split()[0], "workDir": str(work),
@@ -361,8 +371,11 @@ def exercise(args, work, http):
         }
         if args.restore_port:
             result["verified"].append("independent-patch-restore-and-original-directory-rollback")
+        if args.previous_python is not None:
+            result["sourceHindsight"] = "1.2.3"
+            result["verified"].append("paired-hindsight-upgrade")
         if args.previous_source is not None:
-            result["verified"].append("rollback-2.0.0-and-upgrade-0.1.0")
+            result["verified"].append(f"rollback-2.0.0-and-upgrade-{gateway_version}")
         if args.experience_review:
             result["verified"].extend(["active-multiple-evidence", "pending-review-after-forget-and-restore",
                                        "old-confirmation-does-not-reactivate", "host-review-issues-new-version"])
@@ -383,12 +396,13 @@ def main():
     parser.add_argument("--restore-port", type=int, help="独立 PostgreSQL 18.7 回环实例端口，用 hindsight 用户恢复")
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--previous-source", type=Path)
+    parser.add_argument("--previous-python", type=Path, help="用于源库及回退的 Hindsight 1.2.3 配对环境解释器")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--experience-review", action="store_true", help="验收候选网关的经验依据与复核")
     args = parser.parse_args()
     if args.restore_port is not None and not (0 < args.restore_port < 65536 and os.environ.get("COREMIND_RESTORE_PGPASSWORD")):
         parser.error("--restore-port 需要有效端口及目标演练密码 COREMIND_RESTORE_PGPASSWORD")
-    for field in ("pg_bin", "model_dir", "previous_source"):
+    for field in ("pg_bin", "model_dir", "previous_source", "previous_python"):
         value = getattr(args, field)
         if value is not None:
             setattr(args, field, value.resolve(strict=True))
