@@ -36,6 +36,26 @@ export async function validatePiConsumers({
         .digest("base64");
     candidates.set(name, { metadata, tarball, integrity });
   }
+  const reference = await json(
+    path.join(
+      installRoot,
+      "node_modules",
+      "coremind-tools",
+      "dist",
+      "vendor",
+      "pi-tools",
+      "manifest.json",
+    ),
+  );
+  const { upstream: frozen } = await json(
+    fileURLToPath(
+      new URL("../python/src/coremind/_worker/vendor/pi-tools/manifest.json", import.meta.url),
+    ),
+  );
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(frozen).map((key) => [key, reference[key]])),
+    frozen,
+  );
   const server = createServer((request, response) => {
     const pathname = new URL(request.url, "http://localhost").pathname;
     const name = pathname.split("/").at(-1);
@@ -107,7 +127,7 @@ export async function validatePiConsumers({
         (await npm(["audit", "--omit=dev", "--json", `--registry=${upstream}`], directory)).stdout,
       );
       assert.equal(audit.metadata.vulnerabilities.total, 0);
-      await exerciseConsumerTools(directory);
+      await exerciseConsumerTools(directory, reference);
       console.log(`${name} 独立安装、生产依赖树、公开审计及实际工具调用通过`);
     }
   } finally {
@@ -115,15 +135,11 @@ export async function validatePiConsumers({
   }
 }
 
-async function exerciseConsumerTools(directory) {
+async function exerciseConsumerTools(directory, reference) {
   const installed = path.join(directory, "node_modules", "coremind-tools");
   const vendor = path.join(installed, "dist", "vendor", "pi-tools");
-  const reference = fileURLToPath(
-    new URL("../packages/coremind-tools/dist/vendor/pi-tools/manifest.json", import.meta.url),
-  );
-  const source = await json(reference);
-  assert.deepEqual(await json(path.join(vendor, "manifest.json")), source);
-  for (const [filename, digest] of Object.entries(source.files)) {
+  assert.deepEqual(await json(path.join(vendor, "manifest.json")), reference);
+  for (const [filename, digest] of Object.entries(reference.files)) {
     assert.equal(
       createHash("sha256")
         .update(await readFile(path.join(vendor, filename)))

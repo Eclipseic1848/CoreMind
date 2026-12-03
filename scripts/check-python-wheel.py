@@ -143,19 +143,28 @@ def check_pi_image_assets(archive: zipfile.ZipFile) -> list[str]:
     prefix = "coremind/_worker/"
     vendor = prefix + "vendor/pi-tools/"
     try:
-        assets = json.loads(archive.read(vendor + "manifest.json").decode("utf-8"))
-        source = json.loads((root / "packages/coremind-tools/dist/vendor/pi-tools/manifest.json").read_text(encoding="utf-8"))
-        if assets["upstream"] != {key: source[key] for key in ("name", "version", "integrity", "license", "sourceFiles")}:
-            return ["wheel 内 Pi 七工具与 npm 制品记录的来源不一致"]
+        raw = archive.read(vendor + "manifest.json")
+        if raw != (root / "python/src/coremind/_worker/vendor/pi-tools/manifest.json").read_bytes():
+            return ["wheel 的 Pi 工具和图像资源清单与冻结构建不一致"]
+        assets = json.loads(raw.decode("utf-8"))
+        locked = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+        def installed(name: str, metadata: dict) -> Path:
+            return next(root / entry for entry, record in locked.items()
+                        if entry.endswith("node_modules/" + name)
+                        and all(record.get(key) == metadata[key] for key in ("version", "integrity", "license")))
+        source = assets["upstream"]
+        pi = installed("@earendil-works/pi-coding-agent", source)
+        if source["name"] != "@earendil-works/pi-coding-agent" or not source["sourceFiles"]:
+            return ["wheel 缺少实际贡献代码的 Pi 工具来源"]
+        for filename, expected in source["sourceFiles"].items():
+            if hashlib.sha256((pi / filename).read_bytes()).hexdigest() != expected:
+                return [f"wheel 的 Pi 工具来源与官方 npm 包不一致：{filename}"]
         for filename in ("image-resize-worker.js", "image-resize-worker.mjs"):
             worker = archive.read(prefix + filename)
             if hashlib.sha256(worker).hexdigest() != assets["workers"][filename] or worker != (root / "python/src/coremind/_worker" / filename).read_bytes():
                 return [f"wheel 的图像缩放线程与构建输出不一致：{filename}"]
         photon = assets["photon"]
-        locked = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))["packages"]
-        directory = next(root / entry for entry, record in locked.items()
-                         if entry.endswith("node_modules/@silvia-odwyer/photon-node")
-                         and all(record.get(key) == photon[key] for key in ("version", "integrity", "license")))
+        directory = installed("@silvia-odwyer/photon-node", photon)
         files = {"photon.cjs": "photon_rs.js", "photon_rs_bg.wasm": "photon_rs_bg.wasm", "photon-LICENSE.md": "LICENSE.md"}
         if photon["name"] != "@silvia-odwyer/photon-node" or set(photon["artifacts"]) != set(files):
             return ["wheel 缺少 Photon 的完整制品记录"]
