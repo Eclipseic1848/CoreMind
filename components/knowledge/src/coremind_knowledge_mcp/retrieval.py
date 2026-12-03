@@ -21,7 +21,7 @@ MODEL_FILES = {
     "tokenizer.json": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4",
 }
 # 编码或持久投影契约变更时递增，避免复用不相容的向量批次。
-INDEX_ENCODING_REVISION = 2
+INDEX_ENCODING_REVISION = 3
 
 
 def explicit_document_ids(question):

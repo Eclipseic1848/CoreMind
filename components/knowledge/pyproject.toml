@@ -13,12 +13,12 @@ license-files = ["LICENSE"]
 dependencies = [
     "markdown-it-py==4.3.0",
     "mcp==1.30.0",
-    "numpy==2.3.4",
-    "onnxruntime==1.23.2",
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
     "pydantic>=2,<3",
-    "qdrant-client==1.15.1",
+    "qdrant-client==1.20.0",
     "starlette<2",
-    "tokenizers==0.22.1",
+    "tokenizers==0.23.3",
     "uvicorn==0.54.0",
 ]
 
