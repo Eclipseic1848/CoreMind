@@ -17,6 +17,8 @@ export async function startMcpHttpServer({
   let sequence = 0;
   let modern = false;
   let sessionCreated = false;
+  let sessionId = "fixture-session";
+  let expired = false;
   const record = (value) => {
     records.push(value);
     if (recordPath) appendFileSync(recordPath, `${JSON.stringify(value)}\n`, "utf8");
@@ -31,7 +33,7 @@ export async function startMcpHttpServer({
   const reply = (response, id, result) => {
     response.writeHead(200, {
       "content-type": "application/json",
-      "mcp-session-id": "fixture-session",
+      "mcp-session-id": sessionId,
     });
     response.end(
       JSON.stringify({
@@ -50,7 +52,7 @@ export async function startMcpHttpServer({
       method: request.method,
       path: request.url,
       sessionPresent: request.headers["mcp-session-id"] !== undefined,
-      sessionMatched: request.headers["mcp-session-id"] === "fixture-session",
+      sessionMatched: request.headers["mcp-session-id"] === sessionId,
       protocolPresent: request.headers["mcp-protocol-version"] !== undefined,
       resumptionMatched: request.headers["last-event-id"] === "resume-dropped",
       authorizationMatched: secret !== "" && request.headers.authorization === `Bearer ${secret}`,
@@ -72,7 +74,7 @@ export async function startMcpHttpServer({
       response.end(secret);
       return;
     }
-    if (["status-408", "status-421", "status-429", "status-503"].includes(current)) {
+    if (["status-404", "status-408", "status-421", "status-429", "status-503"].includes(current)) {
       response.writeHead(Number(current.slice(7)), { "retry-after": "0" });
       response.end(secret);
       return;
@@ -127,7 +129,7 @@ export async function startMcpHttpServer({
       return;
     }
     if (request.method === "GET") {
-      if (sessionCreated && request.headers["mcp-session-id"] !== "fixture-session") {
+      if (sessionCreated && (expired || request.headers["mcp-session-id"] !== sessionId)) {
         record({
           type: "session-rejected",
           missing: request.headers["mcp-session-id"] === undefined,
@@ -170,11 +172,18 @@ export async function startMcpHttpServer({
         response.writeHead(400).end();
         return;
       }
-      record({ type: "request", method: message.method, params: message.params, id: message.id });
+      record({
+        type: "request",
+        method: message.method,
+        params: message.params,
+        id: message.id,
+        peerPort: request.socket.remotePort,
+        sessionId: request.headers["mcp-session-id"],
+      });
       if (
         sessionCreated &&
         message.method !== "initialize" &&
-        request.headers["mcp-session-id"] !== "fixture-session"
+        (expired || request.headers["mcp-session-id"] !== sessionId)
       ) {
         record({
           type: "session-rejected",
@@ -192,6 +201,8 @@ export async function startMcpHttpServer({
         return;
       }
       if (message.method === "initialize") {
+        if (expired) sessionId = `fixture-session-${id}`;
+        expired = false;
         sessionCreated = true;
         reply(response, message.id, {
           protocolVersion: message.params.protocolVersion,
@@ -281,11 +292,12 @@ export async function startMcpHttpServer({
     });
   });
   server.on("connection", (socket) => {
+    const peerPort = socket.remotePort;
     sockets.add(socket);
     record({ type: "socket-open" });
     socket.on("close", () => {
       sockets.delete(socket);
-      record({ type: "socket-closed" });
+      record({ type: "socket-closed", peerPort });
     });
   });
   await new Promise((resolve, reject) => {
@@ -298,6 +310,9 @@ export async function startMcpHttpServer({
     url,
     records,
     sockets,
+    expireSession: () => {
+      expired = true;
+    },
     setMode: (next) => {
       mode = next;
     },

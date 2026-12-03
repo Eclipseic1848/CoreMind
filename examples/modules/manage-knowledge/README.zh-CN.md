@@ -95,19 +95,21 @@ cd examples/modules/manage-knowledge && python -B -X utf8 -m unittest test_knowl
 
 ## 复核文档解析
 
-在仓库根目录使用 Python 3.12 环境准备 Docling。首次解析 PDF 需要布局、表格与中文 OCR 模型可用。测试资料包含一份原生文本与扫描页混排的 PDF、一份含表格的 DOCX 和一份 Markdown。
+在仓库根目录使用 Python 3.12 环境准备 Docling。首次解析 PDF 需要布局、表格与中文 OCR 模型可用。测试资料包含一份原生文本与扫描页混排的 PDF、一份时刻表 PDF、一份含表格的 DOCX 和一份 Markdown。
 
 ```sh
-python -m pip install "docling[rapidocr]==2.151.1"
+python -m pip install "docling[rapidocr]==2.156.0"
 python -X utf8 examples/knowledge-evals/zh-retrieval/docling_bridge.py examples/knowledge-evals/zh-retrieval/formats/值班记录.pdf
 python -X utf8 examples/knowledge-evals/zh-retrieval/docling_bridge.py examples/knowledge-evals/zh-retrieval/formats/归档窗口.docx
 ```
 
-输出的每个片段包含 `text` 和 `locator`。以下命令复核 PDF 的中文原生文本及扫描页、DOCX 的表头和数据行，以及 Markdown 的章节位置。默认五文档检索集直接按 Markdown 行号建索引。PDF、DOCX 导入使用 Docling 的页码或章节定位。
+输出的每个片段包含 `text` 和 `locator`。以下命令复核 PDF 的中文原生文本、扫描页和时刻表行列，DOCX 的表头和数据行，以及 Markdown 的章节位置。默认五文档检索集直接按 Markdown 行号建索引。PDF、DOCX 导入使用 Docling 的页码或章节定位。
 
 ```sh
 python -B -X utf8 examples/knowledge-evals/zh-retrieval/test_docling_bridge.py -v
 ```
+
+本次在 Windows、Python 3.12.13 上验证了 Docling 2.156.0、docling-core 2.109.0 和 RapidOCR 3.10.0。离线环境预置了布局模型 Heron（`8f39ad3`）、TableFormer Accurate（`fc0f2d4`）和中文 PP-OCRv6 small 模型。四项解析检查全部通过。与 Docling 2.151.1 对照，五条检索引文的正文、位置和标识均一致。
 
 离线使用时，可先用 `docling-tools models download layout tableformer rapidocr --rapidocr-backend-lang onnxruntime:ch -o MODEL_DIR` 预取资源，然后把 `DOCLING_ARTIFACTS_PATH` 设置为该目录，`HF_HUB_OFFLINE` 设为 `1`。[Docling 离线运行说明](https://docling-project.github.io/docling/usage/advanced_options/)
 

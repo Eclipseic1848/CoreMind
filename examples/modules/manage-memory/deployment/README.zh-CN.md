@@ -1,6 +1,6 @@
 # 独立部署与恢复 Hindsight 记忆
 
-这套单机示例使用 PostgreSQL 18.1、pgvector 0.8.5、Hindsight API 1.2.3 和 CoreMind 记忆网关 0.1.0。网关通过回环地址提供 Streamable HTTP MCP。业务项目只需要网关地址和读令牌。数据库、宿主回执和绑定文件由部署方管理。
+本示例已验证 PostgreSQL 18.7 与 pgvector 0.8.7，并保留从 18.1 / 0.8.5 逻辑迁移和回退的步骤。Hindsight API 固定为 1.2.3，参考网关为 0.1.0。网关通过回环地址提供 Streamable HTTP MCP。业务项目只需要网关地址和读令牌。数据库、宿主回执和绑定文件由部署方管理。
 
 ## 启动顺序与持久目录
 
@@ -115,3 +115,26 @@ python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin 
 安装当前源码构建的候选 wheel 后，在同一命令加 `--experience-review`。演练在备份前确认一条引用两份依据的经验，遗忘一份依据后检查待复核状态，再恢复旧数据库并沿用最新回执。追加 `--previous-source` 可验证旧网关只读期间经验继续隐藏。回到候选网关后，由宿主用仍有效的依据更正经验，再核对新版本和复核清单。
 
 输出包含版本、备份大小与摘要、实际启动和恢复耗时，以及逐项验证结果。Windows 原生演练覆盖真实服务和逻辑恢复。Linux 工程 CI 使用独立网关的生命周期单测和既有组合检查，原生 PostgreSQL 逻辑恢复在目标 Linux 宿主上可按同一脚本验收。[Hindsight 自托管](https://hindsight.vectorize.io/1.2/developer/installation) · [PostgreSQL 备份恢复](https://www.postgresql.org/docs/18/backup-dump.html)
+
+## 在独立实例演练数据库补丁
+
+在新的 PowerShell 终端中，准备源端 18.1 / 0.8.5 的命令目录、上述 Python 环境及固定模型。下面的命令启动一个全新的 18.7 / 0.8.7 回环目标。要检查待复核经验，请使用支持经验依据的网关构建。脚本创建合成源库，将逻辑备份还原到目标的空数据库 `cm_restored`，最终重启保留的源数据目录验证回退。
+
+```powershell
+$env:COREMIND_RESTORE_PGPASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:POSTGRES_PASSWORD = $env:COREMIND_RESTORE_PGPASSWORD
+$target = docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_USER=hindsight -e POSTGRES_PASSWORD -e 'POSTGRES_INITDB_ARGS=--locale=C --encoding=UTF8' pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+if ($LASTEXITCODE -ne 0) { throw '创建目标库失败' }
+try {
+    $restorePort = ((docker port $target 5432/tcp) -split ':')[-1]
+    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<18.1 bin>' --model-dir '<固定模型目录>' --experience-review --restore-port $restorePort
+    if ($LASTEXITCODE -ne 0) { throw '数据库补丁演练失败' }
+} finally {
+    docker stop $target
+    Remove-Item Env:COREMIND_RESTORE_PGPASSWORD,Env:POSTGRES_PASSWORD
+}
+```
+
+实测从 Windows 源库恢复到 Debian 目标库，使用同一份 Hindsight 和支持经验依据的 0.1.0 网关构建。备份和恢复后均有 3 条文档、3 条记忆，以及 97 个 B-tree、11 个 GIN、4 个 HNSW 索引。逻辑备份为 116,237 字节，导出 0.437 秒，恢复 0.360 秒。恢复后验证了正常召回、跨主体隔离、遗忘重放、待复核经验遮蔽及宿主重新确认。切回源数据目录后，对照记忆仍可查询，已遗忘的资料与待复核经验仍然隐藏。源库保留的是切换时的状态。如果目标库已经接收新写入或完成复核，应在回退前对账。
+
+这次逻辑恢复按备份定义重建了全部索引，样本中没有 IVFFlat 或 GiST。原地更新已有数据目录时，18.7 要求重建现有的 `gist_trgm_ops` 和无长度约束 `bpchar` 的 B-tree 索引；如怀疑 GIN 索引受已知问题影响，也应重建。从 18.1 起还须逐版核对适用的维护说明。使用增量物理备份的宿主按官方要求更新后重新做全量备份。[18.7 迁移说明](https://www.postgresql.org/docs/release/18.7/)、[pgvector 更新记录](https://github.com/pgvector/pgvector/blob/v0.8.7/CHANGELOG.md)

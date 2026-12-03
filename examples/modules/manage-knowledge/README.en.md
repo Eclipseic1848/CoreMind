@@ -95,19 +95,21 @@ The unit tests cover idempotent imports, same-version conflicts, withdrawal in s
 
 ## Check document parsing
 
-Use a Python 3.12 environment from the repository root. PDF conversion needs the layout, table and Chinese OCR models available on the first run. The parser fixtures include a mixed native-text/scanned PDF, a DOCX table and a Markdown file.
+Use a Python 3.12 environment from the repository root. PDF conversion needs the layout, table and Chinese OCR models available on the first run. The parser fixtures include a mixed native-text/scanned PDF, a PDF timetable, a DOCX table and a Markdown file.
 
 ```sh
-python -m pip install "docling[rapidocr]==2.151.1"
+python -m pip install "docling[rapidocr]==2.156.0"
 python -X utf8 examples/knowledge-evals/zh-retrieval/docling_bridge.py examples/knowledge-evals/zh-retrieval/formats/值班记录.pdf
 python -X utf8 examples/knowledge-evals/zh-retrieval/docling_bridge.py examples/knowledge-evals/zh-retrieval/formats/归档窗口.docx
 ```
 
-Each fragment contains `text` and a `locator`. The following checks cover the native Chinese text and scanned page of the PDF, the headers and rows of the DOCX table, and the Markdown section location. The default five-document retrieval corpus indexes Markdown lines directly. PDF and DOCX imports use Docling page or section locations.
+Each fragment contains `text` and a `locator`. The following checks cover native Chinese text, the scanned PDF page, the PDF timetable rows and columns, the DOCX table headers and rows, and the Markdown section location. The default five-document retrieval corpus indexes Markdown lines directly. PDF and DOCX imports use Docling page or section locations.
 
 ```sh
 python -B -X utf8 examples/knowledge-evals/zh-retrieval/test_docling_bridge.py -v
 ```
+
+On Windows with Python 3.12.13, Docling 2.156.0, docling-core 2.109.0 and RapidOCR 3.10.0 passed all four parser checks. The offline environment had the Heron layout model (`8f39ad3`), TableFormer Accurate (`fc0f2d4`) and the small Chinese PP-OCRv6 models. All five search citations matched Docling 2.151.1 in text, location and identifier.
 
 For offline operation, prefetch assets with `docling-tools models download layout tableformer rapidocr --rapidocr-backend-lang onnxruntime:ch -o MODEL_DIR`, point `DOCLING_ARTIFACTS_PATH` at that directory and set `HF_HUB_OFFLINE` to `1`. [Docling offline setup](https://docling-project.github.io/docling/usage/advanced_options/)
 

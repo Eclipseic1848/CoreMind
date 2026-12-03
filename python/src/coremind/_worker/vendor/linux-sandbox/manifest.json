@@ -2,23 +2,27 @@
   "schemaVersion": 1,
   "source": {
     "package": "@anthropic-ai/sandbox-runtime",
-    "version": "0.0.71",
+    "version": "0.0.83",
     "license": "Apache-2.0",
     "files": {
       "scripts/linux-seccomp-init.c": "3d35d3a071ffc65eb3f4bc17e7b3bc78b52c7d90cca7f2f3b2b5229d270fe595",
       "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/shell-quote.js": "40898decd1babc4bffdc2a43cc0bbe6e655fe891194379c0ef441df3df621225",
       "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js": "4627c2d75a97335cd99db609bb48c9d097c0d384b3cc41ac7bfef51624083265",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/real-path.js": "786eaec3c1523553f7544866186f80829504d1960c6d8fa08b63c7d617c2f250",
       "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js": "150f2f55dbb6e74a22a3638732a26bb017dc2559ba6462c630b62d6b0d509076",
-      "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/ripgrep.js": "0142f717da11addff98bbad8d44b5dcc8181a2fd77c8f4298ce43cc03a205292",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/ripgrep.js": "6b8c845ec31c9673b400d36da74eecbe655768aa87e07c69b322d9c519307114",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js": "b34fdce039d181426f2671dfdc76b7ce732daf934239121824352d3d9d41fee1",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/java-proxy-agent.js": "b56ad1546e7629d949e863f2a386f86b876d6250cca82499c10978db727f8fc5",
       "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js": "742c524a6c8589ef7de019fb4f7aa069b00215bcecd9d5fa0b77f1868f5177bf",
-      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": "851a1031d156aaca5c235ade26d8bfd99cdcd6db1f5b24af9495b5aae0b746e1",
-      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js": "a7ae9341424b79d40f4125e76cea861598674c4ed62cab7799c6d01a855fc412",
-      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/linux-sandbox-utils.js": "44a8e3b2c896c3be0ddcfe6ebbe1416e4c64b8300d305ee41f771fc7cad7717b"
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/glob-pattern.js": "ce368f52df1b6dc782cfe504a08ebf06af19594a98adaed388e0940367cb7010",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": "67a127f5f165e221d6d62e574503ce864e51ecd485c8747d20a702241b9cfd8e",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/path-entries.js": "8dff4ec5322404ee4860d6f481361cb42ebb6cef6eeefc403d42b424c91f7511",
+      "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/linux-sandbox-utils.js": "3880ba176ec09e5fdda364b1135fbccd291df5dcd9dd1c3c70da02e15f4f6621"
     }
   },
   "build": {
     "esbuild": "0.28.1",
-    "entry": "export { wrapCommandWithSandboxLinux, checkLinuxDependencies, cleanupBwrapMountPoints } from \"./dist/sandbox/linux-sandbox-utils.js\";\nexport { getDefaultWritePaths } from \"./dist/sandbox/sandbox-utils.js\";\nexport { hasRipgrepSync } from \"./dist/utils/ripgrep.js\";",
+    "entry": "export { wrapCommandWithSandboxLinux, checkLinuxDependencies, cleanupBwrapMountPoints } from \"./dist/sandbox/linux-sandbox-utils.js\";\nexport { getDefaultWritePaths } from \"./dist/sandbox/sandbox-utils.js\";\nimport { whichSync } from \"./dist/utils/which.js\";\nexport const hasRipgrepSync = () => whichSync(\"rg\") !== null;",
     "network": "denied",
     "proxies": false,
     "seccompInit": {
@@ -28,9 +32,9 @@
     }
   },
   "artifacts": {
-    "backend.mjs": "9c8d9e145a500fe32c673d7bc708ba6114f5c379c0612949fd14d9ec90311bb3",
+    "backend.mjs": "dea22864d30b57f8174446604a93a387db58786719311825b8592e8b4ff58af8",
     "LICENSE": "1210bc93eb85dd786c33192d5bcb7153a93922fa99fbc1512af6a7199cb41080",
-    "metafile.json": "f1cb3223447c6bb496a0edd4e56290a9cd267207001831f0d7dd65af8d90855a",
+    "metafile.json": "30745ed34af18e5281dcc5f1c0ccf72aa36a4f99beaacae42fe09ea75f82aa8d",
     "musl-COPYRIGHT": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
     "bin/x64/apply-seccomp": "3c936e83f2d00a79d41ef3991b52e0c2b8f8bfbc4a2a848696e8cbb96ba2a606",
     "bin/arm64/apply-seccomp": "d4173ac663712f10aa938859e33fa83b7beff197509f13e53fdef08058c30866"

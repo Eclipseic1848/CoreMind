@@ -11,13 +11,14 @@ import { build } from "esbuild";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "node_modules", "@anthropic-ai", "sandbox-runtime");
 const vendor = path.join(root, "packages", "coremind-tools", "src", "vendor", "linux-sandbox");
+const sourceVersion = "0.0.83";
 const seccompInit = { compiler: "zig", version: "0.15.2", source: "scripts/linux-seccomp-init.c" };
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 export async function verifyLinuxSandboxBackend(directory = vendor) {
   const manifest = JSON.parse(await readFile(path.join(directory, "manifest.json"), "utf8"));
-  assert.equal(manifest.source.version, "0.0.71", "Linux 后端来源版本不匹配");
+  assert.equal(manifest.source.version, sourceVersion, "Linux 后端来源版本不匹配");
   assert.deepEqual(manifest.build.seccompInit, seccompInit, "Linux helper 构建来源不匹配");
   assert.equal(
     manifest.source.files[seccompInit.source],
@@ -80,7 +81,7 @@ function strictLinuxBackend(content) {
   );
   const fixedNamespaces = replaceSection(
     patched,
-    "        if (!enableWeakerNestedSandbox) {",
+    "        // --unshare-user in both modes:",
     "        // Resolve the full path to the shell binary",
     "        bwrapArgs.push('--unshare-user', '--cap-drop', 'ALL', '--proc', '/proc', '--disable-userns', '--as-pid-1');\n",
   );
@@ -147,11 +148,12 @@ async function compileSeccompInit(artifacts) {
 
 export async function buildLinuxSandboxBackend() {
   const packageManifest = JSON.parse(await readFile(path.join(source, "package.json"), "utf8"));
-  assert.equal(packageManifest.version, "0.0.71", "更新来源前必须重新审查 Linux 安全合同");
+  assert.equal(packageManifest.version, sourceVersion, "更新来源前必须重新审查 Linux 安全合同");
   const entry = [
     'export { wrapCommandWithSandboxLinux, checkLinuxDependencies, cleanupBwrapMountPoints } from "./dist/sandbox/linux-sandbox-utils.js";',
     'export { getDefaultWritePaths } from "./dist/sandbox/sandbox-utils.js";',
-    'export { hasRipgrepSync } from "./dist/utils/ripgrep.js";',
+    'import { whichSync } from "./dist/utils/which.js";',
+    'export const hasRipgrepSync = () => whichSync("rg") !== null;',
   ].join("\n");
   const upstream = path.join(source, "dist", "sandbox", "linux-sandbox-utils.js");
   let patched = false;

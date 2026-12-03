@@ -128,6 +128,63 @@ it.each(["run_serial", "workspace_exclusive", "parallel"] as const)(
   },
 );
 
+it("旧会话到期后的两次独立调用共享新握手与目录，重新经过宿主审批", async () => {
+  await withProject("tool", async (project) => {
+    const tool = project.config.agents.main!.tools![0]!;
+    if (!("mcp" in tool)) throw new Error("夹具工具类型错误");
+    tool.capability.concurrency = "parallel";
+    tool.capability.replay = "safe";
+    project.config.permissions!.network = "ask";
+    project.config.runtime!.maxToolCalls = 12;
+    project.onFirstModel = () => project.service.expireSession();
+    project.callTwiceOnSecondTurn = true;
+    const runtime = await create(project);
+    project.running = runtime.run();
+    const result = await project.running;
+    const handshakes = methods(project, "initialize");
+    const catalogs = methods(project, "tools/list");
+    const calls = methods(project, "tools/call");
+    expect(
+      handshakes.map((record) => record.sessionId),
+      JSON.stringify(result.outcome),
+    ).toEqual([undefined, undefined]);
+    expect(catalogs).toHaveLength(2);
+    expect(catalogs[0]!.sessionId).not.toBe(catalogs[1]!.sessionId);
+    expect(calls.map((record) => record.sessionId)).toEqual([
+      catalogs[0]!.sessionId,
+      catalogs[1]!.sessionId,
+      catalogs[1]!.sessionId,
+    ]);
+    const beforeReconnect = project.service.records.slice(
+      0,
+      project.service.records.indexOf(handshakes[1]!),
+    );
+    expect(
+      beforeReconnect.some(
+        (record) => record.type === "socket-closed" && record.peerPort === calls[0]!.peerPort,
+      ),
+    ).toBe(true);
+    expect(project.service.records.filter((record) => record.type === "session-rejected")).toEqual([
+      { type: "session-rejected", missing: false },
+    ]);
+    expect(
+      project.approvals.filter((approval) => approval.tool.startsWith("mcp_connect_")),
+    ).toHaveLength(2);
+    expect(
+      project.approvals.filter((approval) => approval.tool.startsWith("mcp_list_")),
+    ).toHaveLength(2);
+    const declared = project.requests[0]!.tools![0]!.function.name;
+    expect(
+      project.approvals
+        .filter((approval) => approval.tool === declared)
+        .map((approval) => approval.callId)
+        .sort(),
+    ).toEqual(["http-business-call-0", "http-business-call-next-0", "http-business-call-next-1"]);
+    expect(result.outcome.status, JSON.stringify(result.outcome)).toBe("succeeded");
+    expect(await runtime.waitForQuiescence()).toBe(true);
+  });
+});
+
 it("仅资源 Agent 的首个模型请求之前没有 HTTP，读取经原 Harness 准入且秘密不外泄", async () => {
   await withProject("resource", async (project) => {
     project.config.permissions!.network = "ask";
@@ -448,6 +505,7 @@ type Project = {
   arguments: Record<string, unknown>;
   parallelResourceReads?: boolean;
   repeatTool?: boolean;
+  callTwiceOnSecondTurn?: boolean;
   onFirstModel?: () => void;
   running?: Promise<RunResult>;
 };
@@ -503,14 +561,15 @@ async function withProject(
               : item.function.name.startsWith("mcp_"),
           ) ?? [];
         const tools = project.parallelResourceReads ? selected : selected.slice(0, 1);
-        if (project.repeatTool) tools.push(...tools);
-        const calling = requests.length === 1 && tools.length > 0;
+        const secondBatch = requests.length === 2 && project.callTwiceOnSecondTurn;
+        if (project.repeatTool || secondBatch) tools.push(...tools);
+        const calling = (requests.length === 1 || secondBatch) && tools.length > 0;
         const delta = calling
           ? {
               role: "assistant",
               tool_calls: tools.map((tool, index) => ({
                 index,
-                id: `http-business-call-${index}`,
+                id: `http-business-call-${secondBatch ? "next-" : ""}${index}`,
                 type: "function",
                 function: {
                   name: tool.function.name,

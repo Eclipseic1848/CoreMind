@@ -153,9 +153,21 @@ export function createMcpRun(options: McpRunOptions) {
       }
       let client: McpStdioClient | McpHttpClient | undefined;
       let connection: Promise<McpStdioClient | McpHttpClient> | undefined;
+      let closingExpired: Promise<void> | undefined;
       const connect = (): Promise<McpStdioClient | McpHttpClient> => {
+        if (client && "sessionExpired" in client && client.sessionExpired) {
+          const expired = client;
+          closingExpired = expired.close().then(() => {
+            owners.delete(expired);
+          });
+          client = undefined;
+          connection = undefined;
+        }
         if (connection) return connection;
         connection = (async () => {
+          if (closingExpired) await closingExpired;
+          assertOpen(signal);
+          let created: McpStdioClient | McpHttpClient | undefined;
           await request.executeHost({
             name: connectName,
             args: { ...target, operation: "connect" },
@@ -181,7 +193,7 @@ export function createMcpRun(options: McpRunOptions) {
                     "本地服务目标在批准后发生变化",
                   );
                 assertOpen(signal);
-                client = createMcpStdioClient({
+                created = createMcpStdioClient({
                   command: target.command,
                   args: target.argv,
                   cwd: target.cwd,
@@ -206,7 +218,7 @@ export function createMcpRun(options: McpRunOptions) {
                   : undefined;
                 const { headers, sensitiveValues } = await resolveHeaders(server, options);
                 assertOpen(signal);
-                client = createMcpHttpClient({
+                created = createMcpHttpClient({
                   url: server.url,
                   authentication,
                   headers,
@@ -221,8 +233,9 @@ export function createMcpRun(options: McpRunOptions) {
                 });
               } else throw new CoreMindError("invalid_tool", "MCP 服务类型与身份不一致");
               // 在第一个连接 await 前登记，初始化失败和并发关闭也能找到自有资源。
-              owners.add(client);
-              await client.connect(signal);
+              client = created;
+              owners.add(created);
+              await created.connect(signal);
               assertOpen(signal);
               return {
                 text: "本地服务连接已建立",
@@ -231,56 +244,73 @@ export function createMcpRun(options: McpRunOptions) {
                     server: serverName,
                     serverIdentity: identity.sha256,
                     status: "connected",
-                    environment: client.environmentSummary,
+                    environment: created.environmentSummary,
                   },
                 },
               };
             },
           });
           assertOpen(signal);
-          if (!client)
+          if (!created)
             throw new CoreMindError("tool_execution_failed", "宿主没有执行已准入的连接动作");
-          return client;
+          return created;
         })();
         return connection;
       };
       if (selections.length > 0) {
-        const connectedClient = await connect();
-        let catalog: readonly McpListedTool[] | undefined;
-        await request.executeHost({
-          name: listName,
-          args: { ...target, operation: "list", tools: selections.map((tool) => tool.mcp.tool) },
-          effect: {
-            operations: [server.transport === "stdio" ? "external" : "network"],
-            reversible: false,
-          },
-          capability: {
-            ...HOST_CAPABILITY,
-            effect: server.transport === "stdio" ? "external" : "network",
-            concurrency: server.transport === "stdio" ? "run_serial" : "parallel",
-            checkpoint: server.transport === "stdio" ? "unsupported" : "none",
-          },
-          approvalDescription: describeTarget(target, "读取工具目录"),
-          invoke: async () => {
-            assertOpen(signal);
-            catalog = await connectedClient.listTools(signal);
-            assertOpen(signal);
-            return {
-              text: "本地工具目录已读取",
-              details: {
-                mcp: {
-                  server: serverName,
-                  serverIdentity: identity.sha256,
-                  toolCount: catalog.length,
+        const readCatalog = async (
+          connectedClient: McpStdioClient | McpHttpClient,
+        ): Promise<readonly McpListedTool[]> => {
+          let catalog: readonly McpListedTool[] | undefined;
+          await request.executeHost({
+            name: listName,
+            args: { ...target, operation: "list", tools: selections.map((tool) => tool.mcp.tool) },
+            effect: {
+              operations: [server.transport === "stdio" ? "external" : "network"],
+              reversible: false,
+            },
+            capability: {
+              ...HOST_CAPABILITY,
+              effect: server.transport === "stdio" ? "external" : "network",
+              concurrency: server.transport === "stdio" ? "run_serial" : "parallel",
+              checkpoint: server.transport === "stdio" ? "unsupported" : "none",
+            },
+            approvalDescription: describeTarget(target, "读取工具目录"),
+            invoke: async () => {
+              assertOpen(signal);
+              catalog = await connectedClient.listTools(signal);
+              assertOpen(signal);
+              return {
+                text: "本地工具目录已读取",
+                details: {
+                  mcp: {
+                    server: serverName,
+                    serverIdentity: identity.sha256,
+                    toolCount: catalog.length,
+                  },
                 },
-              },
-            };
-          },
-        });
-        assertOpen(signal);
-        if (!catalog)
-          throw new CoreMindError("tool_execution_failed", "宿主没有执行已准入的目录动作");
-        const listedTools: readonly McpListedTool[] = catalog;
+              };
+            },
+          });
+          assertOpen(signal);
+          if (!catalog)
+            throw new CoreMindError("tool_execution_failed", "宿主没有执行已准入的目录动作");
+          return catalog;
+        };
+        const catalogs = new WeakMap<
+          McpStdioClient | McpHttpClient,
+          Promise<readonly McpListedTool[]>
+        >();
+        const getCatalog = (owner: McpStdioClient | McpHttpClient) => {
+          let pending = catalogs.get(owner);
+          if (!pending) {
+            pending = readCatalog(owner);
+            catalogs.set(owner, pending);
+          }
+          return pending;
+        };
+        const connectedClient = await connect();
+        const listedTools = await getCatalog(connectedClient);
         for (const selection of selections) {
           const matches = listedTools.filter((tool) => tool.name === selection.mcp.tool);
           if (matches.length !== 1)
@@ -315,10 +345,31 @@ export function createMcpRun(options: McpRunOptions) {
                   ...(context.signal ? [context.signal] : []),
                 ]);
                 assertOpen(callSignal);
+                let owner = connectedClient;
+                let snapshot = listed;
+                if (server.transport === "streamable-http") {
+                  owner = await waitForMcpConnection(connect(), callSignal);
+                  if (owner !== connectedClient) {
+                    const current = await waitForMcpConnection(getCatalog(owner), callSignal);
+                    const next = current.find((tool) => tool.name === listed.name);
+                    if (
+                      !next ||
+                      fingerprintEffectReceiptValue(next.definition) !==
+                        authorization.definitionSha256
+                    )
+                      throw new CoreMindError(
+                        "tool_capability_conflict",
+                        "重新连接后的工具定义与原批准不一致",
+                      );
+                    snapshot = next;
+                  }
+                  assertOpen(callSignal);
+                }
                 try {
-                  return await connectedClient.callTool(listed, args, callSignal);
+                  return await owner.callTool(snapshot, args, callSignal);
                 } catch (error) {
                   const code = error instanceof Error && "code" in error ? error.code : undefined;
+                  if (selection.capability.replay === "safe") throwMcpReadError(error);
                   // 该写入已经交给传输，无法区分未提交与回执丢失。
                   if (
                     listed.outputSchema !== undefined &&
@@ -400,10 +451,13 @@ export function createMcpRun(options: McpRunOptions) {
                 callSignal,
               )) as McpHttpClient;
               assertOpen(callSignal);
-              if (operation === "resources/list") return resourceClient.listResources(callSignal);
+              if (operation === "resources/list")
+                return resourceClient.listResources(callSignal).catch(throwMcpReadError);
               if (operation === "resources/templates/list")
-                return resourceClient.listResourceTemplates(callSignal);
-              return resourceClient.readResource(args.uri as string, callSignal);
+                return resourceClient.listResourceTemplates(callSignal).catch(throwMcpReadError);
+              return resourceClient
+                .readResource(args.uri as string, callSignal)
+                .catch(throwMcpReadError);
             },
           },
         });
@@ -609,6 +663,12 @@ async function resolveHeaders(
     }
   }
   return { headers, sensitiveValues };
+}
+
+function throwMcpReadError(error: unknown): never {
+  if (error instanceof Error && "code" in error && error.code === "mcp_http_session_expired")
+    throw new CoreMindError("tool_execution_failed", "远程会话已结束，本次读取未完成");
+  throw error;
 }
 
 function waitForMcpConnection<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {

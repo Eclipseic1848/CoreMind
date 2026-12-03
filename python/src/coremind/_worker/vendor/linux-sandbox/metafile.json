@@ -10,6 +10,22 @@
       "imports": [],
       "format": "esm"
     },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/real-path.js": {
+      "bytes": 4264,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js": {
       "bytes": 820,
       "imports": [
@@ -22,7 +38,7 @@
       "format": "esm"
     },
     "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/ripgrep.js": {
-      "bytes": 1636,
+      "bytes": 1948,
       "imports": [
         {
           "path": "child_process",
@@ -33,59 +49,12 @@
           "path": "node:stream/consumers",
           "kind": "import-statement",
           "external": true
-        },
-        {
-          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js",
-          "kind": "import-statement",
-          "original": "./which.js"
-        }
-      ],
-      "format": "esm"
-    },
-    "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js": {
-      "bytes": 1533,
-      "imports": [
-        {
-          "path": "fs",
-          "kind": "import-statement",
-          "external": true
-        }
-      ],
-      "format": "esm"
-    },
-    "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": {
-      "bytes": 38718,
-      "imports": [
-        {
-          "path": "os",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "path",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "fs",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js",
-          "kind": "import-statement",
-          "original": "../utils/platform.js"
-        },
-        {
-          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js",
-          "kind": "import-statement",
-          "original": "../utils/debug.js"
         }
       ],
       "format": "esm"
     },
     "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js": {
-      "bytes": 7437,
+      "bytes": 9630,
       "imports": [
         {
           "path": "node:path",
@@ -120,8 +89,128 @@
       ],
       "format": "esm"
     },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/java-proxy-agent.js": {
+      "bytes": 5033,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:url",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js",
+          "kind": "import-statement",
+          "original": "../utils/debug.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js",
+          "kind": "import-statement",
+          "original": "./generate-seccomp-filter.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js": {
+      "bytes": 1533,
+      "imports": [
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/glob-pattern.js": {
+      "bytes": 9423,
+      "imports": [
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js",
+          "kind": "import-statement",
+          "original": "../utils/debug.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": {
+      "bytes": 77019,
+      "imports": [
+        {
+          "path": "os",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js",
+          "kind": "import-statement",
+          "original": "../utils/platform.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js",
+          "kind": "import-statement",
+          "original": "../utils/debug.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/real-path.js",
+          "kind": "import-statement",
+          "original": "../utils/real-path.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/glob-pattern.js",
+          "kind": "import-statement",
+          "original": "./glob-pattern.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/path-entries.js": {
+      "bytes": 13606,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js",
+          "kind": "import-statement",
+          "original": "../utils/platform.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js",
+          "kind": "import-statement",
+          "original": "./sandbox-utils.js"
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/linux-sandbox-utils.js": {
-      "bytes": 80968,
+      "bytes": 162667,
       "imports": [
         {
           "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/shell-quote.js",
@@ -132,6 +221,11 @@
           "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js",
           "kind": "import-statement",
           "original": "../utils/debug.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/real-path.js",
+          "kind": "import-statement",
+          "original": "../utils/real-path.js"
         },
         {
           "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js",
@@ -169,6 +263,16 @@
           "original": "../utils/ripgrep.js"
         },
         {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/java-proxy-agent.js",
+          "kind": "import-statement",
+          "original": "./java-proxy-agent.js"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/path-entries.js",
+          "kind": "import-statement",
+          "original": "./path-entries.js"
+        },
+        {
           "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js",
           "kind": "import-statement",
           "original": "./sandbox-utils.js"
@@ -182,7 +286,7 @@
       "format": "esm"
     },
     "node_modules/@anthropic-ai/sandbox-runtime/linux-backend-entry.mjs": {
-      "bytes": 263,
+      "bytes": 318,
       "imports": [
         {
           "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/linux-sandbox-utils.js",
@@ -195,9 +299,9 @@
           "original": "./dist/sandbox/sandbox-utils.js"
         },
         {
-          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/ripgrep.js",
+          "path": "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js",
           "kind": "import-statement",
-          "original": "./dist/utils/ripgrep.js"
+          "original": "./dist/utils/which.js"
         }
       ],
       "format": "esm"
@@ -207,12 +311,27 @@
     "backend.mjs": {
       "imports": [
         {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
           "path": "node:child_process",
           "kind": "import-statement",
           "external": true
         },
         {
           "path": "fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:child_process",
           "kind": "import-statement",
           "external": true
         },
@@ -237,17 +356,7 @@
           "external": true
         },
         {
-          "path": "os",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "path",
-          "kind": "import-statement",
-          "external": true
-        },
-        {
-          "path": "fs",
+          "path": "node:path",
           "kind": "import-statement",
           "external": true
         },
@@ -275,6 +384,26 @@
           "path": "node:os",
           "kind": "import-statement",
           "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "os",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "external": true
         }
       ],
       "exports": [
@@ -292,29 +421,41 @@
         "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/debug.js": {
           "bytesInOutput": 403
         },
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/real-path.js": {
+          "bytesInOutput": 2045
+        },
         "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/which.js": {
           "bytesInOutput": 394
         },
         "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/linux-sandbox-utils.js": {
-          "bytesInOutput": 30447
+          "bytesInOutput": 61722
         },
         "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/ripgrep.js": {
-          "bytesInOutput": 853
+          "bytesInOutput": 1045
         },
-        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": {
-          "bytesInOutput": 11603
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/java-proxy-agent.js": {
+          "bytesInOutput": 826
+        },
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js": {
+          "bytesInOutput": 4576
+        },
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/path-entries.js": {
+          "bytesInOutput": 4171
         },
         "node_modules/@anthropic-ai/sandbox-runtime/dist/utils/platform.js": {
           "bytesInOutput": 221
         },
-        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/generate-seccomp-filter.js": {
-          "bytesInOutput": 4210
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/sandbox-utils.js": {
+          "bytesInOutput": 17145
+        },
+        "node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/glob-pattern.js": {
+          "bytesInOutput": 4420
         },
         "node_modules/@anthropic-ai/sandbox-runtime/linux-backend-entry.mjs": {
-          "bytesInOutput": 0
+          "bytesInOutput": 53
         }
       },
-      "bytes": 49371
+      "bytes": 98791
     }
   }
 }

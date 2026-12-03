@@ -4,7 +4,7 @@
   "protocolVersion": "1.0",
   "protocolV2Version": "2.0",
   "protocolV2SchemaFingerprint": "sha256:504fe67db0592654150ff3f48663257e7aab510ab8fab2d550937be7c53b1a69",
-  "bundleSha256": "83b54f44edfbe720f493ba72826d8de02d38b06a1d2a6b81f4012b5a455ac3fa",
+  "bundleSha256": "cdbb83a2f266619cf9788d585a460919c5c96a903108350c09b362aa72f0b7bd",
   "runtimeDependencies": {
     "@earendil-works/pi-agent-core": {
       "version": "1.7.0",

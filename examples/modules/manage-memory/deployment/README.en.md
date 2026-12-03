@@ -1,6 +1,6 @@
 # Deploy and restore Hindsight memory
 
-This single-host example uses PostgreSQL 18.1, pgvector 0.8.5, Hindsight API 1.2.3, and CoreMind Memory MCP 0.1.0. The gateway serves Streamable HTTP MCP on loopback. The application receives the MCP address and its reader token. The host owns the database, receipt file, and bindings.
+This example qualifies PostgreSQL 18.7 with pgvector 0.8.7 and includes a logical migration and rollback from 18.1 / 0.8.5. Hindsight API stays at 1.2.3 and the reference gateway at 0.1.0. The gateway serves Streamable HTTP MCP on loopback. The application receives the MCP address and its reader token. The host owns the database, receipt file, and bindings.
 
 ## Start in dependency order
 
@@ -115,3 +115,26 @@ python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin 
 Install a candidate wheel built from the current source and add `--experience-review` to the same command. The rehearsal confirms an experience with two sources before backup, forgets one source, and verifies that the experience stays pending after restoring the old database with the latest receipts. With `--previous-source`, it verifies that the experience stays hidden while the old gateway serves reads. After returning to the candidate gateway, the host issues a correction with current evidence and verifies the new version and review list.
 
 The report includes versions, dump size and digest, observed startup and restore times, and checked outcomes. The native Windows exercise covers the real services and logical restore. Linux engineering CI covers the gateway lifecycle unit tests and existing composition checks. The same script can qualify native logical restore on the target Linux host. [Hindsight self-hosting](https://hindsight.vectorize.io/1.2/developer/installation) · [PostgreSQL backup and restore](https://www.postgresql.org/docs/18/backup-dump.html)
+
+## Rehearse the database patch on a separate instance
+
+Open a new PowerShell session with the 18.1 / 0.8.5 binaries, the Python environment above and the pinned models. The following commands start a fresh 18.7 / 0.8.7 target on loopback. Use a gateway build with evidence tracking to check pending experiences. The script creates a synthetic source, restores its logical backup into an empty target database named `cm_restored`, and restarts the original data directory to verify rollback.
+
+```powershell
+$env:COREMIND_RESTORE_PGPASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:POSTGRES_PASSWORD = $env:COREMIND_RESTORE_PGPASSWORD
+$target = docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_USER=hindsight -e POSTGRES_PASSWORD -e 'POSTGRES_INITDB_ARGS=--locale=C --encoding=UTF8' pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+if ($LASTEXITCODE -ne 0) { throw 'Could not start the restore target' }
+try {
+    $restorePort = ((docker port $target 5432/tcp) -split ':')[-1]
+    python -X utf8 examples/modules/manage-memory/deployment/acceptance.py --pg-bin '<18.1 bin>' --model-dir '<pinned model directory>' --experience-review --restore-port $restorePort
+    if ($LASTEXITCODE -ne 0) { throw 'Database patch rehearsal failed' }
+} finally {
+    docker stop $target
+    Remove-Item Env:COREMIND_RESTORE_PGPASSWORD,Env:POSTGRES_PASSWORD
+}
+```
+
+The Windows source and Debian target used the same Hindsight installation and evidence-tracking gateway build at 0.1.0. Before backup and after restore, the sample contained 3 documents, 3 memory units, 97 B-tree indexes, 11 GIN indexes and 4 HNSW indexes. The 116,237-byte logical backup took 0.437 seconds to write and 0.360 seconds to restore. Readback, subject isolation, repeated forgetting, pending-review suppression and host reconfirmation passed. Switching back to the original directory preserved the control memory and kept the forgotten material and pending experience hidden. The source reflects its state at cutover. Reconcile any new writes or reviews on the target before a rollback.
+
+Logical restore rebuilt all indexes from their definitions. This sample had no IVFFlat or GiST indexes. When patching an existing data directory in place, 18.7 calls for rebuilding existing `gist_trgm_ops` indexes and B-tree indexes over unconstrained `bpchar` columns. Rebuild GIN indexes if the documented corruption is suspected. Read the intervening minor release notes when upgrading from 18.1. Hosts using incremental physical backups should take a new full backup after the update. [18.7 migration notes](https://www.postgresql.org/docs/release/18.7/), [pgvector changelog](https://github.com/pgvector/pgvector/blob/v0.8.7/CHANGELOG.md)
