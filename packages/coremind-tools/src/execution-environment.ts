@@ -254,7 +254,7 @@ export function createLinuxSandboxExecutionEnvironment(input: {
     isolation: "linux_sandbox",
     networkEgress: "deny_all",
     adapter: "sandbox-runtime",
-    adapterVersion: "0.0.71",
+    adapterVersion: "0.0.83",
     readAccess: "unrestricted",
     writeAccess: "workspace",
     outsideWorkspaceAccess: "allowed",

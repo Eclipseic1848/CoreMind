@@ -46,7 +46,7 @@ Trace 事件在持久化或转发前会递归脱敏密钥、Token、口令、认
 
 TypeScript、Python 与脚本自定义工具都必须声明 `effect.operations` 和 `effect.reversible`；非标准嵌套路径或 URL 用 `pathFields`、`urlFields` 标记。权限层不依据工具名称猜测未知副作用，自定义工具也不能冒用内置工具名。
 
-Linux 实现锁定 [Anthropic Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime) `0.0.71` 并依赖 [Bubblewrap](https://github.com/containers/bubblewrap)。前者官方仍标注为 Beta Research Preview，因此当前将其作为纵深防御实现。Linux CI 必须实际执行越界写入和联网失败测试，安全结论以完整权限策略、恢复机制和自动化证据为准。
+Linux 实现锁定 [Anthropic Sandbox Runtime](https://github.com/anthropics/sandbox-runtime) `0.0.83` 并依赖 [Bubblewrap](https://github.com/containers/bubblewrap)。前者官方仍标注为 Beta Research Preview，因此当前将其作为纵深防御实现。Linux CI 必须实际执行越界写入和联网失败测试，安全结论以完整权限策略、恢复机制和自动化证据为准。
 
 Ubuntu/Debian 需要安装 `bubblewrap`、`socat` 和 `ripgrep`。Ubuntu 24.04 及以后默认的 AppArmor 非特权用户命名空间限制会阻止这套隔离机制；当前 CI 仅在临时 runner 中关闭该限制。生产机器不得照抄 CI 设置，必须由系统安全负责人评估后决定启用方式；无法满足前置条件时，CoreMind 会关闭 Linux `bash` 执行，而不是降级到宿主 shell。
 

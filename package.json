@@ -68,7 +68,7 @@
     }
   },
   "devDependencies": {
-    "@anthropic-ai/sandbox-runtime": "0.0.71",
+    "@anthropic-ai/sandbox-runtime": "0.0.83",
     "@arethetypeswrong/cli": "0.18.5",
     "@biomejs/biome": "^2.3.0",
     "@earendil-works/pi-coding-agent": "1.7.0",
