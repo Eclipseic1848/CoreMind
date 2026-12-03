@@ -700,7 +700,10 @@ describe("coremind CLI 端到端", () => {
 
     const version = await runCliAsync(["--version"], { cwd: dir });
     expect(version).toMatchObject({ code: 0, stderr: "" });
-    expect(version.stdout.trim()).toMatch(/^coremind v\d+\.\d+\.\d+$/u);
+    const cliManifest = JSON.parse(
+      readFileSync(path.join(path.dirname(cliPath), "..", "package.json"), "utf8"),
+    );
+    expect(version.stdout.trim()).toBe(`coremind v${cliManifest.version}`);
 
     writeFileSync(file, "DEEPSEEK_API_KEY=\n", "utf8");
     const existing = await runCliAsync(["doctor"], {
