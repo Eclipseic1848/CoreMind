@@ -147,7 +147,7 @@ def exercise(args, work, http):
         return pg("psql", "-X", "-At", "-v", "ON_ERROR_STOP=1", "-d", database, "-c", query)
 
     @contextmanager
-    def native(database):
+    def native(database, log_name=None):
         port = port_on_loopback()
         url = f"http://127.0.0.1:{port}"
         native_env = dict(
@@ -162,18 +162,18 @@ def exercise(args, work, http):
         )
         begin = time.monotonic()
         cmd = [sys.executable, "-I", "-B", "-X", "utf8", "-m", "hindsight_api.main", "--host", "127.0.0.1", "--port", str(port)]
-        with serve(cmd, native_env, work, work / f"{database}.log") as proc:
+        with serve(cmd, native_env, work, work / f"{log_name or database}.log") as proc:
             wait_ready(http, proc, url + "/health/ready")
             yield url, round(time.monotonic() - begin, 3)
 
     @contextmanager
-    def gateway(native_url, stage, previous=False):
+    def gateway(native_url, stage, previous=False, receipts=None):
         port = port_on_loopback()
         url = f"http://127.0.0.1:{port}"
         entry = [args.previous_source / "memory_server.py"] if previous else ["-I", "-m", "coremind_memory_mcp.server"]
         cmd = [sys.executable, "-B", "-X", "utf8", *entry, "--hindsight-url", native_url,
                "--config", previous_bindings if previous else bindings_path,
-               "--state", work / "receipts.json", "--port", str(port)]
+               "--state", receipts or work / "receipts.json", "--port", str(port)]
         with serve(cmd, dict(env, **grants), work, work / f"{stage}.log") as proc:
             wait_ready(http, proc, url + "/health", grants[READ])
             assert http.get(url + "/health").status_code == 401
@@ -210,6 +210,18 @@ def exercise(args, work, http):
     def rows(database, table, column):
         return int(sql(database, f"SELECT count(*) FROM {table} WHERE bank_id = '{BANK}' AND {column} = '{FORGOTTEN}'"))
 
+    def inventory(database):
+        return json.loads(sql(database, f"""
+            SELECT json_build_object(
+                'documents', (SELECT count(*) FROM documents WHERE bank_id = '{BANK}'),
+                'memoryUnits', (SELECT count(*) FROM memory_units WHERE bank_id = '{BANK}'),
+                'indexMethods', (SELECT json_object_agg(method, count) FROM (
+                    SELECT am.amname AS method, count(*) AS count
+                    FROM pg_class i JOIN pg_am am ON am.oid = i.relam
+                    JOIN pg_namespace n ON n.oid = i.relnamespace
+                    WHERE i.relkind = 'i' AND n.nspname = 'public' GROUP BY am.amname
+                ) indexes))"""))
+
     def body(target, text):
         return {"bankId": BANK, "documentId": target, "expectedVersion": 0, "text": text,
                 "source": "fixture:host-confirmed", "occurredAt": "2026-01-01", "kind": "fact"}
@@ -228,13 +240,15 @@ def exercise(args, work, http):
         if Path(sql("postgres", "SHOW data_directory")).resolve() != pgdata.resolve():
             raise RuntimeError("PostgreSQL 目录与演练实例不匹配")
         version = sql("postgres", "SHOW server_version")
-        if version.split()[0] != "18.1":
-            raise ValueError("验收需要 PostgreSQL 18.1")
+        supported = {"18.1": "0.8.5", "18.7": "0.8.7"}
+        if version.split()[0] not in supported or (args.restore_port and version.split()[0] != "18.1"):
+            raise ValueError("验收需要 PostgreSQL 18.1 或 18.7，跨版本演练的源库须为 18.1")
         sql("postgres", "CREATE DATABASE cm_source")
-        sql("postgres", "CREATE DATABASE cm_restored TEMPLATE template0")
         vector = sql("cm_source", "CREATE EXTENSION vector; SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-        if vector.splitlines()[-1] != "0.8.5":
-            raise ValueError("验收需要 pgvector 0.8.5")
+        vector = vector.splitlines()[-1]
+        if vector != supported[version.split()[0]]:
+            raise ValueError(f"PostgreSQL {version} 的演练需要 pgvector {supported[version.split()[0]]}")
+        source_identity = sql("postgres", "SELECT system_identifier FROM pg_control_system()")
         target = {"bankId": BANK, "documentId": FORGOTTEN}
         evidence = [{"documentId": doc, "version": 1} for doc in (FORGOTTEN, CONTROL)]
         experience = {**body(EXPERIENCE, EXPERIENCE_TEXT), "kind": "experience", "evidence": evidence}
@@ -249,6 +263,7 @@ def exercise(args, work, http):
                     assert post(entry, "retain", experience)["version"] == 1
                     assert verify_hit(entry, EXPERIENCE, EXPERIENCE_TEXT)["evidence"] == evidence
             # 停止网关写入后，备份同一时点的数据库和回执。
+            at_backup = inventory("cm_source")
             shutil.copyfile(work / "receipts.json", work / "receipts-at-backup.json")
             backup_start = time.monotonic()
             pg("pg_dump", "--format=custom", "--no-owner", "--no-privileges", "-f", dump, "-d", "cm_source")
@@ -261,16 +276,36 @@ def exercise(args, work, http):
                     verify_pending_review(entry, evidence)
             assert rows("cm_source", "documents", "id") == rows("cm_source", "memory_units", "document_id") == 0
 
+        restored_version = version
+        if args.restore_port:
+            # 保留源数据目录与遗忘后的回执，用于验证原服务可独立回退。
+            source_connection = (db_port, password)
+            rollback_receipts = work / "receipts-for-source-rollback.json"
+            shutil.copyfile(work / "receipts.json", rollback_receipts)
+            pg("pg_ctl", "-D", pgdata, "-m", "fast", "-w", "stop")
+            db_port, password = args.restore_port, os.environ["COREMIND_RESTORE_PGPASSWORD"]
+            postgres_env.update(PGPORT=str(db_port), PGPASSWORD=password)
+            restored_version = sql("postgres", "SHOW server_version")
+            target_identity = sql("postgres", "SELECT system_identifier FROM pg_control_system()")
+            target_vector = sql("postgres", "SELECT default_version FROM pg_available_extensions WHERE name = 'vector'")
+            if (restored_version.split()[0], target_vector) != ("18.7", "0.8.7") or target_identity == source_identity:
+                raise ValueError("恢复目标必须是独立的 PostgreSQL 18.7 / pgvector 0.8.7 演练实例")
+        sql("postgres", "CREATE DATABASE cm_restored TEMPLATE template0")
         restore_start = time.monotonic()
         pg("pg_restore", "--exit-on-error", "--single-transaction", "--no-owner", "--no-privileges",
            "-d", "cm_restored", dump)
         restore_seconds = round(time.monotonic() - restore_start, 3)
+        restored_vector = sql("cm_restored", "SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+        assert restored_vector == supported[restored_version.split()[0]]
+        after_restore = inventory("cm_restored")
+        assert at_backup == after_restore, (at_backup, after_restore)
         assert rows("cm_restored", "documents", "id") == 1 and rows("cm_restored", "memory_units", "document_id") > 0
         with native("cm_restored") as (url, restored_native_seconds):
             with gateway(url, "restored-gateway") as entry:
                 # 保留最新回执，避免恢复的旧行在重放遗忘前被召回。
                 verify_hit(entry, FORGOTTEN, TEXT, exists=False)
                 verify_hit(entry, CONTROL, CONTROL_TEXT)
+                assert asyncio.run(recall(entry, grants[OTHER], CONTROL_TEXT)) == []
                 if args.experience_review:
                     verify_pending_review(entry, evidence)
                     assert post(entry, "retain", experience)["status"] == "pending_review"
@@ -297,8 +332,23 @@ def exercise(args, work, http):
                         }
                         assert verify_hit(entry, EXPERIENCE, EXPERIENCE_TEXT, version=2)["evidence"] == evidence[1:]
                         assert post(entry, "review-status", {"bankId": BANK}) == {"pendingReview": []}
+        if args.restore_port:
+            db_port, password = source_connection
+            postgres_env.update(PGPORT=str(db_port), PGPASSWORD=password)
+            pg("pg_ctl", "-D", pgdata, "-l", work / "postgres.log", "-o",
+               f"-h 127.0.0.1 -p {db_port}", "-w", "-t", "60", "start")
+            assert sql("postgres", "SELECT system_identifier FROM pg_control_system()") == source_identity
+            with native("cm_source", log_name="rollback-source") as (url, _):
+                with gateway(url, "source-rollback", receipts=rollback_receipts) as entry:
+                    verify_hit(entry, FORGOTTEN, TEXT, exists=False)
+                    verify_hit(entry, CONTROL, CONTROL_TEXT)
+                    assert asyncio.run(recall(entry, grants[OTHER], CONTROL_TEXT)) == []
+                    if args.experience_review:
+                        verify_pending_review(entry, evidence)
         result = {
-            "postgres": version, "pgvector": "0.8.5", "hindsight": "1.2.3", "gateway": "0.1.0",
+            "postgres": version, "pgvector": vector, "hindsight": "1.2.3", "gateway": "0.1.0",
+            "restoredPostgres": restored_version, "restoredPgvector": restored_vector,
+            "atBackup": at_backup, "afterRestore": after_restore,
             "platform": sys.platform, "python": sys.version.split()[0], "workDir": str(work),
             "backupSha256": digest(dump), "backupBytes": dump.stat().st_size,
             "receiptsAtBackupSha256": digest(work / "receipts-at-backup.json"),
@@ -309,6 +359,8 @@ def exercise(args, work, http):
                          "restored-old-rows", "latest-receipts-block-old-data", "replay-forgetting-twice",
                          "native-deletion", "control-still-readable", "gateway-stops"],
         }
+        if args.restore_port:
+            result["verified"].append("independent-patch-restore-and-original-directory-rollback")
         if args.previous_source is not None:
             result["verified"].append("rollback-2.0.0-and-upgrade-0.1.0")
         if args.experience_review:
@@ -328,11 +380,14 @@ def exercise(args, work, http):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pg-bin", type=Path, required=True)
+    parser.add_argument("--restore-port", type=int, help="独立 PostgreSQL 18.7 回环实例端口，用 hindsight 用户恢复")
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--previous-source", type=Path)
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--experience-review", action="store_true", help="验收候选网关的经验依据与复核")
     args = parser.parse_args()
+    if args.restore_port is not None and not (0 < args.restore_port < 65536 and os.environ.get("COREMIND_RESTORE_PGPASSWORD")):
+        parser.error("--restore-port 需要有效端口及目标演练密码 COREMIND_RESTORE_PGPASSWORD")
     for field in ("pg_bin", "model_dir", "previous_source"):
         value = getattr(args, field)
         if value is not None:
