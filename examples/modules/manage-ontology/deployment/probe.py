@@ -7,8 +7,7 @@ import os
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
-
-import httpx
+from urllib.request import ProxyHandler, Request, build_opener
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from installed_acceptance import call
@@ -28,10 +27,9 @@ def main():
     token = os.environ.get("COREMIND_ONTOLOGY_AUTHORIZATION", "")
     if not token.startswith("Bearer ") or not token[7:].strip():
         parser.error("请设置 COREMIND_ONTOLOGY_AUTHORIZATION 为完整的 Bearer 读令牌")
-    with httpx.Client(trust_env=False, timeout=5) as client:
-        health = client.get(args.url.removesuffix("/mcp") + "/health", headers={"Authorization": token})
-        health.raise_for_status()
-        if health.json().get("status") != "ready":
+    request = Request(args.url.removesuffix("/mcp") + "/health", headers={"Authorization": token})
+    with build_opener(ProxyHandler({})).open(request, timeout=5) as health:
+        if json.load(health).get("status") != "ready":
             raise SystemExit("本体服务未就绪")
     result = asyncio.run(call(args.url, token, "describe", resource=args.resource))
     if result.get("status") != "available" or result.get("found") is not True or not result.get("bundleDigest"):

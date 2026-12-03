@@ -84,7 +84,7 @@ class KnowledgeCatalogTest(unittest.TestCase):
             self.assertEqual(json.loads(reply.result(timeout=5).json()["result"]["content"][0]["text"]), {"citations": []})
 
     def test_document_ids_round_trip_without_merging_legacy_values(self):
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
         from knowledge_server import make_app
 
         canonical = {**document(text="正常原文"), "docId": "记录"}
@@ -102,13 +102,13 @@ class KnowledgeCatalogTest(unittest.TestCase):
                     catalog.import_document({**invalid, "version": 2})
             catalog.import_documents([canonical, maximum])
             catalog = KnowledgeCatalog(FakeIndex(), path)
-            server = FastMCP("test")
-            with patch("coremind_knowledge_mcp.server.FastMCP", return_value=server):
+            server = MCPServer("test")
+            with patch("coremind_knowledge_mcp.server.MCPServer", return_value=server):
                 make_app(catalog, "records", self.reader["as_of"], b"fixture")
 
             def call(tool, **args):
                 result = asyncio.run(server.call_tool(tool, args))
-                return json.loads(result[0].text)
+                return json.loads(result.content[0].text)
 
             for record in [padded, long, canonical, maximum]:
                 with self.subTest(doc_id=record["docId"]):
@@ -159,7 +159,7 @@ class KnowledgeCatalogTest(unittest.TestCase):
                 self.assertEqual(reader.search("原件", **self.reader)[0]["tableHeader"], citation["tableHeader"])
 
     def test_long_source_coordinates_round_trip_through_mcp(self):
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
         from knowledge_server import load_corpus, make_app
 
         with tempfile.TemporaryDirectory() as directory:
@@ -181,12 +181,12 @@ class KnowledgeCatalogTest(unittest.TestCase):
             catalog.import_documents(records)
 
             def tools_for(scope):
-                server = FastMCP("test")
-                with patch("coremind_knowledge_mcp.server.FastMCP", return_value=server):
+                server = MCPServer("test")
+                with patch("coremind_knowledge_mcp.server.MCPServer", return_value=server):
                     make_app(catalog, scope, day, b"fixture")
 
                 def call(name, args):
-                    return json.loads(asyncio.run(server.call_tool(name, args))[0].text)
+                    return json.loads(asyncio.run(server.call_tool(name, args)).content[0].text)
                 return call
 
             editor, public = tools_for("editor"), tools_for("public")
@@ -284,7 +284,7 @@ class KnowledgeCatalogTest(unittest.TestCase):
             self.assertEqual(second.import_document(document()), "unchanged")
 
     def test_page_and_section_citations_round_trip_from_a_legacy_catalog(self):
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
         from knowledge_server import make_app
 
         for file, locator in [("值班记录.pdf", "page:1"), ("归档窗口.docx", "section:归档窗口")]:
@@ -305,13 +305,13 @@ class KnowledgeCatalogTest(unittest.TestCase):
                 for _ in range(2):
                     catalog = KnowledgeCatalog(FakeIndex(), state)
                     self.assertEqual(catalog.import_document(record), "unchanged")
-                    server = FastMCP("test")
-                    with patch("coremind_knowledge_mcp.server.FastMCP", return_value=server):
+                    server = MCPServer("test")
+                    with patch("coremind_knowledge_mcp.server.MCPServer", return_value=server):
                         make_app(catalog, "editor", "2026-10-01", b"fixture")
 
                     def call(tool, **args):
                         result = asyncio.run(server.call_tool(tool, args))
-                        return json.loads(result[0].text)
+                        return json.loads(result.content[0].text)
 
                     hits = call("search_knowledge", query="位置相同")["citations"]
                     self.assertEqual([hit["chunkId"] for hit in hits], [1, 2])
@@ -337,7 +337,7 @@ class KnowledgeCatalogTest(unittest.TestCase):
                 self.assertEqual(resolved, {"status": "withdrawn", "docId": record["docId"], "version": 1})
 
     def test_markdown_table_context_survives_legacy_reimport_and_matches_both_tools(self):
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
         from knowledge_server import load_corpus, make_app
 
         source = (
@@ -373,13 +373,13 @@ class KnowledgeCatalogTest(unittest.TestCase):
             self.assertEqual(catalog.import_document(record), "unchanged")
             self.assertEqual(catalog.index.generation, generation)
             catalog = KnowledgeCatalog(FakeIndex(), state)
-            server = FastMCP("test")
-            with patch("coremind_knowledge_mcp.server.FastMCP", return_value=server):
+            server = MCPServer("test")
+            with patch("coremind_knowledge_mcp.server.MCPServer", return_value=server):
                 make_app(catalog, "editor", day, b"fixture")
 
             def call(tool, **args):
-                content = asyncio.run(server.call_tool(tool, args))
-                return json.loads(content[0].text)
+                result = asyncio.run(server.call_tool(tool, args))
+                return json.loads(result.content[0].text)
 
             for line, header in [(3, 1), (15, 13)]:
                 text = source.splitlines()[line - 1]

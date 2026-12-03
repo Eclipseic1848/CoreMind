@@ -4,6 +4,8 @@
 
 在业务目录激活独立虚拟环境，从 PyPI 安装本体服务，并将业务模型放在环境外。
 
+源码 wheel 使用 MCP 2.3.0，同时支持 1.30.0 和 2.3.0 客户端。Python 3.10 使用 Uvicorn 0.54.0，Python 3.11 及以上使用 0.55.0。The source wheel supports both MCP client versions and preserves Python 3.10 support. The published PyPI 0.1.2 wheel uses the earlier MCP SDK.
+
 ```sh
 python -m pip install coremind-ontology-mcp==0.1.2
 coremind-ontology-mcp --version

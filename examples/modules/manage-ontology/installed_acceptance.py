@@ -18,9 +18,15 @@ from importlib.metadata import distribution, distributions
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
 
-import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+
+# 同一演练也用于已发布的 0.1.0 wheel，其客户端固定 MCP 1.x。
+MCP_V1 = distribution("mcp").version.split(".")[0] == "1"
+if MCP_V1:
+    import httpx
+else:
+    import httpx2 as httpx
 
 
 @contextmanager
@@ -57,8 +63,9 @@ def service(console, folder, model, env, read_token, *, handler=None, journal=No
 
 async def call(url, token, tool, **arguments):
     async with httpx.AsyncClient(headers={"Authorization": token}, trust_env=False, timeout=5) as http:
-        async with streamable_http_client(url, http_client=http, terminate_on_close=False) as (rx, tx, _):
-            async with ClientSession(rx, tx, read_timeout_seconds=timedelta(seconds=5)) as session:
+        async with streamable_http_client(url, http_client=http, terminate_on_close=False) as streams:
+            rx, tx, *_ = streams
+            async with ClientSession(rx, tx, read_timeout_seconds=timedelta(seconds=5) if MCP_V1 else 5) as session:
                 await session.initialize()
                 response = await session.call_tool("ontology_" + tool, arguments)
                 return json.loads(response.content[0].text)
@@ -247,7 +254,7 @@ if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     console = Path(sysconfig.get_path("scripts")) / ("coremind-ontology-mcp.exe" if os.name=="nt" else "coremind-ontology-mcp")
     dist = distribution("coremind-ontology-mcp")
-    assert dist.version == "0.1.0" and subprocess.check_output([console,"--version"],text=True,encoding="utf-8").strip()==dist.version
+    assert subprocess.check_output([console,"--version"],text=True,encoding="utf-8").strip()==dist.version
     isolated_packages = {item.metadata["Name"].lower() for item in distributions()}
     assert not ({"coremind-ai", "hindsight-client", "qdrant-client"} & isolated_packages)
     with TemporaryDirectory(prefix="coremind-ontology-") as tmp:

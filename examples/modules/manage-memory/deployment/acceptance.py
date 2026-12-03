@@ -16,7 +16,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-import httpx
+import httpx2 as httpx
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -91,7 +91,11 @@ def exercise(args, work, http):
     for name, expected in MODEL_FILES.items():
         if digest(args.model_dir / name) != expected:
             raise ValueError(f"验收模型摘要不符：{name}")
-    hindsight = importlib.metadata.version("hindsight-api-slim")
+    native_python = args.native_python or sys.executable
+    hindsight = subprocess.check_output(
+        [native_python, "-I", "-c", "from importlib.metadata import version; print(version('hindsight-api-slim'))"],
+        text=True, encoding="utf-8",
+    ).strip()
     gateway_version = importlib.metadata.version("coremind-memory-mcp")
     if hindsight != importlib.metadata.version("hindsight-client") or hindsight not in {"1.2.3", "1.3.1"}:
         raise ValueError("演练需要配对安装 Hindsight API 与客户端 1.3.1 或历史基线 1.2.3")
@@ -170,7 +174,7 @@ def exercise(args, work, http):
             HINDSIGHT_API_LLM_TRACE_DELETE_WITH_DOCUMENT="true",
         )
         begin = time.monotonic()
-        python = source_python if database == "cm_source" else sys.executable
+        python = args.previous_python if database == "cm_source" and args.previous_python else native_python
         cmd = [python, "-I", "-B", "-X", "utf8", "-m", "hindsight_api.main", "--host", "127.0.0.1", "--port", str(port)]
         with serve(cmd, native_env, work, work / f"{log_name or database}.log") as proc:
             wait_ready(http, proc, url + "/health/ready")
@@ -181,7 +185,8 @@ def exercise(args, work, http):
         port = port_on_loopback()
         url = f"http://127.0.0.1:{port}"
         entry = [args.previous_source / "memory_server.py"] if previous else ["-I", "-m", "coremind_memory_mcp.server"]
-        cmd = [python, "-B", "-X", "utf8", *entry, "--hindsight-url", native_url,
+        interpreter = (args.previous_python or native_python) if previous else python
+        cmd = [interpreter, "-B", "-X", "utf8", *entry, "--hindsight-url", native_url,
                "--config", previous_bindings if previous else bindings_path,
                "--state", receipts or work / "receipts.json", "--port", str(port)]
         with serve(cmd, dict(env, **grants), work, work / f"{stage}.log") as proc:
@@ -396,13 +401,14 @@ def main():
     parser.add_argument("--restore-port", type=int, help="独立 PostgreSQL 18.7 回环实例端口，用 hindsight 用户恢复")
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--previous-source", type=Path)
+    parser.add_argument("--native-python", type=Path, help="独立 Hindsight API 环境的解释器")
     parser.add_argument("--previous-python", type=Path, help="用于源库及回退的 Hindsight 1.2.3 配对环境解释器")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--experience-review", action="store_true", help="验收候选网关的经验依据与复核")
     args = parser.parse_args()
     if args.restore_port is not None and not (0 < args.restore_port < 65536 and os.environ.get("COREMIND_RESTORE_PGPASSWORD")):
         parser.error("--restore-port 需要有效端口及目标演练密码 COREMIND_RESTORE_PGPASSWORD")
-    for field in ("pg_bin", "model_dir", "previous_source", "previous_python"):
+    for field in ("pg_bin", "model_dir", "previous_source", "previous_python", "native_python"):
         value = getattr(args, field)
         if value is not None:
             setattr(args, field, value.resolve(strict=True))

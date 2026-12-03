@@ -5,21 +5,29 @@ import json
 import os
 import uuid
 from datetime import date, timedelta
+from importlib.metadata import version
 
-import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+
+# 旧网关的独立验收环境固定 MCP 1.x，使用该版本配套的 HTTP 客户端。
+MCP_V1 = version("mcp").split(".")[0] == "1"
+if MCP_V1:
+    import httpx
+else:
+    import httpx2 as httpx
 
 
 async def recall(url, reader, query):
     async with httpx.AsyncClient(headers={"Authorization": reader}, timeout=60) as http:
-        async with streamable_http_client(url + "/mcp", http_client=http) as (read, write, _):
+        async with streamable_http_client(url + "/mcp", http_client=http) as streams:
+            read, write, *_ = streams
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 names = [tool.name for tool in (await session.list_tools()).tools]
                 assert names == ["recall_memory"], names
                 result = await session.call_tool("recall_memory", {"query": query})
-                assert not result.isError, result.content
+                assert not (result.isError if MCP_V1 else result.is_error), result.content
                 return json.loads(result.content[0].text)["memories"]
 
 
