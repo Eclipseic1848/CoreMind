@@ -55,15 +55,13 @@ describe("npm 发布顺序", () => {
     expect(decideExistingNpmArtifact(integrity, "")).toBe("publish");
   });
 
-  it("最后一个包冲突时，预检和直接发布均不会上传任何包", () => {
+  it.each(["--preflight", "--publish"])("最后一个包冲突时，%s 不会上传任何包", (command) => {
     withRegistry((run, calls) => {
-      for (const command of ["--preflight", "--publish"]) {
-        const result = run(command, "conflict");
-        expect(result.status).toBe(1);
-        expect(result.stderr).toContain("coremind-cli@2.2.0");
-        expect(calls()).toHaveLength(8);
-        expect(calls().every((call) => call.startsWith("view "))).toBe(true);
-      }
+      const result = run(command, "conflict");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("coremind-cli@2.2.0");
+      expect(calls()).toHaveLength(8);
+      expect(calls().every((call) => call.startsWith("view "))).toBe(true);
     });
   });
 
