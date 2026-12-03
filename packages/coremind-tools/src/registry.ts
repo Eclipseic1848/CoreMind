@@ -1,18 +1,18 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import {
+  BUILTIN_TOOL_EFFECTS,
+  type BuiltinToolId,
+  type ToolConfig,
+  type ToolEffectDeclaration,
+} from "coremind-config";
+import {
   createEditTool,
   createFindTool,
   createGrepTool,
   createLsTool,
   createReadTool,
   createWriteTool,
-} from "@earendil-works/pi-coding-agent";
-import {
-  BUILTIN_TOOL_EFFECTS,
-  type BuiltinToolId,
-  type ToolConfig,
-  type ToolEffectDeclaration,
-} from "coremind-config";
+} from "#pi-tools";
 import { ArtifactStore, wrapToolWithArtifactCapture } from "./artifact-store.js";
 import {
   inferLegacyToolCapability,

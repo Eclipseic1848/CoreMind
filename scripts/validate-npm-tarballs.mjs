@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { assertNpmDependencyFamily } from "./dependency-family.mjs";
 import { buildDependencyReport } from "./dependency-report.mjs";
 import { requiresProjectLicense } from "./package-artifacts.mjs";
+import { validatePiConsumers } from "./validate-pi-consumers.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publintCli = path.join(repositoryRoot, "node_modules", "publint", "src", "cli.js");
@@ -92,7 +93,15 @@ async function main() {
     const installedFamily = assertNpmDependencyFamily(
       installedGraph,
       expectedDependencies.summary.version,
+      { packagedTools: true },
     );
+    await validatePiConsumers({
+      tarballs,
+      packages,
+      installRoot,
+      temporaryRoot,
+      expectedVersion: expectedDependencies.summary.version,
+    });
     // 完整安装图只留在本次临时验证目录，不增加正式发布制品。
     await writeFile(
       path.join(temporaryRoot, "consumer-dependency-graph.json"),

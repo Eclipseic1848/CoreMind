@@ -26,6 +26,21 @@ describe("真实消费者依赖身份", () => {
       version,
     });
   });
+  it("七工具制品保留五个真实 npm 成员并拒绝重新安装完整宿主", () => {
+    const value = graph();
+    for (const name of [
+      "@earendil-works/pi-coding-agent",
+      "@earendil-works/pi-codemode",
+      "@earendil-works/pi-mcp",
+    ]) {
+      delete value.dependencies[name];
+    }
+    expect(assertNpmDependencyFamily(value, "1.2.0", { packagedTools: true }).packages).toBe(5);
+    value.dependencies["@earendil-works/pi-mcp"] = { version: "1.2.0" };
+    expect(() => assertNpmDependencyFamily(value, "1.2.0", { packagedTools: true })).toThrow(
+      /完整 Pi/u,
+    );
+  });
   it("发现深层重复版本，不只检查顶层依赖", () => {
     const value = graph();
     value.dependencies.extra = {

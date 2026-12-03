@@ -1,7 +1,9 @@
 import type { AgentTool } from '@earendil-works/pi-agent-core';
+import type { AgentToolResult } from '@earendil-works/pi-agent-core';
+import type { AgentToolUpdateCallback } from '@earendil-works/pi-agent-core';
 import { BUILTIN_TOOL_CAPABILITIES } from 'coremind-config';
-import { createBashTool } from '@earendil-works/pi-coding-agent';
 import type { ScriptToolConfig } from 'coremind-config';
+import type { Static } from 'pi-typebox';
 import { TOOL_CAPABILITY_CHECKPOINTS } from 'coremind-config';
 import { TOOL_CAPABILITY_CONCURRENCY } from 'coremind-config';
 import { TOOL_CAPABILITY_DURABILITY } from 'coremind-config';
@@ -16,6 +18,7 @@ import { ToolCapabilityReplay } from 'coremind-config';
 import { ToolConfig } from 'coremind-config';
 import { ToolEffectDeclaration } from 'coremind-config';
 import { Type } from 'typebox';
+import type { Type as Type_2 } from 'pi-typebox';
 
 export declare interface ArtifactImportResult {
     record: ArtifactRecord;
@@ -65,6 +68,19 @@ export declare interface ArtifactStoreOptions {
     previewBytes?: number;
 }
 
+/** 对应上游 TypeBoxAgentTool<typeof bashSchema>，保留公开的参数与 prepareArguments 形状。 */
+declare type BashSchema = Type_2.TObject<{ command: Type_2.TString; timeout: Type_2.TOptional<Type_2.TNumber> }>;
+
+declare type BashTool = Omit<AgentTool<BashSchema>, "prepareArguments" | "execute"> & {
+    prepareArguments?: (args: unknown) => Static<BashSchema>;
+    execute: (
+    toolCallId: string,
+    params: Static<BashSchema>,
+    signal?: AbortSignal,
+    onUpdate?: AgentToolUpdateCallback,
+    ) => Promise<AgentToolResult<any>>;
+};
+
 /** 默认拒绝网络和凭据，只允许写工作区；权限审批与 sandbox 是两条独立防线。 */
 export declare function buildLinuxSandboxConfig(cwd: string, env: NodeJS.ProcessEnv): LinuxSandboxConfig;
 
@@ -107,10 +123,10 @@ export declare function createGitLogTool(cwd: string): AgentTool<typeof GitLogPa
 export declare function createGitStatusTool(cwd: string): AgentTool<typeof GitStatusParams>;
 
 /** 非 Linux 宿主命令统一走 ProcessRunner；权限层仍在执行前决定是否允许。 */
-export declare function createHostBashTool(options: HostBashOptions): ReturnType<typeof createBashTool>;
+export declare function createHostBashTool(options: HostBashOptions): BashTool;
 
 /** Linux bash 使用真实 OS 隔离；初始化或依赖缺失时失败关闭，不回退到宿主 shell。 */
-export declare function createLinuxSandboxedBashTool(options: LinuxSandboxedBashOptions): ReturnType<typeof createBashTool>;
+export declare function createLinuxSandboxedBashTool(options: LinuxSandboxedBashOptions): BashTool;
 
 /** 为 UTF-8 文本生成标准 unified diff，并对输入、复杂度和输出分别限流。 */
 export declare function createUnifiedDiff(before: string, after: string, options?: UnifiedDiffOptions): string;

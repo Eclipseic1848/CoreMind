@@ -315,7 +315,7 @@
     }
   },
   "build": {
-    "esbuild": "0.28.1"
+    "esbuild": "0.28.2"
   },
   "artifacts": {
     "service.mjs": "cccf11c5a2e1b58ab3ebb0ccec1544e92847ef52f9d3a616f080331a72a645d4",

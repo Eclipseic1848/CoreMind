@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.7/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
     "includes": [
       "**",
@@ -18,6 +18,8 @@
       "!python/src/coremind/_worker/vendor/linux-sandbox",
       "!packages/coremind-tools/src/vendor/windows-mcp",
       "!python/src/coremind/_worker/vendor/windows-mcp",
+      "!python/src/coremind/_worker/vendor/pi-tools",
+      "!python/src/coremind/_worker/image-resize-worker.js",
       "!python/src/coremind/_worker/*.mjs"
     ]
   },
@@ -40,6 +42,8 @@
       }
     }
   },
+  "markdown": { "formatter": { "enabled": false } },
+  "yaml": { "formatter": { "enabled": false } },
   "javascript": {
     "formatter": {
       "quoteStyle": "double",

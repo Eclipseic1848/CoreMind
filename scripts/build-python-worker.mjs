@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { buildPythonPiAssets, pythonPiTools } from "./build-pi-tools.mjs";
 import { buildWorkerRuntimeDependencies } from "./dependency-family.mjs";
 import { buildDependencyReport } from "./dependency-report.mjs";
 
@@ -31,6 +32,7 @@ const workerBuild = await build({
   target: "node22",
   sourcemap: false,
   legalComments: "inline",
+  plugins: [pythonPiTools],
   banner: {
     js: `/*!\n${runtimeLicense.trimEnd()}\n*/\nimport { createRequire as __coremindCreateRequire } from "node:module"; const require = __coremindCreateRequire(import.meta.url);`,
   },
@@ -48,6 +50,7 @@ execFileSync(
   { cwd: repositoryRoot, stdio: "inherit" },
 );
 await copyMcpLicenseAssets();
+await buildPythonPiAssets(workerDirectory);
 execFileSync(
   process.execPath,
   [path.join(repositoryRoot, "scripts", "build-windows-mcp-service.mjs"), "--python-assets"],

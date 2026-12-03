@@ -27,7 +27,7 @@ export async function buildDependencyReport(rootDirectory, generatedAt = localDa
     const primary =
       installed.find(([packagePath]) => packagePath === suffix)?.[1] ?? installed[0]?.[1];
     const declarations = manifests
-      .map((manifest) => manifest.dependencies?.[name])
+      .flatMap((manifest) => [manifest.dependencies?.[name], manifest.devDependencies?.[name]])
       .filter((version) => typeof version === "string");
     dependencies.push({
       name,

@@ -3,7 +3,7 @@
   "baseline": {
     "version": "0.3.0-candidate",
     "referenceVersion": "0.2.0-rc.1",
-    "developmentCommit": "cd283ff374326f0d2e40ad1ed8f26516d989b645",
+    "developmentCommit": "e42c10ee04b69bb901f17da73607a8a33b0099ac",
     "releaseCommit": "34b32b82450e5df27c6ebb9eca300ac54abdd078"
   },
   "referenceArtifacts": {
@@ -19,7 +19,7 @@
       "coremind-protocol": "af88a7541dfc872a7b8220ccf665af673442f462ac26149d38e58bf016fefaa2",
       "coremind-runtime": "f2d1f8b1575366bea07b02ccc7d1317d076f87a4b1c1ca8e99ab81daa2de612a",
       "coremind-templates": "7c7bc6ce4b1196afada36d3083a8a8b91c2780fc7f02a7b1958d2a0be244ea51",
-      "coremind-tools": "5c887496c63daadefce623ddf837bd0a1f11df3bb6f84025c9e2268ced62b969",
+      "coremind-tools": "f212d2b3687765933a773f76ad1d9baa49d5209eadea42aef61925735d1f5d89",
       "coremind-worker": "bac7bab21eb31b9133b6bd13f732f5bd32c51ad15551095da88221660c1b6f51"
     },
     "schemas": {
@@ -283,20 +283,20 @@
     }
   },
   "evidence": {
-    "capturedAt": "2026-11-29T05:01:39.551Z",
+    "capturedAt": "2026-12-03T10:58:47.986Z",
     "capturePlatform": "win32",
-    "updateReason": "限制定时器输入并记录宿主审批异常的兼容结果",
-    "apiExtractorVersion": "7.58.12",
-    "dependencyLockSha256": "63c64dbe7e5887ce96621e7dceb2fdbd30262b658a8119e785c3f0f5e0e2edd3",
-    "codingEvalFixtureSha256": "81a792e6c31ed0ce61f06eb3d3a84431f850d9ceba10f7e243219a32418d0f55",
+    "updateReason": "内置工具改为精确分发七个工厂，Bash 公开声明改用随包类型并通过双向等价检查",
+    "apiExtractorVersion": "7.60.2",
+    "dependencyLockSha256": "6b0f199109bf0aea6d3cd77ffff610b92ae4029d0c815c5e3892d9226b15ecd6",
+    "codingEvalFixtureSha256": "bb0038637776ad715923d3c29c1602cd62ddd15c1571db428ee476ffea6f8c6e",
     "packageDistSha256": {
       "coremind-ai": "bb54b15e0323f971967788cc0a87a22aa23cc6bb50ff7344000e20bbcccc01f5",
-      "coremind-cli": "34e1b3d36a8992ee1fcd371126703179a452bba8473dbdeb98abd8105ff7de7e",
+      "coremind-cli": "8e92c40a399b2b143b3bfe689483f8309e273322e6aa19d692575afd1570bb14",
       "coremind-config": "45f895dd7ffeda6773939e0064308e6696ee3ccd998fa320bbe76ff03e67c4c9",
       "coremind-protocol": "d4cada29be071b93cd9a5324d07c96cd3ab7942a0597aa2b365a54dabb3e6bd2",
-      "coremind-runtime": "747b7e059d52779430aa3ec81e2140d60f5f1bd236ea7322b5b81703e44710ef",
+      "coremind-runtime": "7507b68626bc4333cf3497b53cf7db6dce4d42690d8f089f0bca718ad08d491d",
       "coremind-templates": "a60b36a32f5fb282ccdcdd9a31c406c3dd02061804ec5aef1cbcc82c56427dc9",
-      "coremind-tools": "46a95c735148cc5c17406559c699503393c6150e72d6dedda3e164cab77d9f02",
+      "coremind-tools": "7e6eb598208d63016fb1cfc2c6b0efc2a9dfcd0a57d10cde37d14b6fb3cf7df0",
       "coremind-worker": "baed1492978db7ee44612cc32562970b58aba98e36d3ba79df18a3cce817b32c"
     },
     "releaseManifestSha256": "1c249651185c116fd13ea1a946887617f00932988f8c4bb588104b64f702a2ec"

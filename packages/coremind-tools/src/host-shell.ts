@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { type BashOperations, createBashTool } from "@earendil-works/pi-coding-agent";
+import { type BashOperations, createBashTool } from "#pi-tools";
 import { type ExecutionEnvironment, resolveExecutionEnvironment } from "./execution-environment.js";
 import { createSupervisedProcessRunner, ProcessRunnerError } from "./process-runner.js";
 import { commandExecutionError } from "./tool-error.js";
+import type { BashTool } from "./vendor/pi-tools/index.js";
 
 export interface HostBashOptions {
   cwd: string;
@@ -17,14 +18,14 @@ interface ShellInvocation {
 }
 
 /** 非 Linux 宿主命令统一走 ProcessRunner；权限层仍在执行前决定是否允许。 */
-export function createHostBashTool(options: HostBashOptions): ReturnType<typeof createBashTool> {
+export function createHostBashTool(options: HostBashOptions): BashTool {
   return createHostBashToolForEnvironment(options);
 }
 
 export function createHostBashToolForEnvironment(
   options: HostBashOptions,
   executionEnvironment?: ExecutionEnvironment,
-): ReturnType<typeof createBashTool> {
+): BashTool {
   const env = options.env ?? process.env;
   const runner = createSupervisedProcessRunner(executionEnvironment);
   const operations: BashOperations = {
