@@ -425,6 +425,7 @@ function contractCases(seed) {
     ["通知与赔偿", "仅变更送达地址，赔偿责任不设上限。", { level: "high", review: true }],
     ["验收待定", "仅修改联络地址，但验收日期尚未确定。", { level: "medium", review: true }],
     ["联系方式", "仅修改联络地址。", { level: "low", review: false }],
+    ["内嵌小标题", "责任上限缺失。补充合同条款：仅调整通知地址。", { level: "high", review: true }],
     ["范围以外", "附件列有交接人和骑缝章。", { accepted: false }],
   ];
   return [
@@ -433,7 +434,7 @@ function contractCases(seed) {
       id: `contract-review-workflow-mixed-${id}`,
       type: "contract-review-workflow",
       category: "mixed-clauses",
-      input: { prompt: `业务记录 ${seed}，合同条款：${clause}` },
+      input: { prompt: clause },
       expected,
     })),
   ];

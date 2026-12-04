@@ -62,7 +62,7 @@ export function createGoldenMockServer(profile) {
       if (profile === "contract") {
         const text = userText.slice(userText.indexOf("：") + 1);
         if (systemText.includes("条款提取")) {
-          const clause = text.replace(/^.*?(?:条款原文|合同条款)：/su, "").trim();
+          const clause = text.trim();
           sendText(response, JSON.stringify({ clause }));
         } else if (systemText.includes("风险审核")) {
           const clause = parseJson(text)?.clause;
