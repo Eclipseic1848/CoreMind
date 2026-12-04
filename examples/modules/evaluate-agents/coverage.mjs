@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 // 验收清单独立于生成结果，遗漏整类样本时也能定位缺口。
 const durable = ["boundary", "composition", "schema", "missing", "constraint", "wrong-type"];
 const workflow = [
@@ -45,6 +47,7 @@ const requiredCategories = {
     "contract-review-workflow": [
       "low-risk",
       "medium-risk",
+      "mixed-clauses",
       "known-risk",
       "extra-field",
       "missing-field",
@@ -105,4 +108,44 @@ export function coverageGaps(suite, rows) {
     }
   }
   return gaps;
+}
+
+export function compareCases(previous, current) {
+  if (!Array.isArray(previous) || !previous.length) throw new Error("基线没有可对照的用例");
+  const byId = new Map(current.map((row) => [row.id, row]));
+  const seen = new Set();
+  const result = {
+    original: previous.length,
+    originalPassed: previous.filter((row) => row.passed === true).length,
+    retainedPassed: 0,
+    improved: [],
+    added: [],
+    missing: [],
+    changed: [],
+    regressed: [],
+  };
+  for (const row of previous) {
+    if (
+      typeof row.id !== "string" ||
+      !row.id ||
+      seen.has(row.id) ||
+      typeof row.passed !== "boolean"
+    ) {
+      throw new Error("基线用例编号重复或回执无效");
+    }
+    seen.add(row.id);
+    const next = byId.get(row.id);
+    if (!next) result.missing.push(row.id);
+    else if (
+      ["type", "category", "input", "expected"].some(
+        (key) => !isDeepStrictEqual(row[key], next[key]),
+      )
+    )
+      result.changed.push(row.id);
+    else if (row.passed && !next.passed) result.regressed.push(row.id);
+    else if (row.passed) result.retainedPassed++;
+    else if (next.passed) result.improved.push(row.id);
+  }
+  result.added = current.filter((row) => !seen.has(row.id)).map((row) => row.id);
+  return result;
 }

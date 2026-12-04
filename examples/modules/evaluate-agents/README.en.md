@@ -89,6 +89,22 @@ The `history`, `business`, `capabilities` and `retrieval` suites use Python. The
 
 `report.json` contains suite durations, per-type pass counts, category counts and failed case IDs. Each generated suite writes its inputs, expected and observed values, and durations to `<suite>-cases.json`. Historical tests write separate logs. Capability receipts are under `capability-history/`. Exit status is zero if every selected check and coverage threshold passes, and nonzero on failure. Missing dependencies or model files yield failed checks.
 
+### Compare a candidate with the original cases
+
+Keep the original full run and use the same seed for the candidate. Pass the original report.json together with its four generated case files. The report compares IDs, types, categories, inputs, expectations and prior passes, and lists missing, changed, regressed, improved and new cases.
+
+```sh
+npm run eval:generalization -- --seed 20261130 --baseline .scratch/original/report.json --output .scratch/candidate
+```
+
+When adding a durable task, test checkpoint values below, at and above each limit. Omit documents and entries or supply arrays. Explicit null pauses the task and preserves its checkpoint. Workflow conditions split on the first configured operator, so the right operand may contain literal contains, == or !=. Score model calls and archived executions separately.
+
+To inventory more than one journal directory, pass each location explicitly. The command reads the supplied stores, separates identical copies from different content under the same run ID and emits counts without run text.
+
+```sh
+node examples/modules/evaluate-agents/inventory-run-stores.mjs --store .coremind/runs --store examples/golden/faq-order-assistant/.coremind/runs
+```
+
 ### Register a durable task type
 
 Save this example as `trim-title.mjs` in the repository root and run `node trim-title.mjs` after building. This state-only task reads the title from the initial checkpoint. Each `resume` executes a registered phase. The same synchronous JSON Schema draft-07 validates the initial and returned checkpoints.

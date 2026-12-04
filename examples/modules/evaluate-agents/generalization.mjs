@@ -2,12 +2,13 @@ import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { coverageGaps } from "./coverage.mjs";
+import { compareCases, coverageGaps } from "./coverage.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
 const { values } = parseArgs({
   options: {
     seed: { type: "string", default: "20261126" },
+    baseline: { type: "string" },
     output: { type: "string", default: ".scratch/generalization-eval" },
     only: { type: "string", default: "all" },
     public: { type: "boolean", default: false },
@@ -36,6 +37,13 @@ const root = path.resolve(import.meta.dirname, "../../..");
 const outputRoot = path.resolve(root, values.output);
 const output = values.only === "all" ? outputRoot : path.join(outputRoot, `only-${values.only}`);
 const execute = promisify(execFile);
+const baselinePath = values.baseline && path.resolve(root, values.baseline);
+if (baselinePath) {
+  const original = JSON.parse(await readFile(baselinePath, "utf8"));
+  if (original.seed !== seed) throw new Error("逐题比较须使用与原回执相同的 seed");
+  if (path.dirname(baselinePath) === output) throw new Error("输出目录与基线目录必须分开");
+}
+
 const json = (filename, value) =>
   writeFile(path.join(output, filename), `${JSON.stringify(value, null, 2)}\n`, "utf8");
 await mkdir(output, { recursive: true });
@@ -146,6 +154,31 @@ async function runHistory() {
 
 const selected = values.only === "all" ? suites : [values.only];
 const report = { seed, requested: selected, passed: true, suites: {}, types: {} };
+report.revision =
+  (await execute("git", ["rev-parse", "HEAD"], { cwd: root }).catch(() => null))?.stdout.trim() ??
+  null;
+report.evaluationModified =
+  report.revision === null
+    ? null
+    : Boolean(
+        (
+          await execute(
+            "git",
+            [
+              "status",
+              "--porcelain",
+              "--",
+              "packages",
+              "examples",
+              "components",
+              "scripts",
+              "python",
+              "package-lock.json",
+            ],
+            { cwd: root },
+          )
+        ).stdout.trim(),
+      );
 const ids = new Set();
 for (const suite of selected) {
   const start = performance.now();
@@ -262,6 +295,15 @@ for (const suite of selected) {
         coverageGaps: gaps,
         passed: gaps.length === 0 && rows.every((row) => row.passed),
       };
+      if (baselinePath) {
+        const previous = JSON.parse(
+          await readFile(path.join(path.dirname(baselinePath), `${suite}-cases.json`), "utf8"),
+        );
+        const comparison = compareCases(previous, rows);
+        report.suites[suite].baseline = comparison;
+        if (comparison.missing.length || comparison.changed.length || comparison.regressed.length)
+          report.suites[suite].passed = false;
+      }
       if (suite === "business") {
         const { summarizeFixtureChecks } = await import("./business-generalization.mjs");
         report.suites[suite].fixtureChecks = summarizeFixtureChecks(rows);

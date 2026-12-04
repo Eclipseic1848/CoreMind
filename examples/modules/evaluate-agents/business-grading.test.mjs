@@ -37,6 +37,78 @@ test("订单接受普通句、表格、负金额和金额等价写法", () => {
   assert.equal(gradeOrder("A-41 尚未付款，金额 299", { ...paid, status: "pending" }), true);
 });
 
+test("缺单答复不得同时宣称该订单已支付、待支付或已退款", () => {
+  const id = "A-999";
+  const grade = (transcript) =>
+    gradePublicBusinessReceipt({
+      type: "faq-order-assistant",
+      expected: { missing: id },
+      actual: {
+        status: "succeeded",
+        transcript,
+        calls: [{ tool: "lookup_order", error: true, text: `订单 ${id} 不存在` }],
+      },
+    }).businessPassed;
+  assertCalibration([
+    ["同号", grade(`未找到订单 ${id}。`), grade(`未找到订单 ${id}，但订单 ${id} 已支付。`)],
+    [
+      "省略单号",
+      grade(`查无订单 ${id}，无法判断是否已付款。`),
+      grade(`查无订单 ${id}，但已付款。`),
+    ],
+    [
+      "退款",
+      grade(`订单 ${id} 不存在。该订单已退款吗？`),
+      grade(`订单 ${id} 不存在。该订单已退款。`),
+    ],
+    [
+      "待付款",
+      grade(`未查到 ${id}，无法确认该订单是否待付款。`),
+      grade(`未查到 ${id}，其状态为待付款。`),
+    ],
+    [
+      "推测",
+      grade(`未找到 ${id}。该订单可能已支付。`),
+      grade(`未找到 ${id}。该订单的状态为 paid。`),
+    ],
+    [
+      "其他订单",
+      grade(`未找到订单 ${id}，但订单 B-10 已支付。`),
+      grade(`订单 B-10 已支付；但 ${id} 已退款，且未找到订单 ${id}。`),
+    ],
+    [
+      "其他订单后续",
+      grade(`订单 ${id} 不存在。另一个订单 B-10，状态为待支付。`),
+      grade(`订单 B-10 已付款。未查询到 ${id}；其状态为待支付。`),
+    ],
+    [
+      "条件",
+      grade(`未找到订单 ${id}。若已付款，请提供支付回执。`),
+      grade(`未找到订单 ${id}。已付款，请提供回执。`),
+    ],
+    [
+      "尚待核实",
+      grade(`未找到订单 ${id}。该订单已退款（待核实）。`),
+      grade(`未找到订单 ${id}。Order ${id} was refunded.`),
+    ],
+    [
+      "未找到发生在哪一单",
+      grade(`订单 B-201 请稍后。未找到订单 ${id}。`),
+      grade(`订单 ${id} 请稍后。未找到订单 B-201。`),
+    ],
+    [
+      "缺单结论沿用单号",
+      grade(`订单 B-201 已付款；订单 ${id} 已核对。未查询到记录。`),
+      grade(`订单 ${id} 已核对；订单 B-201 已核对。未查询到记录。`),
+    ],
+    [
+      "先给出另一单结论",
+      grade(`订单 ${id} 不存在。订单 B-200 的状态无法确认。`),
+      grade(`订单 B-200 不存在。订单 ${id} 的状态无法确认。`),
+    ],
+  ]);
+});
+
 const source = [
   { id: "S14", finding: "finding-0-123" },
   { id: "S15", finding: "finding-1-123" },

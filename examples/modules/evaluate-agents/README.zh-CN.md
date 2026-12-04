@@ -89,6 +89,22 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 
 总结果在 `report.json`，包括每个套件耗时、每种任务通过数、类别分布和失败 ID。各生成套件将逐例的输入、预期、实测值与耗时保存到 `<suite>-cases.json`。覆盖门槛同时检查每种类型的不同输入数和必测场景，缺失的类别记录在 `coverageGaps[].missingCategories`。历史组另跑评测器回归，详见 `evaluation-harness.log`。可选能力的命令回执在 `capability-history/`。全部选定检查和覆盖门槛通过时退出码为 0，失败时为非零。缺少依赖或模型的检查会记录失败。
 
+### 按同一版本复核原题
+
+在旧提交运行全量并保留输出目录。对候选使用相同 seed，传入原版 report.json。工具按稳定题号比较类型、类别、输入、预期与原通过状态，列出缺失、变更、退化、修好和新增的题号。目录中需保留四个生成套件的逐题 JSON。
+
+```sh
+npm run eval:generalization -- --seed 20261130 --baseline .scratch/original/report.json --output .scratch/candidate
+```
+
+新增持久任务时，用低于、等于和高于参数界限的输入验证检查点。阶段结果的 documents、entries 可以省略或给空数组；显式 null 会暂停并保留原检查点。工作流条件按配置中第一个运算符分开两个操作数，右侧普通文字可以包含 contains、== 或 !=。真实模型和留存日志各按自己的来源计分。
+
+需要核对多个留存运行目录时，以下命令只读取指定目录，按运行编号和原始内容摘要区分副本与不同版本，输出脱敏计数。
+
+```sh
+node examples/modules/evaluate-agents/inventory-run-stores.mjs --store .coremind/runs --store examples/golden/faq-order-assistant/.coremind/runs
+```
+
 ### 新增持久任务类型
 
 在仓库根目录把以下示例保存为 `trim-title.mjs`，构建后执行 `node trim-title.mjs`。这是一个纯状态任务，从 `start` 的检查点读取标题。每次 `resume` 执行一个已注册阶段，返回的检查点同样接受同步 JSON Schema draft-07 校验。

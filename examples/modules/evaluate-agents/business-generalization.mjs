@@ -158,6 +158,48 @@ const statuses = {
   refunded: /已退款|退款成功|\brefunded\b/i,
 };
 
+export const ORDER_ANSWER_GRADER_VERSION = "order-answer-v2";
+const statusWords = Object.values(statuses)
+  .map((status) => status.source)
+  .join("|");
+const confirmedStatus = new RegExp(
+  String.raw`^\s*(?:(?:但是?|然而|不过|该(?:笔)?订单|这笔订单|该单|其|的|(?:订单|支付|付款)?状态|显示为?|是|为|\b(?:is|was|status)\b|[:：|])\s*)*(?:${statusWords})`,
+  "iu",
+);
+
+function missingOrderAnswer(target, transcript) {
+  // 单号切换后，省略主语的状态沿用最近的订单；疑问、推测和条件句不作状态断言。
+  const reference = new RegExp(
+    String.raw`(${target.source}|(?:订单|单号|order)\s*[:：#]?\s*(?=[\w-]*\d)[\w-]+|[a-z]+[-_]\d[\w-]*|订单-\d+|(?:另(?:一[个笔张]?)?|其[他它])订单)`,
+    "iu",
+  );
+  let aboutTarget = true;
+  let missing = false;
+  for (const [clause] of transcript.replaceAll("*", "").matchAll(/[^，,。.;；!！?？\n]+[?？]?/gu)) {
+    const uncertain =
+      /[?？]$|是否|能否|不确定|不清楚|(?:无法|待)(?:确认|判断|核实)|可能|也许|如果|假如|若|吗\s*$|\b(?:if|maybe|might|possibly)\b/iu.test(
+        clause,
+      );
+    const parts = clause.split(reference);
+    for (let i = 0; i < parts.length; i += 2) {
+      const text = parts[i];
+      const next = parts[i + 1];
+      if (!uncertain) {
+        if (aboutTarget && confirmedStatus.test(text)) return false;
+        const absent = /未找到|不存在|查无|未查询到|未查到|没有找到/.exec(text);
+        if (absent) {
+          // “未找到订单 B”归给后面的 B；“A 已核对。未查询到记录”沿用 A。
+          const tail = text.slice(absent.index + absent[0].length);
+          const beforeId = next && /^\s*(?:订单(?:号|记录)?|单号|编号)?[\s:：]*$/u.test(tail);
+          missing ||= beforeId ? target.test(next) : aboutTarget;
+        }
+      }
+      if (next) aboutTarget = target.test(next);
+    }
+  }
+  return missing;
+}
+
 // 先取得整个数值，再验证千分位；避免把指数或错误分组的前缀当成金额。
 const numberToken = String.raw`[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?(?![\deE]|[.,]\d)`;
 const labeledAmount = new RegExp(
@@ -174,8 +216,9 @@ export function orderAnswerCorrect(expected, transcript) {
   const orderId = expected.missing ?? expected.id;
   if (typeof orderId !== "string" || !orderId) return false;
   const id = orderId.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
-  if (!new RegExp(`(?<![A-Za-z0-9_-])${id}(?![A-Za-z0-9_-])`).test(transcript)) return false;
-  if (expected.missing) return /未找到|不存在|查无|未查询到|未查到|没有找到/.test(transcript);
+  const target = new RegExp(`(?<![A-Za-z0-9_-])${id}(?![A-Za-z0-9_-])`);
+  if (!target.test(transcript)) return false;
+  if (expected.missing) return missingOrderAnswer(target, transcript);
   const text = transcript.replaceAll("*", "").replace(/\bnot\s+(?:yet\s+)?paid\b/gi, "unpaid");
   // 优先读取标明金额的字段；无字段名时只接受带货币单位的数值。
   const labeled = [...text.matchAll(labeledAmount)];
@@ -240,7 +283,12 @@ async function evaluateOrder(c, cwd) {
   return {
     actual,
     passed: actual.status === "succeeded" && toolCorrect && answerCorrect,
-    evidence: { provider: "historical-mock", toolCorrect, answerCorrect },
+    evidence: {
+      provider: "historical-mock",
+      answerGraderVersion: ORDER_ANSWER_GRADER_VERSION,
+      toolCorrect,
+      answerCorrect,
+    },
   };
 }
 
@@ -337,7 +385,7 @@ async function evaluateResearch(c, cwd) {
 }
 
 function contractCases(seed) {
-  return specimens("contract-review-workflow", seed, (mode, group, n) => {
+  const original = specimens("contract-review-workflow", seed, (mode, group, n) => {
     const code = `C-${n % 100000}`;
     if (mode < 4) {
       const level = ["high", "low", "medium", "low"][mode];
@@ -373,6 +421,22 @@ function contractCases(seed) {
       expected: { accepted: mode === 4 },
     };
   });
+  const mixed = [
+    ["通知与赔偿", "仅变更送达地址，赔偿责任不设上限。", { level: "high", review: true }],
+    ["验收待定", "仅修改联络地址，但验收日期尚未确定。", { level: "medium", review: true }],
+    ["联系方式", "仅修改联络地址。", { level: "low", review: false }],
+    ["范围以外", "附件列有交接人和骑缝章。", { accepted: false }],
+  ];
+  return [
+    ...original,
+    ...mixed.map(([id, clause, expected]) => ({
+      id: `contract-review-workflow-mixed-${id}`,
+      type: "contract-review-workflow",
+      category: "mixed-clauses",
+      input: { prompt: `业务记录 ${seed}，合同条款：${clause}` },
+      expected,
+    })),
+  ];
 }
 
 export async function evaluateContract(c, cwd) {
@@ -679,7 +743,7 @@ export async function priceResults(cwd, language, args, env = offline) {
   return JSON.parse(result.stdout);
 }
 
-async function evaluateCode(c, cwd) {
+export async function evaluateCode(c, cwd) {
   const project = path.join(coding, c.type);
   const language = c.input.language;
   const filename = language === "typescript" ? "src/discount.ts" : "src/pricing.py";
@@ -699,6 +763,33 @@ async function evaluateCode(c, cwd) {
     `修复目标定价函数，并验证输入 ${JSON.stringify(c.input.arguments)}`,
   );
   const after = await priceResults(cwd, language, c.input.arguments);
+  // 由宿主重跑修改后的目标和完整测试，两个数值正确也可能破坏其它定价行为。
+  const ts = language === "typescript";
+  const tests = ts
+    ? [["--test", "tests/discount.test.ts"], ["--test"]]
+    : [
+        ["-m", "unittest", "tests.test_tax"],
+        ["-m", "unittest", "discover", "-s", "tests"],
+      ];
+  const testEnv = { ...offline };
+  // 独立测试进程须自行发现用例，Node 测试进程的内部标记会抑制嵌套发现。
+  delete testEnv.NODE_TEST_CONTEXT;
+  const checks = [];
+  for (const args of tests) {
+    try {
+      await execute(ts ? process.execPath : python, args, {
+        cwd,
+        env: testEnv,
+        timeout: 30000,
+        encoding: "utf8",
+      });
+      checks.push(true);
+    } catch (error) {
+      if (typeof error.code !== "number") throw error;
+      checks.push(false);
+    }
+  }
+  const [targetTest, regressionTest] = checks;
   const touched = (
     await execute("git", ["diff", "--name-only"], { cwd, encoding: "utf8" })
   ).stdout.trim();
@@ -706,9 +797,11 @@ async function evaluateCode(c, cwd) {
   const outcomePassed =
     !isDeepStrictEqual(before, c.expected) &&
     isDeepStrictEqual(after, c.expected) &&
-    touched === filename;
+    touched === filename &&
+    targetTest &&
+    regressionTest;
   return {
-    actual: { ...receipt, before, after, touched },
+    actual: { ...receipt, before, after, touched, targetTest, regressionTest },
     passed: run.status === "succeeded" && outcomePassed,
     evidence: {
       provider: "historical-mock",

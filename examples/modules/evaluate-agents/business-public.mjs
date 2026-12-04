@@ -14,6 +14,7 @@ import { isErrorCode } from "coremind-protocol";
 import { redactSecrets } from "coremind-tools";
 import { parseContractReview } from "../../golden/contract-review-workflow/src/result.ts";
 import {
+  ORDER_ANSWER_GRADER_VERSION,
   orderAnswerCorrect,
   orderCases,
   orderToolCorrect,
@@ -589,6 +590,17 @@ export function gradePublicBusinessReceipt(row) {
   };
 }
 
+function frozenYamlReceipt(expected, { passed, graderResults, transcript }) {
+  const checks = Object.fromEntries(graderResults.map((grader) => [grader.type, grader.passed]));
+  // 顺序与冻结 YAML 一致，各项从原评分使用的同一份终稿读取，不改变其结论。
+  if (expected.equals !== undefined) checks.equals = transcript === expected.equals;
+  if (expected.contains)
+    checks.contains = expected.contains.map((word) => transcript.includes(word));
+  if (expected.notContains)
+    checks.notContains = expected.notContains.map((word) => !transcript.includes(word));
+  return { passed, graders: graderResults, checks };
+}
+
 export async function runPublicBusinessCase(c, cwd, config) {
   const project = path.join(gold, c.type);
   if (c.type === order) await stageTool(project, cwd, "orders.json", c.input.orders);
@@ -648,8 +660,7 @@ export async function runPublicBusinessCase(c, cwd, config) {
       suite: { schemaVersion: 1, scenarios: [c.scenario] },
       runtimeFactory: () => ({ run: perform }),
     });
-    const attempt = evaluated.attempts[0];
-    yaml = { passed: attempt.passed, graders: attempt.graderResults };
+    yaml = frozenYamlReceipt(c.scenario.expected, evaluated.attempts[0]);
   } else await perform();
   if (!run) throw new Error("未获得 Runtime 回执");
   const actual = {
@@ -666,7 +677,13 @@ export async function runPublicBusinessCase(c, cwd, config) {
       verifications: loopVerificationEvidence(run.trace, c.expected.output),
     }),
   };
-  return { actual, yaml, ...gradePublicBusinessReceipt({ ...c, actual, yaml }) };
+  return {
+    actual,
+    yaml,
+    ...gradePublicBusinessReceipt({ ...c, actual, yaml }),
+    ...(c.type === order &&
+      !c.calibrationOf && { answerGraderVersion: ORDER_ANSWER_GRADER_VERSION }),
+  };
 }
 
 async function saveJson(file, value) {
