@@ -130,4 +130,22 @@ describe("全仓 Markdown 审计", () => {
     expect(report.files).toBe(1);
     expect(report.blockers).toEqual([]);
   });
+
+  it("排除本地交接与分析资料，仍检查新写的用户文档", async () => {
+    const root = await createRoot();
+    await mkdir(path.join(root, "docs", "analysis", "nested"), { recursive: true });
+    await writeFile(path.join(root, "handoff.md"), "pi-agent\n", "utf8");
+    await writeFile(
+      path.join(root, "docs", "analysis", "nested", "notes.md"),
+      "pi-agent\n",
+      "utf8",
+    );
+    await writeFile(path.join(root, "docs", "new.md"), "pi-agent\n", "utf8");
+
+    const report = await auditMarkdownTree(root);
+    expect(report.files).toBe(1);
+    expect(report.blockers).toEqual([
+      expect.objectContaining({ code: "forbidden-identifier", file: "docs/new.md" }),
+    ]);
+  });
 });

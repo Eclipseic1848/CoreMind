@@ -209,6 +209,38 @@ it.each(["/exit", "!exit"])(
   },
 );
 
+it("readline EOF 拒绝已有审批及本轮随后发起的审批，自然结束聊天", async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const approvals = new ApprovalQueue(true);
+  const decisions: string[] = [];
+  const chat = async () => {
+    decisions.push(await approvals.request(approvalRequest()));
+    decisions.push(await approvals.request({ ...approvalRequest(), approvalId: "after-eof" }));
+  };
+  const abort = vi.fn();
+  const running = runReadlineChat({ chat, abort } as unknown as ChatSession, approvals, {
+    input,
+    output,
+  });
+  try {
+    input.write("开始\n");
+    await vi.waitFor(() => expect(approvals.current).toBeDefined());
+    input.end();
+    await vi.waitFor(() => expect(decisions).toEqual(["deny", "deny"]));
+    await running;
+    approvals.close();
+    expect(approvals.current).toBeUndefined();
+    expect(abort).not.toHaveBeenCalled();
+  } finally {
+    input.end();
+    approvals.close();
+    await running;
+    input.destroy();
+    output.destroy();
+  }
+});
+
 it("readline 在回答未结束时处理取消，并等待退出收尾", async () => {
   const input = new PassThrough();
   const output = new PassThrough();

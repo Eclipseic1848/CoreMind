@@ -8,6 +8,7 @@ export const englishEntryPages = [
   "release/RC-ACCEPTANCE.en.md",
   "migrations/2.1-to-2.2.en.md",
   "migrations/2.2-to-2.3.en.md",
+  "migrations/2.2-to-2.4.en.md",
   "roadmap.en.md",
 ];
 const englishModulePattern = /^modules\/[^?#]+\.en\.md$/u;

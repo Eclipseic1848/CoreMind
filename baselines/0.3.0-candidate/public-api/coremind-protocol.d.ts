@@ -1543,9 +1543,14 @@ export declare const PROTOCOL_V2_SCHEMA_BUNDLE: {
     childRunId: TOptional<TString>;
     ignorable: TBoolean;
     sensitivity: TLiteral<"local">;
-    eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
+    eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
     payload: TObject<    {
     type: TLiteral<"agent_start">;
+    agent: TString;
+    stepId: TOptional<TString>;
+    turnId: TOptional<TString>;
+    }> | TObject<    {
+    type: TLiteral<"turn_start">;
     agent: TString;
     stepId: TOptional<TString>;
     turnId: TOptional<TString>;
@@ -1961,9 +1966,14 @@ export declare const PROTOCOL_V2_SCHEMA_BUNDLE: {
     childRunId: TOptional<TString>;
     ignorable: TBoolean;
     sensitivity: TLiteral<"local">;
-    eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
+    eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
     payload: TObject<    {
     type: TLiteral<"agent_start">;
+    agent: TString;
+    stepId: TOptional<TString>;
+    turnId: TOptional<TString>;
+    }> | TObject<    {
+    type: TLiteral<"turn_start">;
     agent: TString;
     stepId: TOptional<TString>;
     turnId: TOptional<TString>;
@@ -3027,9 +3037,14 @@ parentRunId: TOptional<TString>;
 childRunId: TOptional<TString>;
 ignorable: TBoolean;
 sensitivity: TLiteral<"local">;
-eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
+eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
 payload: TObject<    {
 type: TLiteral<"agent_start">;
+agent: TString;
+stepId: TOptional<TString>;
+turnId: TOptional<TString>;
+}> | TObject<    {
+type: TLiteral<"turn_start">;
 agent: TString;
 stepId: TOptional<TString>;
 turnId: TOptional<TString>;
@@ -3448,9 +3463,14 @@ parentRunId: TOptional<TString>;
 childRunId: TOptional<TString>;
 ignorable: TBoolean;
 sensitivity: TLiteral<"local">;
-eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
+eventType: TLiteral<"budget_exceeded" | "policy_denied" | "error" | "tool_result" | "capability_resolved" | "approval_resolved" | "agent_start" | "turn_start" | "turn_end" | "text_delta" | "tool_call" | "tool_attempt" | "workspace_lease" | "effect_receipt" | "step_start" | "step_output" | "step_resumed" | "step_end" | "loop_state" | "retry" | "approval_required" | "context_budget_resolved" | "context_compacted" | "context_compaction_failed" | "context_lifecycle_failed" | "context_prefix" | "provider_request" | "artifact_created" | "extension_lifecycle" | "checkpoint_created" | "tool_execution_evidence" | "engineering_evidence" | "agent_end" | "input_receipt" | "input_claimed" | "input_completed" | "input_discarded" | "quiescence_timeout" | "tool_lifecycle">;
 payload: TObject<    {
 type: TLiteral<"agent_start">;
+agent: TString;
+stepId: TOptional<TString>;
+turnId: TOptional<TString>;
+}> | TObject<    {
+type: TLiteral<"turn_start">;
 agent: TString;
 stepId: TOptional<TString>;
 turnId: TOptional<TString>;

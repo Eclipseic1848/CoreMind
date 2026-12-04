@@ -480,6 +480,31 @@ describe("coremind CLI 端到端", () => {
     expect(existsSync(path.join(dir, "src", "tools", "example.js"))).toBe(true);
   });
 
+  it.each([
+    ["python", "py"],
+    ["typescript", "ts"],
+  ])(
+    "create 要求为混合工程显式选择 %s",
+    (language, extension) => {
+      const cwd = mkdtempSync(path.join(tmpdir(), "coremind-mixed-"));
+      try {
+        writeFileSync(path.join(cwd, "pyproject.toml"), "[project]\nname = 'mixed'\n", "utf8");
+        writeFileSync(path.join(cwd, "tsconfig.json"), "{}", "utf8");
+        const args = ["create", ".", "--template", "translator", "--provider", "deepseek"];
+        const unspecified = runCli(args, { cwd });
+        expect(unspecified.code).toBe(1);
+        expect(unspecified.stderr).toContain("--language");
+        expect(readdirSync(cwd).sort()).toEqual(["pyproject.toml", "tsconfig.json"]);
+
+        expect(runCli([...args, "--language", language], { cwd }).code).toBe(0);
+        expect(existsSync(path.join(cwd, "src", "tools", `example.${extension}`))).toBe(true);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+    15_000,
+  );
+
   it("check 对脚手架完整的 standard 项目返回通过", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "coremind-check-e2e-"));
     const created = runCli(

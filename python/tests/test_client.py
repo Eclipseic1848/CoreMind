@@ -7,7 +7,7 @@ import time
 import threading
 import queue
 import unittest
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -170,6 +170,53 @@ class CoreMindClientTest(unittest.TestCase):
                     self.assertNotEqual(first["resumeOperation"]["operationId"], following["resumeOperation"]["operationId"])
                     self.assertEqual(first["resumeOperation"]["expectedSequence"], 5)
                     self.assertEqual(query.call_count, 2)
+
+    def test_concurrent_resume_preserves_identity_across_sync_and_async(self) -> None:
+        async_client = AsyncCoreMindClient({}, protocol_version="2.0")
+        client = async_client.sync_client
+        client._capabilities |= {"resumeOperations"}
+        entered, joined, release = threading.Event(), threading.Event(), threading.Event()
+        calls = []
+
+        class ObservedFuture(Future):
+            def result(self, timeout=None):
+                joined.set()
+                return super().result(timeout)
+
+        def rpc(_method, params):
+            calls.append((params["runId"], params["resumeOperation"]["operationId"]))
+            if len(calls) == 1:
+                entered.set()
+                self.assertTrue(release.wait(5))
+                raise CoreMindError("恢复回执超时")
+            return {"runId": params["runId"], "acceptedAt": "2026-08-25T00:00:00.000Z",
+                    "initialCursor": 0, "selectedProtocol": "2.0", "availableControls": []}
+
+        async def exercise():
+            active = asyncio.create_task(async_client.resume_run("first"))
+            try:
+                self.assertTrue(await asyncio.to_thread(entered.wait, 5))
+                duplicate = asyncio.create_task(asyncio.to_thread(client.resume_run, "first"))
+                self.assertTrue(await asyncio.to_thread(joined.wait, 5))
+                with self.assertRaises(ValueError):
+                    client.resume_run("first", operation_id="different", expected_sequence=5)
+                self.assertEqual((await async_client.resume_run("other"))["runId"], "other")
+            finally:
+                release.set()
+            with self.assertRaisesRegex(CoreMindError, "回执超时"):
+                await active
+            with self.assertRaisesRegex(CoreMindError, "回执超时"):
+                await duplicate
+            client.resume_run("first")
+            await async_client.resume_run("first")
+
+        with patch("coremind.client.Future", ObservedFuture), patch.object(client, "start"), \
+             patch.object(client, "query", return_value={"derivedFromSequence": 5}), \
+             patch.object(client, "_request_raw", side_effect=rpc):
+            asyncio.run(exercise())
+        self.assertEqual([name for name, _ in calls], ["first", "other", "first", "first"])
+        self.assertEqual(calls[0], calls[2])
+        self.assertNotEqual(calls[2], calls[3])
 
     def test_host_verification_requires_capability_and_async_parity(self) -> None:
         worker = [sys.executable, str(Path(__file__).with_name("fake_worker.py"))]

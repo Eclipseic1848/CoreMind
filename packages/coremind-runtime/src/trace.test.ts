@@ -3,7 +3,38 @@ import { redactSensitiveText, TraceRecorder } from "./trace.js";
 
 describe("Trace 敏感信息保护", () => {
   it.each([
+    ["普通英文单块", ["normal words in a plain report. ".repeat(2200)]],
+    ["普通中文多块", Array<string>(90).fill("日常业务报告，".repeat(135))],
+  ] as const)("完整转发%s", (_name, chunks) => {
+    const received: string[] = [];
+    const recorder = new TraceRecorder("report", ({ event }) => {
+      if (event.type === "text_delta") received.push(event.delta);
+    });
+    for (const delta of chunks) recorder.record({ type: "text_delta", agent: "main", delta });
+    recorder.record({ type: "turn_end", agent: "main" });
+    expect(received.join("")).toBe(chunks.join(""));
+  });
+
+  it.each(['password="', "Authorization: "])(
+    "超长未闭合字段仅占用有界缓冲，下一轮恢复正文",
+    (prefix) => {
+      const received: string[] = [];
+      const recorder = new TraceRecorder("long-field", ({ event }) => {
+        if (event.type === "text_delta") received.push(event.delta);
+      });
+      recorder.record({ type: "text_delta", agent: "main", delta: prefix });
+      for (let i = 0; i < 5; i++)
+        recorder.record({ type: "text_delta", agent: "main", delta: "样".repeat(18_000) });
+      recorder.record({ type: "turn_end", agent: "main" });
+      recorder.record({ type: "text_delta", agent: "main", delta: "新一轮正文" });
+      recorder.record({ type: "turn_end", agent: "main" });
+      expect(received.join("")).toBe("<超长未闭合文本已隐藏>新一轮正文");
+      expect(JSON.stringify(recorder.entries)).not.toContain("样");
+    },
+  );
+  it.each([
     "正文 sk-testcredential123456 尾部 普通 内容",
+    '正文 password="testcredential123456 尚未闭合',
     "正文 Bearer testcredential123456 尾部 普通 内容",
     "正文 token = testcredential123456 尾部 普通 内容",
     '正文 {"password":"testcredential123456"} 尾部 普通 内容',

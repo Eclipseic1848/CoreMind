@@ -18,7 +18,7 @@ export async function detectProjectLanguage(target: string): Promise<ProjectLang
     (await exists(path.join(target, "pyproject.toml"))) ||
     (await exists(path.join(target, "requirements.txt"))) ||
     (await containsExtension(target, ".py"));
-  if (hasPython && hasPackage) return undefined;
+  if (hasPython && (hasPackage || hasTypeScript)) return undefined;
   if (hasTypeScript) return "typescript";
   if (hasPython) return "python";
   if (hasPackage) return "javascript";

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { isLocalDocumentation } from "./documentation-scope.mjs";
 
 const IGNORED_DIRECTORIES = new Set([
   ".git",
@@ -137,12 +138,13 @@ function mixedLanguageIndex(paragraph) {
   return indexes.length > 0 ? Math.min(...indexes) : undefined;
 }
 
-async function collectMarkdownFiles(directory) {
+export async function collectMarkdownFiles(root, directory = root) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isDirectory() && IGNORED_DIRECTORIES.has(entry.name)) continue;
     const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await collectMarkdownFiles(target)));
+    if (isLocalDocumentation(normalizePath(path.relative(root, target)))) continue;
+    if (entry.isDirectory()) files.push(...(await collectMarkdownFiles(root, target)));
     else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) files.push(target);
   }
   return files.sort((left, right) => left.localeCompare(right));

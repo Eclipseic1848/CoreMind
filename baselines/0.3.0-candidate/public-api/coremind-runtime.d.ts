@@ -819,6 +819,11 @@ export declare type CoreMindEvent = ToolCallLifecycleFact | {
     stepId?: string;
     turnId?: string;
 } | {
+    type: "turn_start";
+    agent: string;
+    stepId?: string;
+    turnId?: string;
+} | {
     type: "turn_end";
     agent: string;
     stepId?: string;

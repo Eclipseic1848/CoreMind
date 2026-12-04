@@ -18,6 +18,8 @@ describe("项目接入与指导材料脚手架", () => {
     await expect(detectProjectLanguage(typescript)).resolves.toBe("typescript");
     await expect(detectProjectLanguage(javascript)).resolves.toBe("javascript");
     await expect(detectProjectLanguage(python)).resolves.toBe("python");
+    writeFileSync(path.join(python, "tsconfig.json"), "{}", "utf8");
+    await expect(detectProjectLanguage(python)).resolves.toBeUndefined();
   });
 
   it("生成配置开发所需的 SOP、Skill、测试、评测和决策骨架", async () => {

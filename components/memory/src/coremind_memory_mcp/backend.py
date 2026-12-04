@@ -2,9 +2,9 @@
 
 import asyncio
 import json
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait
 from datetime import date, datetime, timezone
-from threading import RLock
+from threading import Event, Lock, Thread
 from urllib.parse import urlsplit
 
 from hindsight_client import Hindsight
@@ -75,17 +75,33 @@ class HindsightBackend:
             raise ValueError("请提供明确的 Hindsight 自托管 HTTP(S) 地址")
         self._client = Hindsight(base_url, api_key=api_key, max_attempts=1)
         # 官方异步 HTTP 会话绑定事件循环，多个工具线程共用一个循环。
-        self._runner = asyncio.Runner()
-        self._worker = ThreadPoolExecutor(max_workers=1)
-        self._lock = RLock()
+        self._lock = Lock()
         self._closed = False
+        self._pending = set()
+        started = Event()
+
+        def serve():
+            with asyncio.Runner() as runner:
+                self._loop = runner.get_loop()
+                started.set()
+                self._loop.run_forever()
+
+        self._thread = Thread(target=serve, daemon=True)
+        self._thread.start()
+        started.wait()
 
     def _run(self, coroutine):
         with self._lock:
             if self._closed:
                 coroutine.close()
                 raise RuntimeError("Hindsight 记忆连接已关闭")
-            return self._worker.submit(self._runner.run, coroutine).result()
+            future = asyncio.run_coroutine_threadsafe(coroutine, self._loop)
+            self._pending.add(future)
+        try:
+            return future.result()
+        finally:
+            with self._lock:
+                self._pending.discard(future)
 
     def ensure_bank(self, bank_id: str) -> None:
         self._run(self._ensure_bank(bank_id))
@@ -237,11 +253,11 @@ class HindsightBackend:
         with self._lock:
             if self._closed:
                 return
+            self._closed = True
             try:
-                self._run(self._client.aclose())
+                # 先完成已接收的调用，再在所属事件循环关闭客户端。
+                wait(self._pending)
+                asyncio.run_coroutine_threadsafe(self._client.aclose(), self._loop).result()
             finally:
-                self._closed = True
-                try:
-                    self._worker.submit(self._runner.close).result()
-                finally:
-                    self._worker.shutdown(wait=True)
+                self._loop.call_soon_threadsafe(self._loop.stop)
+                self._thread.join()

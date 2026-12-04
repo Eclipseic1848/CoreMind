@@ -13,7 +13,11 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: pip
-    directory: /python
+    directories:
+      - /python
+      - /components/knowledge
+      - /components/memory
+      - /components/ontology
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

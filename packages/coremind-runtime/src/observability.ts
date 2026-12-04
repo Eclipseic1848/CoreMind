@@ -470,8 +470,22 @@ export function projectLocalObservability(
       ? [{ sequence: record.sequence, event }]
       : [];
   });
-  const startedTurns = events.filter(({ event }) => event.type === "agent_start").length;
-  const completedTurns = events.filter(({ event }) => event.type === "turn_end").length;
+  const activeTurns = new Set<string>();
+  let completedTurns = 0;
+  for (const { event } of events) {
+    if (event.type !== "agent_start" && event.type !== "turn_start" && event.type !== "turn_end")
+      continue;
+    const scope = `${event.agent}\0${event.stepId ?? ""}`;
+    const key = typeof event.turnId === "string" ? event.turnId : scope;
+    if (event.type === "turn_end") {
+      completedTurns++;
+      activeTurns.delete(key);
+      activeTurns.delete(scope);
+    } else {
+      // 首轮的 agent_start 和 turn_start 共用身份；旧日志可仅有完成事实。
+      activeTurns.add(key);
+    }
+  }
   const startedCalls = events.filter(({ event }) => event.type === "tool_call").length;
   const callResults = events.filter(({ event }) => event.type === "tool_result");
   const telemetry = telemetryStateFromFacts(ordered);
@@ -525,9 +539,9 @@ export function projectLocalObservability(
       ...(runDurationMs === undefined ? {} : { durationMs: runDurationMs }),
     },
     turns: {
-      started: startedTurns,
+      started: completedTurns + activeTurns.size,
       completed: completedTurns,
-      active: Math.max(0, startedTurns - completedTurns),
+      active: activeTurns.size,
     },
     calls: {
       started: startedCalls,

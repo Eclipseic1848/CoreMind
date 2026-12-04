@@ -170,6 +170,13 @@ describe("CoreMind Protocol v2", () => {
       }),
     ).toBe(false);
     expect(JSON.stringify(ProtocolV2EventEnvelopeSchema)).toContain('"delta"');
+    expect(
+      Value.Check(ProtocolV2EventEnvelopeSchema, {
+        ...envelope,
+        eventType: "turn_start",
+        payload: { type: "turn_start", agent: "main", turnId: "turn-2" },
+      }),
+    ).toBe(true);
   });
 
   it("Protocol v2 事件 envelope 显式携带父子 Run 与 Delegation 身份", () => {

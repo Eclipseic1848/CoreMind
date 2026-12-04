@@ -799,6 +799,7 @@ function publicRunStateRecord(record: RunStateRecord): RunStateRecord {
 function isProjectionEventValid(event: Record<string, unknown>, runId: string): boolean {
   switch (event.type) {
     case "agent_start":
+    case "turn_start":
     case "agent_end":
       return (
         typeof event.agent === "string" &&

@@ -75,6 +75,7 @@ describe("文档站仓库链接策略", () => {
     "providers/README.en",
     "release/RC-ACCEPTANCE.en",
     "migrations/2.1-to-2.2.en",
+    "migrations/2.2-to-2.4.en",
     "roadmap.en",
   ])("为 %s 保留旧链接并绑定英文索引", (page) => {
     expect(localizedDocumentationLink(`/${page}#anchor`, "en/index.md", root)).toBe(

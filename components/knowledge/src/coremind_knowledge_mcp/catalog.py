@@ -101,7 +101,7 @@ class KnowledgeCatalog:
         if record.get("withdrawn"):
             return {"status": "withdrawn", "docId": doc_id, "version": version}
         match = None
-        for chunk in self._citation_chunks(record):
+        for chunk in self._citation_chunks(record, original_id=chunk_id):
             if chunk.get("file", record["file"]) != file:
                 continue
             if line is not None and chunk.get("line") != line:
@@ -132,19 +132,32 @@ class KnowledgeCatalog:
             "file": file,
         }
 
-    @staticmethod
-    def _citation_chunks(record):
-        # 从已保存的文档版本推导片段编号，沿用原有目录文件和 Markdown 行号。
+    def _citation_chunks(self, record, *, original_id=None):
+        # 原编号始终对应原文；长表新增片段编号排在所有原片段之后。
+        next_id = len(record["chunks"]) + 1
+        split_table = getattr(self.index, "split_table", None)
+        converted = Path(record["file"]).suffix.lower() in {".pdf", ".docx"}
         for number, chunk in enumerate(record["chunks"], 1):
-            yield {**chunk, "chunkId": number} if chunk.get("line") is None else chunk
+            if chunk.get("line") is not None:
+                yield chunk
+                continue
+            if original_id == number:
+                yield {**chunk, "chunkId": number}
+                return
+            parts = split_table(chunk["text"]) if converted and split_table else ()
+            if not parts:
+                yield {**chunk, "chunkId": number}
+                continue
+            for text in parts:
+                yield {**chunk, "text": text, "chunkId": next_id}
+                next_id += 1
 
-    @staticmethod
-    def _active_chunks(documents):
+    def _active_chunks(self, documents):
         chunks = []
         for record in documents.values():
             if record.get("withdrawn"):
                 continue
-            for chunk in KnowledgeCatalog._citation_chunks(record):
+            for chunk in self._citation_chunks(record):
                 chunks.append(
                     {
                         **chunk,

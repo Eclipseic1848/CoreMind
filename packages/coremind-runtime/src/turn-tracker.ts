@@ -3,8 +3,8 @@ import type { CoreMindEvent } from "./events.js";
 
 /**
  * Turn 身份分配（规格 docs/spec/0.3.x-a/02-identity-and-invariants.md §2）：
- * agent_start 开启新 Turn；turn_end 带当前 TurnId 并关闭；turn 之后的工具执行
- * （tool_call / tool_result / effect_receipt）归属刚结束的 Turn；text_delta 开启下一 Turn。
+ * agent_start 为首轮输入预留身份；turn_start 绑定实际轮次，turn_end 关闭。
+ * 未产生新轮次时，迟到的工具事实继续归属刚结束的 Turn。
  */
 export class TurnTracker {
   /** 进行中的 Turn（流式期间） */
@@ -45,6 +45,12 @@ export class TurnTracker {
     switch (event.type) {
       case "agent_start": {
         const turnId = randomUUID();
+        this.currentTurnId = turnId;
+        this.openTurnId = turnId;
+        return { ...event, turnId };
+      }
+      case "turn_start": {
+        const turnId = this.currentTurnId ?? randomUUID();
         this.currentTurnId = turnId;
         this.openTurnId = turnId;
         return { ...event, turnId };

@@ -55,6 +55,102 @@ import {
 } from "./workspace-lease.js";
 
 describe("CoreMindRuntime", () => {
+  it.each([
+    ["英文大块", ["normal words in a plain report. ".repeat(2200)]],
+    ["中文分片", Array<string>(90).fill("日常业务报告，".repeat(135))],
+  ] as const)("普通长报告（%s）完整到达结果与观察者", async (_name, chunks) => {
+    const server = createTextSequenceServer([chunks]);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const cwd = mkdtempSync(path.join(tmpdir(), "coremind-long-report-"));
+    try {
+      const observed: string[] = [];
+      const runtime = await CoreMindRuntime.create({
+        config: toolConfig((server.address() as AddressInfo).port, {}),
+        cwd,
+        configDir: cwd,
+        initialPrompt: "生成报告",
+        events: (event) => {
+          if (event.type === "text_delta") observed.push(event.delta);
+        },
+      });
+      const result = await runtime.run();
+      expect(result.outcome.status).toBe("succeeded");
+      expect(result.transcript).toBe(chunks.join(""));
+      expect(observed.join("")).toBe(chunks.join(""));
+    } finally {
+      await closeServer(server);
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+  it("连续两次工具调用、结果和回执各自归属实际轮次，投影可从磁盘重建", async () => {
+    const server = createToolCallingServer(2);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const cwd = mkdtempSync(path.join(tmpdir(), "coremind-turn-identity-"));
+    try {
+      writeFileSync(path.join(cwd, "notes.txt"), "日常笔记", "utf8");
+      const store = new FileRunStore(path.join(cwd, "runs"));
+      const result = await (
+        await CoreMindRuntime.create({
+          config: toolConfig((server.address() as AddressInfo).port, {
+            permissions: { mode: "assisted" },
+          }),
+          configDir: cwd,
+          cwd,
+          runStore: store,
+          initialPrompt: "读取笔记后汇总",
+        })
+      ).run();
+      expect(result.outcome.status).toBe("succeeded");
+      const events = result.trace.map(({ event }) => event);
+      const turns = events
+        .filter((event) => event.type === "turn_start")
+        .map((event) => event.turnId);
+      expect(turns).toHaveLength(3);
+      expect(new Set(turns).size).toBe(3);
+      expect(
+        events.filter((event) => event.type === "turn_end").map((event) => event.turnId),
+      ).toEqual(turns);
+      for (const [index, callId] of ["call-read", "call-read-2"].entries()) {
+        const facts = events.filter(
+          (event) =>
+            "callId" in event &&
+            event.callId === callId &&
+            (event.type === "tool_call" ||
+              event.type === "tool_result" ||
+              event.type === "effect_receipt"),
+        );
+        expect(facts.map((event) => event.type)).toEqual(
+          expect.arrayContaining(["tool_call", "tool_result", "effect_receipt"]),
+        );
+        expect(facts.every((event) => "turnId" in event && event.turnId === turns[index])).toBe(
+          true,
+        );
+      }
+      const records = await store.read(result.runId);
+      const secondStart = records.findIndex(
+        (record) =>
+          record.kind === "event" &&
+          (record.payload as { event: CoreMindEvent }).event.type === "turn_start" &&
+          (record.payload as { event: { turnId?: string } }).event.turnId === turns[1],
+      );
+      expect(
+        ProjectionEngine.project(records.slice(0, secondStart + 1)).observability.turns,
+      ).toEqual({ started: 2, completed: 1, active: 1 });
+      expect(ProjectionEngine.project(records).observability.turns).toEqual({
+        started: 3,
+        completed: 3,
+        active: 0,
+      });
+      expect(
+        checkInvariantFacts({ runRecords: records }, { mode: "eval" }).filter(
+          (item) => item.invariant === "I-5",
+        ),
+      ).toEqual([]);
+    } finally {
+      await closeServer(server);
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
   it.each(["runTimeoutMs", "stepTimeoutMs", "override"] as const)(
     "创建时拒绝超出定时器上限的 %s",
     async (field) => {
@@ -5561,7 +5657,7 @@ function sendSse(response: ServerResponse, chunks: unknown[]): void {
   response.end("data: [DONE]\n\n");
 }
 
-function createToolCallingServer() {
+function createToolCallingServer(readCount = 1) {
   return createServer((request, response) => {
     let body = "";
     request.setEncoding("utf8");
@@ -5570,7 +5666,8 @@ function createToolCallingServer() {
     });
     request.on("end", () => {
       const messages = (JSON.parse(body) as { messages?: Array<{ role?: string }> }).messages ?? [];
-      if (messages.some((message) => message.role === "tool")) {
+      const reads = messages.filter((message) => message.role === "tool").length;
+      if (reads >= readCount) {
         sendSse(response, [
           {
             id: "final",
@@ -5593,7 +5690,7 @@ function createToolCallingServer() {
                 tool_calls: [
                   {
                     index: 0,
-                    id: "call-read",
+                    id: reads === 0 ? "call-read" : `call-read-${reads + 1}`,
                     type: "function",
                     function: { name: "read", arguments: '{"path":"notes.txt"}' },
                   },
@@ -5749,7 +5846,7 @@ async function closeServer(server: ReturnType<typeof createServer>): Promise<voi
   });
 }
 
-function createTextSequenceServer(responses: string[], totalTokens?: number) {
+function createTextSequenceServer(responses: (string | readonly string[])[], totalTokens?: number) {
   return createServer((_request, response) => {
     const text = responses.shift();
     if (text === undefined) {
@@ -5758,10 +5855,16 @@ function createTextSequenceServer(responses: string[], totalTokens?: number) {
       return;
     }
     sendSse(response, [
-      {
+      ...(typeof text === "string" ? [text] : text).map((content, index) => ({
         id: `loop-${responses.length}`,
-        choices: [{ index: 0, delta: { role: "assistant", content: text }, finish_reason: null }],
-      },
+        choices: [
+          {
+            index: 0,
+            delta: { ...(index === 0 ? { role: "assistant" } : {}), content },
+            finish_reason: null,
+          },
+        ],
+      })),
       {
         id: `loop-${responses.length}`,
         choices: [{ index: 0, delta: {}, finish_reason: "stop" }],

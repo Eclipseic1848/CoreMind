@@ -128,6 +128,12 @@ jobs:
           npm run providers:matrix
           git diff --exit-code --stat -- docs/providers python/src/coremind/_worker/coremind-worker.mjs python/src/coremind/_worker/manifest.json
 
+      - name: 安装轮包构建与校验工具
+        run: python -m pip install --disable-pip-version-check build==1.5.0 twine==7.0.0
+
+      - name: 构建无 Tag 候选产物
+        run: npm run candidate:bundle
+
       - name: 测试三连跑（离线）
         run: npm run test:stability
 
@@ -141,14 +147,6 @@ jobs:
           python -W error::ResourceWarning -m unittest discover -s python/tests -p "test_*.py" -v
           python -W error::ResourceWarning -m unittest discover -s examples/golden/python-data-analysis/tests -p "test_*.py" -v
 
-      - name: 构建并检查 PyPI wheel
-        shell: bash
-        run: |
-          python -m pip install --disable-pip-version-check build==1.5.0 twine==7.0.0
-          python -m build --wheel python
-          python -m twine check python/dist/*
-          npm run release:check-wheel
-
       - name: 当前平台真实伪终端验收
         run: npm run acceptance:tty
 
@@ -159,23 +157,16 @@ jobs:
           path: .scratch/rc-evidence/rc-tty-*.json
           if-no-files-found: error
 
-      - name: 发布元数据离线演练
-        run: npm run release:preflight -- --allow-dirty --defer-provider-certification
-
-      - name: npm 包 allowlist 与禁止文件
-        run: npm run release:check-npm
-
-      - name: npm tarball、类型与干净安装
-        run: npm run release:test-npm
-
-      - name: 源码 ZIP 干净安装与构建
-        run: npm run release:test-source
-
       - name: Release Candidate 离线验收矩阵
-        run: npm run acceptance:rc -- --defer-provider-certification --reuse-stability-node
+        run: npm run acceptance:rc -- --defer-provider-certification --reuse-stability-node --reuse-candidate-bundle
 
-      - name: 构建无 Tag 候选产物
-        run: npm run candidate:bundle
+      - name: 保存当前平台 RC 验收证据
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: rc-acceptance-${{ runner.os }}-${{ github.sha }}
+          path: .scratch/rc-acceptance-*.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: 保存候选产物与 SHA-256 清单
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
