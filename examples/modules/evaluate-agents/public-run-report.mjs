@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { isErrorCode } from "coremind-protocol";
-import { codingCases } from "./business-generalization.mjs";
+import { codingCases, ORDER_ANSWER_GRADER_VERSION } from "./business-generalization.mjs";
 import { calibratedHistoryCases, publicBusinessCases } from "./business-public.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
@@ -70,6 +70,16 @@ function codingChecks(row) {
   if (count(actual.securityFindings) !== undefined)
     checks.noSecurityFindings = actual.securityFindings === 0;
   return checks;
+}
+
+function publicYamlChecks(checks) {
+  const safe = flags(checks, ["outcome", "response", "equals"]);
+  for (const key of ["contains", "notContains"]) {
+    const values = checks?.[key];
+    if (Array.isArray(values) && values.every((value) => typeof value === "boolean"))
+      safe[key] = values;
+  }
+  return Object.keys(safe).length ? { yamlChecks: safe } : {};
 }
 const codingClasses = [
   "passed",
@@ -307,10 +317,18 @@ export async function publicRunReport(mode, input) {
           runtimeModelMatchesConfigured: actual.runtimeModel === model,
         }),
         ...flags(row, ["businessPassed"]),
+        ...(mode === "business" &&
+          row.type === "faq-order-assistant" &&
+          row.answerGraderVersion === ORDER_ANSWER_GRADER_VERSION && {
+            answerGraderVersion: row.answerGraderVersion,
+          }),
         ...(mode === "calibrated-history" && {
           calibrationOf: row.id.replace(/^calibration-v1-/, "history-"),
         }),
-        ...(typeof row.yaml?.passed === "boolean" && { yamlPassed: row.yaml.passed }),
+        ...(typeof row.yaml?.passed === "boolean" && {
+          yamlPassed: row.yaml.passed,
+          ...(mode === "business" && publicYamlChecks(row.yaml.checks)),
+        }),
         runtimeRetries: count(actual.retries),
         tokens: count(actual.tokens),
         ...(Array.isArray(actual.verifications) && {

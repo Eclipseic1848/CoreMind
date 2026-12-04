@@ -99,6 +99,40 @@ describe("evalCondition", () => {
 });
 
 describe("Orchestrator", () => {
+  it("相等条件将右侧含 contains 的完整文本当作比较值", async () => {
+    const outputs = await run(
+      [
+        {
+          id: "route",
+          type: "if",
+          condition: "{{prompt}} == file contains data",
+          then: [{ id: "yes", type: "call", agent: "a", input: "", saveAs: "yes" }],
+          else: [{ id: "no", type: "call", agent: "a", input: "", saveAs: "no" }],
+        },
+      ],
+      { a: [fauxAssistantMessage("结果")] },
+      "file contains data (draft)",
+    );
+    expect([...outputs.keys()]).toEqual(["no"]);
+  });
+
+  it("重试条件将右侧含等号的完整文本当作比较值", async () => {
+    const outputs = await run(
+      [
+        {
+          id: "review",
+          type: "call",
+          agent: "a",
+          input: "",
+          saveAs: "review",
+          retry: { max: 1, if: "{{text}} != score == final" },
+        },
+      ],
+      { a: [fauxAssistantMessage("draft"), fauxAssistantMessage("score == final")] },
+    );
+    expect(outputs.get("review")?.text).toBe("score == final");
+  });
+
   it.each([false, true])("同名步骤保留首条输入并可读取摘要（恢复：%s）", async (resuming) => {
     const review = makeAgent("review", [fauxAssistantMessage("已复核")]);
     const summary = { text: "摘要", metadata: { agent: "draft", stepId: "draft" } };

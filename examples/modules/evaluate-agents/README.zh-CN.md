@@ -1,6 +1,6 @@
 # 测试、评测与质量门禁示例
 
-最新历史回放、泛化用例及官方 DeepSeek 执行见[11 月 30 日评测报告](./TASK-AUDIT-20261130.zh-CN.md)。可对照[11 月 28 日评测](./TASK-AUDIT-20261128.zh-CN.md)和[历史渠道实验](./GENERALIZATION.zh-CN.md)。
+最新历史回放、逐题对照及官方 DeepSeek 成绩见[12 月 4 日评测报告](./TASK-AUDIT-20261204.zh-CN.md)。历史基线见[11 月 30 日评测](./TASK-AUDIT-20261130.zh-CN.md)、[11 月 28 日评测](./TASK-AUDIT-20261128.zh-CN.md)和[历史渠道实验](./GENERALIZATION.zh-CN.md)。
 
 该示例展示模块的最小用法；复制前先由业务负责人确认字段与规则。
 
@@ -73,7 +73,7 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | `capabilities` | 知识检索、记忆、Skill、工具、本体、材料处理及宿主验收。单独盘点现有 Run 日志。 |
 | `durable` | 通过公开 `TaskSession` 对已注册类型生成检查点、重开、取消和重放变体。 |
 | `workflow` | 用回显 Agent 运行真实配置校验、五种 Workflow 节点及 Loop，核对分支、重试和验收。 |
-| `business` | 运行五个 Golden 业务示例的输入变体。模型响应来自本地夹具，销售分析执行 Python 工具。 |
+| `business` | 运行五个 Golden 业务和两个编码示例的变体。模型响应来自本地夹具，销售分析执行 Python 工具，定价修复另跑目标与回归测试。 |
 | `business-acceptance` | 单独核对合同留出题和库存编码缺陷，保存 `business-acceptance-cases.json`。代码验收核对隐藏输入、测试、修改范围和草稿。 |
 | `retrieval` | 用新合成的资料和查询运行 `KnowledgeCatalog` 检索，需要本地检索模型。 |
 
@@ -88,6 +88,22 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | `COREMIND_RETRIEVAL_MODEL_DIR` | 本地 BGE-M3 目录，须含 `model_quantized.onnx`、`tokenizer.json`。模型准备步骤见[知识示例](../manage-knowledge/README.zh-CN.md)。 |
 
 总结果在 `report.json`，包括每个套件耗时、每种任务通过数、类别分布和失败 ID。各生成套件将逐例的输入、预期、实测值与耗时保存到 `<suite>-cases.json`。覆盖门槛同时检查每种类型的不同输入数和必测场景，缺失的类别记录在 `coverageGaps[].missingCategories`。历史组另跑评测器回归，详见 `evaluation-harness.log`。可选能力的命令回执在 `capability-history/`。全部选定检查和覆盖门槛通过时退出码为 0，失败时为非零。缺少依赖或模型的检查会记录失败。
+
+### 按同一版本复核原题
+
+在旧提交运行全量并保留输出目录。对候选使用相同 seed，传入原版 report.json。工具按稳定题号比较类型、类别、输入、预期与原通过状态，列出缺失、变更、退化、修好和新增的题号。目录中需保留四个生成套件的逐题 JSON。
+
+```sh
+npm run eval:generalization -- --seed 20261130 --baseline .scratch/original/report.json --output .scratch/candidate
+```
+
+新增持久任务时，用低于、等于和高于参数界限的输入验证检查点。阶段结果的 documents、entries 可以省略或给空数组；显式 null 会暂停并保留原检查点。工作流条件按配置中第一个运算符分开两个操作数，右侧普通文字可以包含 contains、== 或 !=。真实模型和留存日志各按自己的来源计分。
+
+需要核对多个留存运行目录时，以下命令只读取指定目录，按运行编号和原始内容摘要区分副本与不同版本，输出脱敏计数。
+
+```sh
+node examples/modules/evaluate-agents/inventory-run-stores.mjs --store .coremind/runs --store examples/golden/faq-order-assistant/.coremind/runs
+```
 
 ### 新增持久任务类型
 
@@ -123,7 +139,7 @@ try {
 }
 ```
 
-业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。在 `durable-generalization.mjs` 注册该定义，并在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
+业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。将新类型加入 `durable-generalization.mjs` 的定义和 `runDurableCases` 遍历清单。在 `cases` 中提供该检查点类型的有效值与无效值，在结果断言中定义独立业务预期。字符串任务需要自己的预期，现有数值样例使用 `checkpoint + 2`。在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
 
 阶段表 `phases` 应使用普通对象，以阶段名为键、处理函数为值。`initialPhase` 必须指向其中一个处理函数。JavaScript 宿主误传数组或函数时，`TaskSession.open` 会返回 `task_definition_invalid`。
 

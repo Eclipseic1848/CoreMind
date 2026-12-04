@@ -1,6 +1,15 @@
 import { execFile } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  rmdir,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -17,15 +26,46 @@ function increment(counts, key) {
   counts[key] = (counts[key] ?? 0) + 1;
 }
 
+async function journalFiles(directory) {
+  return (await readdir(directory))
+    .filter((name) => name.endsWith(".jsonl"))
+    .sort()
+    .map((name) => path.join(directory, name));
+}
+
 // 本地日志只读。统计首尾与耗时，不将用户文本、工具输出或外部凭据写入报告。
 export async function inventoryLogs(directory = path.join(root, ".coremind/runs")) {
-  let names;
+  let files;
   try {
-    names = (await readdir(directory)).filter((name) => name.endsWith(".jsonl")).sort();
+    files = await journalFiles(directory);
   } catch (error) {
     if (error.code === "ENOENT") return { available: false, files: 0 };
     throw error;
   }
+  return inspectJournals(files);
+}
+
+// 仅盘点调用方提供的日志目录。相同运行标识可能留有多个版本，只有字节相同才算副本。
+export async function inventoryLogStores(directories) {
+  if (!directories.length) throw new Error("至少指定一个历史日志目录");
+  const locations = new Set(await Promise.all(directories.map((item) => realpath(item))));
+  const paths = (await Promise.all([...locations].map(journalFiles))).flat();
+  const versions = new Map();
+  const report = await inspectJournals(paths, versions);
+  const { configNames, configStatus, ...publicCounts } = report;
+  return {
+    ...publicCounts,
+    directories: locations.size,
+    sourceFiles: paths.length,
+    duplicateCopies: paths.length - report.files,
+    distinctRunIds: versions.size,
+    distinctSnapshots: [...versions.values()].reduce((sum, hashes) => sum + hashes.size, 0),
+    runIdsWithDifferentContents: [...versions.values()].filter((hashes) => hashes.size > 1).length,
+    readErrorFiles: report.unreadableFiles - report.syntaxErrorFiles,
+  };
+}
+
+async function inspectJournals(paths, versions) {
   const facts = Object.create(null);
   const statusCounts = Object.create(null);
   const configNames = Object.create(null);
@@ -36,18 +76,31 @@ export async function inventoryLogs(directory = path.join(root, ".coremind/runs"
   let syntaxErrorFiles = 0;
   let invalidFiles = 0;
   let terminalFiles = 0;
+  let files = paths.length;
   // 存储读取会创建写入锁。只在临时副本中校验，原目录与损坏尾行都保留。
   const snapshot = await mkdtemp(path.join(tmpdir(), "coremind-log-inventory-"));
   const store = new FileRunStore(snapshot, { repairTornTail: false });
   try {
-    for (const name of names) {
-      let contents;
+    for (const source of paths) {
+      const runId = path.basename(source, ".jsonl");
+      let bytes;
       try {
-        contents = await readFile(path.join(directory, name), "utf8");
+        bytes = await readFile(source);
       } catch {
         unreadableFiles++;
         continue;
       }
+      if (versions) {
+        const hash = createHash("sha256").update(bytes).digest("hex");
+        if (!versions.has(runId)) versions.set(runId, new Set());
+        const hashes = versions.get(runId);
+        if (hashes.has(hash)) {
+          files--;
+          continue;
+        }
+        hashes.add(hash);
+      }
+      const contents = bytes.toString("utf8");
       try {
         for (const line of contents.split("\n")) {
           if (line.trim()) JSON.parse(line);
@@ -60,7 +113,6 @@ export async function inventoryLogs(directory = path.join(root, ".coremind/runs"
       let rows;
       let projection;
       try {
-        const runId = path.basename(name, ".jsonl");
         const file = store.pathFor(runId);
         await writeFile(file, contents, "utf8");
         try {
@@ -102,11 +154,11 @@ export async function inventoryLogs(directory = path.join(root, ".coremind/runs"
   const count = durations.length;
   return {
     available: true,
-    files: names.length,
+    files,
     unreadableFiles,
-    syntaxReadableFiles: names.length - unreadableFiles,
+    syntaxReadableFiles: files - unreadableFiles,
     syntaxErrorFiles,
-    validFiles: names.length - unreadableFiles - invalidFiles,
+    validFiles: files - unreadableFiles - invalidFiles,
     invalidFiles,
     terminalFiles,
     facts,

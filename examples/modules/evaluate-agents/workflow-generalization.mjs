@@ -23,6 +23,17 @@ function selector(cases, fallback = branch("other")) {
   return { type: "switch", id: "select", on: "prompt", cases, default: fallback };
 }
 
+// 右侧业务值本身包含运算符；命中与未命中的预期独立于运行时解析器。
+function literalComparison(operand, variant) {
+  const [expression, prompt, matches] = [
+    ["== file contains data", "file contains data (draft)", false],
+    ["!= status == ready", "pending", true],
+    ["== file contains data", "file contains data", true],
+    ["!= status == ready", "status == ready", false],
+  ][variant];
+  return { condition: `${operand} ${expression}`, prompt, matches };
+}
+
 function workflowCases(type, value, variant, add) {
   let base;
   const run = (category, name, steps, expected, prompt = value, limits = {}) =>
@@ -62,6 +73,14 @@ function workflowCases(type, value, variant, add) {
       output(value),
     );
     const retryMax = variant % 2;
+    const comparison = literalComparison("{{text}}", variant);
+    run(
+      "boundary",
+      "retry-literal-operand",
+      [{ ...base, retry: { max: 0, if: comparison.condition } }],
+      comparison.matches ? reject("retry_exhausted") : output(comparison.prompt),
+      comparison.prompt,
+    );
     run(
       "constraint",
       "retry-budget",
@@ -109,6 +128,14 @@ function workflowCases(type, value, variant, add) {
       operand,
     );
     const literal = ["", " ", "false", "true"][variant];
+    const comparison = literalComparison("{{prompt}}", variant);
+    run(
+      "boundary",
+      "literal-operand",
+      [conditional(comparison.condition)],
+      branchOutput(comparison.matches ? "yes" : "no"),
+      comparison.prompt,
+    );
     same(
       "boundary",
       "truth",
@@ -203,6 +230,14 @@ function loopCases(value, variant, add) {
   const run = (category, name, loop, expected, prompt = value) =>
     add(category, name, { loop, prompt }, expected);
   const operand = ["PASS", " pass ", "NO", " PASS "][variant];
+  const comparison = literalComparison("{{text}}", variant);
+  run(
+    "boundary",
+    "verdict-literal-operand",
+    { ...base, verify: { ...verify, passIf: comparison.condition } },
+    comparison.matches ? success(comparison.prompt) : fail(comparison.prompt),
+    comparison.prompt,
+  );
   run(
     "normal",
     "exact-verdict",

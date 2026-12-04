@@ -258098,7 +258098,7 @@ function extractSuccessfulText(agent, messageCursor) {
 }
 function evaluateConditionTemplate(template, interpolate) {
   const expression = template.trim();
-  const operator = /\scontains\s/.exec(expression) ?? /==/.exec(expression) ?? /!=/.exec(expression);
+  const operator = /\scontains\s|==|!=/.exec(expression);
   if (!operator) {
     const value = interpolate(expression).trim();
     return value !== "" && value !== "false";
@@ -269462,7 +269462,7 @@ var TaskSession = class _TaskSession {
         assertActive(controller.signal);
         if (state2.pendingRunId && !succeeded)
           throw failure3("task_run_failed", "Run \u672A\u6210\u529F");
-        if (transition === null || typeof transition !== "object" || Array.isArray(transition) || Object.keys(transition).some((key) => !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key)) || transition.done !== void 0 && typeof transition.done !== "boolean")
+        if (transition === null || typeof transition !== "object" || Array.isArray(transition) || Object.keys(transition).some((key) => !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key)) || transition.done !== void 0 && typeof transition.done !== "boolean" || transition.documents !== void 0 && !Array.isArray(transition.documents) || transition.entries !== void 0 && !Array.isArray(transition.entries))
           throw failure3("task_checkpoint_invalid", "\u9636\u6BB5\u7ED3\u679C\u5B57\u6BB5\u65E0\u6548");
         validateCheckpoint(registered, transition.phase, transition.checkpoint);
         if (transition.sleepUntil !== void 0) {

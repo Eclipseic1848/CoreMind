@@ -60,17 +60,23 @@ export function createGoldenMockServer(profile) {
       }
 
       if (profile === "contract") {
+        const text = userText.slice(userText.indexOf("：") + 1);
         if (systemText.includes("条款提取")) {
-          sendText(response, '{"clauses":["付款期限30天","责任上限缺失"]}');
+          const clause = text.trim();
+          sendText(response, JSON.stringify({ clause }));
         } else if (systemText.includes("风险审核")) {
-          sendText(
-            response,
-            '{"risks":[{"level":"high","issue":"责任上限缺失","evidence":"未约定责任上限"}]}',
-          );
+          const clause = parseJson(text)?.clause;
+          const riskLevel = contractLevel(clause);
+          sendText(response, JSON.stringify({ riskLevel, evidence: clause }));
         } else {
+          const review = parseJson(text);
           sendText(
             response,
-            '{"riskLevel":"high","summary":"责任上限缺失","requiresHumanReview":true}',
+            JSON.stringify({
+              riskLevel: review?.riskLevel,
+              summary: review?.evidence,
+              requiresHumanReview: review?.riskLevel !== "low",
+            }),
           );
         }
         return;
@@ -134,6 +140,26 @@ export function createGoldenMockServer(profile) {
       sendText(response, `mock回复：${userText.slice(0, 50)}`);
     });
   });
+}
+
+// 仅模拟样例约定的条款类别，未覆盖的原文交回宿主处理。
+function contractLevel(clause) {
+  if (typeof clause !== "string") return null;
+  if (
+    /(?:责任|赔偿)(?:上限缺失|无限|不设上限|不封顶)|(?:未约定|没有约定)(?:违约|赔偿)?责任上限/u.test(
+      clause,
+    )
+  )
+    return "high";
+  if (/(?:费率|期限|日期|时限)(?:仍|尚)?(?:待确认|未确定|未约定|空缺)/u.test(clause))
+    return "medium";
+  if (
+    /仅(?:调整|变更|修改)(?:通知|通讯|联络|送达)地址|(?:无|不产生)(?:任何)?(?:付款|费用)和赔偿义务/u.test(
+      clause,
+    )
+  )
+    return "low";
+  return null;
 }
 
 function parseJson(value) {

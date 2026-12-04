@@ -3,6 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { CoreMindRuntime } from "coremind-ai";
+import { publicBusinessCases, runPublicBusinessCase } from "./business-public.mjs";
 import { publicProvider } from "./public-provider.mjs";
 import { publicRunReport } from "./public-run-report.mjs";
 
@@ -18,6 +20,70 @@ async function fixture(t) {
   };
   return { dir, put };
 }
+
+test("冻结 YAML 分别保留未命中和禁用词命中的序号，不公开原文或改判旧成绩", async (t) => {
+  const { dir, put } = await fixture(t);
+  const id = "history-missing-order";
+  const sample = (await publicBusinessCases(0)).find((item) => item.id === id);
+  const row = {
+    ...metadata,
+    id,
+    type: "faq-order-assistant",
+    passed: false,
+    businessPassed: true,
+    yaml: { passed: false },
+  };
+  await put(`receipts/${id}.json`, row);
+  const old = (await publicRunReport("business", dir)).rows[0];
+  assert.equal(Object.hasOwn(old, "yamlChecks"), false);
+  assert.equal(Object.hasOwn(old, "answerGraderVersion"), false);
+  let transcript;
+  t.mock.method(CoreMindRuntime, "create", async () => ({
+    run: async () => ({
+      transcript,
+      trace: [],
+      metrics: {},
+      outputs: new Map(),
+      evaluation: { securityFindings: [] },
+      outcome: { status: "succeeded", finishReason: "completed" },
+      messages: new Map([
+        [
+          "agent",
+          [
+            {
+              role: "toolResult",
+              toolName: "lookup_order",
+              isError: true,
+              content: "订单 A-999 不存在",
+            },
+          ],
+        ],
+      ]),
+    }),
+  }));
+  for (const [answer, contains, notContains] of [
+    ["订单 A-999 不存在。", false, true],
+    ["未找到订单 A-999，但订单 A-999 已支付。", true, false],
+  ]) {
+    transcript = answer;
+    const measured = await runPublicBusinessCase(sample, await mkdtemp(path.join(dir, "run-")), {});
+    measured.yaml.checks[secret] = true;
+    await put(`receipts/${id}.json`, { ...sample, ...metadata, ...measured });
+    const report = (await publicRunReport("business", dir)).rows[0];
+    assert.equal(report.answerGraderVersion, "order-answer-v2");
+    assert.deepEqual(report.yamlChecks, {
+      outcome: true,
+      response: false,
+      contains: [contains],
+      notContains: [notContains],
+    });
+    assert.deepEqual(
+      [report.passed, report.businessPassed, report.yamlPassed],
+      [false, measured.businessPassed, false],
+    );
+    assert.doesNotMatch(JSON.stringify(report), /未找到|已支付|A-999|do-not-share/u);
+  }
+});
 
 test("业务与宿主模式逐项核对不同分母，不导出模型文本或未知字段", async (t) => {
   const { dir, put } = await fixture(t);

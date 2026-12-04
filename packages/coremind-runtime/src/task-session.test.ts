@@ -212,6 +212,8 @@ describe("公共任务阶段合同", () => {
     { phase: "unknown", checkpoint: 1 },
     { phase: "b", checkpoint: "bad" },
     { phase: "b", checkpoint: 1, done: "yes" },
+    { phase: "b", checkpoint: 1, done: true, documents: null },
+    { phase: "b", checkpoint: 1, done: true, entries: null },
     { phase: "b", checkpoint: 1, permissions: {} },
   ])("非法阶段结果不推进任务", async (result) => {
     const def = definition();
@@ -220,6 +222,14 @@ describe("公共任务阶段合同", () => {
     await session.start({ taskId: "job", type: "example", checkpoint: 0 });
     await expect(session.resume("job")).rejects.toMatchObject({ code: "task_checkpoint_invalid" });
     expect(session.query("job")).toMatchObject({ phase: "a", checkpoint: 0, status: "paused" });
+  });
+
+  it("阶段结果允许显式提供空文档和空对话数组", async () => {
+    const def = definition();
+    def.phases.a = () => ({ phase: "b", checkpoint: 1, done: true, documents: [], entries: [] });
+    const session = await open(def);
+    await session.start({ taskId: "job", type: "example", checkpoint: 0 });
+    expect(await session.resume("job")).toMatchObject({ phase: "b", status: "completed" });
   });
 
   it("阶段、document、entry 属于同一个持久提交", async () => {

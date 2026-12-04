@@ -58,6 +58,20 @@ function createRunner(
 }
 
 describe("LoopRunner", () => {
+  it.each([
+    ["audit contains result", "succeeded"],
+    ["audit contains result (draft)", "failed"],
+  ])("验收条件比较完整的字面值（%s）", async (verdict, phase) => {
+    const { runner } = createRunner(["初稿", verdict], {
+      loop: {
+        ...baseLoop,
+        verify: { agent: "reviewer", input: "核对", passIf: "{{text}} == audit contains result" },
+        onFailure: "fail",
+      },
+    });
+    expect((await runner.run()).snapshot.phase).toBe(phase);
+  });
+
   it("多行失败原因保留在验收反馈中，并按配置失败", async () => {
     const feedback = "FAIL\n第二项包含 ==，需修复";
     const { runner } = createRunner(["初稿", feedback], {

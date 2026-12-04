@@ -1,6 +1,6 @@
 # Testing, Evaluation, and Quality Gates Example
 
-The [November 30 audit (Chinese)](./TASK-AUDIT-20261130.zh-CN.md) includes historical replay, generated cases and the official DeepSeek run. The [November 28 audit](./TASK-AUDIT-20261128.zh-CN.md) provides the previous baseline.
+The [December 4 audit (Chinese)](./TASK-AUDIT-20261204.zh-CN.md) covers historical replay, case-level comparisons and the official DeepSeek results. Compare the [November 30](./TASK-AUDIT-20261130.zh-CN.md) and [November 28](./TASK-AUDIT-20261128.zh-CN.md) baselines.
 
 This is the smallest module example. Ask the business owner to confirm fields and rules before copying it.
 
@@ -73,7 +73,7 @@ The historical golden case keeps its original verifier and grader. Coding varian
 | `capabilities` | Knowledge retrieval, memory, Skills, tools, ontology, material processing and host verification. Existing Run logs are inventoried separately. |
 | `durable` | Checkpoint, reopen, cancellation and replay variants through the public `TaskSession` API. |
 | `workflow` | Real configuration validation, five workflow nodes and the Loop controller with a deterministic echo agent. Checks branches, retries and verification. |
-| `business` | Input variants for the five Golden business examples. Model responses come from local fixtures. The sales project executes its Python tool. |
+| `business` | Runs variants of five Golden business scenarios and two coding fixtures. Model responses are local. Sales analysis runs its Python tool, and pricing changes run target and regression tests. |
 | `business-acceptance` | Checks held-out contract and inventory cases separately in `business-acceptance-cases.json`. Coding acceptance checks hidden inputs, tests, change scope, and preservation of existing drafts. |
 | `retrieval` | Queries `KnowledgeCatalog` using newly generated documents and queries. Requires the local retrieval model. |
 
@@ -88,6 +88,22 @@ The `history`, `business`, `capabilities` and `retrieval` suites use Python. The
 | `COREMIND_RETRIEVAL_MODEL_DIR` | Local BGE-M3 directory containing `model_quantized.onnx` and `tokenizer.json`. Follow the [knowledge example](../manage-knowledge/README.en.md) to prepare it. |
 
 `report.json` contains suite durations, per-type pass counts, category counts and failed case IDs. Each generated suite writes its inputs, expected and observed values, and durations to `<suite>-cases.json`. Historical tests write separate logs. Capability receipts are under `capability-history/`. Exit status is zero if every selected check and coverage threshold passes, and nonzero on failure. Missing dependencies or model files yield failed checks.
+
+### Compare a candidate with the original cases
+
+Keep the original full run and use the same seed for the candidate. Pass the original report.json together with its four generated case files. The report compares IDs, types, categories, inputs, expectations and prior passes, and lists missing, changed, regressed, improved and new cases.
+
+```sh
+npm run eval:generalization -- --seed 20261130 --baseline .scratch/original/report.json --output .scratch/candidate
+```
+
+When adding a durable task, test checkpoint values below, at and above each limit. Omit documents and entries or supply arrays. Explicit null pauses the task and preserves its checkpoint. Workflow conditions split on the first configured operator, so the right operand may contain literal contains, == or !=. Score model calls and archived executions separately.
+
+To inventory more than one journal directory, pass each location explicitly. The command reads the supplied stores, separates identical copies from different content under the same run ID and emits counts without run text.
+
+```sh
+node examples/modules/evaluate-agents/inventory-run-stores.mjs --store .coremind/runs --store examples/golden/faq-order-assistant/.coremind/runs
+```
 
 ### Register a durable task type
 
@@ -123,7 +139,7 @@ try {
 }
 ```
 
-Register a business type using `TaskSession.open({ definitions })`. Supply a stable `type`, a positive integer `version`, an initial phase, a checkpoint schema and phase functions. Register the definition in `durable-generalization.mjs` and its type in the durable list in `coverage.mjs`. Add at least 30 distinct inputs or action sequences for the type, and run `--only durable`. Check expected status, checkpoint and rejection codes independently. For this example cover internal spaces, surrounding whitespace, whitespace-only titles, missing input, an object value and replay of a completed task. For existing persisted tasks, supply a `migrate` function when upgrading versions and test reopening.
+Register a business type using `TaskSession.open({ definitions })`. Supply a stable `type`, a positive integer `version`, an initial phase, a checkpoint schema and phase functions. Add the definition and type to the `runDurableCases` iteration in `durable-generalization.mjs`. Supply valid and invalid checkpoints in `cases` and define the expected result independently. A string task needs its own expected output, as the integer fixtures use `checkpoint + 2`. Register the type in the durable list in `coverage.mjs`. Add at least 30 distinct inputs or action sequences for the type, and run `--only durable`. Check expected status, checkpoint and rejection codes independently. For this example cover internal spaces, surrounding whitespace, whitespace-only titles, missing input, an object value and replay of a completed task. For existing persisted tasks, supply a `migrate` function when upgrading versions and test reopening.
 
 Supply `phases` as a plain object mapping phase names to handler functions. Set `initialPhase` to one of those names. If a JavaScript host passes an array or a function as the phase table, `TaskSession.open` rejects the definition with `task_definition_invalid`.
 

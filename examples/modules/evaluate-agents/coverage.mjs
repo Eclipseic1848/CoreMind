@@ -1,3 +1,8 @@
+import { createHash } from "node:crypto";
+import { readFile, realpath } from "node:fs/promises";
+import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
+
 // 验收清单独立于生成结果，遗漏整类样本时也能定位缺口。
 const durable = ["boundary", "composition", "schema", "missing", "constraint", "wrong-type"];
 const workflow = [
@@ -45,6 +50,7 @@ const requiredCategories = {
     "contract-review-workflow": [
       "low-risk",
       "medium-risk",
+      "mixed-clauses",
       "known-risk",
       "extra-field",
       "missing-field",
@@ -105,4 +111,90 @@ export function coverageGaps(suite, rows) {
     }
   }
   return gaps;
+}
+
+export const casesSha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+function baselineIds(rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error("基线没有可对照的用例");
+  const ids = new Set();
+  for (const row of rows) {
+    if (
+      !row ||
+      typeof row.id !== "string" ||
+      !row.id ||
+      ids.has(row.id) ||
+      !row.type ||
+      !row.category ||
+      !Object.hasOwn(row, "input") ||
+      !Object.hasOwn(row, "expected") ||
+      typeof row.passed !== "boolean"
+    ) {
+      throw new Error("基线用例编号重复或回执无效");
+    }
+    ids.add(row.id);
+  }
+  return ids;
+}
+
+export async function readBaselineCases(reportPath, output, seed, suites) {
+  const source = await realpath(reportPath);
+  const originalDir = path.dirname(source);
+  const candidateDir = await realpath(output).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+    return null;
+  });
+  if (candidateDir && path.relative(originalDir, candidateDir) === "")
+    throw new Error("输出目录与基线目录必须分开");
+  const report = JSON.parse(await readFile(source, "utf8"));
+  if (report.seed !== seed) throw new Error("逐题比较须使用与原回执相同的 seed");
+  const cases = new Map();
+  for (const suite of suites) {
+    const summary = report.suites?.[suite];
+    const bytes = await readFile(path.join(originalDir, `${suite}-cases.json`));
+    if (
+      summary &&
+      Object.hasOwn(summary, "casesSha256") &&
+      summary.casesSha256 !== casesSha256(bytes)
+    )
+      throw new Error(`${suite} 基线逐题文件摘要不符`);
+    const rows = JSON.parse(bytes.toString("utf8"));
+    if (!Array.isArray(rows) || rows.length !== summary?.total)
+      throw new Error(`${suite} 基线用例数量不符`);
+    baselineIds(rows);
+    if (rows.filter((row) => row.passed).length !== summary.success)
+      throw new Error(`${suite} 基线用例通过数不符`);
+    cases.set(suite, rows);
+  }
+  return cases;
+}
+
+export function compareCases(previous, current) {
+  const seen = baselineIds(previous);
+  const byId = new Map(current.map((row) => [row.id, row]));
+  const result = {
+    original: previous.length,
+    originalPassed: previous.filter((row) => row.passed === true).length,
+    retainedPassed: 0,
+    improved: [],
+    added: [],
+    missing: [],
+    changed: [],
+    regressed: [],
+  };
+  for (const row of previous) {
+    const next = byId.get(row.id);
+    if (!next) result.missing.push(row.id);
+    else if (
+      ["type", "category", "input", "expected"].some(
+        (key) => !isDeepStrictEqual(row[key], next[key]),
+      )
+    )
+      result.changed.push(row.id);
+    else if (row.passed && !next.passed) result.regressed.push(row.id);
+    else if (row.passed) result.retainedPassed++;
+    else if (next.passed) result.improved.push(row.id);
+  }
+  result.added = current.filter((row) => !seen.has(row.id)).map((row) => row.id);
+  return result;
 }

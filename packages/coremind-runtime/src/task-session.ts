@@ -596,7 +596,9 @@ export class TaskSession {
             (key) =>
               !["phase", "checkpoint", "done", "sleepUntil", "documents", "entries"].includes(key),
           ) ||
-          (transition.done !== undefined && typeof transition.done !== "boolean")
+          (transition.done !== undefined && typeof transition.done !== "boolean") ||
+          (transition.documents !== undefined && !Array.isArray(transition.documents)) ||
+          (transition.entries !== undefined && !Array.isArray(transition.entries))
         )
           throw failure("task_checkpoint_invalid", "阶段结果字段无效");
         validateCheckpoint(registered, transition.phase, transition.checkpoint);

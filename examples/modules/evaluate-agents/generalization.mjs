@@ -2,12 +2,13 @@ import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { coverageGaps } from "./coverage.mjs";
+import { casesSha256, compareCases, coverageGaps, readBaselineCases } from "./coverage.mjs";
 import { publicProvider } from "./public-provider.mjs";
 
 const { values } = parseArgs({
   options: {
     seed: { type: "string", default: "20261126" },
+    baseline: { type: "string" },
     output: { type: "string", default: ".scratch/generalization-eval" },
     only: { type: "string", default: "all" },
     public: { type: "boolean", default: false },
@@ -36,8 +37,21 @@ const root = path.resolve(import.meta.dirname, "../../..");
 const outputRoot = path.resolve(root, values.output);
 const output = values.only === "all" ? outputRoot : path.join(outputRoot, `only-${values.only}`);
 const execute = promisify(execFile);
-const json = (filename, value) =>
-  writeFile(path.join(output, filename), `${JSON.stringify(value, null, 2)}\n`, "utf8");
+const selected = values.only === "all" ? suites : [values.only];
+const baseline = values.baseline
+  ? await readBaselineCases(
+      path.resolve(root, values.baseline),
+      output,
+      seed,
+      selected.filter((suite) => ["durable", "workflow", "business", "retrieval"].includes(suite)),
+    )
+  : null;
+
+const json = async (filename, value) => {
+  const contents = `${JSON.stringify(value, null, 2)}\n`;
+  await writeFile(path.join(output, filename), contents, "utf8");
+  return contents;
+};
 await mkdir(output, { recursive: true });
 
 async function runHistory() {
@@ -144,8 +158,40 @@ async function runHistory() {
   return { passed: checks.every((row) => row.exitCode === 0), checks };
 }
 
-const selected = values.only === "all" ? suites : [values.only];
 const report = { seed, requested: selected, passed: true, suites: {}, types: {} };
+try {
+  // 在另一仓库目录下解包源码时，祖先仓库的 HEAD 不能代表这份评测入口。
+  await execute(
+    "git",
+    ["ls-files", "--error-unmatch", "--", path.relative(root, import.meta.filename)],
+    { cwd: root },
+  );
+  report.revision = (await execute("git", ["rev-parse", "HEAD"], { cwd: root })).stdout.trim();
+} catch {
+  report.revision = null;
+}
+report.evaluationModified =
+  report.revision === null
+    ? null
+    : Boolean(
+        (
+          await execute(
+            "git",
+            [
+              "status",
+              "--porcelain",
+              "--",
+              "packages",
+              "examples",
+              "components",
+              "scripts",
+              "python",
+              "package-lock.json",
+            ],
+            { cwd: root },
+          )
+        ).stdout.trim(),
+      );
 const ids = new Set();
 for (const suite of selected) {
   const start = performance.now();
@@ -227,7 +273,7 @@ for (const suite of selected) {
       if (suite === "workflow")
         ({ runWorkflowCases: run } = await import("./workflow-generalization.mjs"));
       const rows = await run({ seed });
-      await json(`${suite}-cases.json`, rows);
+      const contents = await json(`${suite}-cases.json`, rows);
       for (const row of rows) {
         if (
           ids.has(row.id) ||
@@ -257,11 +303,18 @@ for (const suite of selected) {
       }
       const gaps = coverageGaps(suite, rows);
       report.suites[suite] = {
+        casesSha256: casesSha256(contents),
         total: rows.length,
         success: rows.filter((row) => row.passed).length,
         coverageGaps: gaps,
         passed: gaps.length === 0 && rows.every((row) => row.passed),
       };
+      if (baseline) {
+        const comparison = compareCases(baseline.get(suite), rows);
+        report.suites[suite].baseline = comparison;
+        if (comparison.missing.length || comparison.changed.length || comparison.regressed.length)
+          report.suites[suite].passed = false;
+      }
       if (suite === "business") {
         const { summarizeFixtureChecks } = await import("./business-generalization.mjs");
         report.suites[suite].fixtureChecks = summarizeFixtureChecks(rows);
