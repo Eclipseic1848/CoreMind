@@ -14,11 +14,11 @@
 
 ## 不变量
 
-- 当前源码将八个核心依赖统一锁定为 1.7.0。运行 `node scripts/smoke-upstream.mjs` 可离线检查模型注册、工具读取和完整的一轮调用。
+- 当前源码将八个核心依赖统一锁定为 1.8.0。运行 `node scripts/smoke-upstream.mjs` 可离线检查模型注册、工具读取和完整的一轮调用。
 - Provider、工具、abort、usage、错误和超时必须通过显式转换或合同测试。
 - CoreMind 对用户继续返回稳定的 `session.dir/<id>.jsonl` 路径；底层仓库布局不能改写 CLI/SDK 的文件合同。
 - 不用双重强转掩盖跨版本类型冲突。
-- SDK 依赖由消费者安装图决定。发布验收在无仓库 overrides 的 tarball 干净安装后核对全部八个依赖成员与官方传递版本，并执行导入、Child Run 和内容检查。
+- SDK 依赖由消费者安装图决定。发布验收在无仓库 overrides 的 tarball 干净安装后核对五个生产依赖成员及其传递版本，并确认构建专用依赖未进入消费者安装图，并执行导入、Child Run 和内容检查。
 - Python 内置 Worker 的 manifest 记录八个成员的实际安装版本、锁定归档完整性及构建输出中的 `bundled` 状态，分别标注依赖解析和实际内联。wheel 与冻结源码中的 Worker/manifest 逐字节核对，消费者 npm 图与随包 Worker 分别验收。
 - 依赖升级失败时整体回退，禁止混搭进入主线。
 - 候选基线采集会扫描 `coremind-runtime` 和 `coremind-ai` 的聚合声明；发现私有依赖类型即阻断。

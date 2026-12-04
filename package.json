@@ -71,7 +71,7 @@
     "@anthropic-ai/sandbox-runtime": "0.0.83",
     "@arethetypeswrong/cli": "0.18.5",
     "@biomejs/biome": "2.6.9",
-    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
     "@microsoft/api-extractor": "7.60.2",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "5.1.2",

@@ -10,7 +10,7 @@ CoreMind 的运行时底座通过 npm 使用模型接入、运行时核心和终
 - **运行时核心包**（headless Agent 运行时，工具调用、事件流、会话持久化）
 - **终端渲染包**（内置工具的交互输出）
 
-上游 1.7.0 源码以 MIT 许可发布，版权为 Copyright (c) 2026 Earendil Inc.。CoreMind 在 npm 制品的内置工具目录保留工具源码来源、摘要及许可证。Python wheel 的内置 Worker 同样保留该许可证，并记录内置图像处理资源的来源和摘要。[上游运行时许可](packages/coremind-worker/LICENSE.runtime)
+上游 1.8.0 源码以 MIT 许可发布，版权为 Copyright (c) 2026 Earendil Inc.。CoreMind 在 npm 制品的内置工具目录保留工具源码来源、摘要及许可证。Python wheel 的内置 Worker 同样保留该许可证，并记录内置图像处理资源的来源和摘要。[上游运行时许可](packages/coremind-worker/LICENSE.runtime)
 
 历史会话兼容代码保留引入时的 MIT 许可与 Copyright (c) 2025 Mario Zechner 声明。
 

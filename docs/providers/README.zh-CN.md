@@ -17,49 +17,49 @@ CoreMind 当前有 **43** 个内置聊天 Provider，含兼容别名共 **44** �
 | Provider ID | 默认模型 | 认证版本 | 模型数 | 状态 | 证据 |
 |---|---|---|---:|---|---|
 | `alibaba-model-studio` | `qwen-plus` | `0.3.2` | 1 | 可配置，当前构建未认证（保留已测制品证据） | [证据](https://github.com/Eclipseic1848/CoreMind/blob/main/docs/providers/evidence/alibaba-model-studio-0.3.2-2026-08-26.json) |
-| `amazon-bedrock` | `amazon.nova-2-lite-v1:0` | — | 204 | 可配置，未认证 | — |
+| `amazon-bedrock` | `amazon.nova-2-lite-v1:0` | — | 206 | 可配置，未认证 | — |
 | `ant-ling` | `Ling-3.0-flash` | — | 5 | 可配置，未认证 | — |
-| `anthropic` | `claude-fable-5` | — | 18 | 可配置，未认证 | — |
+| `anthropic` | `claude-fable-5` | — | 16 | 可配置，未认证 | — |
 | `azure` | `chat-latest` | — | 42 | 可配置，未认证 | — |
 | `azure-openai-responses`（`azure` 的兼容别名） | `chat-latest` | — | 42 | 可配置，未认证 | — |
-| `baseten` | `deepseek-ai/DeepSeek-V4-Flash-0731` | — | 18 | 可配置，未认证 | — |
+| `baseten` | `deepseek-ai/DeepSeek-V4-Pro-0813` | — | 13 | 可配置，未认证 | — |
 | `cerebras` | `gpt-oss-120b` | — | 2 | 可配置，未认证 | — |
 | `cloudflare-ai-gateway` | `claude-fable-5` | — | 56 | 可配置，未认证 | — |
 | `cloudflare-workers-ai` | `@cf/daily-co/phonellm-mini-alpha-2` | — | 13 | 可配置，未认证 | — |
 | `deepseek` | `deepseek-flash` | `2.2.0` | 2 | 可配置，当前构建未认证（保留已测制品证据） | [证据](https://github.com/Eclipseic1848/CoreMind/blob/main/docs/providers/evidence/deepseek-2.2.0-2026-11-27.json) |
-| `fireworks` | `accounts/fireworks/models/deepseek-v4p1-flash` | — | 42 | 可配置，未认证 | — |
+| `fireworks` | `accounts/fireworks/models/deepseek-v4p1-flash` | — | 43 | 可配置，未认证 | — |
 | `github-copilot` | `claude-fable-5` | — | 33 | 可配置，未认证 | — |
 | `google` | `deep-research-max-preview-04-2026` | — | 24 | 可配置，未认证 | — |
-| `google-vertex` | `gemini-2.5-flash` | — | 17 | 可配置，未认证 | — |
+| `google-vertex` | `gemini-3-flash-preview` | — | 14 | 可配置，未认证 | — |
 | `groq` | `openai/gpt-oss-120b` | — | 4 | 可配置，未认证 | — |
-| `huggingface` | `CohereLabs/command-a-plus-05-2026-bf16` | — | 114 | 可配置，未认证 | — |
+| `huggingface` | `Amazon-FMR/Ergo` | — | 92 | 可配置，未认证 | — |
 | `kimi-coding` | `k3` | — | 6 | 可配置，未认证 | — |
 | `meta` | `muse-ember-1.0` | — | 7 | 可配置，未认证 | — |
 | `minimax` | `MiniMax-M2.7` | — | 4 | 可配置，未认证 | — |
 | `minimax-cn` | `MiniMax-M2.7` | — | 4 | 可配置，未认证 | — |
-| `mistral` | `codestral-2508` | — | 23 | 可配置，未认证 | — |
+| `mistral` | `codestral-2508` | — | 22 | 可配置，未认证 | — |
 | `moonshotai` | `kimi-k2.6` | — | 6 | 可配置，未认证 | — |
 | `moonshotai-cn` | `kimi-k2.6` | — | 6 | 可配置，未认证 | — |
-| `nvidia` | `google/gemma-3-12b-it` | — | 11 | 可配置，未认证 | — |
+| `nvidia` | `minimaxai/minimax-m3.1-flash` | — | 11 | 可配置，未认证 | — |
 | `openai` | `chat-latest` | — | 41 | 可配置，未认证 | — |
 | `openai-codex` | `gpt-5.6-luna` | — | 10 | 可配置，未认证 | — |
-| `opencode` | `claude-fable-5` | — | 83 | 可配置，未认证 | — |
-| `opencode-go` | `claude-haiku-5-5` | — | 31 | 可配置，未认证 | — |
-| `openrouter` | `~anthropic/claude-fable-latest` | — | 415 | 可配置，未认证 | — |
+| `opencode` | `claude-fable-5` | — | 81 | 可配置，未认证 | — |
+| `opencode-go` | `claude-haiku-5-5` | — | 30 | 可配置，未认证 | — |
+| `openrouter` | `~anthropic/claude-fable-latest` | — | 412 | 可配置，未认证 | — |
 | `qwen-token-plan` | `deepseek-v4-flash-0731` | — | 20 | 可配置，未认证 | — |
 | `qwen-token-plan-cn` | `deepseek-v4-flash-0731` | — | 20 | 可配置，未认证 | — |
 | `qwen-token-plan-individual` | `deepseek-v4-flash-0731` | — | 13 | 可配置，未认证 | — |
 | `qwen-token-plan-individual-cn` | `deepseek-v4-flash-0731` | — | 13 | 可配置，未认证 | — |
-| `radius` | `balanced` | — | 39 | 可配置，未认证 | — |
-| `together` | `deepseek-ai/DeepSeek-V4.1-Flash` | — | 24 | 可配置，未认证 | — |
-| `vercel-ai-gateway` | `alibaba/qwen-3-14b` | — | 305 | 可配置，未认证 | — |
+| `radius` | `balanced` | — | 40 | 可配置，未认证 | — |
+| `together` | `deepseek-ai/DeepSeek-V4.1-Flash` | — | 23 | 可配置，未认证 | — |
+| `vercel-ai-gateway` | `alibaba/qwen-3-14b` | — | 308 | 可配置，未认证 | — |
 | `xai` | `grok-4.3` | — | 4 | 可配置，未认证 | — |
 | `xiaomi` | `mimo-v2.6-flash` | — | 3 | 可配置，未认证 | — |
 | `xiaomi-token-plan-ams` | `mimo-v2.6-flash` | — | 2 | 可配置，未认证 | — |
 | `xiaomi-token-plan-cn` | `mimo-v2.6-flash` | — | 2 | 可配置，未认证 | — |
 | `xiaomi-token-plan-sgp` | `mimo-v2.6-flash` | — | 2 | 可配置，未认证 | — |
 | `zai` | `glm-4.7` | — | 8 | 可配置，未认证 | — |
-| `zai-coding-cn` | `glm-4.6v` | — | 5 | 可配置，未认证 | — |
+| `zai-coding-cn` | `glm-5.3` | — | 3 | 可配置，未认证 | — |
 
 ## 如何新增认证
 

@@ -3,7 +3,7 @@
   "baseline": {
     "version": "0.3.0-candidate",
     "referenceVersion": "0.2.0-rc.1",
-    "developmentCommit": "e42c10ee04b69bb901f17da73607a8a33b0099ac",
+    "developmentCommit": "2f2a7a57c63123ade894285aa8eb02c017ab64b5",
     "releaseCommit": "34b32b82450e5df27c6ebb9eca300ac54abdd078"
   },
   "referenceArtifacts": {
@@ -15,7 +15,7 @@
     "apiReports": {
       "coremind-ai": "2127e7461dc2dd293db8893d4519d89f1d3e310b490fe308f993c815b7ec88a7",
       "coremind-cli": "85c10bc4605cbdd60534b79a146c8d74d5587159d111e1a1567480a5778cee7f",
-      "coremind-config": "f8d68983bd5a8078007650d1dc11d48526793912f8a13a1be63218c9ecdb3066",
+      "coremind-config": "7394c8078dd717267e1687b4072ddd8e74a617fc85b1caa9be41e23b6cfef381",
       "coremind-protocol": "af88a7541dfc872a7b8220ccf665af673442f462ac26149d38e58bf016fefaa2",
       "coremind-runtime": "f2d1f8b1575366bea07b02ccc7d1317d076f87a4b1c1ca8e99ab81daa2de612a",
       "coremind-templates": "7c7bc6ce4b1196afada36d3083a8a8b91c2780fc7f02a7b1958d2a0be244ea51",
@@ -23,7 +23,7 @@
       "coremind-worker": "bac7bab21eb31b9133b6bd13f732f5bd32c51ad15551095da88221660c1b6f51"
     },
     "schemas": {
-      "config": "da93c70f7d7e6325e73dcd44f2c4cdeab9fdb712752cac1fae66d2fe63f1faf1",
+      "config": "0b2b552d4f3e26e4a44b9ab3176d99de238640389e5dcf22610b216c4f68e469",
       "protocol": "f27b662f000dfe2b5750960475377d7cf286a35974efd6c90c24316e6ebc3d6a",
       "protocolV2": "504fe67db0592654150ff3f48663257e7aab510ab8fab2d550937be7c53b1a69"
     }
@@ -31,13 +31,13 @@
   "dependencies": {
     "installed": {
       "coding-layer": [
-        "1.7.0"
+        "1.8.0"
       ],
       "model-layer": [
-        "1.7.0"
+        "1.8.0"
       ],
       "runtime-core": [
-        "1.7.0"
+        "1.8.0"
       ]
     }
   },
@@ -283,20 +283,20 @@
     }
   },
   "evidence": {
-    "capturedAt": "2026-12-03T10:58:47.986Z",
+    "capturedAt": "2026-12-04T01:47:04.968Z",
     "capturePlatform": "win32",
-    "updateReason": "内置工具改为精确分发七个工厂，Bash 公开声明改用随包类型并通过双向等价检查",
+    "updateReason": "运行时依赖 1.8.0 与 MCP 可选自动协商配置",
     "apiExtractorVersion": "7.60.2",
-    "dependencyLockSha256": "6b0f199109bf0aea6d3cd77ffff610b92ae4029d0c815c5e3892d9226b15ecd6",
+    "dependencyLockSha256": "6aa535b9911402f0e50e319536dc0a2e31a22f1f906ecada0726b6707083fd79",
     "codingEvalFixtureSha256": "bb0038637776ad715923d3c29c1602cd62ddd15c1571db428ee476ffea6f8c6e",
     "packageDistSha256": {
       "coremind-ai": "bb54b15e0323f971967788cc0a87a22aa23cc6bb50ff7344000e20bbcccc01f5",
       "coremind-cli": "8e92c40a399b2b143b3bfe689483f8309e273322e6aa19d692575afd1570bb14",
-      "coremind-config": "45f895dd7ffeda6773939e0064308e6696ee3ccd998fa320bbe76ff03e67c4c9",
+      "coremind-config": "24e3f53cc1948ad11939e3cd7dd3d79ba111b9e14b8c24f7f7e7bd19e15cd093",
       "coremind-protocol": "d4cada29be071b93cd9a5324d07c96cd3ab7942a0597aa2b365a54dabb3e6bd2",
-      "coremind-runtime": "7507b68626bc4333cf3497b53cf7db6dce4d42690d8f089f0bca718ad08d491d",
+      "coremind-runtime": "02adcc865366e22292da7fea9d59bf6bdb3105ba2d4518fdef86e07bcaa8d1cc",
       "coremind-templates": "a60b36a32f5fb282ccdcdd9a31c406c3dd02061804ec5aef1cbcc82c56427dc9",
-      "coremind-tools": "7e6eb598208d63016fb1cfc2c6b0efc2a9dfcd0a57d10cde37d14b6fb3cf7df0",
+      "coremind-tools": "4f694caee86fa8d871b0c2dbde561762795a752ab43c0ccc0921e3a4672d69c0",
       "coremind-worker": "baed1492978db7ee44612cc32562970b58aba98e36d3ba79df18a3cce817b32c"
     },
     "releaseManifestSha256": "1c249651185c116fd13ea1a946887617f00932988f8c4bb588104b64f702a2ec"
