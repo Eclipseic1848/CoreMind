@@ -1,6 +1,6 @@
 # 测试、评测与质量门禁示例
 
-最新历史回放、泛化用例及官方 DeepSeek 执行见[11 月 30 日评测报告](./TASK-AUDIT-20261130.zh-CN.md)。可对照[11 月 28 日评测](./TASK-AUDIT-20261128.zh-CN.md)和[历史渠道实验](./GENERALIZATION.zh-CN.md)。
+最新历史回放、逐题对照及官方 DeepSeek 成绩见[12 月 4 日评测报告](./TASK-AUDIT-20261204.zh-CN.md)。历史基线见[11 月 30 日评测](./TASK-AUDIT-20261130.zh-CN.md)、[11 月 28 日评测](./TASK-AUDIT-20261128.zh-CN.md)和[历史渠道实验](./GENERALIZATION.zh-CN.md)。
 
 该示例展示模块的最小用法；复制前先由业务负责人确认字段与规则。
 
@@ -73,7 +73,7 @@ node examples/modules/evaluate-agents/business-public.mjs --compare-loop --outpu
 | `capabilities` | 知识检索、记忆、Skill、工具、本体、材料处理及宿主验收。单独盘点现有 Run 日志。 |
 | `durable` | 通过公开 `TaskSession` 对已注册类型生成检查点、重开、取消和重放变体。 |
 | `workflow` | 用回显 Agent 运行真实配置校验、五种 Workflow 节点及 Loop，核对分支、重试和验收。 |
-| `business` | 运行五个 Golden 业务示例的输入变体。模型响应来自本地夹具，销售分析执行 Python 工具。 |
+| `business` | 运行五个 Golden 业务和两个编码示例的变体。模型响应来自本地夹具，销售分析执行 Python 工具，定价修复另跑目标与回归测试。 |
 | `business-acceptance` | 单独核对合同留出题和库存编码缺陷，保存 `business-acceptance-cases.json`。代码验收核对隐藏输入、测试、修改范围和草稿。 |
 | `retrieval` | 用新合成的资料和查询运行 `KnowledgeCatalog` 检索，需要本地检索模型。 |
 
@@ -139,7 +139,7 @@ try {
 }
 ```
 
-业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。在 `durable-generalization.mjs` 注册该定义，并在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
+业务类型通过 `TaskSession.open({ definitions })` 注册。用稳定的 `type`、正整数 `version`、初始阶段、检查点 schema 和阶段函数描述它。将新类型加入 `durable-generalization.mjs` 的定义和 `runDurableCases` 遍历清单。在 `cases` 中提供该检查点类型的有效值与无效值，在结果断言中定义独立业务预期。字符串任务需要自己的预期，现有数值样例使用 `checkpoint + 2`。在 `coverage.mjs` 的 durable 清单登记类型名。生成每类型至少 30 个不同输入或操作序列，用独立预期核对状态、检查点及拒绝码，再运行 `--only durable`。例如此类型应覆盖保留内部空格、去掉首尾空白、拒绝空白字符串、参数缺失、对象类型和已完成任务重放。涉及已持久化的旧版本时，提供 `migrate` 并验证重开。
 
 阶段表 `phases` 应使用普通对象，以阶段名为键、处理函数为值。`initialPhase` 必须指向其中一个处理函数。JavaScript 宿主误传数组或函数时，`TaskSession.open` 会返回 `task_definition_invalid`。
 
