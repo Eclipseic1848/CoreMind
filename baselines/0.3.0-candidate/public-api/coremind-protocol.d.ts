@@ -3019,7 +3019,7 @@ details: TOptional<TUnknown>;
 
 export declare type ProtocolV2EventEnvelope = Static<typeof ProtocolV2EventEnvelopeSchema>;
 
-/** 38 类 CoreMind 事件均以 eventType/payload.type 判别并进入 schema fingerprint。 */
+/** CoreMind 事件以 eventType/payload.type 判别并进入 schema fingerprint。 */
 export declare const ProtocolV2EventEnvelopeSchema: TUnion<[...TObject<    {
 runId: TString;
 approvalId: TOptional<TString>;
