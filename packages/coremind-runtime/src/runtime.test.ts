@@ -5235,14 +5235,17 @@ describe("CoreMindRuntime", () => {
     }
   });
 
-  it("Provider 报告超窗时不盲目重试相同请求", async () => {
+  it.each([
+    "Your input exceeds the context window of this model",
+    "Upstream request failed: [invalid_request_error] decoded body exceeds 50331648 bytes",
+  ])("Provider 报告 %s 时不重试相同请求", async (message) => {
     let providerCalls = 0;
     const server = createServer((_request, response) => {
       providerCalls += 1;
       response.writeHead(400, { "content-type": "application/json" });
       response.end(
         JSON.stringify({
-          error: { message: "Your input exceeds the context window of this model" },
+          error: { message },
         }),
       );
     });
@@ -5274,6 +5277,7 @@ describe("CoreMindRuntime", () => {
       const result = await runtime.run();
 
       expect(providerCalls).toBe(1);
+      expect(events.filter((event) => event.type === "retry")).toEqual([]);
       expect(result.outcome).toMatchObject({
         status: "paused",
         error: { code: "context_budget_exhausted" },
