@@ -237,18 +237,25 @@ class MemoryService:
         }
 
     def recall(self, banks, query):
+        with self.lock:
+            snapshots = {bank: self._active(bank) for bank in banks}
+        candidates = {}
+        for bank, versions in snapshots.items():
+            if versions:
+                candidates[bank] = self.backend.recall(bank, query, allowed_document_ids=list(versions))
+
         ranked = []
         with self.lock:
             seen = set()
-            for bank in banks:
+            # 后端调用期间可能发生更正、遗忘或到期，所有库在返回前统一复核。
+            for bank, items in candidates.items():
                 active = self._active(bank)
-                if not active:
-                    continue
                 bank_hits = []
-                for item in self.backend.recall(bank, query, allowed_document_ids=list(active)):
+                for item in items:
                     doc = item.get("documentId")
                     identity = (bank, doc, item.get("text"))
-                    if doc in active and item.get("version") == active[doc] and identity not in seen:
+                    if (doc in active and item.get("version") == active[doc] == snapshots[bank].get(doc)
+                            and identity not in seen):
                         memory = {**item, "bankId": bank}
                         memory.pop("evidence", None)
                         evidence = self.records[self._key(bank, doc)].get("evidence")
@@ -265,13 +272,16 @@ class MemoryService:
 
     def reflect(self, request):
         with self.lock:
+            snapshot = self._active(request.bankId)
+        if not snapshot:
+            return {"status": "insufficient_evidence"}
+        candidate = self.backend.reflect(request.bankId, request.query, allowed_document_ids=list(snapshot))
+        with self.lock:
             active = self._active(request.bankId)
-            if not active:
-                return {"status": "insufficient_evidence"}
-            candidate = self.backend.reflect(request.bankId, request.query, allowed_document_ids=list(active))
             sources = candidate.get("based_on", {}).get("memories", [])
             if not sources or any(
-                item.get("documentId") not in active or active[item["documentId"]] != item.get("version")
+                item.get("documentId") not in active
+                or not active[item["documentId"]] == item.get("version") == snapshot.get(item["documentId"])
                 for item in sources
             ):
                 return {"status": "insufficient_evidence"}

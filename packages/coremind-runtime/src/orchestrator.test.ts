@@ -99,6 +99,33 @@ describe("evalCondition", () => {
 });
 
 describe("Orchestrator", () => {
+  it.each([false, true])("同名步骤保留首条输入并可读取摘要（恢复：%s）", async (resuming) => {
+    const review = makeAgent("review", [fauxAssistantMessage("已复核")]);
+    const summary = { text: "摘要", metadata: { agent: "draft", stepId: "draft" } };
+    const outputs = await new Orchestrator(
+      [
+        { id: "draft", type: "prompt", agent: "draft", input: "{{prompt}}", saveAs: "prompt" },
+        {
+          id: "review",
+          type: "call",
+          agent: "review",
+          input: "{{prompt}} / {{prompt.text}}",
+          saveAs: "review",
+        },
+      ],
+      {
+        initialPrompt: "原始任务",
+        completedSteps: resuming
+          ? new Map([["draft", { saveAs: "prompt", output: summary }]])
+          : undefined,
+        createAgent: (name) =>
+          name === "review" ? review : makeAgent(name, [fauxAssistantMessage("摘要")]),
+        events: () => {},
+      },
+    ).run();
+    expect(outputs.get("prompt")).toEqual(summary);
+    expect(review.messages().at(-2)?.content).toEqual([{ type: "text", text: "原始任务 / 摘要" }]);
+  });
   it("if 和 retry 将回显中的换行、比较符作为普通文本", async () => {
     const text = "状态 == 原文\n第二行 contains 标记";
     const steps: WorkflowStep[] = [

@@ -33,6 +33,7 @@ export interface ToolExecutionEvidence {
 export type CoreMindEvent =
   | ToolCallLifecycleFact
   | { type: "agent_start"; agent: string; stepId?: string; turnId?: string }
+  | { type: "turn_start"; agent: string; stepId?: string; turnId?: string }
   | {
       type: "turn_end";
       agent: string;
@@ -335,6 +336,7 @@ export type CoreMindEvent =
 
 export const COREMIND_EVENT_TYPES = [
   "agent_start",
+  "turn_start",
   "turn_end",
   "text_delta",
   "tool_call",
@@ -390,6 +392,8 @@ export function normalizeEvent(event: unknown): CoreMindEvent | null {
   switch (runtimeEvent.type) {
     case "agent_start":
       return { type: "agent_start", agent: "" };
+    case "turn_start":
+      return { type: "turn_start", agent: "" };
     case "agent_end":
       return { type: "agent_end", agent: "" };
     case "turn_end": {

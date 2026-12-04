@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMarkdownRenderer, disposeMdItInstance } from "vitepress";
@@ -7,6 +8,40 @@ import { compileTemplate } from "vue/compiler-sfc";
 import siteConfig from "../docs/.vitepress/config.mjs";
 
 afterAll(() => disposeMdItInstance());
+
+it.each([
+  ["root", "/migrations/2.2-to-2.4.zh-CN", "/migrations/2.2-to-2.3.zh-CN"],
+  ["en", "/en/migrations/2.2-to-2.4.en", "/en/migrations/2.2-to-2.3.en"],
+] as const)("导航和指南优先提供最新升级说明 %s", (locale, current, historical) => {
+  const theme = siteConfig.locales?.[locale].themeConfig;
+  expect(theme?.nav).toContainEqual(expect.objectContaining({ link: current }));
+  if (!theme?.sidebar || Array.isArray(theme.sidebar)) throw new Error("缺少分组侧栏");
+  const guide = theme.sidebar[locale === "en" ? "/en/guide/" : "/guide/"];
+  expect(guide).toEqual([
+    expect.objectContaining({
+      items: expect.arrayContaining([
+        expect.objectContaining({ link: current }),
+        expect.objectContaining({ link: historical }),
+      ]),
+    }),
+  ]);
+});
+
+it("站点输入排除本地分析目录并保留公开页面", () => {
+  const docs = mkdtempSync(path.join(tmpdir(), "coremind-docs-scope-"));
+  try {
+    for (const file of ["analysis/review.md", "analysis/private/notes.md", "guide/guide.md"]) {
+      const destination = path.join(docs, file);
+      mkdirSync(path.dirname(destination), { recursive: true });
+      writeFileSync(destination, "# 正文\n", "utf8");
+    }
+    expect(globSync("**/*.md", { cwd: docs, exclude: siteConfig.srcExclude })).toEqual([
+      path.join("guide", "guide.md"),
+    ]);
+  } finally {
+    rmSync(docs, { recursive: true, force: true });
+  }
+});
 
 it("独立知识示例的双语安装指令都沿用清单固定的 SDK", () => {
   const directory = path.resolve("examples/modules/manage-knowledge");

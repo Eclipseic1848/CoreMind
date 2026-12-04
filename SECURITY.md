@@ -64,7 +64,7 @@ Protocol v2 `RunHandle` 只表示启动请求已接受，不表示 Provider 已�
 
 - 密钥只通过环境变量引用或嵌入式宿主提供的 `SecretRef` resolver 注入，不写入 YAML、源码、日志、Trace、截图或测试样例。CLI、Python SDK 与标准 Worker 不注入 resolver；无法解析时失败关闭且不回退其他来源。
 - 自定义 Provider 的敏感 Header 必须使用环境变量引用或 `SecretRef`。除 Authorization、Proxy-Authorization、X-API-Key 与 Cookie 外，`api-key`、`x-auth-token`、`x-access-token`、`x-goog-api-key`、`x-amz-security-token` 等常见别名也拒绝明文字面量。
-- Trace 在写入 RunState 和转发给观察者前会递归脱敏密钥、Token、口令、认证头、Cookie、私钥与凭据字段；URL 凭据/敏感查询参数及命令中的敏感值也会替换。普通测试命令保留可审查性；工具参数正文只保留长度，恢复所需步骤输出保留非敏感正文，含可识别凭据时在落盘及宿主验收前返回 `redaction_failed`。流式输出会缓冲未闭合片段，可能延迟到本轮结束；安全缓冲上限为 65,536 字符，超限失败关闭。
+- Trace 在写入 RunState 和转发给观察者前会递归脱敏密钥、Token、口令、认证头、Cookie、私钥与凭据字段。URL 凭据、敏感查询参数及命令中的敏感值也会替换。普通测试命令保留可审查性，工具参数正文只保留长度。流式 Trace 会先输出可安全发布的片段。如果仍无法判定的片段超过 65,536 个 UTF-16 码元，Trace 会写入一次遮蔽标记，并省略该轮余下的流式文本，运行继续。用于恢复或宿主验收的完整步骤输出单独校验，含可识别凭据时在落盘及验收前返回 `redaction_failed`。
 - 本地 Observability 默认显性可见，但只从 canonical facts 生成本机 Projection；启用本地视图不等于同意外传，Projection 也不能写回并成为恢复权威。
 - Telemetry 默认为 `DISABLED`：不构造 Exporter、不读取外传凭据、不发送网络请求。`FEEDBACK_ONLY` 只允许发送持久 consent 覆盖的有界事实前缀；`FULL` 也只允许发送配置生效后的 allowlist 字段。
 - 默认内容级别是 `metrics_only`。提示词、回复、工具参数/结果、命令、文件正文、完整路径、环境变量值和凭据不得外传；`content` 必须另行明确授权，不能从 `FULL` 模式推断。

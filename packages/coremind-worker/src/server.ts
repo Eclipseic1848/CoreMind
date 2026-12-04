@@ -906,13 +906,13 @@ export class ProtocolHost {
 
   private async readProtocolV2Events(request: ProtocolV2EventsRequest): Promise<unknown> {
     const state = this.requireInitialized();
-    const records = await state.runStore.read(request.params.runId);
+    let records = await state.runStore.read(request.params.runId);
     if (records.length === 0) {
       throw new CoreMindError("unknown_run", `未找到 runId：${request.params.runId}`);
     }
-    validateRunFacts(records);
-    const latestSequence = records.at(-1)!.sequence;
+    let latestSequence = records.at(-1)!.sequence;
     if (request.params.afterSequence > latestSequence) {
+      validateRunFacts(records);
       throw new CoreMindError(
         "cursor_ahead",
         `afterSequence ${request.params.afterSequence} 超过当前最新 sequence ${latestSequence}`,
@@ -928,10 +928,17 @@ export class ProtocolHost {
       : {
           retainedFromSequence: records[0]!.sequence,
           latestSequence,
-          records: records
-            .filter((record) => record.sequence > request.params.afterSequence)
-            .slice(0, limit),
+          records: records.slice(
+            request.params.afterSequence,
+            request.params.afterSequence + limit,
+          ),
         };
+    // 窗口读取期间可发生追加。仅补读一次，并把校验、终态屏障和过期游标投影固定在窗口水位。
+    if (Number.isSafeInteger(window.latestSequence) && window.latestSequence > latestSequence) {
+      records = (await state.runStore.read(request.params.runId)).slice(0, window.latestSequence);
+      latestSequence = records.at(-1)?.sequence ?? 0;
+    }
+    validateRunFacts(records);
     validateProtocolEventWindow(window, latestSequence);
     if (request.params.afterSequence < window.retainedFromSequence - 1) {
       await waitForPublishedTerminal(

@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from contextlib import closing, redirect_stderr
 from pathlib import Path
 from threading import Event
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from knowledge_catalog import KnowledgeCatalog
@@ -48,6 +49,42 @@ def search(catalog, text, scope="public", day="2026-02-01"):
 
 
 class PersistentIndexTest(unittest.TestCase):
+    def test_long_tables_keep_exact_citations_and_original_chunk_numbers_after_reopen(self):
+        header = "| 物料 | 库存 |\n|---|---|"
+        rows = [f"| 商品{row} | " + "正常" * 6 + " |" for row in range(45)]
+        rows[0] += "青鹭"
+        rows[-1] += "绛猬"
+        raw = header + "\n" + "\n".join(rows)
+        record = document("inventory", raw, access="staff")
+        with tempfile.TemporaryDirectory() as folder:
+            state, vectors = Path(folder) / "catalog.json", Path(folder) / "vectors"
+            for reopened in (False, True):
+                with closing(TestIndex(vectors)) as index:
+                    index.tokenizer.encode.side_effect = lambda text: SimpleNamespace(ids=range(len(text) + 2))
+                    catalog = KnowledgeCatalog(index, state)
+                    if not reopened:
+                        catalog.import_documents([record, document("short", header + "\n| 甲 | 一 |")])
+                    def resolve(chunk_id, scope="staff"):
+                        return catalog.resolve("inventory", 1, "inventory.pdf", locator="page:1",
+                                               scope=scope, as_of="2026-02-01", chunk_id=chunk_id)
+                    self.assertEqual(resolve(1)["text"], raw)
+                    self.assertEqual(resolve(2)["text"], "固定页脚")
+                    self.assertEqual(search(catalog, "甲")[0]["chunkId"], 1)
+                    ids = []
+                    for marker in ("青鹭", "绛猬"):
+                        hit = search(catalog, marker, "staff")[0]
+                        ids.append(hit["chunkId"])
+                        self.assertIn(marker, hit["text"])
+                        self.assertTrue(hit["text"].startswith(header))
+                        self.assertEqual(resolve(hit["chunkId"])["text"], hit["text"])
+                        self.assertEqual(resolve(hit["chunkId"], "public")["status"], "unknown")
+                    self.assertGreater(ids[0], 2)
+                    self.assertGreater(ids[1], ids[0])
+                    long_cell = "碧" * 2000
+                    pieces = index.split_table(header + "\n" + long_cell)
+                    self.assertEqual("".join(piece.removeprefix(header + "\n") for piece in pieces), long_cell)
+                    self.assertTrue(all(len(index.tokenizer.encode(piece).ids) <= 512 for piece in pieces))
+
     def test_reopening_an_older_encoding_rebuilds_once_from_the_catalog(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -197525,6 +197525,12 @@ var ProtocolV2EventPayloadSchemas = [
     turnId: OptionalBrandedId
   }, { additionalProperties: false }),
   Type.Object({
+    type: Type.Literal("turn_start"),
+    agent: Type.String(),
+    stepId: OptionalBrandedId,
+    turnId: OptionalBrandedId
+  }, { additionalProperties: false }),
+  Type.Object({
     type: Type.Literal("turn_end"),
     agent: Type.String(),
     stepId: OptionalBrandedId,
@@ -198636,7 +198642,7 @@ function isSecretKey(key) {
   return /api[_-]?key|token|secret|password|passwd|authorization|cookie|private[_-]?key|credential|client[_-]?secret/iu.test(normalize(key));
 }
 function redactSensitiveText(value) {
-  return normalize(value).replace(/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )?PRIVATE KEY-----|$)/gu, "private-key-hidden").replace(/https?:\/\/[^\s"']+/giu, (url2) => redactUrl(url2)).replace(/(\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)[ \t]*:)[ \t]*[^ \t\r\n][^\r\n]*/giu, "$1 hidden").replace(/((?:["']?(?:api[_-]?key|token|secret|password|passwd|authorization|cookie|private[_-]?key|credential|client[_-]?secret)["']?\s*[:=]\s*|--?(?:api[_-]?key|token|secret|password|authorization)\s+))(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s"',;{}[\]]+)/giu, "$1hidden").replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/giu, "$1hidden").replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{8,}|AKIA[0-9A-Z]{16})\b/gu, "credential-hidden");
+  return normalize(value).replace(/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )?PRIVATE KEY-----|$)/gu, "private-key-hidden").replace(/https?:\/\/[^\s"']+/giu, (url2) => redactUrl(url2)).replace(/(\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)[ \t]*:)[ \t]*[^ \t\r\n][^\r\n]*/giu, "$1 hidden").replace(/((?:["']?(?:api[_-]?key|token|secret|password|passwd|authorization|cookie|private[_-]?key|credential|client[_-]?secret)["']?\s*[:=]\s*|--?(?:api[_-]?key|token|secret|password|authorization)\s+))(?:"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)|'(?:\\[\s\S]|[^'\\])*(?:'|\\?$)|[^\s"',;{}[\]]+)/giu, "$1hidden").replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/giu, "$1hidden").replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{8,}|AKIA[0-9A-Z]{16})\b/gu, "credential-hidden");
 }
 function redactUrl(value) {
   const normalized = normalize(value);
@@ -247811,10 +247817,13 @@ function isRetryableDependencyAssistantError(message3) {
 
 // packages/coremind-runtime/dist/trace.js
 import { randomUUID as randomUUID15 } from "node:crypto";
+var STREAM_CHUNK_CHARS = 16384;
+var MAX_PENDING_CHARS = 65536;
 var TraceRecorder = class {
   runId;
   forward;
   sequence;
+  // null 表示本轮尚未闭合的超长片段已遮蔽，之后只等待轮次结束。
   pendingText = /* @__PURE__ */ new Map();
   entries;
   constructor(runId, forward, initialEntries = []) {
@@ -247826,30 +247835,30 @@ var TraceRecorder = class {
   record(event, eventId) {
     const scope = `${"agent" in event ? event.agent ?? "" : ""}\0${"stepId" in event ? event.stepId ?? "" : ""}`;
     if (event.type === "text_delta") {
-      const text2 = (this.pendingText.get(scope)?.delta ?? "") + event.delta;
-      if (text2.length > 65536)
-        throw new CoreMindError("redaction_failed", "Trace \u672A\u95ED\u5408\u6587\u672C\u8D85\u8FC7\u5B89\u5168\u7F13\u51B2\u4E0A\u9650");
-      const boundaries = textBoundaries(text2);
-      let safe = "";
-      let pending = text2;
-      if (boundaries.length > 0 && !/-----BEGIN [\s\S]*$/u.test(text2) && !/\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)\s*:[^\r\n]*$/iu.test(text2)) {
-        const end = boundaries.at(-1);
-        const complete = redactSensitiveText(text2.slice(0, end));
-        const safeBoundaries = textBoundaries(complete);
-        const split = safeBoundaries.length > 3 ? safeBoundaries[safeBoundaries.length - 4] : 0;
-        safe = complete.slice(0, split);
-        pending = complete.slice(split) + text2.slice(end);
+      const previous = this.pendingText.get(scope);
+      if (previous === null)
+        return this.append({ ...event, delta: "" });
+      let pending = previous?.delta ?? "";
+      const safe = [];
+      for (let offset = 0; offset < event.delta.length; offset += STREAM_CHUNK_CHARS) {
+        const text2 = pending + event.delta.slice(offset, offset + STREAM_CHUNK_CHARS);
+        const split = splitTraceText(text2);
+        safe.push(split.safe);
+        pending = split.pending;
+        if (pending.length > MAX_PENDING_CHARS) {
+          this.pendingText.set(scope, null);
+          safe.push("<\u8D85\u957F\u672A\u95ED\u5408\u6587\u672C\u5DF2\u9690\u85CF>");
+          return this.append({ ...event, delta: safe.join("") });
+        }
       }
       this.pendingText.set(scope, { ...event, delta: pending });
-      return this.append({ ...event, delta: safe });
+      return this.append({ ...event, delta: safe.join("") });
     }
     if (event.type === "turn_end" || event.type === "agent_end" || event.type === "step_output") {
       const pending = this.pendingText.get(scope);
-      if (pending) {
-        this.pendingText.delete(scope);
-        if (pending.delta)
-          this.append({ ...pending, delta: redactSensitiveText(pending.delta) });
-      }
+      this.pendingText.delete(scope);
+      if (pending?.delta)
+        this.append({ ...pending, delta: redactSensitiveText(pending.delta) });
     }
     return this.append(event, eventId);
   }
@@ -247922,6 +247931,18 @@ function isBodyKey(key) {
 }
 function isCommandKey(key) {
   return /^(?:command|script|sql)$/iu.test(key);
+}
+function splitTraceText(text2) {
+  if (/^[\p{Script=Han}，。！？、；：]+$/u.test(text2))
+    return { safe: text2, pending: "" };
+  const boundaries = textBoundaries(text2);
+  if (boundaries.length === 0 || /-----BEGIN [\s\S]*$/u.test(text2) || /\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)\s*:[^\r\n]*$/iu.test(text2))
+    return { safe: "", pending: text2 };
+  const end = boundaries.at(-1);
+  const complete = redactSensitiveText(text2.slice(0, end));
+  const safeBoundaries = textBoundaries(complete);
+  const split = safeBoundaries.length > 3 ? safeBoundaries[safeBoundaries.length - 4] : 0;
+  return { safe: complete.slice(0, split), pending: complete.slice(split) + text2.slice(end) };
 }
 function textBoundaries(value) {
   const boundaries = [];
@@ -250094,8 +250115,21 @@ function projectLocalObservability(records, options2 = {}) {
     const event = record2.payload.event;
     return isRecord5(event) && typeof event.type === "string" ? [{ sequence: record2.sequence, event }] : [];
   });
-  const startedTurns = events.filter(({ event }) => event.type === "agent_start").length;
-  const completedTurns = events.filter(({ event }) => event.type === "turn_end").length;
+  const activeTurns = /* @__PURE__ */ new Set();
+  let completedTurns = 0;
+  for (const { event } of events) {
+    if (event.type !== "agent_start" && event.type !== "turn_start" && event.type !== "turn_end")
+      continue;
+    const scope = `${event.agent}\0${event.stepId ?? ""}`;
+    const key = typeof event.turnId === "string" ? event.turnId : scope;
+    if (event.type === "turn_end") {
+      completedTurns++;
+      activeTurns.delete(key);
+      activeTurns.delete(scope);
+    } else {
+      activeTurns.add(key);
+    }
+  }
   const startedCalls = events.filter(({ event }) => event.type === "tool_call").length;
   const callResults = events.filter(({ event }) => event.type === "tool_result");
   const telemetry = telemetryStateFromFacts(ordered2);
@@ -250140,9 +250174,9 @@ function projectLocalObservability(records, options2 = {}) {
       ...runDurationMs === void 0 ? {} : { durationMs: runDurationMs }
     },
     turns: {
-      started: startedTurns,
+      started: completedTurns + activeTurns.size,
       completed: completedTurns,
-      active: Math.max(0, startedTurns - completedTurns)
+      active: activeTurns.size
     },
     calls: {
       started: startedCalls,
@@ -252115,6 +252149,7 @@ var Agent = class {
 // packages/coremind-runtime/dist/events.js
 var COREMIND_EVENT_TYPES = [
   "agent_start",
+  "turn_start",
   "turn_end",
   "text_delta",
   "tool_call",
@@ -252161,6 +252196,8 @@ function normalizeEvent(event) {
   switch (runtimeEvent.type) {
     case "agent_start":
       return { type: "agent_start", agent: "" };
+    case "turn_start":
+      return { type: "turn_start", agent: "" };
     case "agent_end":
       return { type: "agent_end", agent: "" };
     case "turn_end": {
@@ -258029,7 +258066,8 @@ var Orchestrator = class {
   saveOutput(key, output) {
     this.outputs.set(key, output);
     this.variables.set(`${key}.text`, output.text);
-    this.variables.set(key, output.text);
+    if (key !== "prompt")
+      this.variables.set(key, output.text);
   }
   /** {{var}} 插值：未命中变量原样保留 */
   interpolate(text2) {
@@ -260716,6 +260754,7 @@ function publicRunStateRecord(record2) {
 function isProjectionEventValid(event, runId) {
   switch (event.type) {
     case "agent_start":
+    case "turn_start":
     case "agent_end":
       return typeof event.agent === "string" && optionalString(event.stepId) && optionalString(event.turnId);
     case "turn_end":
@@ -264886,6 +264925,12 @@ var TurnTracker = class _TurnTracker {
     switch (event.type) {
       case "agent_start": {
         const turnId = randomUUID25();
+        this.currentTurnId = turnId;
+        this.openTurnId = turnId;
+        return { ...event, turnId };
+      }
+      case "turn_start": {
+        const turnId = this.currentTurnId ?? randomUUID25();
         this.currentTurnId = turnId;
         this.openTurnId = turnId;
         return { ...event, turnId };
@@ -270479,13 +270524,13 @@ var ProtocolHost = class {
   }
   async readProtocolV2Events(request2) {
     const state2 = this.requireInitialized();
-    const records = await state2.runStore.read(request2.params.runId);
+    let records = await state2.runStore.read(request2.params.runId);
     if (records.length === 0) {
       throw new CoreMindError("unknown_run", `\u672A\u627E\u5230 runId\uFF1A${request2.params.runId}`);
     }
-    validateRunFacts(records);
-    const latestSequence = records.at(-1).sequence;
+    let latestSequence = records.at(-1).sequence;
     if (request2.params.afterSequence > latestSequence) {
+      validateRunFacts(records);
       throw new CoreMindError(
         "cursor_ahead",
         `afterSequence ${request2.params.afterSequence} \u8D85\u8FC7\u5F53\u524D\u6700\u65B0 sequence ${latestSequence}`
@@ -270499,8 +270544,16 @@ var ProtocolHost = class {
     }) : {
       retainedFromSequence: records[0].sequence,
       latestSequence,
-      records: records.filter((record2) => record2.sequence > request2.params.afterSequence).slice(0, limit3)
+      records: records.slice(
+        request2.params.afterSequence,
+        request2.params.afterSequence + limit3
+      )
     };
+    if (Number.isSafeInteger(window2.latestSequence) && window2.latestSequence > latestSequence) {
+      records = (await state2.runStore.read(request2.params.runId)).slice(0, window2.latestSequence);
+      latestSequence = records.at(-1)?.sequence ?? 0;
+    }
+    validateRunFacts(records);
     validateProtocolEventWindow(window2, latestSequence);
     if (request2.params.afterSequence < window2.retainedFromSequence - 1) {
       await waitForPublishedTerminal(

@@ -3,6 +3,11 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  candidateArtifactRoot,
+  candidateJobIdentity,
+  verifyCandidateBundle,
+} from "./release-artifacts.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -341,10 +346,15 @@ async function runAcceptance({
   deferProviderCertification = false,
   allowProviderNetworkWaiver = false,
   reuseStabilityNode = false,
+  reuseCandidateBundle = false,
 }) {
   const suiteResults = {};
   let nodeEvidence;
+  let artifactEvidence;
   const commit = gitValue(["rev-parse", "HEAD"]);
+  const rootManifest = JSON.parse(
+    await readFile(path.join(repositoryRoot, "package.json"), "utf8"),
+  );
   for (const suite of resolveRcSuites({
     deferProviderCertification,
     allowProviderNetworkWaiver,
@@ -368,12 +378,18 @@ async function runAcceptance({
       suiteResults.node = true;
       continue;
     }
+    if (suite.name === "artifacts" && reuseCandidateBundle) {
+      artifactEvidence = await verifyCandidateBundle(
+        candidateArtifactRoot,
+        candidateJobIdentity(commit),
+        rootManifest.version,
+      );
+      suiteResults.artifacts = true;
+      continue;
+    }
     suiteResults[suite.name] = suite.commands.every(([command, args]) => run(command, args));
     if (!suiteResults[suite.name]) break;
   }
-  const rootManifest = JSON.parse(
-    await readFile(path.join(repositoryRoot, "package.json"), "utf8"),
-  );
   const manual = await loadManualEvidence({ commit, version: rootManifest.version });
   const evidenceVerification = await verifyRcCaseEvidence(repositoryRoot);
   const report = {
@@ -383,6 +399,7 @@ async function runAcceptance({
     commit,
     suiteResults,
     nodeSuiteEvidence: nodeEvidence ?? { source: "npm test" },
+    ...(artifactEvidence && { artifactSuiteEvidence: artifactEvidence }),
     evidenceBlockers: evidenceVerification.blockers,
     manualEvidenceBlockers: manual.blockers,
     ...evaluateRcAcceptance({
@@ -471,6 +488,7 @@ if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
       deferProviderCertification: process.argv.includes("--defer-provider-certification"),
       allowProviderNetworkWaiver: process.argv.includes("--allow-provider-network-waiver"),
       reuseStabilityNode: process.argv.includes("--reuse-stability-node"),
+      reuseCandidateBundle: process.argv.includes("--reuse-candidate-bundle"),
     });
   }
 }

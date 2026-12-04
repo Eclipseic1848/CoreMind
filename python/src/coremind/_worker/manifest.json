@@ -3,8 +3,8 @@
   "version": "2.4.0",
   "protocolVersion": "1.0",
   "protocolV2Version": "2.0",
-  "protocolV2SchemaFingerprint": "sha256:504fe67db0592654150ff3f48663257e7aab510ab8fab2d550937be7c53b1a69",
-  "bundleSha256": "c1e4aa513df7558c4c0cd385d8fd13cd3eff1bf8b3224438be245e00ed9516f2",
+  "protocolV2SchemaFingerprint": "sha256:892750fed5aec65b841488abe4711d60360807cc6632ca544d299c52c9dfa956",
+  "bundleSha256": "f37e17152f009035f8cdd5a679afbb91b9b8af7cad71f4cfce2e78cc2b84973a",
   "runtimeDependencies": {
     "@earendil-works/pi-agent-core": {
       "version": "1.8.0",

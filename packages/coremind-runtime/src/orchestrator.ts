@@ -378,7 +378,8 @@ export class Orchestrator {
   private saveOutput(key: string, output: StepOutput): void {
     this.outputs.set(key, output);
     this.variables.set(`${key}.text`, output.text);
-    this.variables.set(key, output.text);
+    // prompt 始终指首条用户输入；同名步骤的输出仍可通过 prompt.text 读取。
+    if (key !== "prompt") this.variables.set(key, output.text);
   }
 
   /** {{var}} 插值：未命中变量原样保留 */

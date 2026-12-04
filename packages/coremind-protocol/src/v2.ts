@@ -821,6 +821,15 @@ const ProtocolV2EventPayloadSchemas = [
   ),
   Type.Object(
     {
+      type: Type.Literal("turn_start"),
+      agent: Type.String(),
+      stepId: OptionalBrandedId,
+      turnId: OptionalBrandedId,
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
       type: Type.Literal("turn_end"),
       agent: Type.String(),
       stepId: OptionalBrandedId,
@@ -1337,7 +1346,7 @@ const ProtocolV2TypedEventEnvelopeSchemas = ProtocolV2EventPayloadSchemas.map((p
   ]),
 );
 
-/** 38 类 CoreMind 事件均以 eventType/payload.type 判别并进入 schema fingerprint。 */
+/** CoreMind 事件以 eventType/payload.type 判别并进入 schema fingerprint。 */
 export const ProtocolV2EventEnvelopeSchema = Type.Union([
   ...ProtocolV2TypedEventEnvelopeSchemas,
   Type.Composite([

@@ -2,6 +2,7 @@ import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { collectMarkdownFiles } from "./markdown-audit-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const modulesRoot = path.join(root, "docs", "modules");
@@ -191,22 +192,6 @@ async function checkMarkdownBrandBoundary() {
       failures.push(`${path.relative(root, file)} 暴露了禁止出现在用户文档中的底层运行库标识`);
     }
   }
-}
-
-async function collectMarkdownFiles(directory) {
-  const files = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (
-      entry.isDirectory() &&
-      [".git", ".scratch", "node_modules", ".venv", "venv"].includes(entry.name)
-    ) {
-      continue;
-    }
-    const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await collectMarkdownFiles(target)));
-    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) files.push(target);
-  }
-  return files;
 }
 
 async function checkNoUnexpectedModules() {

@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { type DefaultTheme, defineConfig } from "vitepress";
+import { localDocsDirectory } from "../../scripts/documentation-scope.mjs";
 import {
   englishEntryPages,
   localizedDocumentationLink,
@@ -17,7 +18,7 @@ export default defineConfig({
   base: "/CoreMind/",
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ["modules/**/*.en.md", ...englishEntryPages],
+  srcExclude: [`${localDocsDirectory}/**`, "modules/**/*.en.md", ...englishEntryPages],
   buildEnd: ({ outDir, site }) => writeMovedEnglishRedirects(docsRoot, outDir, site.base),
   ignoreDeadLinks: [/^\.\.\//],
   markdown: {
@@ -73,7 +74,7 @@ function zhTheme(): DefaultTheme.Config {
       { text: "功能模块", link: "/modules/README.zh-CN" },
       { text: "供应商", link: "/providers/README.zh-CN" },
       { text: "发布验收", link: "/release/RC-ACCEPTANCE.zh-CN" },
-      { text: "升级至 2.3", link: "/migrations/2.2-to-2.3.zh-CN" },
+      { text: "升级至 2.4", link: "/migrations/2.2-to-2.4.zh-CN" },
       { text: "路线图", link: "/roadmap.zh-CN" },
     ],
     sidebar: {
@@ -87,6 +88,8 @@ function zhTheme(): DefaultTheme.Config {
             { text: "质量保障", link: "/guide/04-quality" },
             { text: "CLI 使用", link: "/guide/05-cli-usage" },
             { text: "五域建设与验收", link: "/guide/06-capability-construction" },
+            { text: "2.2 → 2.4 升级", link: "/migrations/2.2-to-2.4.zh-CN" },
+            { text: "2.4.0 发布说明", link: "/release/notes/v2.4.0" },
             { text: "2.2 → 2.3 升级", link: "/migrations/2.2-to-2.3.zh-CN" },
             { text: "2.3.0 发布说明", link: "/release/notes/v2.3.0" },
             { text: "2.1 → 2.2 升级", link: "/migrations/2.1-to-2.2.zh-CN" },
@@ -111,7 +114,7 @@ function enTheme(): DefaultTheme.Config {
       { text: "Modules", link: "/en/modules/README.en" },
       { text: "Providers", link: "/en/providers/README.en" },
       { text: "Release acceptance", link: "/en/release/RC-ACCEPTANCE.en" },
-      { text: "Upgrade to 2.3", link: "/en/migrations/2.2-to-2.3.en" },
+      { text: "Upgrade to 2.4", link: "/en/migrations/2.2-to-2.4.en" },
       { text: "Roadmap", link: "/en/roadmap.en" },
     ],
     sidebar: {
@@ -125,6 +128,8 @@ function enTheme(): DefaultTheme.Config {
             { text: "Quality", link: "/en/guide/04-quality" },
             { text: "CLI", link: "/en/guide/05-cli-usage" },
             { text: "Build from the capability map", link: "/en/guide/06-capability-construction" },
+            { text: "Upgrade from 2.2 to 2.4", link: "/en/migrations/2.2-to-2.4.en" },
+            { text: "2.4.0 release notes", link: "/release/notes/v2.4.0" },
             { text: "Upgrade from 2.2 to 2.3", link: "/en/migrations/2.2-to-2.3.en" },
             { text: "2.3.0 release notes", link: "/release/notes/v2.3.0" },
             { text: "Upgrade from 2.1 to 2.2", link: "/en/migrations/2.1-to-2.2.en" },

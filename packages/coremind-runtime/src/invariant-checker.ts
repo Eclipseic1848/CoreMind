@@ -303,7 +303,7 @@ export function checkInvariantFacts(
         sequence: record.sequence,
       });
     }
-    if (event?.type === "agent_start" && event.turnId) {
+    if ((event?.type === "agent_start" || event?.type === "turn_start") && event.turnId) {
       currentTurnByRun.set(record.runId, event.turnId);
       openTurnByRun.set(record.runId, event.turnId);
       implicitTurnsByRun.delete(record.runId);

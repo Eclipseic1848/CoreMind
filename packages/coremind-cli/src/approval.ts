@@ -35,6 +35,7 @@ interface QueueEntry extends PendingApproval {
 export class ApprovalQueue {
   private readonly entries: QueueEntry[] = [];
   private readonly listeners = new Set<(pending: PendingApproval | undefined) => void>();
+  private closed = false;
 
   constructor(private readonly interactive: boolean) {}
 
@@ -44,7 +45,7 @@ export class ApprovalQueue {
   }
 
   request(request: ToolApprovalRequest): Promise<ApprovalDecision> {
-    if (!this.interactive) return Promise.resolve("deny");
+    if (this.closed || !this.interactive) return Promise.resolve("deny");
     return new Promise((resolve) => {
       this.entries.push({ request, resolve });
       if (this.entries.length === 1) this.notify();
@@ -67,6 +68,7 @@ export class ApprovalQueue {
   }
 
   close(): void {
+    this.closed = true;
     while (this.entries.length > 0) this.resolve("deny");
     this.listeners.clear();
   }

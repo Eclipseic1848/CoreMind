@@ -1,5 +1,6 @@
 """用固定后端验收 CoreMind 的记忆权限、版本及遗忘规则。"""
 
+import asyncio
 import json
 import os
 import tempfile
@@ -115,6 +116,77 @@ class MemoryServiceTest(unittest.TestCase):
         self.state = Path(directory.name) / "state.json"
         self.backend = FakeBackend()
         self.service = MemoryService(self.backend, self.state)
+
+    def test_independent_banks_share_one_event_loop_without_waiting_for_reflection(self):
+        entered, release = Event(), Event()
+
+        async def reflect(*_args, **_kwargs):
+            entered.set()
+            self.assertTrue(await asyncio.to_thread(release.wait, 5))
+            return SimpleNamespace(based_on=None)
+
+        client = SimpleNamespace(areflect=reflect, arecall=AsyncMock(return_value=SimpleNamespace(results=[])),
+                                 aclose=AsyncMock())
+        self.service.write(confirmed())
+        self.service.write(confirmed(bank="reader-b"))
+        with patch("coremind_memory_mcp.backend.Hindsight", return_value=client):
+            backend = HindsightBackend("http://127.0.0.1:1")
+        self.addCleanup(backend.close)
+        self.service.backend = backend
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            a = pool.submit(self.service.reflect, Reflection(bankId="reader-a", query=QUERY))
+            try:
+                self.assertTrue(entered.wait(3))
+                b = pool.submit(self.service.recall, ["reader-b"], QUERY)
+                self.assertEqual(b.result(timeout=2), {"memories": []})
+                client.arecall.assert_awaited_once()
+                self.assertFalse(a.done())
+                closing = pool.submit(backend.close)
+            finally:
+                release.set()
+            self.assertEqual(a.result(timeout=3), {"status": "insufficient_evidence"})
+            closing.result(timeout=3)
+        client.aclose.assert_awaited_once()
+        with self.assertRaisesRegex(RuntimeError, "已关闭"):
+            backend.recall("reader-b", QUERY)
+
+    def test_readers_recheck_versions_and_expiry_after_backend_returns(self):
+        for operation in ("correct", "forget", "expire"):
+            with self.subTest(operation=operation):
+                bank = operation
+                self.service.write(confirmed(bank=bank, expires="2090-01-02"))
+                stale = self.backend.data[bank, "format"].copy()
+                reading, reflecting, release = Event(), Event(), Event()
+
+                def recall(*_args, **_kwargs):
+                    reading.set()
+                    self.assertTrue(release.wait(5))
+                    return [stale]
+
+                def reflect(*_args, **_kwargs):
+                    reflecting.set()
+                    self.assertTrue(release.wait(5))
+                    return {"based_on": {"memories": [stale]}}
+
+                with (patch.object(self.backend, "recall", side_effect=recall),
+                      patch.object(self.backend, "reflect", side_effect=reflect),
+                      patch("coremind_memory_mcp.server.datetime") as clock,
+                      ThreadPoolExecutor(max_workers=2) as pool):
+                    clock.now.return_value = datetime(2089, 1, 1, tzinfo=timezone.utc)
+                    read = pool.submit(self.service.recall, [bank], QUERY)
+                    candidate = pool.submit(self.service.reflect, Reflection(bankId=bank, query=QUERY))
+                    try:
+                        self.assertTrue(reading.wait(3) and reflecting.wait(3))
+                        if operation == "correct":
+                            self.service.write(confirmed(bank=bank, version=1, text=LIST))
+                        elif operation == "forget":
+                            self.service.forget(Target(bankId=bank, documentId="format"))
+                        else:
+                            clock.now.return_value = datetime(2090, 1, 2, tzinfo=timezone.utc)
+                    finally:
+                        release.set()
+                    self.assertEqual(read.result(timeout=3), {"memories": []})
+                    self.assertEqual(candidate.result(timeout=3), {"status": "insufficient_evidence"})
 
     def test_repeated_write_and_conflict(self):
         write = confirmed()

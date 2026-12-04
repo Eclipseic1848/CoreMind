@@ -16,6 +16,8 @@ import threading
 import time
 import uuid
 from collections import deque
+from concurrent.futures import Future
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import UnionType
@@ -38,6 +40,14 @@ class NotificationHistory(TypedDict):
     tool_calls: list[Mapping[str, Any]]
     tool_cancellations: list[Mapping[str, Any]]
     verification_requests: list[Mapping[str, Any]]
+
+
+@dataclass
+class _ResumeOperation:
+    input: str | None
+    operation_id: str
+    sequence: int | None
+    in_flight: Future[dict[str, Any]] | None = None
 
 
 class CoreMindClient:
@@ -92,7 +102,7 @@ class CoreMindClient:
         self._started = False
         self._closed = False
         self._capabilities: frozenset[str] = frozenset()
-        self._pending_resumes: dict[str, dict[str, Any]] = {}
+        self._pending_resumes: dict[str, _ResumeOperation] = {}
         self._tools: dict[str, tuple[Callable[..., Any], dict[str, Any]]] = {}
         self._unconfirmed_tools: set[str] = set()
         self.received_events: list[Mapping[str, Any]] = []
@@ -363,34 +373,68 @@ class CoreMindClient:
             raise ValueError("operation_id 与 expected_sequence 必须同时提供")
         if self._protocol_version == PROTOCOL_V2_VERSION:
             if "resumeOperations" in self._capabilities:
-                if operation_id is not None:
-                    params["resumeOperation"] = {"operationId": operation_id, "expectedSequence": expected_sequence}
-                elif run_id in self._pending_resumes:
-                    pending = self._pending_resumes[run_id]
-                    if pending.get("input") != input:
-                        raise ValueError("尚有结果未知的恢复操作，请使用原参数重试")
-                    params = dict(pending)
-                else:
-                    snapshot = self.query(run_id)
-                    params["resumeOperation"] = {"operationId": uuid.uuid4().hex, "expectedSequence": snapshot["derivedFromSequence"]}
-                self._pending_resumes[run_id] = dict(params)
+                return self._resume_with_identity(run_id, params, operation_id, expected_sequence)
             elif operation_id is not None:
                 raise ProtocolError("Worker 不支持恢复操作身份", rpc_code=-32000, coremind_code="protocol_capability_missing")
-            try:
-                response = self._request_raw("resume", params)
-            except ProtocolError:
-                self._pending_resumes.pop(run_id, None)
-                raise
-            # 无效 Handle 不能证明操作未接受；保留原身份供重试。
-            handle = _validate_run_handle(response, run_id)
-            self._pending_resumes.pop(run_id, None)
-            return handle
+            return _validate_run_handle(self._request_raw("resume", params), run_id)
         if operation_id is not None:
             raise ProtocolError("Protocol v1 不支持恢复操作身份", rpc_code=-32000, coremind_code="protocol_capability_missing")
         return _validate_run_result(
             self._request_raw("resume_run", params),
             require_observability="localObservability" in self._capabilities,
         )
+
+    def _resume_with_identity(
+        self, run_id: str, params: dict[str, Any],
+        operation_id: str | None, expected_sequence: int | None,
+    ) -> dict[str, Any]:
+        with self._pending_lock:
+            operation = self._pending_resumes.get(run_id)
+            if operation is None:
+                operation = _ResumeOperation(
+                    params.get("input"), operation_id if operation_id is not None else uuid.uuid4().hex,
+                    expected_sequence,
+                )
+                self._pending_resumes[run_id] = operation
+            elif operation.input != params.get("input") or (
+                operation_id is not None
+                and (operation.operation_id, operation.sequence) != (operation_id, expected_sequence)
+            ):
+                raise ValueError("尚有进行中或结果未知的恢复操作，请使用原参数重试")
+            in_flight = operation.in_flight
+            if in_flight is None:
+                operation.in_flight = result = Future()
+        if in_flight is not None:
+            return in_flight.result()
+
+        settled = False
+        failure = None
+        try:
+            if operation.sequence is None:
+                operation.sequence = self.query(run_id)["derivedFromSequence"]
+            params["resumeOperation"] = {"operationId": operation.operation_id, "expectedSequence": operation.sequence}
+            try:
+                response = self._request_raw("resume", params)
+            except ProtocolError:
+                settled = True
+                raise
+            handle = _validate_run_handle(response, run_id)
+            settled = True
+            return handle
+        except BaseException as error:
+            failure = error
+            raise
+        finally:
+            # 已发送但缺少有效回执时保留原身份；未取得快照时尚未提交恢复。
+            with self._pending_lock:
+                if self._pending_resumes.get(run_id) is operation:
+                    operation.in_flight = None
+                    if settled or operation.sequence is None:
+                        del self._pending_resumes[run_id]
+                if failure is None:
+                    result.set_result(handle)
+                else:
+                    result.set_exception(failure)
 
     def task_start(self, task_id: str, definition_id: str, checkpoint: Any) -> dict[str, Any]:
         return self._management_request("task", {"action": "start", "taskId": task_id,

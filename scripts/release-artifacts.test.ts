@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  candidateJobIdentity,
   createArtifactRecords,
   evaluateCandidateIdentity,
   evaluateReleaseIdentity,
@@ -11,11 +12,70 @@ import {
   validateCertifiedRuntimeIdentity,
   validateCertifiedRuntimePackage,
   validateWaivedRuntimePackage,
+  verifyCandidateBundle,
 } from "./release-artifacts.mjs";
 import { verifyPublicArtifacts } from "./verify-public-artifacts.mjs";
 import { pythonArtifactRecords } from "./verify-pypi-artifact.mjs";
 
 describe("同提交发布物", () => {
+  it("仅复用同提交与任务中完整回装过且字节一致的候选制品", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "coremind-candidate-evidence-"));
+    try {
+      const commit = "2".repeat(40);
+      const identity = candidateJobIdentity(commit, {
+        GITHUB_SHA: commit,
+        GITHUB_RUN_ID: "100",
+        GITHUB_RUN_ATTEMPT: "1",
+        GITHUB_JOB: "candidate",
+      })!;
+      const version = "2.4.0";
+      const manifestFile = path.join(root, "release-manifest.json");
+      const specs = [
+        ...["config", "protocol", "tools", "templates", "runtime", "ai", "worker", "cli"].map(
+          (name) => ["npm", `coremind-${name}`, "tgz"],
+        ),
+        ...["ai", "knowledge-mcp", "memory-mcp", "ontology-mcp"].map((name) => [
+          "python",
+          `coremind-${name}`,
+          "whl",
+        ]),
+        ["source", "coremind-source", "zip"],
+      ];
+      const artifacts = [];
+      for (const [kind, name, extension] of specs) {
+        const file = path.join(root, kind!, `${name}.${extension}`);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, name!, "utf8");
+        artifacts.push({ ...(await createArtifactRecords(root, [file]))[0], kind, name });
+      }
+      const manifest = {
+        schemaVersion: 1,
+        candidate: true,
+        commit,
+        version,
+        artifacts,
+        validatedInJob: identity,
+      };
+      await expect(verifyCandidateBundle(root, identity, version)).rejects.toThrow("ENOENT");
+      writeFileSync(manifestFile, JSON.stringify(manifest), "utf8");
+      await expect(verifyCandidateBundle(root, identity, version)).resolves.toMatchObject(identity);
+      await expect(verifyCandidateBundle(root, undefined, version)).rejects.toThrow("任务身份");
+      await expect(
+        verifyCandidateBundle(root, { ...identity, runAttempt: "2" }, version),
+      ).rejects.toThrow("任务身份不一致");
+      writeFileSync(path.join(root, "npm", "coremind-ai.tgz"), "COREMIND-AI", "utf8");
+      await expect(verifyCandidateBundle(root, identity, version)).rejects.toThrow("摘要不一致");
+      writeFileSync(
+        manifestFile,
+        JSON.stringify({ ...manifest, artifacts: artifacts.slice(1) }),
+        "utf8",
+      );
+      await expect(verifyCandidateBundle(root, identity, version)).rejects.toThrow("清单不完整");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("要求版本、标签、HEAD 与标签提交完全一致", () => {
     expect(
       evaluateReleaseIdentity({

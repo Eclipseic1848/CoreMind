@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { fingerprintEffectReceiptValue } from "./effect-receipt-binding.js";
-import { CoreMindError } from "./errors.js";
 import type { CoreMindEvent } from "./events.js";
 import { isSecretKey, redactSensitiveText, redactUrl } from "./redaction.js";
 
@@ -15,9 +14,16 @@ export interface CoreMindTraceEvent {
   event: CoreMindEvent;
 }
 
+const STREAM_CHUNK_CHARS = 16_384;
+const MAX_PENDING_CHARS = 65_536;
+
 export class TraceRecorder {
   private sequence: number;
-  private readonly pendingText = new Map<string, Extract<CoreMindEvent, { type: "text_delta" }>>();
+  // null 表示本轮尚未闭合的超长片段已遮蔽，之后只等待轮次结束。
+  private readonly pendingText = new Map<
+    string,
+    Extract<CoreMindEvent, { type: "text_delta" }> | null
+  >();
   readonly entries: CoreMindTraceEvent[];
 
   constructor(
@@ -32,35 +38,28 @@ export class TraceRecorder {
   record(event: CoreMindEvent, eventId?: string): CoreMindTraceEvent {
     const scope = `${"agent" in event ? (event.agent ?? "") : ""}\0${"stepId" in event ? (event.stepId ?? "") : ""}`;
     if (event.type === "text_delta") {
-      const text = (this.pendingText.get(scope)?.delta ?? "") + event.delta;
-      // 未闭合凭据不能提前外传；限制单个未闭合片段，超限显式失败关闭。
-      if (text.length > 65_536)
-        throw new CoreMindError("redaction_failed", "Trace 未闭合文本超过安全缓冲上限");
-      const boundaries = textBoundaries(text);
-      let safe = "";
-      let pending = text;
-      if (
-        boundaries.length > 0 &&
-        !/-----BEGIN [\s\S]*$/u.test(text) &&
-        !/\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)\s*:[^\r\n]*$/iu.test(text)
-      ) {
-        const end = boundaries.at(-1)!;
-        const complete = redactSensitiveText(text.slice(0, end));
-        const safeBoundaries = textBoundaries(complete);
-        // 仅在引号外截断，并保留凭据标签上下文及未完成值。
-        const split = safeBoundaries.length > 3 ? safeBoundaries[safeBoundaries.length - 4]! : 0;
-        safe = complete.slice(0, split);
-        pending = complete.slice(split) + text.slice(end);
+      const previous = this.pendingText.get(scope);
+      if (previous === null) return this.append({ ...event, delta: "" });
+      let pending = previous?.delta ?? "";
+      const safe: string[] = [];
+      for (let offset = 0; offset < event.delta.length; offset += STREAM_CHUNK_CHARS) {
+        const text = pending + event.delta.slice(offset, offset + STREAM_CHUNK_CHARS);
+        const split = splitTraceText(text);
+        safe.push(split.safe);
+        pending = split.pending;
+        if (pending.length > MAX_PENDING_CHARS) {
+          this.pendingText.set(scope, null);
+          safe.push("<超长未闭合文本已隐藏>");
+          return this.append({ ...event, delta: safe.join("") });
+        }
       }
       this.pendingText.set(scope, { ...event, delta: pending });
-      return this.append({ ...event, delta: safe });
+      return this.append({ ...event, delta: safe.join("") });
     }
     if (event.type === "turn_end" || event.type === "agent_end" || event.type === "step_output") {
       const pending = this.pendingText.get(scope);
-      if (pending) {
-        this.pendingText.delete(scope);
-        if (pending.delta) this.append({ ...pending, delta: redactSensitiveText(pending.delta) });
-      }
+      this.pendingText.delete(scope);
+      if (pending?.delta) this.append({ ...pending, delta: redactSensitiveText(pending.delta) });
     }
     return this.append(event, eventId);
   }
@@ -150,6 +149,24 @@ function isBodyKey(key: string): boolean {
 
 function isCommandKey(key: string): boolean {
   return /^(?:command|script|sql)$/iu.test(key);
+}
+
+function splitTraceText(text: string): { safe: string; pending: string } {
+  // 整个待判片段都是汉字和中文标点时，不含凭据、引号、URL 或认证头起始符。
+  if (/^[\p{Script=Han}，。！？、；：]+$/u.test(text)) return { safe: text, pending: "" };
+  const boundaries = textBoundaries(text);
+  if (
+    boundaries.length === 0 ||
+    /-----BEGIN [\s\S]*$/u.test(text) ||
+    /\b(?:Cookie|Set-Cookie|Authorization|Proxy-Authorization)\s*:[^\r\n]*$/iu.test(text)
+  )
+    return { safe: "", pending: text };
+  const end = boundaries.at(-1)!;
+  const complete = redactSensitiveText(text.slice(0, end));
+  const safeBoundaries = textBoundaries(complete);
+  // 仅在引号外截断，并保留凭据标签上下文及未完成值。
+  const split = safeBoundaries.length > 3 ? safeBoundaries[safeBoundaries.length - 4]! : 0;
+  return { safe: complete.slice(0, split), pending: complete.slice(split) + text.slice(end) };
 }
 
 /** 反斜杠转义与引号内空白不能成为可外传的切分点。 */

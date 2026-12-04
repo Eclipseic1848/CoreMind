@@ -22,6 +22,7 @@ MODEL_FILES = {
 }
 # 编码或持久投影契约变更时递增，避免复用不相容的向量批次。
 INDEX_ENCODING_REVISION = 3
+MAX_ENCODING_TOKENS = 512
 
 
 def explicit_document_ids(question):
@@ -82,10 +83,54 @@ class KnowledgeIndex:
         with self.lock:
             self.db.close()
 
+    def split_table(self, text):
+        # 文档转换器输出带分隔行的 Markdown 表。短表保持原正文和编号。
+        if not text.startswith("|"):
+            return ()
+        lines = text.splitlines()
+        if len(lines) < 2 or not re.fullmatch(r"[|:\s-]+", lines[1]) or "-" not in lines[1]:
+            return ()
+
+        def fits(value):
+            return len(self.tokenizer.encode(value).ids) <= MAX_ENCODING_TOKENS
+
+        if fits(text):
+            return ()
+        header = "\n".join(lines[:2])
+        # 表头极长时单独切片，仍保留所有原文。普通表头随各数据片段重复。
+        prefix = header + "\n" if fits(header + "\n| 数据 |") else ""
+        pending = ""
+        parts = []
+        for line in lines[2:] if prefix else lines:
+            combined = pending + "\n" + line if pending else line
+            if pending and not fits(prefix + combined):
+                parts.append(prefix + pending)
+                combined = line
+            while not fits(prefix + combined):
+                # 超长单元格按原文字符取可编码的前缀；每次重新检查真实 token 数。
+                low, high = 1, len(combined)
+                while low < high:
+                    middle = (low + high + 1) // 2
+                    if fits(prefix + combined[:middle]):
+                        low = middle
+                    else:
+                        high = middle - 1
+                if not fits(prefix + combined[:low]):
+                    # 个别字符需要多个 token，表头占满额度时让该片段独立编码。
+                    parts.append(header)
+                    prefix = ""
+                    continue
+                parts.append(prefix + combined[:low])
+                combined = combined[low:]
+            pending = combined
+        if pending:
+            parts.append(prefix + pending)
+        return parts
+
     def _encode(self, texts):
         encodings = self.tokenizer.encode_batch(texts)
         ids = np.asarray([item.ids for item in encodings], dtype=np.int64)
-        if ids.shape[1] > 512:
+        if ids.shape[1] > MAX_ENCODING_TOKENS:
             raise ValueError("单个知识块或问题超过 512 个 token，请先按来源位置拆分")
         mask = np.asarray([item.attention_mask for item in encodings], dtype=np.int64)
         dense, weights = self.model.run(

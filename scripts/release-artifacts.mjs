@@ -8,16 +8,7 @@ import { verifyProviderCertificationArtifact } from "./verify-provider-certifica
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const releaseArtifactRoot = path.join(repositoryRoot, "release-artifacts");
-const candidateArtifactRoot = path.join(repositoryRoot, ".scratch", "candidate-artifacts");
-const publintCli = path.join(repositoryRoot, "node_modules", "publint", "src", "cli.js");
-const attwCli = path.join(
-  repositoryRoot,
-  "node_modules",
-  "@arethetypeswrong",
-  "cli",
-  "dist",
-  "index.js",
-);
+export const candidateArtifactRoot = path.join(repositoryRoot, ".scratch", "candidate-artifacts");
 const NPM_PUBLISH_ORDER = [
   "coremind-config",
   "coremind-protocol",
@@ -94,6 +85,66 @@ export async function createArtifactRecords(rootDirectory, files) {
     });
   }
   return records.sort((left, right) => left.path.localeCompare(right.path));
+}
+
+export function candidateJobIdentity(commit, environment = process.env) {
+  const {
+    GITHUB_SHA: workflowCommit,
+    GITHUB_RUN_ID: runId,
+    GITHUB_RUN_ATTEMPT: runAttempt,
+    GITHUB_JOB: job,
+  } = environment;
+  if (!commit || commit !== workflowCommit || !runId || !runAttempt || !job) return undefined;
+  return { commit, runId, runAttempt, job, platform: process.platform };
+}
+
+export async function verifyCandidateBundle(root, identity, version) {
+  if (!identity) throw new Error("缺少当前候选任务身份");
+  const manifest = JSON.parse(await readFile(path.join(root, "release-manifest.json"), "utf8"));
+  if (
+    manifest.schemaVersion !== 1 ||
+    manifest.candidate !== true ||
+    manifest.commit !== identity.commit ||
+    manifest.version !== version ||
+    !Object.entries(identity).every(([key, value]) => manifest.validatedInJob?.[key] === value)
+  ) {
+    throw new Error("候选制品与当前任务身份不一致");
+  }
+  const { pythonProjectNames } = await import("./verify-pypi-artifact.mjs");
+  const expected = new Set([
+    ...NPM_PUBLISH_ORDER.map((name) => `npm:${name}`),
+    ...pythonProjectNames(version).map((name) => `python:${name}`),
+    "source:coremind-source",
+  ]);
+  if (!Array.isArray(manifest.artifacts) || manifest.artifacts.length !== expected.size) {
+    throw new Error("候选制品清单不完整");
+  }
+  const archivePaths = new Set();
+  for (const record of manifest.artifacts) {
+    if (
+      !record ||
+      typeof record.path !== "string" ||
+      !/^(?:npm|python|source)\/[\w.-]+\.(?:tgz|whl|zip)$/u.test(record.path) ||
+      !record.path.startsWith(`${record.kind}/`) ||
+      archivePaths.has(record.path) ||
+      !expected.delete(`${record.kind}:${record.name}`)
+    ) {
+      throw new Error("候选制品清单含未知或重复文件");
+    }
+    archivePaths.add(record.path);
+  }
+  const actual = await createArtifactRecords(
+    root,
+    [...archivePaths].map((file) => path.join(root, file)),
+  );
+  const claimed = new Map(manifest.artifacts.map((record) => [record.path, record]));
+  for (const record of actual) {
+    const entry = claimed.get(record.path);
+    if (entry.size !== record.size || entry.sha256 !== record.sha256) {
+      throw new Error(`候选制品摘要不一致：${record.path}`);
+    }
+  }
+  return { ...identity, artifacts: actual };
 }
 
 export async function buildReleaseArtifacts(
@@ -224,23 +275,6 @@ async function buildArtifacts({
       name: packageName,
       file: path.join(npmDirectory, filename),
     });
-    run(
-      process.execPath,
-      [publintCli, "run", path.join(npmDirectory, filename), "--strict"],
-      repositoryRoot,
-    );
-    run(
-      process.execPath,
-      [
-        attwCli,
-        path.join(npmDirectory, filename),
-        "--profile",
-        "esm-only",
-        "--no-emoji",
-        "--no-color",
-      ],
-      repositoryRoot,
-    );
   }
   run(
     process.execPath,
@@ -345,6 +379,7 @@ async function buildArtifacts({
       throw new Error(`Provider 认证发布物检查失败：\n- ${certificationBlockers.join("\n- ")}`);
     }
   }
+  const validatedInJob = candidate ? candidateJobIdentity(headSha) : undefined;
   const manifest = {
     schemaVersion: 1,
     version,
@@ -354,6 +389,7 @@ async function buildArtifacts({
     commit: headSha,
     builtAt: new Date().toISOString(),
     artifacts: metadata,
+    ...(validatedInJob && { validatedInJob }),
   };
   await writeFile(
     path.join(artifactRoot, "release-manifest.json"),

@@ -3,7 +3,7 @@
   "baseline": {
     "version": "0.3.0-candidate",
     "referenceVersion": "0.2.0-rc.1",
-    "developmentCommit": "2f2a7a57c63123ade894285aa8eb02c017ab64b5",
+    "developmentCommit": "69d4e76ff18ae174ee32d0a130dd56a3ea902b5a",
     "releaseCommit": "34b32b82450e5df27c6ebb9eca300ac54abdd078"
   },
   "referenceArtifacts": {
@@ -16,8 +16,8 @@
       "coremind-ai": "2127e7461dc2dd293db8893d4519d89f1d3e310b490fe308f993c815b7ec88a7",
       "coremind-cli": "85c10bc4605cbdd60534b79a146c8d74d5587159d111e1a1567480a5778cee7f",
       "coremind-config": "7394c8078dd717267e1687b4072ddd8e74a617fc85b1caa9be41e23b6cfef381",
-      "coremind-protocol": "af88a7541dfc872a7b8220ccf665af673442f462ac26149d38e58bf016fefaa2",
-      "coremind-runtime": "f2d1f8b1575366bea07b02ccc7d1317d076f87a4b1c1ca8e99ab81daa2de612a",
+      "coremind-protocol": "e04906ec92c7ad908a79aaa2c1c9fdcb27be694ed4f4306fb37672b8ebb467d9",
+      "coremind-runtime": "144710183cefd48759165d2310cfdcff6a258f6c6f33a3c015346e61092a5495",
       "coremind-templates": "7c7bc6ce4b1196afada36d3083a8a8b91c2780fc7f02a7b1958d2a0be244ea51",
       "coremind-tools": "f212d2b3687765933a773f76ad1d9baa49d5209eadea42aef61925735d1f5d89",
       "coremind-worker": "bac7bab21eb31b9133b6bd13f732f5bd32c51ad15551095da88221660c1b6f51"
@@ -25,7 +25,7 @@
     "schemas": {
       "config": "0b2b552d4f3e26e4a44b9ab3176d99de238640389e5dcf22610b216c4f68e469",
       "protocol": "f27b662f000dfe2b5750960475377d7cf286a35974efd6c90c24316e6ebc3d6a",
-      "protocolV2": "504fe67db0592654150ff3f48663257e7aab510ab8fab2d550937be7c53b1a69"
+      "protocolV2": "892750fed5aec65b841488abe4711d60360807cc6632ca544d299c52c9dfa956"
     }
   },
   "dependencies": {
@@ -283,21 +283,21 @@
     }
   },
   "evidence": {
-    "capturedAt": "2026-12-04T01:47:04.968Z",
+    "capturedAt": "2026-12-04T05:14:28.452Z",
     "capturePlatform": "win32",
-    "updateReason": "运行时依赖 1.8.0 与 MCP 可选自动协商配置",
+    "updateReason": "从最终源码干净构建并更新轮次开始事件合同",
     "apiExtractorVersion": "7.60.2",
     "dependencyLockSha256": "6aa535b9911402f0e50e319536dc0a2e31a22f1f906ecada0726b6707083fd79",
     "codingEvalFixtureSha256": "bb0038637776ad715923d3c29c1602cd62ddd15c1571db428ee476ffea6f8c6e",
     "packageDistSha256": {
       "coremind-ai": "bb54b15e0323f971967788cc0a87a22aa23cc6bb50ff7344000e20bbcccc01f5",
-      "coremind-cli": "8e92c40a399b2b143b3bfe689483f8309e273322e6aa19d692575afd1570bb14",
+      "coremind-cli": "34a0d36372e3bc87d283711c1583be9dcc62ff877d060ae0578960b1ea9bbc11",
       "coremind-config": "24e3f53cc1948ad11939e3cd7dd3d79ba111b9e14b8c24f7f7e7bd19e15cd093",
-      "coremind-protocol": "d4cada29be071b93cd9a5324d07c96cd3ab7942a0597aa2b365a54dabb3e6bd2",
-      "coremind-runtime": "02adcc865366e22292da7fea9d59bf6bdb3105ba2d4518fdef86e07bcaa8d1cc",
-      "coremind-templates": "a60b36a32f5fb282ccdcdd9a31c406c3dd02061804ec5aef1cbcc82c56427dc9",
+      "coremind-protocol": "0d83753cc11af5919ee0c98e76ec13a6cad0bf1f3c78de29262deda953ba5a96",
+      "coremind-runtime": "f1120518536ac922432803b38d5a3442db4d71eec79d7f6cf0935158639a1835",
+      "coremind-templates": "25c3d9c9c64e9866dede87887690b18c12a138c9ff6ca7ce7d11582685b9fbcc",
       "coremind-tools": "4f694caee86fa8d871b0c2dbde561762795a752ab43c0ccc0921e3a4672d69c0",
-      "coremind-worker": "baed1492978db7ee44612cc32562970b58aba98e36d3ba79df18a3cce817b32c"
+      "coremind-worker": "d6b07c39063f9742fa6a7d422e634aea06bb15406130db5c1811e4b62a303ba5"
     },
     "releaseManifestSha256": "1c249651185c116fd13ea1a946887617f00932988f8c4bb588104b64f702a2ec"
   }

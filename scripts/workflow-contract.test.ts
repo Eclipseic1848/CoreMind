@@ -229,9 +229,6 @@ describe("GitHub Actions 收口合同", () => {
       "npm run test:stability",
       "npm run test:coverage",
       "npm run acceptance:tty",
-      "npm run release:check-npm",
-      "npm run release:test-npm",
-      "npm run release:test-source",
       "npm run acceptance:rc -- --defer-provider-certification",
       "npm run candidate:bundle",
     ]) {
@@ -242,11 +239,7 @@ describe("GitHub Actions 收口合同", () => {
     );
     expect(candidateUpload.uses).toContain("actions/upload-artifact@");
     expect(candidateUpload.with.path).toContain(".scratch/candidate-artifacts");
-    for (const name of [
-      "完整工程与发布前置门禁",
-      "安装并测试 Python SDK（离线）",
-      "构建并检查 PyPI wheel",
-    ]) {
+    for (const name of ["完整工程与发布前置门禁", "安装并测试 Python SDK（离线）"]) {
       expect(
         workflow.jobs.candidate.steps.find((step: { name?: string }) => step.name === name).shell,
       ).toBe("bash");
@@ -497,6 +490,30 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
     expect(steps[rc]?.run).toContain("--reuse-stability-node");
   });
 
+  it("候选先回装实际制品，再由同任务 RC 校验摘要并复用", () => {
+    const workflow = parse(readFileSync(".github/workflows/candidate-qualification.yml", "utf8"));
+    const steps = workflow.jobs.candidate.steps as Array<{ name?: string; run?: string }>;
+    const bundle = steps.findIndex((step) => step.run === "npm run candidate:bundle");
+    const rc = steps.findIndex((step) => step.name === "Release Candidate 离线验收矩阵");
+    const upload = steps.findIndex((step) => step.name === "保存候选产物与 SHA-256 清单");
+    expect(bundle).toBeGreaterThan(-1);
+    expect(rc).toBeGreaterThan(bundle);
+    expect(upload).toBeGreaterThan(rc);
+    expect(steps[rc]?.run).toContain("--reuse-candidate-bundle");
+    const commands = steps.map((step) => step.run ?? "").join("\n");
+    expect(commands).not.toMatch(/npm run release:(test-npm|test-source|check-wheel)/u);
+    const bundleScript = readFileSync("scripts/release-artifacts.mjs", "utf8");
+    for (const check of [
+      "release:check-npm",
+      "scripts/validate-npm-tarballs.mjs",
+      "scripts/validate-source-archive.mjs",
+      "scripts/check-python-wheel.py",
+      "scripts/check-component-wheels.py",
+    ]) {
+      expect(bundleScript).toContain(check);
+    }
+  });
+
   it("工程门与候选门并集保留拆分前的全部门禁命令", () => {
     const engineering = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
     const candidate = parse(readFileSync(".github/workflows/candidate-qualification.yml", "utf8"));
@@ -532,15 +549,10 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
       "npm run test:coverage",
       "npm run build:python-worker",
       "python -W error::ResourceWarning -m unittest discover",
-      "python -m build --wheel python",
-      "python -m twine check python/dist/*",
-      "npm run release:check-wheel",
+      "npm run candidate:bundle",
       "node --input-type=module -e",
       "npm run acceptance:tty",
       "npm run release:preflight",
-      "npm run release:check-npm",
-      "npm run release:test-npm",
-      "npm run release:test-source",
       "npm run acceptance:rc",
     ];
 
@@ -875,6 +887,12 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
       (update: { "package-ecosystem": string }) => update["package-ecosystem"],
     );
     expect(ecosystems).toEqual(expect.arrayContaining(["github-actions", "npm", "pip"]));
+    const pip = dependabot.updates.find(
+      (update: { "package-ecosystem": string }) => update["package-ecosystem"] === "pip",
+    );
+    expect(new Set(pip?.directories)).toEqual(
+      new Set(["/python", "/components/knowledge", "/components/memory", "/components/ontology"]),
+    );
   });
 
   it("真实子进程长链路项目显式声明 15 秒测试 Harness 上限", () => {

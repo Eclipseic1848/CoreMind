@@ -3154,6 +3154,56 @@ describe("ProtocolHost", () => {
     }
   });
 
+  it("自定义窗口读取期间合法追加时，逐页返回连续的权威事实", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "coremind-events-window-append-"));
+    const runId = "window-append";
+    const store = new FileRunStore(path.join(dir, ".coremind", "runs"));
+    const journal = new RunStateJournal(runId, store);
+    const windowedStore = Object.assign(store, {
+      readEventWindow: async ({
+        afterSequence,
+        limit,
+      }: {
+        afterSequence: number;
+        limit: number;
+      }) => {
+        if (afterSequence === 0)
+          await journal.appendFact("pause", { reason: "process_interrupted" });
+        const current = await store.read(runId);
+        return {
+          retainedFromSequence: 1,
+          latestSequence: current.at(-1)!.sequence,
+          records: current.slice(afterSequence, afterSequence + limit),
+        };
+      },
+    });
+    const host = new ProtocolHost({ send: () => {}, runStoreFactory: () => windowedStore });
+    const events = (afterSequence: number) =>
+      host.handle({
+        jsonrpc: "2.0",
+        protocolVersion: "2.0",
+        id: afterSequence,
+        method: "events",
+        params: { runId, afterSequence, limit: 1 },
+      });
+    try {
+      await initializeV2(host, dir);
+      await journal.appendFact("start", { configName: "demo" }, { eventId: "start-fixture" });
+      await expect(events(0)).resolves.toMatchObject({
+        result: { nextCursor: 1, hasMore: true, events: [{ sequence: 1 }] },
+      });
+      await expect(events(1)).resolves.toMatchObject({
+        result: { nextCursor: 2, hasMore: false, events: [{ sequence: 2 }] },
+      });
+      await expect(events(2)).resolves.toMatchObject({
+        result: { nextCursor: 2, hasMore: false, events: [] },
+      });
+    } finally {
+      await host.shutdown();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("分页与空页都拒绝页外的损坏事实，不能只校验返回事件", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "coremind-events-prefix-validation-"));
     const runId = "invalid-prefix-run";
