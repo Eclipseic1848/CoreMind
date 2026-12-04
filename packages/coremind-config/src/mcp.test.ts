@@ -61,7 +61,7 @@ describe("本地 MCP 配置", () => {
     },
   );
 
-  it.each(["legacy", "2026-07-28"])("保留显式固定协议 %s", (protocolVersion) => {
+  it.each(["legacy", "2026-07-28", "auto"])("保留显式协议设置 %s", (protocolVersion) => {
     expect(
       validateConfig({
         ...mcpConfig(),
@@ -77,7 +77,6 @@ describe("本地 MCP 配置", () => {
     ["参数含空字节", { args: ["bad\0arg"] }],
     ["非数组参数", { args: "server.mjs" }],
     ["非 stdio", { transport: "http" }],
-    ["自动探测协议", { protocolVersion: "auto" }],
     ["未知协议", { protocolVersion: "2025-03-26" }],
     ["隐式 shell", { shell: true }],
   ])("拒绝服务配置：%s", (_name, patch) => {

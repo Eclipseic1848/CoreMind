@@ -1,6 +1,6 @@
 import type { ArtifactStore } from "./artifact-store.js";
 import type { ExecutionEnvironment } from "./execution-environment.js";
-import { ManagedMcpClient, type McpClient } from "./mcp-client.js";
+import { ManagedMcpClient, type McpClient, type McpProtocolVersion } from "./mcp-client.js";
 import { McpStdioTransport } from "./mcp-stdio-transport.js";
 
 export type { McpListedTool, McpToolResult as McpStdioToolResult } from "./mcp-client.js";
@@ -12,7 +12,7 @@ export interface McpStdioClientOptions {
   env: Readonly<Record<string, string>>;
   runEnvironment: ExecutionEnvironment;
   signal?: AbortSignal;
-  protocolVersion?: "legacy" | "2026-07-28";
+  protocolVersion?: McpProtocolVersion;
   sensitiveValues?: readonly string[];
   artifactStore: ArtifactStore;
   onToolsChanged?: () => void;
@@ -41,6 +41,6 @@ export function createMcpStdioClient(options: McpStdioClientOptions): McpStdioCl
   return new ManagedMcpClient({
     ...frozen,
     mode: "stdio",
-    transport: new McpStdioTransport(frozen),
+    createTransport: () => new McpStdioTransport(frozen),
   });
 }

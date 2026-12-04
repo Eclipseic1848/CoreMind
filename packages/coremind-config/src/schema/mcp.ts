@@ -2,6 +2,10 @@ import { type Static, Type } from "@sinclair/typebox";
 import { EnvironmentValueRefSchema, HeaderValueSchema, SecretRefSchema } from "./provider.js";
 
 const NonEmptyProcessStringSchema = Type.String({ minLength: 1, pattern: "^[^\\u0000]+$" });
+const McpProtocolVersionSchema = Type.Union(
+  [Type.Literal("legacy"), Type.Literal("2026-07-28"), Type.Literal("auto")],
+  { default: "legacy" },
+);
 
 /** 本地服务只使用固定 stdio 命令；凭据值由宿主在授权后解析。 */
 export const McpStdioServerConfigSchema = Type.Object(
@@ -17,9 +21,7 @@ export const McpStdioServerConfigSchema = Type.Object(
         { additionalProperties: false },
       ),
     ),
-    protocolVersion: Type.Optional(
-      Type.Union([Type.Literal("legacy"), Type.Literal("2026-07-28")], { default: "legacy" }),
-    ),
+    protocolVersion: Type.Optional(McpProtocolVersionSchema),
   },
   { additionalProperties: false },
 );
@@ -54,9 +56,7 @@ export const McpHttpServerConfigSchema = Type.Object(
     allowedAddresses: Type.Optional(
       Type.Array(Type.String({ minLength: 1 }), { minItems: 1, uniqueItems: true }),
     ),
-    protocolVersion: Type.Optional(
-      Type.Union([Type.Literal("legacy"), Type.Literal("2026-07-28")], { default: "legacy" }),
-    ),
+    protocolVersion: Type.Optional(McpProtocolVersionSchema),
   },
   { additionalProperties: false },
 );

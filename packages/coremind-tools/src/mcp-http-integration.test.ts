@@ -15,6 +15,64 @@ import { createMcpHttpFetch } from "./mcp-http-fetch.js";
 const secret = "integration-http-private-836172";
 const uris = ["fixture://first", "fixture://first/item"];
 
+it("HTTP 自动协商优先使用已接受的旧初始化，包括同时支持两种协议的服务", async () => {
+  await withClient("normal", "auto", async ({ client, service }) => {
+    await client.connect();
+    expect((await client.listTools())[0]?.name).toBe("echo");
+    expect(requests(service, "initialize")).toHaveLength(1);
+    expect(requests(service, "server/discover")).toHaveLength(0);
+  });
+});
+
+it("HTTP 自动协商连接无状态服务并以订阅更新目录，单次提交工具调用", async () => {
+  await withClient(
+    "stateless-only",
+    "auto",
+    async ({ client, service }) => {
+      await client.connect();
+      const original = (await client.listTools())[0]!;
+      await client.callTool(original, { value: true });
+      service.changeSchema({ type: "object", properties: { value: { type: "string" } } });
+      service.notifyToolsChanged();
+      await vi.waitFor(async () => {
+        expect((await client.listTools())[0]?.schemaSha256).not.toBe(original.schemaSha256);
+      });
+      await expect(client.callTool(original, { value: false })).rejects.toMatchObject({
+        code: "mcp_invalid_tool",
+      });
+      expect(requests(service, "initialize")).toHaveLength(1);
+      expect(requests(service, "server/discover")).toHaveLength(1);
+      expect(requests(service, "subscriptions/listen")).toHaveLength(1);
+      expect(requests(service, "tools/call")).toHaveLength(1);
+    },
+    { toolChanges: true },
+  );
+});
+
+it("HTTP 自动协商不把凭证拒绝当作协议不匹配", async () => {
+  await withClient("unauthorized", "auto", async ({ client, service }) => {
+    await expect(client.connect()).rejects.toMatchObject({ code: "mcp_http_auth_required" });
+    expect(service.records.filter((record) => record.type === "http")).toHaveLength(1);
+    expect(requests(service, "server/discover")).toHaveLength(0);
+  });
+});
+
+it("HTTP 自动协商保留初始化超时，不发起第二次握手", async () => {
+  await withClient("silent-init", "auto", async ({ client, service }) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const pending = client.connect();
+      void pending.catch(() => {});
+      await vi.waitFor(() => expect(requests(service, "initialize")).toHaveLength(1));
+      await vi.advanceTimersByTimeAsync(30_000);
+      await expect(pending).rejects.toMatchObject({ code: "mcp_request_cancelled" });
+      expect(requests(service, "server/discover")).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 it.each(["legacy", "2026-07-28"] as const)(
   "%s 的真实 HTTP 服务保留结构化业务字段，并在发送前验证输出 Schema",
   async (version) => {
@@ -334,14 +392,15 @@ it("显式 HTTP owner 不读取宿主代理环境变量，允许请求直接抵�
 
 async function withClient(
   mode: string,
-  protocolVersion: "legacy" | "2026-07-28",
+  protocolVersion: NonNullable<Parameters<typeof createMcpHttpClient>[0]["protocolVersion"]>,
   check: (fixture: {
     client: ReturnType<typeof createMcpHttpClient>;
     service: Awaited<ReturnType<typeof startMcpHttpServer>>;
   }) => Promise<void>,
+  options: { toolChanges?: boolean } = {},
 ) {
   const directory = await mkdtemp(path.join(tmpdir(), "coremind-http-integration-"));
-  const service = await startMcpHttpServer({ mode, secret });
+  const service = await startMcpHttpServer({ mode, secret, ...options });
   const domain = environment();
   const runEnvironment = Object.assign(environment(), { hostNetwork: domain });
   const client = createMcpHttpClient({
