@@ -182,8 +182,28 @@ export async function verifyPhase2Baseline(repositoryRoot) {
     throw new Error(`冻结基线不存在：${baselinePath}`);
   }
   const expected = await readJson(baselinePath);
-  const actual = await capturePhase2Baseline(root, { baselineId });
-  return evaluatePhase2Baseline(expected, actual);
+  const { snapshot, contents } = await collectPhase2Baseline(root, { baselineId });
+  const result = evaluatePhase2Baseline(expected, snapshot);
+  for (const [name, content] of Object.entries(contents)) {
+    if (expected.publicContracts.apiReports[name] === snapshot.publicContracts.apiReports[name]) {
+      continue;
+    }
+    const file = path.join(path.dirname(baselinePath), PUBLIC_API_DIRECTORY, `${name}.d.ts`);
+    if (!existsSync(file)) continue;
+    const saved = normalizeText(await readFile(file, "utf8")).split("\n");
+    const current = content.split("\n");
+    const line = saved.findIndex((value, index) => value !== current[index]);
+    if (line === -1) continue;
+    const previous = saved[line];
+    const next = current[line] ?? "";
+    let column = 0;
+    while (column < previous.length && previous[column] === next[column]) column++;
+    const offset = Math.max(0, column - 30);
+    result.blockers.push(
+      `${name}.d.ts 第 ${line + 1} 行：基线 ${previous.slice(offset, column + 150)}，实际 ${next.slice(offset, column + 150)}`,
+    );
+  }
+  return result;
 }
 
 export function resolveActiveBaselineId(repositoryRoot) {
