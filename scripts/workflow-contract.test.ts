@@ -492,7 +492,11 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
 
   it("候选先回装实际制品，再由同任务 RC 校验摘要并复用", () => {
     const workflow = parse(readFileSync(".github/workflows/candidate-qualification.yml", "utf8"));
-    const steps = workflow.jobs.candidate.steps as Array<{ name?: string; run?: string }>;
+    const steps = workflow.jobs.candidate.steps as Array<{
+      name?: string;
+      run?: string;
+      with?: Record<string, unknown>;
+    }>;
     const bundle = steps.findIndex((step) => step.run === "npm run candidate:bundle");
     const rc = steps.findIndex((step) => step.name === "Release Candidate 离线验收矩阵");
     const upload = steps.findIndex((step) => step.name === "保存候选产物与 SHA-256 清单");
@@ -500,6 +504,12 @@ if (selector === process.env.COREMIND_TEST_FAIL_SELECTOR) process.exitCode = 1;
     expect(rc).toBeGreaterThan(bundle);
     expect(upload).toBeGreaterThan(rc);
     expect(steps[rc]?.run).toContain("--reuse-candidate-bundle");
+    const evidenceUpload = steps.find((step) => step.name === "保存当前平台 RC 验收证据");
+    expect(evidenceUpload?.with).toMatchObject({
+      path: ".scratch/rc-acceptance-${{ runner.os == 'Windows' && 'win32' || 'linux' }}.json",
+      "include-hidden-files": true,
+      "if-no-files-found": "error",
+    });
     const commands = steps.map((step) => step.run ?? "").join("\n");
     expect(commands).not.toMatch(/npm run release:(test-npm|test-source|check-wheel)/u);
     const bundleScript = readFileSync("scripts/release-artifacts.mjs", "utf8");
