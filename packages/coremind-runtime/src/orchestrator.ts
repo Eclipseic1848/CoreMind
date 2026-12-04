@@ -420,14 +420,13 @@ export function evalCondition(condition: string): boolean {
   return evaluateConditionTemplate(condition, (operand) => operand);
 }
 
-/** 先识别配置中的运算符，变量中的换行和符号始终作为操作数。 */
+/** 以模板中第一个运算符分隔两端，右侧原文及插值中的运算词均是数据。 */
 export function evaluateConditionTemplate(
   template: string,
   interpolate: (operand: string) => string,
 ): boolean {
   const expression = template.trim();
-  const operator =
-    /\scontains\s/.exec(expression) ?? /==/.exec(expression) ?? /!=/.exec(expression);
+  const operator = /\scontains\s|==|!=/.exec(expression);
   if (!operator) {
     const value = interpolate(expression).trim();
     return value !== "" && value !== "false";

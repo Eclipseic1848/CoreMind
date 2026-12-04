@@ -183,6 +183,14 @@ function cases(type, seed) {
       },
     );
   }
+  for (const field of ["documents", "entries"]) {
+    rows.push({
+      category: "wrong-type",
+      action: "null-transition-field",
+      field,
+      checkpoint: valid(0),
+    });
+  }
   return rows;
 }
 
@@ -205,9 +213,13 @@ export async function runDurableCases({ seed }) {
         if (input.phaseTable === "array") definition.phases = [];
         if (input.phaseTable === "function") definition.phases = handler;
       }
-      if (action === "null-transition") {
+      const invalidTransition = action === "null-transition" || action === "null-transition-field";
+      if (invalidTransition) {
         const definition = sessionOptions.definitions.find((item) => item.type === type);
-        definition.phases[definition.initialPhase] = () => null;
+        definition.phases[definition.initialPhase] = () =>
+          action === "null-transition"
+            ? null
+            : { phase: definition.initialPhase, checkpoint, done: true, [input.field]: null };
       }
       const id = action === "invalid-id" ? "" : "job";
       const errorCode = {
@@ -217,6 +229,7 @@ export async function runDurableCases({ seed }) {
         unknown: "task_definition_unknown",
         duplicate: "task_already_exists",
         "null-transition": "task_checkpoint_invalid",
+        "null-transition-field": "task_checkpoint_invalid",
         "invalid-registration": "task_definition_invalid",
       }[action];
       const expected = errorCode
@@ -224,7 +237,7 @@ export async function runDurableCases({ seed }) {
             code: errorCode,
             ...(keyword && { located: true }),
             ...(action === "invalid-registration" && { stage: "open" }),
-            ...(action === "null-transition" && { status: "paused", checkpoint }),
+            ...(invalidTransition && { status: "paused", checkpoint }),
           }
         : action === "cancel"
           ? { status: "cancelled", checkpoint }
@@ -256,8 +269,9 @@ export async function runDurableCases({ seed }) {
           result = await session.resume(id);
         if (action === "terminal-replay") result = await session.resume(id);
         actual = { status: result.status, checkpoint: result.checkpoint };
-        if (action !== "cancel" && type === "lookup") actual.executions = calls();
-        if (action !== "cancel" && type === "example")
+        if (!invalidTransition && action !== "cancel" && type === "lookup")
+          actual.executions = calls();
+        if (!invalidTransition && action !== "cancel" && type === "example")
           actual.executions = (await readFile(path.join(workspace, "canary.txt"), "utf8"))
             .trim()
             .split("\n").length;
@@ -267,7 +281,7 @@ export async function runDurableCases({ seed }) {
           ...(keyword && { located: error.message.includes(keyword) }),
           ...(action === "invalid-registration" && { stage: session ? "execution" : "open" }),
         };
-        if (action === "null-transition") {
+        if (invalidTransition) {
           const saved = session?.query(id);
           actual.status = saved?.status;
           actual.checkpoint = saved?.checkpoint;
