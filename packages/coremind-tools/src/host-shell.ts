@@ -80,7 +80,20 @@ export function resolveWindowsShell(
   if (gitBash) {
     return {
       command: gitBash,
-      args: (command) => ["--noprofile", "--norc", "-lc", command],
+      // Git Bash 可能截断命令行参数。先从管道读完整脚本，脚本运行时标准输入仍为 EOF。
+      args: () => [
+        "--noprofile",
+        "--norc",
+        "-lc",
+        [
+          'if IFS= read -r -d "" __coremind_script; then',
+          '  printf "%s\\n" "宿主命令不能包含空字符" >&2',
+          "  exit 2",
+          "fi",
+          'eval "unset __coremind_script"$\'\\n\'"$__coremind_script"',
+        ].join("\n"),
+      ],
+      input: (command) => command,
     };
   }
   return {
