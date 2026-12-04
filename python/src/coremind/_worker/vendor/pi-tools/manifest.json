@@ -1,12 +1,12 @@
 {
   "upstream": {
     "name": "@earendil-works/pi-coding-agent",
-    "version": "1.7.0",
-    "integrity": "sha512-opRelA1oqV/o+cByICMYU87oiHuICeCkghHMqsZsDwDz9F6qo8HFhoH4J/wZkr6tBeFor7ryOSwEmpZsusYrbA==",
+    "version": "1.8.0",
+    "integrity": "sha512-0ZsEDc+/Gl/ag6TNpPGecIWfC0DGsaVJonAT/8erGfBbSBwd8y/MQHZ+27uKT6SdWRsNjORQgcOz+dBILLep5g==",
     "license": "MIT",
     "sourceFiles": {
       "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
-      "dist/core/tools/bash.js": "2f371da85487d37e198e432f0fef000fffd7815ebf50044a54e1febb157a8109",
+      "dist/core/tools/bash.js": "5ab52ebac7060b2cd239de12830f1dd882a55771846f2e397b424458762645e1",
       "dist/core/tools/edit-diff.js": "d1a87b8fc68ae65843352f30ee8430a649177d47fb5a04480200620d7cc9cdfc",
       "dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
       "dist/core/tools/file-mutation-queue.js": "cd300f1ecae2b8d45a7c69011221f4f2e4e289865bf879df537c859889f26e5b",
@@ -48,7 +48,7 @@
       "dist/utils/paths.js": "1ec599ce7dc000d4684d66dfe0a1a17159fd8fcf04261a1c8aab5c33cb856043",
       "dist/utils/photon.js": "37ec7989cc2a54a8498099c6b20c10c29c5455129b92222f492472c42e612406",
       "dist/utils/pi-user-agent.js": "75f80240d4a3c63d4ac37e4a6cdef16d4d384667fcfb769897ad4359003f404f",
-      "dist/utils/shell.js": "ff3e3a45757a600e2409ac222fffdba483d09b53a514907dd0c391fde46bae96",
+      "dist/utils/shell.js": "f5f6faae864413571da1afdae91325b0307decc53d08c9cc6fa2e3941a28a660",
       "dist/utils/syntax-highlight.js": "e940f704f8527a3ed8f32f7c0882b6c86fefc1d47815c1104841eb9943df6ca4",
       "dist/utils/text.js": "e5520be5740ddb7d67ebd09ef33ea2aee2e360925593ad3a7842b6534304a0f3",
       "dist/utils/tools-manager.js": "82530942dd291633d3c1afe0f09c2deff746582c8e2d665a75c6e11dd4e70eaf"

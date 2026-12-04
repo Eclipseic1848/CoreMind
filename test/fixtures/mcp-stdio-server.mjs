@@ -31,6 +31,8 @@ record({
   forbidden: process.env.COREMIND_MCP_UNLISTED !== undefined,
 });
 let modern = false;
+let subscriptionId;
+let changed = false;
 const inputSchema = {
   type: "object",
   $defs: { value: {} },
@@ -57,6 +59,13 @@ interface_.on("line", async (line) => {
   if (request.id === undefined) return;
   if (request.method === "initialize") {
     await childReady;
+    if (mode === "stateless-only") {
+      process.stdout.write(
+        `${JSON.stringify({ jsonrpc: "2.0", id: request.id, error: { code: -32601, message: "该服务使用无状态协议" } })}\n`,
+      );
+      return;
+    }
+    if (mode === "silent-init") return;
     if (mode === "bad-init") {
       respond(request.id, { protocolVersion: "unsupported" });
       return;
@@ -75,6 +84,18 @@ interface_.on("line", async (line) => {
       ttlMs: 0,
       cacheScope: "private",
     });
+  } else if (request.method === "subscriptions/listen" && mode === "stateless-only") {
+    subscriptionId = request.id;
+    process.stdout.write(
+      `${JSON.stringify({
+        jsonrpc: "2.0",
+        method: "notifications/subscriptions/acknowledged",
+        params: {
+          _meta: { "io.modelcontextprotocol/subscriptionId": subscriptionId },
+          notifications: { toolsListChanged: true },
+        },
+      })}\n`,
+    );
   } else if (request.method === "tools/list") {
     if (mode === "schema-contract") {
       respond(request.id, {
@@ -85,7 +106,7 @@ interface_.on("line", async (line) => {
     }
     const second = request.params?.cursor === "second";
     respond(request.id, {
-      tools: [tool(second ? "write_once" : "echo")],
+      tools: [tool(second ? "write_once" : changed ? "echo_updated" : "echo")],
       ...(!second || mode === "page-loop" ? { nextCursor: "second" } : {}),
       ...(modern ? { ttlMs: 0, cacheScope: "private" } : {}),
     });
@@ -128,6 +149,16 @@ interface_.on("line", async (line) => {
       process.stdout.write(
         `${JSON.stringify({ jsonrpc: "2.0", method: "notifications/tools/list_changed" })}\n`,
       );
+    if (subscriptionId !== undefined && !changed) {
+      changed = true;
+      process.stdout.write(
+        `${JSON.stringify({
+          jsonrpc: "2.0",
+          method: "notifications/tools/list_changed",
+          params: { _meta: { "io.modelcontextprotocol/subscriptionId": subscriptionId } },
+        })}\n`,
+      );
+    }
     if (mode === "secret-number" || mode === "secret-joined") {
       respond(
         request.id,

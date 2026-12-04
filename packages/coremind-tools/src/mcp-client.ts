@@ -36,11 +36,14 @@ export interface McpClient<Summary = unknown> {
   close(): Promise<void>;
 }
 
+export type McpProtocolVersion = "legacy" | "2026-07-28" | "auto";
+type ManagedTransport<Summary> = Transport & { readonly environmentSummary: Summary | undefined };
+
 interface ManagedClientOptions<Summary> {
-  transport: Transport & { readonly environmentSummary: Summary | undefined };
+  createTransport: () => ManagedTransport<Summary>;
   mode: "stdio" | "http";
   signal?: AbortSignal;
-  protocolVersion?: "legacy" | "2026-07-28";
+  protocolVersion?: McpProtocolVersion;
   sensitiveValues?: readonly string[];
   authentication?: McpAuthenticationBinding;
   artifactStore: ArtifactStore;
@@ -59,6 +62,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
 export class ManagedMcpClient<Summary> implements McpClient<Summary> {
   private definitions = new WeakMap<McpListedTool, Tool>();
   private readonly secrets: readonly string[];
+  private transport: ManagedTransport<Summary>;
   private client?: Client;
   private connected?: Promise<void>;
   private closed?: Promise<void>;
@@ -75,6 +79,7 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
   };
 
   constructor(private readonly options: ManagedClientOptions<Summary>) {
+    this.transport = options.createTransport();
     this.secrets = [...new Set(options.sensitiveValues ?? [])].filter((value) => value.length > 0);
     this.allowedResourceUris = new Set(options.allowedResourceUris ?? []);
     if (options.mode === "http")
@@ -82,7 +87,7 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
   }
 
   get environmentSummary(): Summary | undefined {
-    return this.options.transport.environmentSummary;
+    return this.transport.environmentSummary;
   }
 
   get sessionExpired(): boolean {
@@ -103,6 +108,7 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
             SdkErrorCode,
             SdkHttpError,
             ProtocolError,
+            METHOD_NOT_FOUND,
           } = await import("@modelcontextprotocol/client");
           this.isNonFatalSdkError = (cause) =>
             cause instanceof ProtocolError ||
@@ -110,37 +116,72 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
             (cause instanceof SdkError &&
               (cause.code === SdkErrorCode.RequestTimeout ||
                 cause.code === SdkErrorCode.CapabilityNotSupported));
-          const client = new SdkClient(
-            { name: "coremind", version: "1" },
-            {
-              capabilities: {},
-              enforceStrictCapabilities: true,
-              versionNegotiation: {
-                mode:
-                  this.options.protocolVersion === "2026-07-28" ? { pin: "2026-07-28" } : "legacy",
+          const connect = async (modern: boolean) => {
+            const client = new SdkClient(
+              { name: "coremind", version: "1" },
+              {
+                capabilities: {},
+                enforceStrictCapabilities: true,
+                versionNegotiation: { mode: modern ? { pin: "2026-07-28" } : "legacy" },
+                inputRequired: { autoFulfill: false },
               },
-              inputRequired: { autoFulfill: false },
-            },
-          );
-          this.client = client;
-          client.onerror = (cause) => {
-            if (this.options.mode === "stdio" || this.isFatal(cause)) {
-              this.fatalError ??=
-                cause instanceof McpStdioError
-                  ? cause
-                  : error("mcp_protocol_error", "工具协议连接失效");
-              this.invalidated = true;
-              void this.close().catch(() => {});
-            }
+            );
+            this.client = client;
+            client.onerror = (cause) => {
+              if (this.options.mode === "stdio" || this.isFatal(cause)) {
+                this.fatalError ??=
+                  cause instanceof McpStdioError
+                    ? cause
+                    : error("mcp_protocol_error", "工具协议连接失效");
+                this.invalidated = true;
+                void this.close().catch(() => {});
+              }
+            };
+            client.setNotificationHandler("notifications/tools/list_changed", this.invalidateTools);
+            await client.connect(this.transport, requestOptions(executionSignal));
+            return client;
           };
-          client.setNotificationHandler("notifications/tools/list_changed", () => {
-            this.definitions = new WeakMap();
-            this.tools = undefined;
-            this.options.onToolsChanged?.();
-          });
-          await client.connect(this.options.transport, requestOptions(executionSignal));
+          const auto = this.options.protocolVersion === "auto";
+          let client: Client;
+          try {
+            client = await connect(this.options.protocolVersion === "2026-07-28");
+          } catch (cause) {
+            if (
+              !auto ||
+              this.fatalError ||
+              executionSignal.aborted ||
+              !(cause instanceof ProtocolError && cause.code === METHOD_NOT_FOUND)
+            )
+              throw cause;
+            // 旧握手失败后 SDK 已关闭传输，等待回收再用同一授权配置开启一次新连接。
+            await this.transport.close();
+            executionSignal.throwIfAborted();
+            this.transport = this.options.createTransport();
+            client = await connect(true);
+          }
           this.assertSafe(client.getServerVersion());
           this.assertSafe(client.getInstructions());
+          if (
+            auto &&
+            client.getProtocolEra() === "modern" &&
+            client.getServerCapabilities()?.tools?.listChanged
+          ) {
+            executionSignal.throwIfAborted();
+            const subscription = await client.listen(
+              { toolsListChanged: true },
+              requestOptions(executionSignal),
+            );
+            if (!subscription.honoredFilter.toolsListChanged)
+              throw error("mcp_protocol_error", "工具服务未接受目录变更订阅");
+            void subscription.closed
+              .then(() => {
+                if (this.closed) return;
+                this.invalidated = true;
+                void this.close().catch(() => {});
+                this.invalidateTools();
+              })
+              .catch(() => {});
+          }
           this.ready = true;
         },
       );
@@ -347,12 +388,18 @@ export class ManagedMcpClient<Summary> implements McpClient<Summary> {
 
   close(): Promise<void> {
     if (!this.closed) {
-      this.closed = this.options.transport.close();
+      this.closed = this.transport.close();
       this.owner.abort(this.fatalError);
       this.options.signal?.removeEventListener("abort", this.ownerCancelled);
     }
     return this.closed;
   }
+
+  private readonly invalidateTools = () => {
+    this.definitions = new WeakMap();
+    this.tools = undefined;
+    this.options.onToolsChanged?.();
+  };
 
   private assertReady(): void {
     if (!this.client || !this.ready || this.closed || this.invalidated)

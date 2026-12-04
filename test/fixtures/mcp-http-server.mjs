@@ -14,7 +14,7 @@ export async function startMcpHttpServer({
   const records = [];
   const sockets = new Set();
   const pending = new Set();
-  const notificationStreams = new Set();
+  const notificationStreams = new Map();
   let sequence = 0;
   let modern = false;
   let sessionCreated = false;
@@ -141,7 +141,7 @@ export async function startMcpHttpServer({
       if (toolChanges) {
         response.writeHead(200, { "content-type": "text/event-stream" });
         response.write(": 工具目录通知流\n\n");
-        notificationStreams.add(response);
+        notificationStreams.set(response);
       } else if (current === "short-stream") {
         response.writeHead(200, { "content-type": "text/event-stream" });
         response.end(`id: resume-${id}\nretry: 1\n\n`);
@@ -205,6 +205,20 @@ export async function startMcpHttpServer({
         return;
       }
       if (message.method === "initialize") {
+        if (current === "silent-init") {
+          pending.add(response);
+          return;
+        }
+        if (current === "stateless-only") {
+          response.writeHead(200, { "content-type": "application/json" }).end(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: message.id,
+              error: { code: -32601, message: "该服务使用无状态协议" },
+            }),
+          );
+          return;
+        }
         if (expired) sessionId = `fixture-session-${id}`;
         expired = false;
         sessionCreated = true;
@@ -221,6 +235,19 @@ export async function startMcpHttpServer({
           ttlMs: 0,
           cacheScope: "private",
         });
+      } else if (message.method === "subscriptions/listen" && current === "stateless-only") {
+        notificationStreams.set(response, message.id);
+        response.writeHead(200, { "content-type": "text/event-stream" });
+        response.write(
+          `data: ${JSON.stringify({
+            jsonrpc: "2.0",
+            method: "notifications/subscriptions/acknowledged",
+            params: {
+              _meta: { "io.modelcontextprotocol/subscriptionId": message.id },
+              notifications: { toolsListChanged: true },
+            },
+          })}\n\n`,
+        );
       } else if (message.method === "tools/list") {
         reply(response, message.id, {
           tools:
@@ -332,9 +359,15 @@ export async function startMcpHttpServer({
     },
     notifyToolsChanged: () => {
       if (!toolChanges || notificationStreams.size === 0) throw new Error("工具目录通知流尚未就绪");
-      for (const response of notificationStreams) {
+      for (const [response, id] of notificationStreams) {
         response.write(
-          `data: ${JSON.stringify({ jsonrpc: "2.0", method: "notifications/tools/list_changed" })}\n\n`,
+          `data: ${JSON.stringify({
+            jsonrpc: "2.0",
+            method: "notifications/tools/list_changed",
+            ...(id === undefined
+              ? {}
+              : { params: { _meta: { "io.modelcontextprotocol/subscriptionId": id } } }),
+          })}\n\n`,
         );
       }
     },

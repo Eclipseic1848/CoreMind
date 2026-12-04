@@ -129,7 +129,7 @@ it("变更通知同步撤回旧声明，重新搜索和审批新签名后继续�
   });
 });
 
-it("排队审批期间目录变化使旧批准失效；新 Run 重新准备完整 schema 与审批身份", async () => {
+it.each(["legacy", "auto"] as const)("%s 目录变更后重新审批", async (protocol) => {
   await scenario(async (project) => {
     project.config.permissions!.network = "ask";
     let changed = false;
@@ -174,15 +174,30 @@ it("排队审批期间目录变化使旧批准失效；新 Run 重新准备完�
       )?.function.parameters,
     ).toMatchObject({ properties: { value: { type: "string" } } });
     expect(methods(project, "initialize")).toHaveLength(2);
+    if (protocol === "auto") {
+      expect(methods(project, "server/discover")).toHaveLength(2);
+      expect(methods(project, "subscriptions/listen")).toHaveLength(2);
+    }
     expect(methods(project, "tools/list")).toHaveLength(2);
+    const call = { name: "echo", arguments: args };
     expect(methods(project, "tools/call")).toEqual([
-      expect.objectContaining({ params: { name: "echo", arguments: args } }),
+      expect.objectContaining({
+        params:
+          protocol === "auto"
+            ? expect.objectContaining({
+                ...call,
+                _meta: expect.objectContaining({
+                  "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                }),
+              })
+            : call,
+      }),
     ]);
     expect(receipts(accepted, newApproval.tool).map((event) => event.status)).toEqual([
       "started",
       "committed",
     ]);
-  });
+  }, protocol);
 });
 
 it("started 持久屏障内收到目录撤回时 Adapter 零调用，同 Call 保守保留 unknown", async () => {
@@ -402,9 +417,15 @@ interface Project {
   run(): Promise<RunResult>;
 }
 
-async function scenario(verify: (project: Project) => Promise<void>) {
+async function scenario(
+  verify: (project: Project) => Promise<void>,
+  protocolVersion: "legacy" | "auto" = "legacy",
+) {
   const directory = await mkdtemp(path.join(tmpdir(), "coremind-discovery-mcp-"));
-  const service = await startMcpHttpServer({ toolChanges: true });
+  const service = await startMcpHttpServer({
+    toolChanges: true,
+    mode: protocolVersion === "auto" ? "stateless-only" : "normal",
+  });
   const withdraw = vi.spyOn(ToolDiscoveryExecution.prototype, "withdraw");
   const failures: unknown[] = [];
   const controller = new AbortController();
@@ -474,6 +495,7 @@ async function scenario(verify: (project: Project) => Promise<void>) {
             transport: "streamable-http",
             url: service.url,
             allowedAddresses: ["127.0.0.1"],
+            protocolVersion,
           },
         },
       },
@@ -519,7 +541,10 @@ async function scenario(verify: (project: Project) => Promise<void>) {
       // 真实通知经传输和 SDK 到达原 Module 方法后，才释放审批或持久屏障。
       await vi.waitFor(() =>
         expect(
-          service.records.some((entry) => entry.type === "http" && entry.method === "GET"),
+          service.records.some(
+            (entry) =>
+              entry.method === (protocolVersion === "auto" ? "subscriptions/listen" : "GET"),
+          ),
         ).toBe(true),
       );
       service.notifyToolsChanged();

@@ -28,7 +28,7 @@ export interface NormalizedDependencyUsage {
 
 export function inspectRuntimeCompatibility(): RuntimeCompatibilityReport {
   return {
-    dependencyFamily: "1.7.0",
+    dependencyFamily: "1.8.0",
     adapterVersion: 2,
     errorMappingVersion: 3,
     capabilities: {

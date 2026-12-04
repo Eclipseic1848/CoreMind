@@ -1,5 +1,10 @@
 import type { ArtifactStore } from "./artifact-store.js";
-import { ManagedMcpClient, type McpClient, type McpToolResult } from "./mcp-client.js";
+import {
+  ManagedMcpClient,
+  type McpClient,
+  type McpProtocolVersion,
+  type McpToolResult,
+} from "./mcp-client.js";
 import {
   createMcpHttpTransport,
   isMcpHttpFatalError,
@@ -10,7 +15,7 @@ import {
 export type { McpHttpDomainSummary } from "./mcp-http-transport.js";
 
 export interface McpHttpClientOptions extends McpHttpTransportOptions {
-  protocolVersion?: "legacy" | "2026-07-28";
+  protocolVersion?: McpProtocolVersion;
   artifactStore: ArtifactStore;
   allowedResourceUris?: readonly string[];
   onToolsChanged?: () => void;
@@ -37,7 +42,7 @@ export function createMcpHttpClient(options: McpHttpClientOptions): McpHttpClien
   return new ManagedMcpClient({
     ...frozen,
     mode: "http",
-    transport: createMcpHttpTransport(frozen),
+    createTransport: () => createMcpHttpTransport(frozen),
     isFatalTransportError: isMcpHttpFatalError,
   });
 }

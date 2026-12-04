@@ -82,6 +82,67 @@ it("默认 legacy 保留合法 envelope，不擅自解包 result 字段", async 
   });
 });
 
+it("stdio 自动协商保留接受初始化的连接", async () => {
+  await withClient(
+    "normal",
+    async (client, directory) => {
+      await client.connect();
+      expect((await client.listTools()).map((tool) => tool.name)).toEqual(["echo", "write_once"]);
+      const log = await records(directory);
+      expect(log.filter((event) => event.type === "started")).toHaveLength(1);
+      expect(log.filter((event) => event.method === "server/discover")).toHaveLength(0);
+    },
+    "auto",
+  );
+});
+
+it("stdio 明确拒绝初始化后重启一次，订阅目录变化并拒绝旧快照", async () => {
+  await withClient(
+    "stateless-only",
+    async (client, directory) => {
+      await client.connect();
+      const first = (await client.listTools())[0]!;
+      await client.callTool(first, { value: false });
+      await expect(client.callTool(first, { value: true })).rejects.toMatchObject({
+        code: "mcp_invalid_tool",
+      });
+      expect((await client.listTools())[0]?.name).toBe("echo_updated");
+      const log = await records(directory);
+      expect(log.filter((event) => event.type === "started")).toHaveLength(2);
+      expect(log.filter((event) => event.method === "initialize")).toHaveLength(1);
+      expect(log.filter((event) => event.method === "server/discover")).toHaveLength(1);
+      expect(log.filter((event) => event.method === "subscriptions/listen")).toHaveLength(1);
+      expect(log.filter((event) => event.method === "tools/call")).toHaveLength(1);
+    },
+    "auto",
+  );
+});
+
+it("stdio 取消等待初始化时不重启", async () => {
+  await withClient(
+    "silent-init",
+    async (client, directory) => {
+      const controller = new AbortController();
+      const pending = client.connect(controller.signal);
+      void pending.catch(() => {});
+      await vi.waitFor(
+        async () => {
+          expect((await records(directory)).some((event) => event.method === "initialize")).toBe(
+            true,
+          );
+        },
+        { timeout: 5_000 },
+      );
+      controller.abort();
+      await expect(pending).rejects.toMatchObject({ code: "mcp_protocol_error" });
+      const log = await records(directory);
+      expect(log.filter((event) => event.type === "started")).toHaveLength(1);
+      expect(log.filter((event) => event.method === "server/discover")).toHaveLength(0);
+    },
+    "auto",
+  );
+});
+
 it.each([false, true])(
   "stdio 保留带标头注解的数字工具并检验输出 Schema（现代协议 %s）",
   async (modern) => {
@@ -272,7 +333,7 @@ it("关闭一个 owner 后独立连接仍能执行，跨 Client 快照不能调�
 async function withClient(
   mode: string,
   action: (client: McpStdioClient, directory: string) => Promise<void>,
-  modern = false,
+  modern: boolean | "auto" = false,
   env: Record<string, string> = {},
 ) {
   const directory = await mkdtemp(path.join(tmpdir(), "coremind-mcp-client-"));
@@ -282,7 +343,7 @@ async function withClient(
     cwd: directory,
     env,
     sensitiveValues: Object.values(env),
-    ...(modern ? { protocolVersion: "2026-07-28" } : {}),
+    ...(modern ? { protocolVersion: modern === true ? "2026-07-28" : modern } : {}),
     runEnvironment: createFakeExecutionEnvironment({
       claimed: { networkEgress: "unrestricted" },
       observed: { networkEgress: "unrestricted" },

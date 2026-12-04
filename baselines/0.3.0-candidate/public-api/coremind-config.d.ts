@@ -228,7 +228,7 @@ env: TString;
 }>, TObject<    {
 secretRef: TString;
 }>]>>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>, TObject<    {
 transport: TLiteral<"streamable-http">;
 url: TString;
@@ -244,7 +244,7 @@ scopes: TArray<TString>;
 allowedAddresses: TOptional<TArray<TString>>;
 }>>;
 allowedAddresses: TOptional<TArray<TString>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>]>>;
 }>>;
 options: TOptional<TObject<    {
@@ -595,7 +595,7 @@ env: TString;
 }>, TObject<    {
 secretRef: TString;
 }>]>>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>, TObject<    {
 transport: TLiteral<"streamable-http">;
 url: TString;
@@ -611,7 +611,7 @@ scopes: TArray<TString>;
 allowedAddresses: TOptional<TArray<TString>>;
 }>>;
 allowedAddresses: TOptional<TArray<TString>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>]>>;
 }>;
 
@@ -633,7 +633,7 @@ scopes: TArray<TString>;
 allowedAddresses: TOptional<TArray<TString>>;
 }>>;
 allowedAddresses: TOptional<TArray<TString>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>;
 
 export declare type McpOAuthConfig = Static<typeof McpOAuthConfigSchema>;
@@ -659,7 +659,7 @@ env: TString;
 }>, TObject<    {
 secretRef: TString;
 }>]>>>;
-protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">]>>;
+protocolVersion: TOptional<TUnion<[TLiteral<"legacy">, TLiteral<"2026-07-28">, TLiteral<"auto">]>>;
 }>;
 
 export declare type McpToolConfig = Static<typeof McpToolSchema>;

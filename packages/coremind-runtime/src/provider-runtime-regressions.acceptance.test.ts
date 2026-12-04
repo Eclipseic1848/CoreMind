@@ -9,6 +9,7 @@ import { type AgentDriver, type AgentDriverHarness, FakeAgentDriver } from "./ag
 import { validateEffectReceiptBindingsAgainstFacts } from "./effect-receipt-binding.js";
 import type { CoreMindEvent } from "./events.js";
 import { ProjectionEngine } from "./projection.js";
+import { buildProviderRuntime } from "./provider.js";
 import { FileRunStore } from "./run-state.js";
 import { CoreMindRuntime, type CoreMindRuntimeOptions } from "./runtime.js";
 
@@ -16,11 +17,14 @@ interface WireMessage {
   role: string;
   content?: unknown;
   reasoning_content?: string;
+  reasoning_details?: unknown[];
+  tool_calls?: unknown[];
   tool_call_id?: string;
 }
 interface WireRequest {
   model: string;
   messages: WireMessage[];
+  tools?: unknown[];
 }
 interface HttpProbe {
   directory: string;
@@ -382,6 +386,220 @@ describe("恢复历史在模型请求中的思考语义", () => {
       );
     },
   );
+
+  it.for([true, false])(
+    "流式签名在磁盘恢复时按模型身份投影（同模型 %s）",
+    async (sameModel, context) => {
+      const firstDetail = { type: "reasoning.text", index: 0, text: "第一段" };
+      const secondDetail = { type: "reasoning.text", index: 1, text: "第二段" };
+      const signed = [
+        { ...firstDetail, signature: "first-signature" },
+        { ...secondDetail, signature: "second-signature" },
+      ];
+      const callId = "call-signed-read";
+      function delta(fields: Record<string, unknown>, finishReason: string | null = null) {
+        return {
+          id: "signed-read",
+          choices: [{ index: 0, delta: fields, finish_reason: finishReason }],
+        };
+      }
+
+      await withHttp(
+        context,
+        (_request, ordinal) =>
+          ordinal === 1
+            ? [
+                delta({ role: "assistant", reasoning_details: [firstDetail] }),
+                delta({
+                  reasoning_details: [
+                    { type: "reasoning.text", index: 0, signature: "first-signature" },
+                    secondDetail,
+                  ],
+                }),
+                delta({
+                  reasoning_details: [
+                    { type: "reasoning.text", index: 1, signature: "second-signature" },
+                  ],
+                  tool_calls: [
+                    {
+                      index: 0,
+                      id: callId,
+                      type: "function",
+                      function: { name: "read", arguments: '{"path":"article.md"}' },
+                    },
+                  ],
+                }),
+                delta({}, "tool_calls"),
+              ]
+            : answer("已完成"),
+        async (probe) => {
+          writeFileSync(path.join(probe.directory, "article.md"), original, "utf8");
+          const base = config(probe.port);
+          const firstConfig = validateConfig({
+            ...base,
+            provider: { ...base.provider, thinkingFormat: "qwen" },
+            session: { enabled: true, compact: false },
+            tools: [{ id: "read" }],
+            permissions: { mode: "ask", workspaceOnly: true, network: "allow" },
+          });
+          const approveTool = vi.fn(async () => "allow" as const);
+          const sessionId = "streamed-signed-history";
+          const first = await probe.create({
+            config: firstConfig,
+            initialPrompt: "读取文档",
+            sessionId,
+            approveTool,
+          });
+          const firstResult = await first.run();
+          expect(firstResult.outcome.status).toBe("succeeded");
+          expect(await first.waitForQuiescence()).toBe(true);
+          expect(firstResult.sessionFile).toBeTypeOf("string");
+          const diskPrefix = readFileSync(firstResult.sessionFile!);
+          const second = await probe.create({
+            config: sameModel
+              ? firstConfig
+              : validateConfig({
+                  ...firstConfig,
+                  provider: { ...firstConfig.provider, model: "replacement-model" },
+                }),
+            initialPrompt: "继续回答",
+            sessionId,
+            approveTool,
+          });
+          expect(second.resumedContextLength).toBeGreaterThan(0);
+          expect((await second.run()).outcome.status).toBe("succeeded");
+          expect(await second.waitForQuiescence()).toBe(true);
+          expect(approveTool).toHaveBeenCalledOnce();
+          expect(probe.requests).toHaveLength(3);
+          for (const [request, keepSignature] of [
+            [probe.requests[1]!, true],
+            [probe.requests[2]!, sameModel],
+          ] as const) {
+            const index = request.messages.findIndex((message) => message.tool_calls);
+            expect(index).toBeGreaterThan(0);
+            expect(request.messages[index]!.tool_calls).toMatchObject([
+              { id: callId, function: { name: "read", arguments: '{"path":"article.md"}' } },
+            ]);
+            if (keepSignature) expect(request.messages[index]!.reasoning_details).toEqual(signed);
+            else expect(request.messages[index]!.reasoning_details).toBeUndefined();
+            expect(request.messages[index + 1]).toMatchObject({
+              role: "tool",
+              tool_call_id: callId,
+            });
+            expect(messageText(request.messages[index + 1])).toContain(original);
+          }
+          expect(readFileSync(firstResult.sessionFile!).subarray(0, diskPrefix.length)).toEqual(
+            diskPrefix,
+          );
+        },
+        3,
+      );
+    },
+  );
+});
+
+it.for([
+  ["deepseek-flash", true],
+  ["deepseek-v4-pro", false],
+] as const)("%s 按内置模型能力发送中途提示更新", async ([model, keepPrefix], context) => {
+  await withHttp(
+    context,
+    () => answer("已收到"),
+    async (probe) => {
+      const runtime = await buildProviderRuntime(
+        { id: "deepseek", model, apiKeyEnv: "COREMIND_TEST_API_KEY" },
+        { COREMIND_TEST_API_KEY: "fixture-only" },
+      );
+      expect(runtime.model.id).toBe(model);
+      const prefix = { role: "system", content: "固定指令", timestamp: 0 } as const;
+      const first = { role: "user", content: "第一个问题", timestamp: 1 } as const;
+      const messages = [
+        prefix,
+        first,
+        { role: "system", content: "新增指令", timestamp: 2 },
+        { role: "user", content: "第二个问题", timestamp: 3 },
+      ] as const;
+      for (const transcript of [[prefix, first], [...messages]]) {
+        const response = await runtime.models
+          .streamSimple(
+            runtime.model,
+            { messages: transcript },
+            {
+              apiKey: runtime.apiKeyOverride,
+              maxTokens: 64,
+              fetch: redirectProviderFetch(probe.port, "api.deepseek.com"),
+            },
+          )
+          .result();
+        expect(response.stopReason).toBe("stop");
+      }
+      expect(probe.requests).toHaveLength(2);
+      const [firstRequest, secondRequest] = probe.requests;
+      const firstWire = firstRequest!.messages.map(({ role, content }) => [role, content]);
+      const secondWire = secondRequest!.messages.map(({ role, content }) => [role, content]);
+      expect(firstWire).toEqual([
+        ["system", "固定指令"],
+        ["user", "第一个问题"],
+      ]);
+      expect(secondWire).toEqual(
+        keepPrefix
+          ? [...firstWire, ["system", "新增指令"], ["user", "第二个问题"]]
+          : [["system", "固定指令\n\n新增指令"], ...firstWire.slice(1), ["user", "第二个问题"]],
+      );
+    },
+    2,
+  );
+});
+
+it.for([
+  ['{"path":"article.md"}', true],
+  ['{"path":.5}', false],
+] as const)("Groq 读取工具区分省略可选参数和非法路径：%s", async ([args, allowed], context) => {
+  await withHttp(
+    context,
+    (_request, ordinal) =>
+      ordinal === 1 ? toolCall(args, "read", "call-groq-read") : answer("收到"),
+    async (probe) => {
+      const redirected = redirectProviderFetch(probe.port, "api.groq.com");
+      const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(redirected);
+      try {
+        writeFileSync(path.join(probe.directory, "article.md"), original, "utf8");
+        const approveTool = vi.fn(async () => "allow" as const);
+        const runtime = await probe.create({
+          config: validateConfig({
+            ...config(probe.port),
+            provider: {
+              id: "groq",
+              model: "openai/gpt-oss-120b",
+              apiKeyEnv: "COREMIND_TEST_API_KEY",
+            },
+            tools: [{ id: "read" }],
+            permissions: { mode: "ask", workspaceOnly: true, network: "allow" },
+          }),
+          initialPrompt: "读取文档",
+          approveTool,
+        });
+        const result = await runtime.run();
+        expect(result.outcome.status).toBe("succeeded");
+        expect(await runtime.waitForQuiescence()).toBe(true);
+        expect(probe.requests).toHaveLength(2);
+        const readTool = probe.requests[0]!.tools?.find(
+          (tool) => (tool as { function?: { name?: string } }).function?.name === "read",
+        );
+        expect(readTool).toMatchObject({ function: { parameters: { required: ["path"] } } });
+        expect(readTool).not.toHaveProperty("function.strict");
+        expect(approveTool).toHaveBeenCalledTimes(allowed ? 1 : 0);
+        const historyTool = probe.requests[1]!.messages.find(
+          (message) => message.tool_call_id === "call-groq-read",
+        );
+        expect(historyTool).toMatchObject({ role: "tool" });
+        expect(messageText(historyTool).includes(original)).toBe(allowed);
+      } finally {
+        fetch.mockRestore();
+      }
+    },
+    2,
+  );
 });
 
 describe("Loop 对无状态流内错误的有界重试", () => {
@@ -389,6 +607,12 @@ describe("Loop 对无状态流内错误的有界重试", () => {
     "Unable to forward upstream stream",
     "The service is temporarily unavailable",
   ];
+  const newlyRecognized = [
+    "upstream_error: upstream SSE stream failed",
+    "Provider stopped with: MALFORMED_RESPONSE",
+    "Throttling error: Too many tokens",
+  ];
+  const retryCases = [...transientMessages, ...newlyRecognized];
   it.for(transientMessages)("%s 在纯读后仍允许有界重试", async (message, context) => {
     await withHttp(
       context,
@@ -565,11 +789,19 @@ describe("Loop 对无状态流内错误的有界重试", () => {
     );
   });
 
-  it.for(transientMessages)("%s 一次后恢复只执行一次额外模型请求", async (message, context) => {
+  it.for(retryCases)("%s 一次后恢复只执行一次额外模型请求", async (message, context) => {
     await withHttp(
       context,
-      (_request, ordinal) =>
-        ordinal === 1 ? [{ error: { message } }] : answer(ordinal === 2 ? "candidate-a" : "PASS"),
+      (_request, ordinal) => {
+        if (ordinal === 1) return [{ error: { message } }];
+        if (ordinal === 2) {
+          return [
+            ...answer("candidate-a"),
+            { choices: [], usage: { prompt_tokens: 11, completion_tokens: 3, total_tokens: 14 } },
+          ];
+        }
+        return answer("PASS");
+      },
       async (probe) => {
         const runtime = await probe.create({
           config: loopConfig(probe.port),
@@ -585,12 +817,20 @@ describe("Loop 对无状态流内错误的有界重试", () => {
         expect(
           result.trace.filter(({ event }) => event.type === "retry").map(({ event }) => event),
         ).toEqual([expect.objectContaining({ scope: "provider", attempt: 1 })]);
+        expect(result.trace.map(({ event }) => event)).toContainEqual(
+          expect.objectContaining({
+            type: "turn_end",
+            inputTokens: 11,
+            outputTokens: 3,
+            tokens: 14,
+          }),
+        );
       },
       3,
     );
   });
 
-  it.for(transientMessages)("%s 持续出现时达到重试上限，不进入验证", async (message, context) => {
+  it.for(retryCases)("%s 持续出现时达到重试上限，不进入验证", async (message, context) => {
     await withHttp(
       context,
       () => [{ error: { message } }],
@@ -896,6 +1136,10 @@ function loopConfig(port: number): CoreMindConfig {
 }
 
 function writeCall(raw: string, callId = "call-write"): unknown[] {
+  return toolCall(raw, "write", callId);
+}
+
+function toolCall(raw: string, name: string, callId: string): unknown[] {
   return [
     {
       id: "tool",
@@ -909,7 +1153,7 @@ function writeCall(raw: string, callId = "call-write"): unknown[] {
                 index: 0,
                 id: callId,
                 type: "function",
-                function: { name: "write", arguments: raw },
+                function: { name, arguments: raw },
               },
             ],
           },
@@ -937,6 +1181,20 @@ function messageText(message: WireMessage | undefined): string {
   return Array.isArray(message?.content)
     ? message.content.map((block: { text?: string }) => block.text ?? "").join("")
     : "";
+}
+
+function redirectProviderFetch(port: number, hostname: string): typeof globalThis.fetch {
+  const fetch = globalThis.fetch;
+  return async (input, init) => {
+    const request = new Request(input, init);
+    expect(new URL(request.url).hostname).toBe(hostname);
+    return fetch(`http://127.0.0.1:${port}/v1/chat/completions`, {
+      method: request.method,
+      headers: { "content-type": "application/json" },
+      body: await request.text(),
+      signal: request.signal,
+    });
+  };
 }
 
 function sendSse(response: ServerResponse, chunks: unknown[]): void {
