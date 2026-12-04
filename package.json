@@ -73,7 +73,7 @@
     "@biomejs/biome": "2.6.9",
     "@earendil-works/pi-coding-agent": "1.8.0",
     "@microsoft/api-extractor": "7.60.2",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "fast-check": "4.11.0",
